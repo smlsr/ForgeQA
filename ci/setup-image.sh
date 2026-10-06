@@ -40,3 +40,10 @@ if [ -n "$base" ] && ! git rev-parse --verify -q "refs/remotes/origin/$base" >/d
 fi
 
 make tools ci-tools
+
+if [ -f package.json ]; then
+  pnpm install --frozen-lockfile --prefer-offline
+  for manifest in $(grep -l '"@playwright/test"' apps/*/*/package.json packages/*/package.json services/*/package.json tooling/*/package.json 2>/dev/null); do
+    (cd "$(dirname "$manifest")" && pnpm exec playwright install --with-deps chromium)
+  done
+fi

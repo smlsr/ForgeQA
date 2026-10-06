@@ -64,7 +64,7 @@ ci-gitleaks: ci-tools ## Scan the commits of this change for credentials (gitlea
 	echo "ci-gitleaks: scanning $${range:-all history}"; \
 	gitleaks git "$${args[@]}" .
 
-ci-frontend: ## Front end: pnpm install --frozen-lockfile, turbo lint typecheck build, Vitest JUnit into reports/vitest
+ci-frontend: ## Front end: pnpm install --frozen-lockfile, turbo lint typecheck test build, Vitest JUnit into reports/vitest
 	@if [ "$(CI_FRONTEND)" != "1" ]; then \
 		echo "ci-frontend: skipped (CI_FRONTEND=$(CI_FRONTEND))"; \
 	elif [ ! -f package.json ]; then \
@@ -72,11 +72,13 @@ ci-frontend: ## Front end: pnpm install --frozen-lockfile, turbo lint typecheck 
 	else \
 		command -v pnpm >/dev/null || { echo "pnpm missing: run 'corepack enable'"; exit 1; }; \
 		pnpm install --frozen-lockfile --prefer-offline; \
-		pnpm turbo run lint typecheck build; \
-		pnpm turbo run test --force -- --reporter=default --reporter=junit --outputFile.junit=reports/vitest-junit.xml; \
+		pnpm turbo run lint typecheck test build; \
 		mkdir -p $(CI_REPORTS_DIR)/vitest; \
-		{ find apps packages services tooling -name node_modules -prune -o -name vitest-junit.xml -print 2>/dev/null || true; } | while read -r f; do \
-			pkg="$$(dirname "$$(dirname "$$f")")"; \
-			cp "$$f" "$(CI_REPORTS_DIR)/vitest/$$(echo "$$pkg" | tr / _).xml"; \
+		rc=0; \
+		for manifest in $$(grep -l '"vitest"' apps/*/*/package.json packages/*/package.json services/*/package.json tooling/*/package.json 2>/dev/null); do \
+			pkg="$$(dirname "$$manifest")"; \
+			out="$$PWD/$(CI_REPORTS_DIR)/vitest/$$(echo "$$pkg" | tr / _).xml"; \
+			(cd "$$pkg" && pnpm exec vitest run --passWithNoTests --reporter=default --reporter=junit --outputFile.junit="$$out") || rc=1; \
 		done; \
+		exit $$rc; \
 	fi

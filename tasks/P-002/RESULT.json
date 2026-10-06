@@ -36,7 +36,7 @@
       "id": "NFR-1",
       "status": "not-measured",
       "test": "",
-      "evidence": "full make ci took 34 s locally with warm caches; no Bitbucket run available"
+      "evidence": "full make ci took 73 s locally with warm caches; no Bitbucket run available"
     }
   ],
   "filesChanged": [

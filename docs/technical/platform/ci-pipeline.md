@@ -16,12 +16,12 @@ flowchart TD
   bb[bitbucket-pipelines.yml] --> setup
   gh[.github/workflows/ci.yml] --> setup
   local[scripts/ci-local.sh] --> setup
-  setup["bash ci/setup-image.sh<br/>Node 22, pnpm, golangci-lint, gotestsum, gitleaks, PR base ref"] --> ci[make ci]
+  setup["bash ci/setup-image.sh<br/>Node 22, pnpm, Playwright browser, golangci-lint, gotestsum, gitleaks, PR base ref"] --> ci[make ci]
   ci --> check["check<br/>fmt-check vet lint test forbidden + mk/*.mk gates"]
   check --> verify[ci-mod-verify<br/>go mod verify]
   verify --> test["ci-test<br/>gotestsum: reports/junit.xml, coverage/coverage.out"]
   test --> leaks["ci-gitleaks<br/>commits of this change"]
-  leaks --> fe["ci-frontend<br/>pnpm install --frozen-lockfile, turbo lint typecheck build, Vitest JUnit"]
+  leaks --> fe["ci-frontend<br/>pnpm install --frozen-lockfile, turbo lint typecheck test build, Vitest JUnit"]
 ```
 
 `mk/ci.mk` holds the steps. The root `Makefile` declares `ci: check`; `mk/ci.mk` gives `ci` its recipe, which runs the steps after `check` through a sub-make. GNU make runs the prerequisites of the rule that carries the recipe before those of other rules, so listing the steps as prerequisites would have started them ahead of `check`. The order is fixed in `CI_STEPS`, printed by `make ci-steps` and pinned by `ci/testdata/steps.golden`.
@@ -32,9 +32,9 @@ flowchart TD
 | 2 | `ci-mod-verify` | `go mod verify`. | a cached module differs from `go.sum` |
 | 3 | `ci-test` | `go test -json` through `gotestsum --raw-command`. Writes `reports/junit.xml`, `reports/go-test.json` and `coverage/coverage.out`. | a test fails; the JUnit file is still written and names the test |
 | 4 | `ci-gitleaks` | `gitleaks git` over the commits of this change, redacted, verbose. | a credential pattern is found; the output names the file and line |
-| 5 | `ci-frontend` | `pnpm install --frozen-lockfile`, `turbo run lint typecheck build`, then `turbo run test --force` with the Vitest JUnit reporter; copies each package's report to `reports/vitest/`. Prints a notice and skips when the repository has no `package.json`. | any task fails |
+| 5 | `ci-frontend` | `pnpm install --frozen-lockfile`, `turbo run lint typecheck test build`, then `vitest run --reporter=junit` in every package that depends on Vitest, one file per package in `reports/vitest/`. Prints a notice and skips when the repository has no `package.json`. | any task fails |
 
-`ci-test` and `ci-gitleaks` depend on `ci-tools`, which installs `gotestsum` and `gitleaks` into `GOPATH/bin` when they are missing (`go install`, versions in `GOTESTSUM_VERSION` and `GITLEAKS_VERSION`; a `versions.yaml` entry with the same name wins). `ci/setup-image.sh` also runs `make tools` for `golangci-lint`.
+`ci-test` and `ci-gitleaks` depend on `ci-tools`, which installs `gotestsum` and `gitleaks` into `GOPATH/bin` when they are missing (`go install`, versions in `GOTESTSUM_VERSION` and `GITLEAKS_VERSION`; a `versions.yaml` entry with the same name wins). `ci/setup-image.sh` also runs `make tools` for `golangci-lint`, installs Node 22 from nodejs.org when the image has an older one (no apt mirror needed), runs `pnpm install` and installs the Playwright Chromium build for every package that depends on `@playwright/test`.
 
 **Which commits gitleaks scans.** `CI_GITLEAKS_RANGE` when set. Otherwise `origin/Main..HEAD` or `origin/main..HEAD`, whichever exists and differs from `HEAD`; on the default branch itself it scans `HEAD~1..HEAD`. In a pull-request pipeline `ci/setup-image.sh` fetches the destination branch (`BITBUCKET_PR_DESTINATION_BRANCH` or `GITHUB_BASE_REF`) so the range exists. Values are redacted in the output.
 
@@ -88,7 +88,8 @@ No application config keys. Make variables, all optional:
 | `gotestsum missing` or `gitleaks missing` | `go install` could not reach the module proxy | Run `make ci-tools` with network access, or put the binaries on `PATH`. |
 | `ci-gitleaks` scans all history | no `origin/Main` or `origin/main`, and no `HEAD~1` | Set `CI_GITLEAKS_RANGE`. |
 | `docs-check` fails with a Docker permission error | `make check` includes the docs gate, which runs `docker` | Add the user to the `docker` group, or run `scripts/ci-local.sh`. |
-| `ci-frontend` fails on `pnpm install` | lockfile out of date, or Node older than an `engines.node` entry | Run `pnpm install` and commit the lockfile; use Node 22 (`ci/setup-image.sh` installs it). |
+| `ci-frontend` fails on `pnpm install` | lockfile out of date, or Node older than an `engines.node` entry | Run `pnpm install` and commit the lockfile; use the latest Node 22 (`ci/setup-image.sh` installs it). |
+| Playwright tests fail with `ERR_CONNECTION_REFUSED` on port 4173 | another process holds or kills the gallery dev server on that port | Free the port and re-run. |
 
 ## Observability
 
