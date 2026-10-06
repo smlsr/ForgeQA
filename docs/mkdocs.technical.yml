@@ -1,0 +1,33 @@
+# Technical documentation site (how FORGE-QA works). Built by `make docs`.
+# No `nav:` on purpose: MkDocs builds the navigation from the folder tree and
+# the page titles, so parallel tickets never edit a shared file.
+site_name: FORGE-QA technical documentation
+docs_dir: technical
+site_dir: ../bin/docs/technical
+strict: true
+use_directory_urls: true
+
+theme:
+  name: material
+  features:
+    - navigation.indexes
+    - navigation.sections
+    - navigation.top
+    - search.suggest
+    - content.code.copy
+
+plugins:
+  - search
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - tables
+  - toc:
+      permalink: true
+  - pymdownx.details
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format

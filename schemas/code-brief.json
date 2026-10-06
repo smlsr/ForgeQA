@@ -1,0 +1,157 @@
+{
+  "$defs": {
+    "BriefHowTo": {
+      "properties": {
+        "build": {
+          "description": "Build command.",
+          "type": "string"
+        },
+        "run": {
+          "description": "Run command.",
+          "type": "string"
+        },
+        "seed": {
+          "description": "Seed command.",
+          "type": "string"
+        },
+        "test": {
+          "description": "Test command.",
+          "type": "string"
+        }
+      },
+      "title": "BriefHowTo",
+      "type": "object"
+    },
+    "BriefStructure": {
+      "properties": {
+        "fields": {
+          "description": "Field names.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "name": {
+          "description": "Type or table name.",
+          "type": "string"
+        },
+        "usedBy": {
+          "description": "Symbols that use it.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "title": "BriefStructure",
+      "type": "object"
+    },
+    "BriefWorkflow": {
+      "properties": {
+        "mermaid": {
+          "description": "Mermaid sequence diagram of the workflow.",
+          "type": "string"
+        },
+        "name": {
+          "description": "Workflow name.",
+          "type": "string"
+        },
+        "steps": {
+          "description": "Ordered symbols the workflow passes through.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "title": "BriefWorkflow",
+      "type": "object"
+    }
+  },
+  "$id": "https://forge-qa.example/schemas/code-brief.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "S03b output: what a tester must understand to validate the criteria.",
+  "properties": {
+    "config": {
+      "description": "Config keys and flags.",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "dataStructures": {
+      "description": "Data structures with their fields and users.",
+      "items": {
+        "$ref": "#/$defs/BriefStructure"
+      },
+      "type": "array"
+    },
+    "entryPoints": {
+      "description": "Entry points: handlers, commands, consumers.",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "existingTests": {
+      "description": "Existing tests that cover the area.",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "howTo": {
+      "$ref": "#/$defs/BriefHowTo",
+      "description": "How to build, run, seed and test."
+    },
+    "integrations": {
+      "description": "Outbound integrations.",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "testingRisks": {
+      "description": "Things that make testing hard or flaky.",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "tokens": {
+      "description": "Tokens spent.",
+      "minimum": 0,
+      "type": "integer"
+    },
+    "unknowns": {
+      "description": "Facts the brief could not establish; each may become a clarification.",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "wallMs": {
+      "description": "Wall-clock time in milliseconds.",
+      "minimum": 0,
+      "type": "integer"
+    },
+    "workflows": {
+      "description": "Workflows as ordered symbol steps.",
+      "items": {
+        "$ref": "#/$defs/BriefWorkflow"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "howTo"
+  ],
+  "title": "CodeBrief",
+  "type": "object"
+}

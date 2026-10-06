@@ -1,0 +1,148 @@
+{
+  "$defs": {
+    "Step": {
+      "properties": {
+        "acId": {
+          "description": "Criterion the step proves.",
+          "type": "string"
+        },
+        "action": {
+          "description": "What the tester does.",
+          "type": "string"
+        },
+        "automationRef": {
+          "description": "Path of the automated test, when one exists.",
+          "type": "string"
+        },
+        "data": {
+          "description": "Data to use.",
+          "type": "string"
+        },
+        "environment": {
+          "description": "Environment name.",
+          "type": "string"
+        },
+        "expected": {
+          "description": "What the tester must observe.",
+          "type": "string"
+        },
+        "id": {
+          "description": "Step id.",
+          "type": "string"
+        },
+        "kind": {
+          "description": "manual, automated or either.",
+          "enum": [
+            "manual",
+            "automated",
+            "either"
+          ],
+          "type": "string"
+        },
+        "order": {
+          "description": "Position within the set.",
+          "minimum": 1,
+          "type": "integer"
+        },
+        "preconditions": {
+          "description": "State required before the step.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "provedBy": {
+          "description": "Skill keys that prove the step.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "acId",
+        "order",
+        "action",
+        "expected",
+        "kind"
+      ],
+      "title": "Step",
+      "type": "object"
+    }
+  },
+  "$id": "https://forge-qa.example/schemas/test-step-set.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "A revision of the English test steps (qa_test_step_sets).",
+  "properties": {
+    "acceptedAt": {
+      "description": "When it was accepted (UTC).",
+      "format": "date-time",
+      "type": "string"
+    },
+    "acceptedBy": {
+      "description": "Approver who accepted the revision.",
+      "type": "string"
+    },
+    "id": {
+      "description": "Step set id (ULID).",
+      "type": "string"
+    },
+    "instruction": {
+      "description": "Rework instruction that produced the revision.",
+      "type": "string"
+    },
+    "notes": {
+      "description": "Free-form notes.",
+      "type": "string"
+    },
+    "revision": {
+      "description": "Revision number, starting at 1.",
+      "minimum": 1,
+      "type": "integer"
+    },
+    "runId": {
+      "description": "Run that produced the revision.",
+      "type": "string"
+    },
+    "source": {
+      "description": "Who wrote the revision.",
+      "enum": [
+        "ai",
+        "ai_rework",
+        "human"
+      ],
+      "type": "string"
+    },
+    "status": {
+      "description": "Review state.",
+      "enum": [
+        "in_review",
+        "accepted",
+        "superseded",
+        "rejected"
+      ],
+      "type": "string"
+    },
+    "steps": {
+      "description": "Ordered steps.",
+      "items": {
+        "$ref": "#/$defs/Step"
+      },
+      "minItems": 1,
+      "type": "array"
+    },
+    "ticketRef": {
+      "description": "Ticket the steps belong to.",
+      "type": "string"
+    }
+  },
+  "required": [
+    "revision",
+    "status",
+    "source",
+    "steps"
+  ],
+  "title": "TestStepSet",
+  "type": "object"
+}

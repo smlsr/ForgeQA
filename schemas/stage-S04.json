@@ -1,0 +1,95 @@
+{
+  "$defs": {
+    "ComplexityScore": {
+      "properties": {
+        "factors": {
+          "description": "Inputs that produced the score.",
+          "items": {
+            "$ref": "#/$defs/ScoreFactor"
+          },
+          "type": "array"
+        },
+        "kind": {
+          "description": "task, testing or blastRadius.",
+          "enum": [
+            "task",
+            "testing",
+            "blastRadius"
+          ],
+          "type": "string"
+        },
+        "rationale": {
+          "description": "Model rationale constrained to the computed factors.",
+          "type": "string"
+        },
+        "score": {
+          "description": "Score from 0 to 100.",
+          "maximum": 100,
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "kind",
+        "score"
+      ],
+      "title": "ComplexityScore",
+      "type": "object"
+    },
+    "ScoreFactor": {
+      "properties": {
+        "detail": {
+          "description": "What was measured.",
+          "type": "string"
+        },
+        "name": {
+          "description": "Factor name.",
+          "type": "string"
+        },
+        "value": {
+          "description": "Normalized factor value.",
+          "maximum": 1,
+          "minimum": 0,
+          "type": "number"
+        },
+        "weight": {
+          "description": "Weight of the factor in the score.",
+          "maximum": 1,
+          "minimum": 0,
+          "type": "number"
+        }
+      },
+      "required": [
+        "name",
+        "weight",
+        "value"
+      ],
+      "title": "ScoreFactor",
+      "type": "object"
+    }
+  },
+  "$id": "https://forge-qa.example/schemas/stage-S04.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "Task, testing and blast-radius scores.",
+  "properties": {
+    "blastRadius": {
+      "$ref": "#/$defs/ComplexityScore",
+      "description": "Blast radius."
+    },
+    "task": {
+      "$ref": "#/$defs/ComplexityScore",
+      "description": "Task complexity."
+    },
+    "testing": {
+      "$ref": "#/$defs/ComplexityScore",
+      "description": "Testing complexity."
+    }
+  },
+  "required": [
+    "task",
+    "testing",
+    "blastRadius"
+  ],
+  "title": "Stage S04 output",
+  "type": "object"
+}

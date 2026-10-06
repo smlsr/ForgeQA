@@ -1,0 +1,93 @@
+{
+  "tempId": "P-018",
+  "summary": "pkg/lib/ports freezes 41 ports (Tracker to Replay, plus Session) with godoc, Deps, Kind and a Registry; pkg/lib/ports/fakes gives each an in-memory, deterministic, concurrency-safe, call-recording fake; pkg/lib/ports/portstest gives each a conformance suite (a Recorder lets a suite's own failure be asserted); wiring.Build selects implementations by registry and QA_PORT_<KIND> and fills fakes only under QA_ENV=dev with a port_using_fake warning; cmd/qa-api, qa-worker and qa-poller get wire.go with registerPorts, requiredPorts and buildDeps; PORTS.md gains the suite column and usage rules.",
+  "acs": [
+    {
+      "id": "AC-1",
+      "status": "pass",
+      "test": "TestPorts_AC1_everyListedPortHasGodoc, TestPorts_AC1_missingPortFails, TestPorts_AC1_extraPortFails, TestPorts_AC1_missingGodocFails, TestPorts_AC1_methodDriftFails, TestPorts_AC1_depsHoldsEveryListedPort",
+      "evidence": "go vet ./pkg/lib/ports/... && go test ./pkg/lib/ports/ -run AC1 -v: ok (6 tests); go doc ./pkg/lib/ports prints the package doc"
+    },
+    {
+      "id": "AC-2",
+      "status": "pass",
+      "test": "TestFakes_AC2_conformance/<port> (41), TestFakes_AC2_everyPortInDepsHasASuite",
+      "evidence": "go test ./pkg/lib/ports/fakes/... -run AC2 -v: every suite passes against its fake; go test -race ok"
+    },
+    {
+      "id": "AC-3",
+      "status": "pass",
+      "test": "TestPortstest_AC3_trackerSuiteCatchesDuplicateComment, TestPortstest_AC3_trackerSuitePassesTheFake, TestPortstest_AC3_aFatalCaseDoesNotStopTheSuite",
+      "evidence": "go test ./pkg/lib/ports/portstest/... -run AC3 -v: the duplicating scratch tracker fails case idempotency_upsert_comment_same_marker"
+    },
+    {
+      "id": "AC-4",
+      "status": "pass",
+      "test": "TestWire_AC4_devFallsBackToFake and TestWire_AC4_prodWithoutImplementationFails in cmd/qa-worker, cmd/qa-poller, cmd/qa-api and pkg/lib/ports/wiring; plus TestWire_AC4_prodLeavesOptionalPortsNil, _registeredImplementationBeatsTheFake, _selectionByEnvironment, _fakeNeedsDev, _constructorErrorsAreReportedTogether, _everyKindHasAFake, _buildDepsStartsFromAnEmptyRegistry, _workerRequiresEveryPortButVoice",
+      "evidence": "go test ./cmd/qa-worker/... ./pkg/lib/ports/wiring/... -run AC4 -v: dev gives *fakes.Tracker and a warn port_using_fake naming tracker; prod, staging and unset give a startup error naming tracker"
+    },
+    {
+      "id": "AC-5",
+      "status": "pass",
+      "test": "TestPorts_AC5_importsOnlyCommonAndStdlib; make check Go gates",
+      "evidence": "go test -race -count=1 ./pkg/lib/ports/... ./cmd/... ok; make fmt-check vet lint forbidden schemas-check exit 0; make frontend ok; go run ./cmd/docs-check ok; make check stops only at the MkDocs build (no Docker socket on the VM); gitleaks not installed on the VM"
+    }
+  ],
+  "filesChanged": [
+    "docs/technical/contracts/PORTS.md (new on main: seeded contract plus suite column and usage rules)"
+  ],
+  "filesAdded": [
+    "pkg/lib/ports/ (interfaces, deps.go, registry.go, errors.go, doc.go, contract and import tests)",
+    "pkg/lib/ports/fakes/",
+    "pkg/lib/ports/portstest/",
+    "pkg/lib/ports/wiring/",
+    "pkg/common/port_types.go",
+    "cmd/qa-api/wire.go",
+    "cmd/qa-api/wire_test.go",
+    "cmd/qa-worker/wire.go",
+    "cmd/qa-worker/wire_test.go",
+    "cmd/qa-poller/wire.go",
+    "cmd/qa-poller/wire_test.go",
+    "docs/technical/platform/ports.md",
+    "tasks/P-018/PLAN.md",
+    "tasks/P-018/RESULT.json"
+  ],
+  "docs": {
+    "technical": [
+      "docs/technical/platform/ports.md",
+      "docs/technical/contracts/PORTS.md"
+    ],
+    "user": [],
+    "screenshots": []
+  },
+  "migrations": [],
+  "openapiChanged": false,
+  "busEventsChanged": false,
+  "configKeysAdded": [
+    "QA_ENV (read, not new)",
+    "QA_PORT_<KIND>"
+  ],
+  "assumptions": [
+    "docs/technical/contracts/PORTS.md was seeded by bootstrap but never committed to main; this PR adds it (the seeded table plus one column naming each suite and a Using a port section) because the AC-1 test parses it.",
+    "Only QA_ENV=dev allows fakes; unset or any other value fails closed for required ports. QA_PORT_<KIND>=fake is honoured only under dev.",
+    "A port's implementation is chosen by QA_PORT_<KIND>; unset with one registered uses it, unset with several is a startup error. Per-project adapters are resolved by the connector registry, not Deps.",
+    "The ports tree imports only stdlib and pkg/common, so the port_using_fake warning goes through a func(event, fields) hook that each wire.go adapts to zerolog.",
+    "Request and result structs the ports need that P-003 did not define live in pkg/common/port_types.go (allowed by the What); schemas-check shows no drift.",
+    "cmd/qa-worker and cmd/qa-poller have no main.go (W-001 and C-007 own it), so go build ./... reports a missing main for those two directories until then; vet, test and make check are unaffected."
+  ],
+  "openQuestions": [
+    "The ticket text and the table list method argument lists only; where a port takes more than three arguments after ctx, a struct from pkg/common groups them."
+  ],
+  "blockers": [],
+  "lessons": [],
+  "commands": [
+    "go vet ./pkg/lib/ports/... && go test ./pkg/lib/ports/ -run AC1 -v",
+    "go test ./pkg/lib/ports/fakes/... -run AC2 -v",
+    "go test ./pkg/lib/ports/portstest/... -run AC3 -v",
+    "go test ./cmd/qa-worker/... ./pkg/lib/ports/wiring/... -run AC4 -v",
+    "go test -race -count=1 ./pkg/lib/ports/... ./cmd/...",
+    "make fmt-check vet lint forbidden schemas-check",
+    "make frontend",
+    "go run ./cmd/docs-check"
+  ]
+}

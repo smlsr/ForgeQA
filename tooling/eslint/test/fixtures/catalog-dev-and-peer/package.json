@@ -1,0 +1,13 @@
+{
+  "name": "@forge-qa/fixture-dev-and-peer",
+  "private": true,
+  "devDependencies": {
+    "vitest": "^4.1.0"
+  },
+  "peerDependencies": {
+    "react": ">=19"
+  },
+  "optionalDependencies": {
+    "msw": "latest"
+  }
+}

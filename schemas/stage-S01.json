@@ -1,0 +1,75 @@
+{
+  "$defs": {
+    "MissingField": {
+      "properties": {
+        "expected": {
+          "description": "What the template requires.",
+          "type": "string"
+        },
+        "field": {
+          "description": "Ticket section that failed, for example why or acceptanceCriteria.",
+          "type": "string"
+        },
+        "fix": {
+          "description": "Paste-ready fix the author can apply.",
+          "type": "string"
+        },
+        "found": {
+          "description": "What the ticket contains.",
+          "type": "string"
+        },
+        "kind": {
+          "description": "absent, empty, malformed or placeholder.",
+          "enum": [
+            "absent",
+            "empty",
+            "malformed",
+            "placeholder"
+          ],
+          "type": "string"
+        }
+      },
+      "required": [
+        "field",
+        "kind"
+      ],
+      "title": "MissingField",
+      "type": "object"
+    }
+  },
+  "$id": "https://forge-qa.example/schemas/stage-S01.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "Completeness gate result.",
+  "properties": {
+    "missing": {
+      "description": "Sections that failed the gate.",
+      "items": {
+        "$ref": "#/$defs/MissingField"
+      },
+      "type": "array"
+    },
+    "passed": {
+      "description": "True when the ticket passes the completeness gate.",
+      "type": "boolean"
+    },
+    "score": {
+      "description": "Completeness score from 0 to 1.",
+      "maximum": 1,
+      "minimum": 0,
+      "type": "number"
+    },
+    "warnings": {
+      "description": "Non-blocking findings.",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "passed",
+    "score"
+  ],
+  "title": "Stage S01 output",
+  "type": "object"
+}

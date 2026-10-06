@@ -1,0 +1,65 @@
+{
+  "$id": "https://forge-qa.example/schemas/stage-S00.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "Intake and lock result.",
+  "properties": {
+    "locked": {
+      "description": "True when another run holds the per-ticket lock; the stage is then skipped with reason locked.",
+      "type": "boolean"
+    },
+    "mode": {
+      "description": "Run mode resolved by intake.",
+      "enum": [
+        "fresh",
+        "retest",
+        "test_fix",
+        "replan",
+        "steps_rework",
+        "regression",
+        "manual_only"
+      ],
+      "type": "string"
+    },
+    "pass": {
+      "description": "Pass number assigned to the run.",
+      "minimum": 1,
+      "type": "integer"
+    },
+    "previousRunId": {
+      "description": "Previous pass of the same ticket.",
+      "type": "string"
+    },
+    "reason": {
+      "description": "Why the stage was skipped or failed.",
+      "type": "string"
+    },
+    "runId": {
+      "description": "Run created by intake.",
+      "type": "string"
+    },
+    "source": {
+      "description": "Where the ticket was read from.",
+      "enum": [
+        "jira",
+        "pasted",
+        "api",
+        "file",
+        "pr"
+      ],
+      "type": "string"
+    },
+    "ticketRef": {
+      "description": "Ticket under test.",
+      "type": "string"
+    }
+  },
+  "required": [
+    "runId",
+    "ticketRef",
+    "source",
+    "pass",
+    "mode"
+  ],
+  "title": "Stage S00 output",
+  "type": "object"
+}

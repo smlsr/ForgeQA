@@ -1,0 +1,11 @@
+{
+  "name": "@forge-qa/fixture-clean",
+  "private": true,
+  "dependencies": {
+    "zod": "catalog:",
+    "@forge-qa/platform": "workspace:*"
+  },
+  "devDependencies": {
+    "vitest": "catalog:"
+  }
+}

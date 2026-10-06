@@ -1,0 +1,40 @@
+{
+  "key": "FQA-229",
+  "source": "jira",
+  "tempId": "P-003",
+  "summary": "pkg/common shared types, enums, IDs and spec/schemas JSON Schemas",
+  "issueType": "Story",
+  "priority": "Highest",
+  "labels": ["layer:backend", "wave:1"],
+  "layer": "backend",
+  "systems": [{ "system": "forge-qa", "component": "platform" }],
+  "blockedByTempIds": ["P-001"],
+  "why": "qa-api, qa-worker, qa-poller and the CLI must agree on every enum and struct so the JSON on the bus and in JSONB columns does not drift. One package, one set of JSON Schemas, validated on write.",
+  "what": "Create pkg/common with Go types and JSON tags matching the OpenAPI names, plus JSON Schemas generated from them.",
+  "acceptanceCriteria": [
+    {
+      "id": "AC-1",
+      "kind": "happy",
+      "text": "Given the Claims JSON example, when it is round-tripped, then it is byte-equal after key sorting."
+    },
+    {
+      "id": "AC-2",
+      "kind": "negative",
+      "tags": ["proposed"],
+      "text": "Given an unknown enum value, when it is unmarshalled, then an error names the field."
+    }
+  ],
+  "technicalDetails": {
+    "services": ["pkg/common", "schemas"],
+    "apiContract": "none",
+    "dataMigration": "none",
+    "configKeys": []
+  },
+  "releaseNotes": {
+    "title": "Shared types",
+    "description": "Internal capability; no customer-visible change.",
+    "audience": "internal",
+    "visibility": "silent"
+  },
+  "environment": { "name": "local-compose", "testData": "Synthetic only." }
+}

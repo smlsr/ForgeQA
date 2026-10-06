@@ -1,0 +1,48 @@
+{
+  "tempId": "U-020",
+  "summary": "Front-end workspace at the repo root: pnpm workspace with a version catalog and strict resolution, Turborepo pipeline, tooling packages (tsconfig, eslint-config, vite-config, tailwind-config), ESLint boundary rules plus scripts/check-boundaries.mjs fed by one rule table, a catalog-only dependency rule, the @forge-qa/console scaffold, and a frontend gate in make check.",
+  "acs": [
+    {"id": "AC-1", "status": "pass", "test": "AC-1 the real workspace graph is clean (tooling/eslint/test/check-boundaries.test.ts); clean-checkout run of the AC command", "evidence": "git clone of the branch, `pnpm install --frozen-lockfile && pnpm turbo run build lint typecheck test`: exit 0, 19 tasks, 0 cached; second run exit 0, 19 of 19 cached (FULL TURBO). Log in artifacts: u-020-ac1-clean-checkout.log"},
+    {"id": "AC-2", "status": "pass", "test": "AC-2 a ui file importing @forge-qa/contracts fails naming the file and the rule ui → platform only; AC-2 the same edge through a relative path is caught as well; AC-2 platform importing ui fails; AC-2 a ui package.json that depends on @forge-qa/contracts fails naming the file and the rule", "evidence": "`pnpm --filter @forge-qa/eslint-config test` pass. Live: a temporary packages/ui made `pnpm turbo run lint` fail with 'ui → platform only. ui must not import \"@forge-qa/contracts/run\"' and `node scripts/check-boundaries.mjs` exit 1 naming packages/ui/package.json. Log: u-020-ac2-live-violation.log"},
+    {"id": "AC-3", "status": "pass", "test": "AC-3 \"zod\": \"^3.22.0\" declared directly fails with the catalog message; AC-3 devDependencies, peerDependencies and optionalDependencies are checked too; AC-3 catalog: and workspace: specs pass; AC-3 every manifest in the real workspace uses catalog: or workspace:", "evidence": "`pnpm --filter @forge-qa/eslint-config test` pass; live lint of a package declaring zod ^3.22.0 failed with 'declare third-party versions in pnpm-workspace.yaml catalog'"},
+    {"id": "AC-4", "status": "pass", "test": "AC-4 tests in tooling/eslint/test (boundaries, catalog, react, check-boundaries), tooling/tsconfig/test/presets.test.ts, tooling/vite/test/preset.test.ts, tooling/tailwind/test/preset.test.ts", "evidence": "`pnpm turbo run test` pass (tsconfig 6, eslint-config 17, vite-config 5, tailwind-config 1 tests); `make check` exit 0 and runs the frontend gate from mk/frontend.mk"}
+  ],
+  "filesChanged": [],
+  "filesAdded": [
+    "package.json", "pnpm-workspace.yaml", "pnpm-lock.yaml", "turbo.json",
+    "scripts/check-boundaries.mjs",
+    "mk/frontend.mk",
+    "tooling/.gitignore",
+    "tooling/tsconfig/", "tooling/eslint/", "tooling/vite/", "tooling/tailwind/",
+    "apps/web/console/package.json", "apps/web/console/vite.config.ts", "apps/web/console/index.html", "apps/web/console/tsconfig.json", "apps/web/console/eslint.config.mjs", "apps/web/console/src/main.tsx", "apps/web/console/src/vite-env.d.ts",
+    "docs/technical/console/front-end-workspace.md",
+    "tasks/U-020/PLAN.md", "tasks/U-020/RESULT.json",
+    "tasks/lessons/general--U-020--shared-checkout-use-a-worktree.md"
+  ],
+  "docs": {"technical": ["docs/technical/console/front-end-workspace.md"], "user": [], "screenshots": []},
+  "migrations": [],
+  "openapiChanged": false,
+  "busEventsChanged": false,
+  "configKeysAdded": [],
+  "assumptions": [
+    "mk/frontend.mk is outside the ticket's lock list; it is the extension point P-001 documents and the ticket's What asks for the make check wiring.",
+    "pnpm-lock.yaml is generated and required by AC-1's --frozen-lockfile.",
+    "apps/web/console/eslint.config.mjs, src/main.tsx and src/vite-env.d.ts are not in the lock list; src/main.tsx is the placeholder the What names, the other two are needed to lint and typecheck the package.",
+    "Toolchain versions are the newest set whose peer ranges overlap: Vite 8, plugin-react 5.2, Vitest 4, ESLint 10, TypeScript 5.9 (typescript-eslint caps it below 6.1), eslint-plugin-boundaries 7.",
+    "The console builds into bin/web/console, which P-001's .gitignore already ignores; the root .gitignore is outside the locks.",
+    "Tooling and package element types: tooling/* may depend on tooling and ui; testing and tooling packages are allowed as devDependencies of any package.",
+    "No new config key: the console dev port reads the existing QA_CONSOLE_ADDR; the OTLP dev proxy target is an option of the Vite preset."
+  ],
+  "openQuestions": [
+    "routeTree.gen.ts is gitignored per FRONTEND.md, but the root .gitignore is outside this ticket's locks; whoever adds the first route (U-001) must add the ignore line."
+  ],
+  "blockers": [],
+  "lessons": ["tasks/lessons/general--U-020--shared-checkout-use-a-worktree.md"],
+  "commands": [
+    "pnpm install --frozen-lockfile && pnpm turbo run build lint typecheck test",
+    "pnpm turbo run test",
+    "pnpm turbo run lint --filter=@forge-qa/ui (temporary violating package)",
+    "node scripts/check-boundaries.mjs",
+    "make check"
+  ]
+}

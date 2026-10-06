@@ -1,0 +1,71 @@
+{
+  "$defs": {
+    "StrategyAlternative": {
+      "properties": {
+        "score": {
+          "description": "Score it received.",
+          "type": "number"
+        },
+        "skillKey": {
+          "description": "Skill key.",
+          "type": "string"
+        },
+        "whyNot": {
+          "description": "Why it was not picked.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "skillKey",
+        "score"
+      ],
+      "title": "StrategyAlternative",
+      "type": "object"
+    }
+  },
+  "$id": "https://forge-qa.example/schemas/strategy-selection.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "Which skill was chosen for a case and why.",
+  "properties": {
+    "alternatives": {
+      "description": "Other candidates and why they lost.",
+      "items": {
+        "$ref": "#/$defs/StrategyAlternative"
+      },
+      "type": "array"
+    },
+    "caseId": {
+      "description": "Test case id.",
+      "type": "string"
+    },
+    "gap": {
+      "description": "True when no skill fit; a strategy proposal and a RISK note follow.",
+      "type": "boolean"
+    },
+    "reasons": {
+      "description": "Why the skill was chosen.",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "score": {
+      "description": "Final score of the chosen skill.",
+      "type": "number"
+    },
+    "skillKey": {
+      "description": "Chosen skill. Empty when there is a selection gap.",
+      "type": "string"
+    },
+    "strategyKey": {
+      "description": "Strategy that adjusted the weights.",
+      "type": "string"
+    }
+  },
+  "required": [
+    "caseId",
+    "score"
+  ],
+  "title": "StrategySelection",
+  "type": "object"
+}
