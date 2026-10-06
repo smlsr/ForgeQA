@@ -1,0 +1,111 @@
+{
+  "tempId": "P-004",
+  "summary": "Adds pkg/util: log (zerolog wrapper with request fields, Chi request logger, redacting sink), redact (Bearer, JWT, PAN, email, registered secrets, sensitive keys, Test_NoLeak), ids (ULID), clock (Real, Fake), retry (backoff, jitter, Retry-After) and fsx (symlink-safe WithinAny, CopyTree, Sha256File, AtomicWrite). Every package has doc.go and at least 96 % coverage.",
+  "acs": [
+    {
+      "id": "AC-1",
+      "status": "pass",
+      "test": "TestLog_AC1_RequestFieldsOnEveryLine",
+      "evidence": "go test ./pkg/util/log -run AC1 -> ok"
+    },
+    {
+      "id": "AC-2",
+      "status": "pass",
+      "test": "TestLog_AC2_BearerAndPANAreMasked",
+      "evidence": "go test ./pkg/util/log -run AC2 -> ok; output holds 'Bearer ***' and '************1111', never the originals"
+    },
+    {
+      "id": "AC-3",
+      "status": "pass",
+      "test": "TestFsx_AC3_SymlinkEscapeIsRejected",
+      "evidence": "go test ./pkg/util/fsx -run AC3 -> ok"
+    },
+    {
+      "id": "AC-4",
+      "status": "pass",
+      "test": "TestRetry_AC4_ExponentialBackoffWithFakeClock",
+      "evidence": "go test ./pkg/util/retry -run AC4 -> ok; succeeds on attempt 3, two growing sleeps within jitter bounds"
+    },
+    {
+      "id": "AC-5",
+      "status": "pass",
+      "test": "TestIds_AC5_UtilPackagesCoverAtLeast90Percent",
+      "evidence": "go test ./pkg/util/... -cover -> clock 100.0, fsx 99.0, ids 100.0, log 96.6, redact 99.2, retry 100.0"
+    },
+    {
+      "id": "NFR-1",
+      "status": "pass",
+      "test": "TestRedact_NFR1_String4KiBp95",
+      "evidence": "BenchmarkString4KiB 6.0 us/op, 0 allocs/op; p95 test passes"
+    }
+  ],
+  "filesChanged": [
+    "go.mod",
+    "go.sum"
+  ],
+  "filesAdded": [
+    "docs/technical/platform/pkg-util.md",
+    "pkg/util/clock/clock.go",
+    "pkg/util/clock/clock_test.go",
+    "pkg/util/clock/doc.go",
+    "pkg/util/fsx/doc.go",
+    "pkg/util/fsx/fsx.go",
+    "pkg/util/fsx/fsx_test.go",
+    "pkg/util/ids/coverage_test.go",
+    "pkg/util/ids/doc.go",
+    "pkg/util/ids/ids.go",
+    "pkg/util/ids/ids_test.go",
+    "pkg/util/log/doc.go",
+    "pkg/util/log/http.go",
+    "pkg/util/log/log.go",
+    "pkg/util/log/log_test.go",
+    "pkg/util/log/writer.go",
+    "pkg/util/redact/deep.go",
+    "pkg/util/redact/doc.go",
+    "pkg/util/redact/noleak.go",
+    "pkg/util/redact/race_off_test.go",
+    "pkg/util/redact/race_on_test.go",
+    "pkg/util/redact/redact.go",
+    "pkg/util/redact/redact_test.go",
+    "pkg/util/retry/doc.go",
+    "pkg/util/retry/retry.go",
+    "pkg/util/retry/retry_test.go",
+    "tasks/P-004/PLAN.md",
+    "tasks/P-004/RESULT.json"
+  ],
+  "docs": {
+    "technical": [
+      "docs/technical/platform/pkg-util.md"
+    ],
+    "user": [],
+    "screenshots": []
+  },
+  "migrations": [],
+  "openapiChanged": false,
+  "busEventsChanged": false,
+  "configKeysAdded": [
+    "LOG_LEVEL",
+    "REDACT_PII"
+  ],
+  "assumptions": [
+    "The ticket's Hook is a redacting io.Writer (log.NewRedactingWriter) because zerolog hooks cannot rewrite values or the message.",
+    "go.mod and go.sum are outside the lock list; only the ticket-mandated github.com/oklog/ulid/v2 require was added.",
+    "An authorization value keeps its scheme in logs ('Bearer ***', required by AC-2) while redact.Map masks the whole value.",
+    "retry.RetryIf is the Config.RetryIf field (revive stutter rule).",
+    "WithinAny entries support a path, dir/** and globs without ** in the middle."
+  ],
+  "openQuestions": [],
+  "blockers": [
+    "The docker-based mkdocs build inside make docs-check could not run on the cloud runner (no Docker socket permission); cmd/docs-check passes."
+  ],
+  "lessons": [],
+  "commands": [
+    "go test ./pkg/util/... -cover",
+    "go test ./pkg/util/log -run AC1",
+    "go test ./pkg/util/log -run AC2",
+    "go test ./pkg/util/fsx -run AC3",
+    "go test ./pkg/util/retry -run AC4",
+    "go test -race ./pkg/util/...",
+    "make check"
+  ]
+}
