@@ -1,0 +1,212 @@
+{
+  "$defs": {
+    "StrategyNot": {
+      "properties": {
+        "area": {
+          "description": "Area slugs or globs that exclude the strategy.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "title": "StrategyNot",
+      "type": "object"
+    },
+    "StrategyPin": {
+      "properties": {
+        "kind": {
+          "description": "Test kind.",
+          "enum": [
+            "unit",
+            "integration",
+            "api",
+            "contract",
+            "ui",
+            "visual",
+            "a11y",
+            "perf",
+            "security",
+            "ai",
+            "observability",
+            "voice",
+            "data",
+            "cli",
+            "custom",
+            "manual"
+          ],
+          "type": "string"
+        },
+        "skillKey": {
+          "description": "Skill that is always included for the kind.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "skillKey"
+      ],
+      "title": "StrategyPin",
+      "type": "object"
+    },
+    "StrategyRegression": {
+      "properties": {
+        "includeAreas": {
+          "description": "Include tests of the touched areas.",
+          "type": "boolean"
+        },
+        "maxTests": {
+          "description": "Upper bound on selected tests.",
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "title": "StrategyRegression",
+      "type": "object"
+    },
+    "StrategyScope": {
+      "properties": {
+        "area": {
+          "description": "Area slugs or globs that match.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "layer": {
+          "description": "Ticket layers that match.",
+          "items": {
+            "enum": [
+              "ui",
+              "backend",
+              "full_stack"
+            ],
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "not": {
+          "$ref": "#/$defs/StrategyNot",
+          "description": "Conditions that exclude the strategy."
+        }
+      },
+      "title": "StrategyScope",
+      "type": "object"
+    }
+  },
+  "$id": "https://forge-qa.example/schemas/strategy.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "Skill-selection strategy (qa_strategies.body).",
+  "properties": {
+    "appliesWhen": {
+      "$ref": "#/$defs/StrategyScope",
+      "description": "All conditions must match."
+    },
+    "costCeiling": {
+      "description": "Highest cost class the strategy allows.",
+      "enum": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "type": "string"
+    },
+    "forbidKinds": {
+      "description": "Kinds the plan must not contain.",
+      "items": {
+        "enum": [
+          "unit",
+          "integration",
+          "api",
+          "contract",
+          "ui",
+          "visual",
+          "a11y",
+          "perf",
+          "security",
+          "ai",
+          "observability",
+          "voice",
+          "data",
+          "cli",
+          "custom",
+          "manual"
+        ],
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "key": {
+      "description": "Strategy key, unique per project.",
+      "type": "string"
+    },
+    "minCasesPerAc": {
+      "description": "Minimum cases per criterion.",
+      "minimum": 0,
+      "type": "integer"
+    },
+    "pins": {
+      "description": "Skills always included for a kind.",
+      "items": {
+        "$ref": "#/$defs/StrategyPin"
+      },
+      "type": "array"
+    },
+    "regression": {
+      "$ref": "#/$defs/StrategyRegression",
+      "description": "Regression selection settings."
+    },
+    "requireKinds": {
+      "description": "Kinds the plan must contain, or emit a RISK note.",
+      "items": {
+        "enum": [
+          "unit",
+          "integration",
+          "api",
+          "contract",
+          "ui",
+          "visual",
+          "a11y",
+          "perf",
+          "security",
+          "ai",
+          "observability",
+          "voice",
+          "data",
+          "cli",
+          "custom",
+          "manual"
+        ],
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "status": {
+      "description": "draft, active or retired.",
+      "enum": [
+        "draft",
+        "active",
+        "retired"
+      ],
+      "type": "string"
+    },
+    "title": {
+      "description": "Strategy title.",
+      "type": "string"
+    },
+    "weights": {
+      "additionalProperties": {
+        "type": "number"
+      },
+      "description": "Multiplier per skill key; 0 means never.",
+      "type": "object"
+    }
+  },
+  "required": [
+    "key",
+    "title",
+    "status"
+  ],
+  "title": "StrategyBody",
+  "type": "object"
+}

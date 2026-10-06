@@ -1,0 +1,97 @@
+{
+  "tempId": "U-018",
+  "summary": "Added @forge-qa/platform (packages/platform): Result and utils; an HTTP client with injected fetch and token provider (Bearer, X-Forge-Project, Idempotency-Key, traceparent, typed ApiError mapping, GET-only 502/503/504 retries, cursor pagination); auth core with web and extension storage adapters; SSE over an authorised fetch stream with Last-Event-ID resume, 45 s stale detection and backoff; an OpenTelemetry web wrapper that is the only importer of @opentelemetry/*; typed flags; and a react subpath (HttpClientProvider/useHttp, AuthProvider/useSession, useSSE). Lint rules keep OpenTelemetry inside telemetry and React inside react.",
+  "acs": [
+    {
+      "id": "AC-1",
+      "status": "pass",
+      "test": "AC-1 sends Bearer, X-Forge-Project and traceparent and returns the parsed body as ok (packages/platform/test/http/client.test.ts)",
+      "evidence": "`pnpm --filter @forge-qa/platform test`: 11 files, 100 tests pass; log u018-ac-test.log"
+    },
+    {
+      "id": "AC-2",
+      "status": "pass",
+      "test": "AC-2 a 401 fires onUnauthorized once and resolves to err(Unauthorized) without throwing; AC-2 a 401 on a POST and a DELETE also resolve to err(Unauthorized); AC-2 a 404 maps to err(NotFound) carrying the request path; AC-2 a throwing onUnauthorized hook does not leak an exception (test/http/client.test.ts); auth wiring in test/auth/auth.test.ts",
+      "evidence": "`pnpm --filter @forge-qa/platform test` pass; mutation check: calling the hook twice made the AC-2 tests fail"
+    },
+    {
+      "id": "AC-3",
+      "status": "pass",
+      "test": "AC-3 resumes with Last-Event-ID after a drop, emitting reconnecting then open; AC-3 emits stale after 45 s without a heartbeat, then reconnects; AC-3 comment heartbeats keep the stream fresh (test/sse/sse.test.ts, fake timers)",
+      "evidence": "`pnpm --filter @forge-qa/platform test` pass; mutation check: removing the Last-Event-ID header made two tests fail"
+    },
+    {
+      "id": "AC-4",
+      "status": "pass",
+      "test": "AC-4 a file outside telemetry that imports @opentelemetry/api fails with the telemetry message; AC-4 every @opentelemetry package and type import is caught outside telemetry; AC-4 plain JavaScript config files are covered too; AC-4 the telemetry directory may import @opentelemetry/* (test/lint/telemetry-imports.test.ts)",
+      "evidence": "Live: a temporary src/http/leak.ts importing @opentelemetry/api made `pnpm --filter @forge-qa/platform lint` exit 1 with 'import telemetry through @forge-qa/platform/telemetry' (log u018-ac4-live-violation.log). Mutation check: emptying the pattern made the AC-4 tests fail"
+    },
+    {
+      "id": "AC-5",
+      "status": "pass",
+      "test": "AC-5 tests in test/package/no-internal-imports.test.ts plus the http, auth, sse, telemetry, flags and result suites",
+      "evidence": "`pnpm --filter @forge-qa/platform test`: 11 files, 100 tests pass, zero @forge-qa imports in src and no @forge-qa runtime dependency; `pnpm turbo run build lint typecheck test` 22 tasks successful; `node scripts/check-boundaries.mjs` clean"
+    }
+  ],
+  "filesChanged": [
+    "pnpm-workspace.yaml",
+    "pnpm-lock.yaml"
+  ],
+  "filesAdded": [
+    "packages/platform/package.json",
+    "packages/platform/tsconfig.json",
+    "packages/platform/vitest.config.ts",
+    "packages/platform/eslint.config.mjs",
+    "packages/platform/eslint.restrictions.mjs",
+    "packages/platform/eslint.restrictions.d.mts",
+    "packages/platform/src/result/",
+    "packages/platform/src/utils/",
+    "packages/platform/src/http/",
+    "packages/platform/src/auth/",
+    "packages/platform/src/sse/",
+    "packages/platform/src/telemetry/",
+    "packages/platform/src/flags/",
+    "packages/platform/src/react/",
+    "packages/platform/test/",
+    "docs/technical/console/packages-platform.md",
+    "tasks/U-018/PLAN.md",
+    "tasks/U-018/RESULT.json",
+    "tasks/lessons/console--U-018--jsdom-needs-newer-node.md"
+  ],
+  "docs": {
+    "technical": [
+      "docs/technical/console/packages-platform.md"
+    ],
+    "user": [],
+    "screenshots": []
+  },
+  "migrations": [],
+  "openapiChanged": false,
+  "busEventsChanged": false,
+  "configKeysAdded": [],
+  "assumptions": [
+    "pnpm-workspace.yaml catalog gains @opentelemetry/resources (append-only shared file): the web tracer needs it to set service.name; sdk-trace-web does not re-export it.",
+    "The package exports TypeScript source (no dist build), so consumers and Vitest need no prior build.",
+    "SSE reads text/event-stream through the authorised fetch (client.stream) instead of native EventSource, because EventSource cannot send Authorization or X-Forge-Project. Last-Event-ID, heartbeat and reconnect behave as the ticket states.",
+    "The API-key exchange endpoint is not in api/openapi, so createAuth takes an exchangeApiKey function; U-001 wires it.",
+    "Flags are read from the `flags` object of the /v1/config payload (the OpenAPI response is untyped) and from VITE_FLAG_<KEY> env variables; config wins over env.",
+    "No jsdom: the catalog's jsdom 30 needs Node 22.22+, which would break pnpm install on the runners' Node 22.14. The react subpath is tested with react-dom/server and a framework-free SSE store.",
+    "Telemetry attributes are capped at five and sensitive keys are dropped, following docs/technical/contracts/OTEL.md and the ticket's never-log list.",
+    "The ticket's 'packages/platform/telemetry' is implemented as packages/platform/src/telemetry."
+  ],
+  "openQuestions": [
+    "AC-4 is enforced by the lint config of packages/platform only. A source file in another package that declares @opentelemetry/api as its own dependency would not be caught; the same no-restricted-imports block belongs in tooling/eslint/src/base.ts (U-020 locks) in a follow-up."
+  ],
+  "blockers": [],
+  "lessons": [
+    "tasks/lessons/console--U-018--jsdom-needs-newer-node.md"
+  ],
+  "commands": [
+    "pnpm --filter @forge-qa/platform test",
+    "pnpm --filter @forge-qa/platform lint",
+    "pnpm --filter @forge-qa/platform typecheck",
+    "pnpm install --frozen-lockfile && pnpm turbo run build lint typecheck test",
+    "node scripts/check-boundaries.mjs",
+    "make -k check (all gates pass except docs-check's docker mkdocs build: no docker socket on this runner; the Go docs-check frontmatter and Mermaid step prints ok)"
+  ]
+}

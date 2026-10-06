@@ -1,0 +1,60 @@
+{
+  "$id": "https://forge-qa.example/schemas/stage-S11.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "What was written where.",
+  "properties": {
+    "checkIds": {
+      "description": "Pull request check or build-status ids.",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "commentIds": {
+      "description": "Tracker comment ids written or updated.",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "labels": {
+      "description": "Labels set on the ticket.",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "queueState": {
+      "description": "enqueued for manual QA, kicked-back to engineering, or skipped.",
+      "enum": [
+        "enqueued",
+        "kicked-back",
+        "skipped"
+      ],
+      "type": "string"
+    },
+    "renderIds": {
+      "description": "qa_output_renders rows written.",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "transitions": {
+      "description": "Tracker transitions performed.",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "wouldWrite": {
+      "description": "Writes skipped in a ticketless or dry run.",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    }
+  },
+  "title": "Stage S11 output",
+  "type": "object"
+}

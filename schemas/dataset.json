@@ -1,0 +1,60 @@
+{
+  "$id": "https://forge-qa.example/schemas/dataset.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "A versioned synthetic dataset (qa_datasets).",
+  "properties": {
+    "createdAt": {
+      "description": "When it was generated (UTC).",
+      "format": "date-time",
+      "type": "string"
+    },
+    "fingerprint": {
+      "description": "SHA-256 of the data.",
+      "type": "string"
+    },
+    "id": {
+      "description": "Dataset id (ULID).",
+      "type": "string"
+    },
+    "name": {
+      "description": "Dataset name.",
+      "type": "string"
+    },
+    "objectKey": {
+      "description": "Object-store key of the data.",
+      "type": "string"
+    },
+    "projectId": {
+      "description": "Project id.",
+      "type": "string"
+    },
+    "rowCounts": {
+      "additionalProperties": {
+        "type": "integer"
+      },
+      "description": "Rows generated per table.",
+      "type": "object"
+    },
+    "schema": {
+      "additionalProperties": {},
+      "description": "Row schema the generator follows.",
+      "type": "object"
+    },
+    "seed": {
+      "description": "Random seed; the same seed yields the same rows.",
+      "type": "integer"
+    },
+    "version": {
+      "description": "Dataset version.",
+      "minimum": 1,
+      "type": "integer"
+    }
+  },
+  "required": [
+    "name",
+    "version",
+    "seed"
+  ],
+  "title": "Dataset",
+  "type": "object"
+}

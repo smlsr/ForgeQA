@@ -1,0 +1,10 @@
+{
+  "summary": "A ticket whose first acceptance criterion has an undeclared kind",
+  "issueType": "Story",
+  "why": "Placeholder rationale used only to exercise the schema; the gate, not the schema, checks the word count of this section.",
+  "what": "Exercise the kind enum of an acceptance criterion.",
+  "acceptanceCriteria": [
+    { "id": "AC-1", "kind": "sometimes", "text": "Given x, when y, then z." },
+    { "id": "AC-2", "kind": "happy", "text": "Given a, when b, then c." }
+  ]
+}

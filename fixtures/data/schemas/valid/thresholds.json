@@ -1,0 +1,22 @@
+{
+  "a11ySerious": 0,
+  "acSufficiency": {
+    "mean": 0,
+    "min": 0
+  },
+  "apiBreaking": "block",
+  "apiFuzzMinutes": 0,
+  "assertionDensityLines": 1,
+  "coverageChangedPct": 0,
+  "flakeScoreRisk": 0,
+  "mutationMinutesCap": 0,
+  "mutationScore": 0,
+  "retries": 0,
+  "securityHigh": 0,
+  "spectralErrors": 0,
+  "voice": {
+    "judgeMin": 0,
+    "werMax": 0
+  },
+  "zapHigh": 0
+}

@@ -1,0 +1,14 @@
+{
+  "applicability": {
+    "costClass": "low"
+  },
+  "execution": {
+    "runner": "gotest"
+  },
+  "maturity": "proposed",
+  "proves": [
+    "unit"
+  ],
+  "title": "x",
+  "version": "1.0.0"
+}

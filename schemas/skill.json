@@ -1,0 +1,349 @@
+{
+  "$defs": {
+    "EvidenceRules": {
+      "properties": {
+        "optional": {
+          "description": "Evidence kinds collected when present.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "required": {
+          "description": "Evidence kinds that must exist.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "title": "EvidenceRules",
+      "type": "object"
+    },
+    "SkillApplicability": {
+      "properties": {
+        "costClass": {
+          "description": "low, medium or high; high needs --allow-costly or an approver.",
+          "enum": [
+            "low",
+            "medium",
+            "high"
+          ],
+          "type": "string"
+        },
+        "signals": {
+          "description": "Signals that raise the score, each a single key such as ac.mentions with its values.",
+          "items": {
+            "additionalProperties": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "vetoSignals": {
+          "description": "Signals that exclude the skill, for example memory.do_not.",
+          "items": {
+            "additionalProperties": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "type": "object"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "costClass"
+      ],
+      "title": "SkillApplicability",
+      "type": "object"
+    },
+    "SkillExecution": {
+      "properties": {
+        "command": {
+          "description": "Command run in the sandbox.",
+          "type": "string"
+        },
+        "image": {
+          "description": "Sandbox image.",
+          "type": "string"
+        },
+        "parallelism": {
+          "description": "Concurrent suites.",
+          "minimum": 1,
+          "type": "integer"
+        },
+        "runner": {
+          "description": "Execution runner.",
+          "enum": [
+            "gotest",
+            "vitest",
+            "jest",
+            "pytest",
+            "junit",
+            "playwright",
+            "schemathesis",
+            "spectral",
+            "oasdiff",
+            "pact",
+            "k6",
+            "zap",
+            "axe",
+            "lostpixel",
+            "promptfoo",
+            "twoway",
+            "cli",
+            "http",
+            "custom"
+          ],
+          "type": "string"
+        },
+        "timeoutMinutes": {
+          "description": "Time limit in minutes.",
+          "minimum": 1,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "runner"
+      ],
+      "title": "SkillExecution",
+      "type": "object"
+    },
+    "SkillLearning": {
+      "properties": {
+        "demoteOnFlakeRate": {
+          "description": "Flake rate above which the skill is demoted.",
+          "maximum": 1,
+          "minimum": 0,
+          "type": "number"
+        },
+        "promoteAfterGreenRuns": {
+          "description": "Green runs before experimental becomes approved.",
+          "minimum": 1,
+          "type": "integer"
+        }
+      },
+      "title": "SkillLearning",
+      "type": "object"
+    },
+    "SkillRequires": {
+      "properties": {
+        "env": {
+          "description": "Environment capabilities, for example redis or docker.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "network": {
+          "description": "Hosts and ports the skill reaches.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "secrets": {
+          "description": "Secret reference names. Never values.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "tools": {
+          "description": "Binaries in the skill image.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "title": "SkillRequires",
+      "type": "object"
+    },
+    "SkillSelfTest": {
+      "properties": {
+        "command": {
+          "description": "Command that runs the self-test.",
+          "type": "string"
+        },
+        "expect": {
+          "description": "Expected outcome.",
+          "enum": [
+            "pass",
+            "fail"
+          ],
+          "type": "string"
+        },
+        "fixture": {
+          "description": "Fixture repository path.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "fixture",
+        "command",
+        "expect"
+      ],
+      "title": "SkillSelfTest",
+      "type": "object"
+    }
+  },
+  "$id": "https://forge-qa.example/schemas/skill.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "Skill manifest, skill.yaml, converted to JSON.",
+  "properties": {
+    "applicability": {
+      "$ref": "#/$defs/SkillApplicability",
+      "description": "Selection signals."
+    },
+    "assertionVocabulary": {
+      "description": "Phrases the planner uses when writing expected results.",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "evidenceRules": {
+      "$ref": "#/$defs/EvidenceRules",
+      "description": "Evidence a result needs."
+    },
+    "execution": {
+      "$ref": "#/$defs/SkillExecution",
+      "description": "How the runtime executes the skill."
+    },
+    "key": {
+      "description": "Unique kebab-case key; equals the folder name.",
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+      "type": "string"
+    },
+    "languages": {
+      "description": "Languages the skill supports.",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "learning": {
+      "$ref": "#/$defs/SkillLearning",
+      "description": "Promotion and demotion thresholds."
+    },
+    "maturity": {
+      "description": "Lifecycle state.",
+      "enum": [
+        "proposed",
+        "experimental",
+        "approved",
+        "deprecated"
+      ],
+      "type": "string"
+    },
+    "mcpTools": {
+      "description": "MCP servers mounted for the authoring worker.",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "memorySections": {
+      "description": "Memory sections injected when authoring with this skill.",
+      "items": {
+        "enum": [
+          "purpose",
+          "services",
+          "build_run",
+          "test_commands",
+          "environments",
+          "seed",
+          "data_and_fixtures",
+          "observe",
+          "areas",
+          "conventions",
+          "known_flakes",
+          "glossary",
+          "decisions",
+          "qa_answers",
+          "voice",
+          "strategies",
+          "do_not"
+        ],
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "outputPaths": {
+      "additionalProperties": {
+        "items": {
+          "type": "string"
+        },
+        "type": "array"
+      },
+      "description": "Per language, the globs authored assets may be written to.",
+      "type": "object"
+    },
+    "proves": {
+      "description": "Test kinds the skill can prove.",
+      "items": {
+        "enum": [
+          "unit",
+          "integration",
+          "api",
+          "contract",
+          "ui",
+          "visual",
+          "a11y",
+          "perf",
+          "security",
+          "ai",
+          "observability",
+          "voice",
+          "data",
+          "cli",
+          "custom",
+          "manual"
+        ],
+        "type": "string"
+      },
+      "minItems": 1,
+      "type": "array"
+    },
+    "requires": {
+      "$ref": "#/$defs/SkillRequires",
+      "description": "Environment requirements."
+    },
+    "selfTest": {
+      "$ref": "#/$defs/SkillSelfTest",
+      "description": "Self-test against a fixture."
+    },
+    "summary": {
+      "description": "One-sentence summary.",
+      "type": "string"
+    },
+    "title": {
+      "description": "Short title.",
+      "type": "string"
+    },
+    "version": {
+      "description": "Semantic version.",
+      "pattern": "^\\d+\\.\\d+\\.\\d+",
+      "type": "string"
+    }
+  },
+  "required": [
+    "key",
+    "version",
+    "maturity",
+    "title",
+    "proves",
+    "applicability",
+    "execution"
+  ],
+  "title": "SkillManifest",
+  "type": "object"
+}

@@ -1,0 +1,9 @@
+{
+  "extends": "@forge-qa/tsconfig/base.json",
+  "compilerOptions": {
+    "types": ["node"],
+    "allowJs": false
+  },
+  "include": ["src", "test", "scripts/*.d.mts", "eslint.restrictions.d.mts", "vitest.config.ts"],
+  "exclude": ["dist"]
+}

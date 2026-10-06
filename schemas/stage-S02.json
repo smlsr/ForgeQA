@@ -1,0 +1,153 @@
+{
+  "$defs": {
+    "AcAssessmentItem": {
+      "properties": {
+        "acId": {
+          "description": "Criterion id.",
+          "type": "string"
+        },
+        "reasons": {
+          "description": "Why the criterion scored as it did.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "rewrite": {
+          "description": "Proposed replacement in paste-ready AC-n syntax.",
+          "type": "string"
+        },
+        "scores": {
+          "$ref": "#/$defs/AcScores",
+          "description": "Rubric scores."
+        },
+        "verdict": {
+          "description": "ok, rewrite or split.",
+          "enum": [
+            "ok",
+            "rewrite",
+            "split"
+          ],
+          "type": "string"
+        }
+      },
+      "required": [
+        "acId",
+        "scores",
+        "verdict"
+      ],
+      "title": "AcAssessmentItem",
+      "type": "object"
+    },
+    "AcScores": {
+      "properties": {
+        "bounded": {
+          "description": "Scope is limited.",
+          "maximum": 5,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "coverage": {
+          "description": "Negative and edge cases are covered in the set.",
+          "maximum": 5,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "measurable": {
+          "description": "Numbers carry a unit and a percentile.",
+          "maximum": 5,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "observable": {
+          "description": "The outcome can be observed.",
+          "maximum": 5,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "unambiguous": {
+          "description": "One reading only.",
+          "maximum": 5,
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "unambiguous",
+        "observable",
+        "bounded",
+        "coverage",
+        "measurable"
+      ],
+      "title": "AcScores",
+      "type": "object"
+    },
+    "ProposedAC": {
+      "properties": {
+        "kind": {
+          "description": "Kind of the proposed criterion.",
+          "enum": [
+            "happy",
+            "negative",
+            "edge",
+            "flag_on",
+            "flag_off",
+            "nfr"
+          ],
+          "type": "string"
+        },
+        "text": {
+          "description": "Given/When/Then text.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "text"
+      ],
+      "title": "ProposedAC",
+      "type": "object"
+    }
+  },
+  "$id": "https://forge-qa.example/schemas/stage-S02.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "Acceptance-criteria sufficiency result.",
+  "properties": {
+    "mean": {
+      "description": "Mean of all dimension scores.",
+      "maximum": 5,
+      "minimum": 0,
+      "type": "number"
+    },
+    "passed": {
+      "description": "True when every dimension is at least 3 and the mean at least 3.8.",
+      "type": "boolean"
+    },
+    "perAc": {
+      "description": "One entry per criterion.",
+      "items": {
+        "$ref": "#/$defs/AcAssessmentItem"
+      },
+      "type": "array"
+    },
+    "proposedNewAcs": {
+      "description": "Criteria worth adding.",
+      "items": {
+        "$ref": "#/$defs/ProposedAC"
+      },
+      "type": "array"
+    },
+    "setIssues": {
+      "description": "Problems with the criteria as a set.",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "passed"
+  ],
+  "title": "Stage S02 output",
+  "type": "object"
+}

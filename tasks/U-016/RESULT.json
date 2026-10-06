@@ -1,0 +1,93 @@
+{
+  "tempId": "U-016",
+  "summary": "Added @forge-qa/contracts (packages/contracts): scripts/gen.mjs merges api/openapi forge-qa, console, manual and ext yaml in A-024 order, normalises them (operation ids, resource tags, path params, descriptions, arrays without items, 2xx without schema) and runs orval 7.13.2 in zod mode to write src/generated/<resource>.ts (191 operations) plus manifest.json. Hand-written parse() returning Result<T, ContractError> from @forge-qa/platform/result, errors, pagination, refine/{cursor,micros,run-detail}, and named schemas per resource (RunDetailSchema, ProjectSchema, ManualItemSchema, ProjectSkillSchema, TestAssetSchema). Drift check regenerates in a child process into a temp dir and diffs; coverage test reads the manifest; ESLint restricts imports to @forge-qa/platform/result|utils and keeps orval/yaml out of src/.",
+  "acs": [
+    {
+      "id": "AC-1",
+      "status": "pass",
+      "test": "AC-1 parses the run-pass fixture with RunDetailSchema into typed fields (packages/contracts/test/runs.test.ts)",
+      "evidence": "pnpm --filter @forge-qa/contracts test: 7 files, 41 tests pass; overall 'pass', stages length 13"
+    },
+    {
+      "id": "AC-2",
+      "status": "pass",
+      "test": "AC-2 a response missing overall returns an error listing the path overall and never throws (test/runs.test.ts); AC-2 returns err with every offending path and never throws on any input (test/parse.test.ts)",
+      "evidence": "pnpm --filter @forge-qa/contracts test pass; mutation check: making overall optional in src/refine/run-detail.ts failed the AC-2 test"
+    },
+    {
+      "id": "AC-3",
+      "status": "pass",
+      "test": "AC-3 a new field in forge-qa-console.yaml fails the drift check naming the changed file; regenerating passes; AC-3 `gen.mjs --check` exits 1 and names the drifted file, then exits 0 once regenerated (test/drift.test.ts)",
+      "evidence": "pnpm --filter @forge-qa/contracts test pass; mutation check: editing src/generated/runs.ts made 3 drift tests fail naming runs.ts; `pnpm turbo run gen --filter=@forge-qa/contracts` leaves git clean"
+    },
+    {
+      "id": "AC-4",
+      "status": "pass",
+      "test": "AC-4 path coverage tests (test/coverage.test.ts) and import tests (test/imports.test.ts): every console-facing operation exports a schema, lint accepts only @forge-qa/platform/result|utils, package.json depends only on @forge-qa/platform",
+      "evidence": "pnpm --filter @forge-qa/contracts test pass; `pnpm --filter @forge-qa/contracts lint` exit 0; `pnpm turbo run build lint typecheck test` 25 tasks successful; `node scripts/check-boundaries.mjs` clean"
+    }
+  ],
+  "filesChanged": [
+    "pnpm-workspace.yaml",
+    "pnpm-lock.yaml"
+  ],
+  "filesAdded": [
+    "packages/contracts/package.json",
+    "packages/contracts/tsconfig.json",
+    "packages/contracts/turbo.json",
+    "packages/contracts/vitest.config.ts",
+    "packages/contracts/eslint.config.mjs",
+    "packages/contracts/eslint.restrictions.mjs",
+    "packages/contracts/eslint.restrictions.d.mts",
+    "packages/contracts/scripts/",
+    "packages/contracts/src/",
+    "packages/contracts/test/",
+    "docs/technical/console/packages-contracts.md",
+    "tasks/U-016/PLAN.md",
+    "tasks/U-016/RESULT.json",
+    "tasks/lessons/console--U-016--generators-must-be-process-isolated.md",
+    "tasks/lessons/console--U-016--pin-tools-to-the-runner-node.md"
+  ],
+  "docs": {
+    "technical": [
+      "docs/technical/console/packages-contracts.md"
+    ],
+    "user": [],
+    "screenshots": []
+  },
+  "migrations": [],
+  "openapiChanged": false,
+  "busEventsChanged": false,
+  "configKeysAdded": [],
+  "assumptions": [
+    "Generator: orval 7.13.2 (zod mode, tags split), pinned exactly in the pnpm-workspace.yaml catalog. 7.14+ and 8.x need Node >=22.18 and engineStrict is on with Node 22.14 runners.",
+    "Spec files come from api/openapi/<name> when present, else the frozen copy in FORGEQA/spec/openapi/<name> (origin/main carries only api/openapi/forge-qa.yaml). Read-only; nothing under FORGEQA/ or api/ is written.",
+    "When two files define the same method and path the earlier file wins (live /readyz in forge-qa.yaml over the ext stub). A conflicting component of the same name is an error. A-024 is not on main, so its exact rule is not available.",
+    "The specs are not valid OpenAPI as written; a normalisation step (never written back) fixes descriptions, path params, stray keys, arrays without items and 2xx responses without schema. Operations that return SSE, zip, CSV, redirects or downloads are listed in scripts/spec.mjs NON_JSON_OPERATIONS.",
+    "Console-facing means a /v1 path other than /v1/_debug/*.",
+    "Cursor format: opaque URL-safe token, 1..1024 chars of [A-Za-z0-9_-=.~]; the spec does not define one.",
+    "Micros: non-negative safe integer JSON number.",
+    "fixtures/data/run-pass.json is not on main; the test reads it when present, else FORGEQA/spec/fixtures/run-pass.json, and adds 13 StageResult rows (S00..S11 incl. S03b) when the file has no stages.",
+    "Named schemas (RunDetailSchema etc.) are aliases of the matching generated operation response because orval emits per operation, not per component. ErrorBodySchema is hand-written because orval emits no error bodies; a test compares it with components.schemas.Error.",
+    "orval keeps in-process state, so each generation runs in a child process (see lesson console--U-016--generators-must-be-process-isolated)."
+  ],
+  "openQuestions": [
+    "AC-1 and AC-2 vs spec: the ticket expects RunDetail.stages (13 rows) and a required overall; api/openapi has neither (RunDetail has cases, overall optional). The ticket wins: src/refine/run-detail.ts requires overall and accepts optional stages shaped like pkg/common.StageResult. The owner of the run-detail endpoint should add stages and required overall to api/openapi so the refinement can be dropped.",
+    "make check: the docs-check target needs Docker (MkDocs image); not available on this runner. `go run ./cmd/docs-check`, every other Go gate, schemas-check and the frontend gate pass."
+  ],
+  "blockers": [],
+  "lessons": [
+    "tasks/lessons/console--U-016--generators-must-be-process-isolated.md",
+    "tasks/lessons/console--U-016--pin-tools-to-the-runner-node.md"
+  ],
+  "commands": [
+    "pnpm install --frozen-lockfile (exit 0 on Node 22.14)",
+    "pnpm turbo run gen --filter=@forge-qa/contracts (git clean afterwards)",
+    "pnpm --filter @forge-qa/contracts test (7 files, 41 tests pass)",
+    "pnpm turbo run build lint typecheck test (25 tasks successful)",
+    "node scripts/check-boundaries.mjs (no violations)",
+    "go run ./cmd/docs-check (ok)",
+    "make schemas-check (up to date)",
+    "make check: Go gates, forbidden, frontend pass; docs-check stops at the Docker API"
+  ]
+}

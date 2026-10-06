@@ -1,0 +1,14 @@
+{
+  "blastRadius": {
+    "kind": "task",
+    "score": 0
+  },
+  "task": {
+    "kind": "task",
+    "score": 0
+  },
+  "testing": {
+    "kind": "task",
+    "score": 0
+  }
+}
