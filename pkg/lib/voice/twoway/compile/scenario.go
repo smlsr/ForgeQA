@@ -32,7 +32,6 @@ type Scenario struct {
 	Description string     `json:"description,omitempty" yaml:"description,omitempty"`
 	TicketKey   string     `json:"ticketKey,omitempty" yaml:"ticketKey,omitempty"`
 	ACIDs       []string   `json:"acIds,omitempty" yaml:"acIds,omitempty"`
-	Route       string     `json:"route,omitempty" yaml:"route,omitempty"`
 	Languages   *Languages `json:"languages,omitempty" yaml:"languages,omitempty"`
 	// NoBaseline leaves out the call-health tests Compile otherwise puts in
 	// front of the expectations. Decompile sets it because the imported tests

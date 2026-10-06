@@ -1,0 +1,74 @@
+{
+  "tempId": "V-004",
+  "summary": "pkg/lib/voice/twoway/compile compiles a scenario, the mixer's WAV metadata and an artifact registry into a twoway template (Compile), lints it against the DSL (Lint: unique names, valueType rules, no numeric !=, ASR equality, contiguous numbers, route scoring, well-known locations), reports unexpressible expectations with an 'add output to E2E' request, imports templates back (Decompile) and adapts ports.TwowayCompiler. The registry is data: one row makes a new source compilable.",
+  "acs": [
+    {
+      "id": "AC-1",
+      "status": "pass",
+      "test": "TestCompile_AC1_translationRefundMatchesGolden, TestCompile_AC1_baselineRTPNeverExceedsThePacketCount, TestCompile_AC1_noBaselineAndNoStatsRowLeaveOnlyExpectations",
+      "evidence": "go test ./pkg/lib/voice/twoway/compile/... -run AC1 -v: template equals examples/twoway/translation-refund-es-en.compiled.json except forge.runId; audioLength 38 and audioPackets 1900 come from fakes.Mixer; names unique, valueType set"
+    },
+    {
+      "id": "AC-2",
+      "status": "pass",
+      "test": "TestLint_AC2_numericNotEqualIsAnError, TestLint_AC2_asrEqualityIsAnError",
+      "evidence": "go test ... -run AC2 -v: no_numeric_not_equal with a Range hint on STATS legs != 3; asr_equality on TRANSCRIPT elements[].text '='; both through Compile and Lint"
+    },
+    {
+      "id": "AC-3",
+      "status": "pass",
+      "test": "TestCompile_AC3_newRegistryRowCompilesWithoutCodeChange, TestCompile_AC3_aRegistryLoadedFromYAMLMakesTheSourceCompilable",
+      "evidence": "go test ... -run AC3 -v: the EMPATHY row added at runtime yields a test with source EMPATHY (inferred and named); without the row the expectation is unexpressible"
+    },
+    {
+      "id": "AC-4",
+      "status": "pass",
+      "test": "TestCompile_AC4_unexpressibleExpectationIsReported, TestCompile_AC4_aNamedSourceMissingFromTheRegistryIsUnexpressible",
+      "evidence": "go test ... -run AC4 -v: 'agent whispers' is listed unexpressible with an 'Add output to E2E' request and is absent from the template"
+    },
+    {
+      "id": "AC-5",
+      "status": "pass",
+      "test": "TestDecompile_AC5_roundTripsEveryExampleTemplate (8 subtests), TestDecompile_keepsTheACMapAndParticipants",
+      "evidence": "go test ./pkg/lib/voice/twoway/compile/... : every example template round-trips to the same test set and lints with no error; ok, 98.2% coverage"
+    }
+  ],
+  "filesChanged": [],
+  "filesAdded": [
+    "pkg/lib/voice/twoway/compile/ (doc.go, template.go, registry.go, location.go, scenario.go, compile.go, lint.go, decompile.go, wav.go, port.go, tests, testdata/translation-refund-es-en.scenario.json)",
+    "docs/technical/voice/twoway-template-compiler-linter-extensible.md",
+    "tasks/V-004/PLAN.md",
+    "tasks/V-004/RESULT.json"
+  ],
+  "docs": {
+    "technical": [
+      "docs/technical/voice/twoway-template-compiler-linter-extensible.md"
+    ],
+    "user": [],
+    "screenshots": []
+  },
+  "migrations": [],
+  "openapiChanged": false,
+  "busEventsChanged": false,
+  "configKeysAdded": [],
+  "assumptions": [
+    "pkg/common is outside the lock, so the richer Scenario/Expectation and registry Artifact types live in the compile package; Compiler adapts common.VoiceScenario and []common.ArtifactSource.",
+    "The golden file holds hand-picked names and ContainsAnyI alternates no scenario field can derive, so the AC-1 input scenario (testdata) carries named expectations; the compiler supplies the five call-health baseline tests. Only forge.runId is ignored in the comparison.",
+    "examples/ is not on main; tests read the identical copies under FORGEQA/examples and FORGEQA/e2e-spec/examples (read-only).",
+    "ASR-sensitive means TRANSCRIPT with a .text leaf; '=' on translated text is allowed because test01_20s does it.",
+    "audioLength is kept as the mixer's float; a fractional value is a warning because twoway reads an integer.",
+    "common.VoiceExpectation.Tolerance is not applied; the adapter raises tolerance_ignored."
+  ],
+  "openQuestions": [],
+  "blockers": [
+    "make check cannot finish the frontend step on this VM (Node 22.14, jsdom needs 22.22+); every Go gate before it passes."
+  ],
+  "lessons": [],
+  "commands": [
+    "go test -race -count=1 -cover ./pkg/lib/voice/twoway/compile/...",
+    "go test -race -count=1 ./pkg/... ./cmd/...",
+    "make fmt-check vet lint forbidden",
+    "go run ./cmd/docs-check",
+    "gitleaks detect --no-banner --log-opts origin/main..HEAD"
+  ]
+}

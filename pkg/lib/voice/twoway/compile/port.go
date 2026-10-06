@@ -39,7 +39,7 @@ func (c *Compiler) Compile(ctx context.Context, s common.VoiceScenario, meta com
 }
 
 func fromVoiceScenario(s common.VoiceScenario) Scenario {
-	out := Scenario{ID: s.ID, Name: s.Name, Description: "scenario " + s.ID, ACIDs: s.ACIDs, Route: s.Route}
+	out := Scenario{ID: s.ID, Name: s.Name, Description: "scenario " + s.ID, ACIDs: s.ACIDs}
 	if s.Languages != nil {
 		out.Languages = &Languages{Caller: s.Languages.Caller, Agent: s.Languages.Agent}
 	}

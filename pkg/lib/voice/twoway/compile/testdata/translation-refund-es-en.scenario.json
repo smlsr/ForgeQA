@@ -8,7 +8,6 @@
     "AC-2",
     "AC-4"
   ],
-  "route": "12345-deepl",
   "languages": {
     "caller": "es-MX",
     "agent": "en-US"
