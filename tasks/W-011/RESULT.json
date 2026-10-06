@@ -1,0 +1,73 @@
+{
+  "tempId": "W-011",
+  "summary": "pkg/lib/applicability decides per TestKind {applicable, reason, source} from the impact set, ticket, project config, area tags and repo facts. Precedence: project default, rule table, qa-planner tie-break for maybe answers (voice request in ticket text), human overrides with actor. Voice is strictly opt-in. Implements ports.Applicability; also builds the plan text, qa_applicability rows and 05-applicability.json.",
+  "acs": [
+    {
+      "id": "AC-1",
+      "status": "pass",
+      "test": "TestApplicability_AC1_loggerTicketLoadsNoBrowserNoSIP",
+      "evidence": "go test ./pkg/lib/applicability/... -run AC1: logger fixture gives ui, voice, perf false (voice reason 'no voice surfaces, no voice area, not requested'), observability, unit, integration true; the downstream S06/S08 fixture plans no playwright-ui or twoway-voice-e2e case"
+    },
+    {
+      "id": "AC-2",
+      "status": "pass",
+      "test": "TestApplicability_AC2_voiceSurfaceTurnsVoiceOn",
+      "evidence": "go test ./pkg/lib/applicability/... -run AC2: voice true, source rule, reason names the surface and the voice.paths entry"
+    },
+    {
+      "id": "AC-3",
+      "status": "pass",
+      "test": "TestApplicability_AC3_projectNeverBeatsVoiceSurfaceHumanBeatsProject",
+      "evidence": "go test ./pkg/lib/applicability/... -run AC3: never gives false/project_default; a human override gives true/human with the actor"
+    },
+    {
+      "id": "AC-4",
+      "status": "pass",
+      "test": "TestApplicability_AC4_realCallRequestConfirmedByPlanner, TestApplicability_AC4_modelPlannerThroughTheRouter, TestApplicability_AC4_cancelledContextIsNotSwallowed",
+      "evidence": "go test ./pkg/lib/applicability/... -run AC4: planner confirms, voice true/model, reason quotes 'validate end-to-end with a real call'; also through ports.Models with a scripted fake; without confirmation voice stays off"
+    },
+    {
+      "id": "AC-5",
+      "status": "pass",
+      "test": "TestApplicability_AC5_tableSuite (67 fixtures), TestApplicability_AC5_everyKindHasARuleAndAReason, TestApplicability_AC5_portConformance, TestApplicability_AC5_decideReturnsSharedContract",
+      "evidence": "go test ./pkg/lib/applicability/...: ok, 95.8% coverage; the table covers every kind's rules, precedence and Q8; portstest.ApplicabilitySuite passes against the engine"
+    }
+  ],
+  "filesChanged": [],
+  "filesAdded": [
+    "pkg/lib/applicability/ (doc, types, rules, text, engine, planner, output and tests)",
+    "docs/technical/worker/s05a-applicability-engine.md",
+    "tasks/W-011/PLAN.md",
+    "tasks/W-011/RESULT.json"
+  ],
+  "docs": [
+    "docs/technical/worker/s05a-applicability-engine.md"
+  ],
+  "migrations": [],
+  "openapiChanged": false,
+  "busEventsChanged": false,
+  "configKeysAdded": [],
+  "assumptions": [
+    "source project_default is not in common.DecisionSource; Decision keeps it, Decide/Rows/bundle map it to rule with a reason starting 'project default:'.",
+    "ProjectConfig has no applicability.<kind> key; the caller builds a Policy. security.always is Policy[security]=always.",
+    "Facts the impact set lacks (OpenAPI present, consumer tests, visual baseline, evals/, verifier manifests, manual steps, service kind, CLI packages with flags, area voice flag) come in as RepoFacts from the caller.",
+    "Only voice produces a maybe (explicit request in ticket text); the planner confirms it. Every other kind is a plain rule.",
+    "A project default of always is honoured for every kind including voice; never beats rules and the planner; only a human override beats never.",
+    "Persistence: the package builds qa_applicability rows and writes 05-applicability.json through ports.BundleWriter; the SQL insert is W-010's wiring.",
+    "The hos-77 and hos-42 fixtures are Go literals in the tests (fixtures/data is outside the locks)."
+  ],
+  "openQuestions": [
+    "Widen common.DecisionSource, schemas/applicability.json and the qa_applicability comment with project_default? pkg/common is outside this ticket's locks.",
+    "Add applicability.<kind> to ProjectConfig and schemas/project-config.json (owner: config ticket)."
+  ],
+  "blockers": [],
+  "lessons": [],
+  "commands": [
+    "go test -count=1 -race -cover ./pkg/lib/applicability/...",
+    "make fmt-check vet forbidden schemas-check",
+    "golangci-lint run ./...",
+    "go test $(go list ./... | grep -v /FORGEQA/)",
+    "go run ./cmd/docs-check",
+    "gitleaks git --log-opts=7ed0c39..HEAD ."
+  ]
+}
