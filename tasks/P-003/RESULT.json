@@ -1,0 +1,57 @@
+{
+  "tempId": "P-003",
+  "summary": "pkg/common with 51 typed-string enums (Values/Valid/Parse/strict UnmarshalJSON naming the struct field), Claims, ULID IDs, UTC Timestamp, Ticket with the AC line parser and every cross-process struct (run, stage outputs S00-S11, verdict, bundle, ledger, skill, strategy, library, memory, scout, voice, config); tools/schemagen generates 32 draft 2020-12 JSON Schemas under schemas/ from those types; pkg/util/jsonschema validates against them with a compiled-schema cache and JSON-pointer violations; make gen-schemas and the schemas-check gate in make check fail on drift naming the file.",
+  "acs": [
+    {"id": "AC-1", "status": "pass", "test": "TestClaims_AC1_roundTripByteEqual, TestClaims_AC1_tenantNonEmpty, TestClaims_AC1_unknownRoleRejected, TestClaims_AC1_hasRole", "evidence": "go test ./pkg/common/... -run AC1: ok (4 tests; 4 Claims examples round-trip byte-equal after key sorting, TenantID non-empty)"},
+    {"id": "AC-2", "status": "pass", "test": "TestEnums_AC2_valuesValidParseUnmarshal (one subtest per enum, 51), TestEnums_AC2_everyDeclaredEnumIsCovered, TestEnums_AC2_unmarshalErrorNamesTheStructField, TestEnums_AC2_valuesReturnsACopy", "evidence": "go test ./pkg/common/... -run AC2: ok. Error text: json: cannot unmarshal string \"bogus\" (allowed: ...) into Go struct field Run.status of type common.RunStatus"},
+    {"id": "AC-3", "status": "pass", "test": "TestValidate_AC3_ticketKindPointer, TestValidate_AC3_ticketFixtureFailsAtKindPointer, TestValidate_AC3_otherPointers", "evidence": "go test ./pkg/util/jsonschema/... -run AC3: ok. ticket.json: /acceptanceCriteria/0/kind: value must be one of 'happy', 'negative', 'edge', 'flag_on', 'flag_off', 'nfr'"},
+    {"id": "AC-4", "status": "pass", "test": "TestAcceptanceCriterion_AC4_declinedTag, TestAcceptanceCriterion_AC4_variants, TestAcceptanceCriterion_AC4_rejectsNonCriteria, TestAcceptanceCriterion_AC4_parseManyKeepsOrderAndSkipsProse, TestAcceptanceCriterion_AC4_jsonFillsNumberFromID", "evidence": "go test ./pkg/common/... -run AC4: ok (Tags [declined], Number 7, Text and Raw verbatim)"},
+    {"id": "AC-5", "status": "pass", "test": "TestSchemagen_AC5_noDrift, TestSchemagen_AC5_renamedFieldFailsNamingFile, TestSchemagen_AC5_checkFlagExitCodes", "evidence": "make gen-schemas && git diff --exit-code schemas/ clean; renaming Ticket.Summary's json name without regenerating makes make schemas-check and make check fail with 'schemas/ticket.json: out of date' (log: ac5-drift-gate.log artifact)"},
+    {"id": "AC-6", "status": "pass", "test": "TestSchemas_AC6_validFixture/<file> and TestSchemas_AC6_invalidFixture/<file> (32 each), TestSchemas_AC6_everySchemaFileHasAFixturePairAndAType, TestSchemas_AC6_validFixturesRoundTripThroughGoTypes, TestSchemas_everyPropertyHasADescription", "evidence": "go test ./pkg/common/... ./pkg/util/jsonschema/...: ok; go test -race ./pkg/... ./tools/...: ok; make check exit 0 except docs-check site build which needs the Docker socket (docs-check: ok for frontmatter, ownership and Mermaid)"}
+  ],
+  "filesChanged": ["go.mod", "go.sum"],
+  "filesAdded": [
+    "pkg/common/", "pkg/util/jsonschema/", "schemas/ (32 generated schemas + embed.go)", "tools/schemagen/",
+    "mk/schemas.mk", "fixtures/data/schemas/valid/ and invalid/ (32 files each)",
+    "docs/technical/platform/pkg-common-shared-types-enums.md", "tasks/P-003/PLAN.md", "tasks/P-003/RESULT.json",
+    "tasks/lessons/general--P-003--use-a-private-worktree.md", "tasks/lessons/general--P-003--tidy-only-in-a-clean-tree.md"
+  ],
+  "docs": {"technical": ["docs/technical/platform/pkg-common-shared-types-enums.md"], "user": [], "screenshots": []},
+  "migrations": [],
+  "openapiChanged": false,
+  "busEventsChanged": false,
+  "configKeysAdded": [],
+  "assumptions": [
+    "UNPACK_TOKEN.md has no Claims JSON example, only the Go struct; the AC-1 examples are literals built from it and from the fixtures/data/tokens.json shape. Claims.Roles is []Role, so an undeclared role fails to decode.",
+    "JSON names are camelCase (OpenAPI, tokens.json). Money is int64 named ...UsdMicros (JSON costUsdMicros) rather than the DB column spelling _usd_micros.",
+    "Enum value lists that the ticket does not spell out come from the spec: WorkState (PIPELINE), Maturity (SKILLS), ApprovalKind/ApprovalState/Caller (migration 004 comments), Trigger (forge-qa.yaml OpenAPI), SandboxKind (PREAMBLE), ScmKind/TrackerKind (004), ConnectorKind (FUNCTION-CATALOG B1, without mock). Extra enums used by struct fields are additive.",
+    "Enum decode errors are *json.UnmarshalTypeError so encoding/json names the struct field; a bare enum names its Go type.",
+    "A normalized Ticket requires only summary, issueType, why, what and acceptanceCriteria; S01, not the schema, kicks back short Why or fewer than two ACs.",
+    "ParseAcceptanceCriterion defaults Kind to happy without a [kind] annotation; Text is the body after the colon, Raw is the whole line.",
+    "Slices, maps and optional blocks are omitempty because Go marshals a nil slice as null; only acceptanceCriteria, steps, turns, cases, questions and similar must-not-be-empty fields are required.",
+    "Stage S03b has its own schema (stage-S03b.json = CodeBrief) and thresholds.json was added so qa_config_revisions kind=thresholds has a schema.",
+    "go.mod/go.sum (jsonschema/v6 and x/text) and mk/schemas.mk are outside the lock list but required by the What (jsonschema wrapper) and AC-5 (make gen-schemas, make check). mk/*.mk is the extension point P-001 created; the file is new, so it cannot conflict.",
+    "fixtures/data/schemas/{valid,invalid} is the path AC-6 names; the directory is new. schemagen -fixtures creates missing fixtures only and never overwrites hand-written ones."
+  ],
+  "openQuestions": [
+    "SCHEMA-ADDENDUM-2 lists schema files but not their Go type names; types for skill.json, strategy.json, ledger.json, bundle.json and applicability.json follow the ticket What (SkillManifest, StrategyBody, LedgerEntry, Bundle, ApplicabilityDecision).",
+    "make check's docs-check target (P-019) builds MkDocs sites through Docker; the Cloud Agent VM has no Docker socket, so that step could not run here. Its frontmatter, ownership and Mermaid checks print docs-check: ok."
+  ],
+  "blockers": [],
+  "lessons": [
+    "tasks/lessons/general--P-003--use-a-private-worktree.md",
+    "tasks/lessons/general--P-003--tidy-only-in-a-clean-tree.md"
+  ],
+  "commands": [
+    "go test ./pkg/common/... -run AC1",
+    "go test ./pkg/common/... -run AC2",
+    "go test ./pkg/util/jsonschema/... -run AC3",
+    "go test ./pkg/common/... -run AC4",
+    "go test ./tools/schemagen/...",
+    "go test ./pkg/common/... ./pkg/util/jsonschema/...",
+    "go test -race ./pkg/... ./tools/...",
+    "make gen-schemas && git diff --exit-code schemas/",
+    "make schemas-check",
+    "make check"
+  ]
+}

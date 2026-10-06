@@ -2,7 +2,7 @@
 ticket: P-003
 prompt: Implement P-003
 branch: warp/P-003-FQA-229
-status: verifying           # planning | building | verifying | pr-open | partial (see Blockers)
+status: pr-open             # planning | building | verifying | pr-open | partial (see Blockers)
 updated: 2026-10-06T18:40
 ---
 # P-003 — pkg/common shared types, enums, IDs and spec/schemas JSON Schemas
@@ -13,12 +13,12 @@ updated: 2026-10-06T18:40
 ## Acceptance criteria → tests
 | AC | Test name | Command (exactly as in the ticket) | Status |
 |---|---|---|---|
-| AC-1 | `TestClaims_AC1_roundTripByteEqual`, `TestClaims_AC1_tenantNonEmpty` | `go test ./pkg/common/... -run AC1` | todo |
-| AC-2 | `TestEnums_AC2_valuesExact` (one subtest per enum), `TestEnums_AC2_validRejectsUnknown`, `TestEnums_AC2_unmarshalNamesField`, `TestEnums_AC2_parse` | `go test ./pkg/common/... -run AC2` | todo |
-| AC-3 | `TestValidate_AC3_ticketKindPointer` | `go test ./pkg/util/jsonschema/... -run AC3` | todo |
-| AC-4 | `TestAcceptanceCriterion_AC4_declinedTag` (+ edge cases) | `go test ./pkg/common/... -run AC4` | todo |
-| AC-5 | `TestSchemagen_AC5_noDrift`, `TestSchemagen_AC5_renamedFieldFailsNamingFile`, `TestSchemagen_AC5_checkFlag` | `go test ./tools/schemagen/...` and `make gen-schemas && git diff --exit-code schemas/` | todo |
-| AC-6 | `TestSchemas_AC6_validFixture/<file>`, `TestSchemas_AC6_invalidFixture/<file>` (one pair per schema file) | `go test ./pkg/common/... ./pkg/util/jsonschema/...` | todo |
+| AC-1 | `TestClaims_AC1_roundTripByteEqual`, `TestClaims_AC1_tenantNonEmpty` | `go test ./pkg/common/... -run AC1` | pass |
+| AC-2 | `TestEnums_AC2_valuesExact` (one subtest per enum), `TestEnums_AC2_validRejectsUnknown`, `TestEnums_AC2_unmarshalNamesField`, `TestEnums_AC2_parse` | `go test ./pkg/common/... -run AC2` | pass |
+| AC-3 | `TestValidate_AC3_ticketKindPointer` | `go test ./pkg/util/jsonschema/... -run AC3` | pass |
+| AC-4 | `TestAcceptanceCriterion_AC4_declinedTag` (+ edge cases) | `go test ./pkg/common/... -run AC4` | pass |
+| AC-5 | `TestSchemagen_AC5_noDrift`, `TestSchemagen_AC5_renamedFieldFailsNamingFile`, `TestSchemagen_AC5_checkFlag` | `go test ./tools/schemagen/...` and `make gen-schemas && git diff --exit-code schemas/` | pass |
+| AC-6 | `TestSchemas_AC6_validFixture/<file>`, `TestSchemas_AC6_invalidFixture/<file>` (one pair per schema file) | `go test ./pkg/common/... ./pkg/util/jsonschema/...` | pass |
 
 ## Files (all inside my lock units or the append-only list)
 - `pkg/common/` — enums, Claims, IDs, Ticket and every cross-process struct, the schema registry (`schemas.go`).
@@ -29,15 +29,15 @@ updated: 2026-10-06T18:40
 - Named by the ACs/What but outside the lock list (see Decisions): `go.mod`/`go.sum` (jsonschema dependency), `mk/schemas.mk` (`make gen-schemas`, `schema-drift` gate), `fixtures/data/schemas/{valid,invalid}/` (AC-6 fixture path).
 
 ## Steps
-- [x] 1. Enums (49 typed strings: Values/Valid/Parse/UnmarshalJSON naming the field), Claims, ULID IDs, Timestamp.
+- [x] 1. Enums (51 typed strings: Values/Valid/Parse/UnmarshalJSON naming the field), Claims, ULID IDs, Timestamp.
 - [x] 2. Ticket, AcceptanceCriterion parser, run/stage/verdict/bundle/ledger/skill/strategy/voice/config structs with `desc` on every field.
 - [x] 3. schemagen: reflection generator, drift check, fixture sampler; 32 schemas generated and checked in.
 - [x] 4. `pkg/util/jsonschema` wrapper with cache and JSON-pointer violations.
 - [x] 5. Tests for AC-1..AC-6.
 - [x] 6. `mk/schemas.mk`: `make gen-schemas` and the drift gate in `CHECK_TARGETS`.
 - [x] Docs: technical page `docs/technical/platform/pkg-common-shared-types-enums.md`.
-- [ ] Verify: every AC command, `make check`, self-review of the full diff.
-- [ ] RESULT.json filled, PR opened.
+- [x] Verify: every AC command, `make check`, self-review of the full diff.
+- [x] RESULT.json filled, PR opened.
 
 ## Decisions
 - The workspace clone is shared by parallel Shuttles and the checked-out branch changes under me, so all work happens in the git worktree `/tmp/wt-P-003` on `warp/P-003-FQA-229`.
@@ -59,7 +59,10 @@ updated: 2026-10-06T18:40
 <!-- none yet -->
 
 ## Verification
-<!-- filled in step "Verify" -->
+- `go test ./pkg/common/... -run AC1` ok; `-run AC2` ok (51 enum subtests); `go test ./pkg/util/jsonschema/... -run AC3` ok; `go test ./pkg/common/... -run AC4` ok; `go test ./tools/schemagen/...` ok; `go test ./pkg/common/... ./pkg/util/jsonschema/...` ok (220 passing test and subtest lines, 0 FAIL, log artifact `p003-go-test-verbose.log`); `go test -race` ok.
+- `make gen-schemas && git diff --exit-code schemas/` clean (no drift). Renaming a field without regenerating: `make schemas-check` exits 2 with `schemas/ticket.json: out of date`; `make check` fails in `test` with the same line (log artifact `ac5-drift-gate.log`). Reverted afterwards.
+- `make check` on the rebased branch: fmt-check, vet, golangci-lint, go test, forbidden, schemas-check all pass; `docs-check` prints `docs-check: ok` (frontmatter, ownership, Mermaid) and then fails to build the MkDocs sites because the VM has no Docker socket (environment, not code).
+- Behaviour diff vs Main: none, the packages are new.
 
 ## Review
-<!-- filled before the PR -->
+Adds the shared vocabulary package, its generated schemas and the validator; no existing code changed except go.mod/go.sum. Risks: struct tags are the schema source, so a missing `desc` fails `schemagen` by design; new JSONB writers must register a type in `common.Schemas()`. Follow-ups for other tickets: P-007, P-010, P-018 consume these types; A-024 may fold `thresholds.json` into the config contract. Lessons written: two (private worktree, tidy only in a clean tree).
