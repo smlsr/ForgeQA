@@ -63,8 +63,8 @@ func parseContract(md string) []contractRow {
 }
 
 type iface struct {
-	methods   []string
-	typeDoc   bool
+	methods      []string
+	typeDoc      bool
 	undocumented []string
 }
 

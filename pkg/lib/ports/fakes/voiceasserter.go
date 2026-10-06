@@ -8,11 +8,10 @@ import (
 	"bitbucket.org/ttec-digital-ip/hos-forgeqa/pkg/lib/ports"
 )
 
-// DefaultWER is the word error rate a new fake VoiceAsserter reports.
-const DefaultWER = 0.05
+// WERThreshold is the word error rate above which the fake fails a call.
+const WERThreshold = 0.15
 
-// VoiceAsserter reports a fixed word error rate; the call passes when it is at
-// most 0.1.
+// VoiceAsserter reports a fixed word error rate (0 unless SetWER changes it).
 type VoiceAsserter struct {
 	base
 	wer float64
@@ -20,11 +19,11 @@ type VoiceAsserter struct {
 
 var _ ports.VoiceAsserter = (*VoiceAsserter)(nil)
 
-// NewVoiceAsserter returns an asserter reporting DefaultWER.
-func NewVoiceAsserter() *VoiceAsserter { return &VoiceAsserter{wer: DefaultWER} }
+// NewVoiceAsserter returns an asserter with WER 0.
+func NewVoiceAsserter() *VoiceAsserter { return &VoiceAsserter{} }
 
-// WithWER sets the word error rate Assert reports.
-func (f *VoiceAsserter) WithWER(wer float64) *VoiceAsserter {
+// SetWER fixes the rate Assert reports.
+func (f *VoiceAsserter) SetWER(wer float64) *VoiceAsserter {
 	f.mu.Lock()
 	defer f.mu.Unlock()
 	f.wer = wer
@@ -41,9 +40,5 @@ func (f *VoiceAsserter) Assert(_ context.Context, result common.TwowayRunResult,
 	if result.TransactionID == "" {
 		return common.VoiceAssertions{}, fmt.Errorf("%w: the call has no transaction id", ports.ErrInvalid)
 	}
-	status := common.TestStatusPass
-	if f.wer > 0.1 {
-		status = common.TestStatusFail
-	}
-	return common.VoiceAssertions{WER: f.wer, Passed: f.wer <= 0.1, Results: []common.TestResult{{ID: "wer", Name: "word error rate", Status: status}}}, nil
+	return common.VoiceAssertions{WER: f.wer, Passed: f.wer <= WERThreshold}, nil
 }

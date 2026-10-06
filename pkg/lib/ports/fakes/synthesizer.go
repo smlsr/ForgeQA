@@ -3,45 +3,48 @@ package fakes
 import (
 	"context"
 	"fmt"
-	"hash/fnv"
 	"math"
+	"strings"
 
 	"bitbucket.org/ttec-digital-ip/hos-forgeqa/pkg/common"
 	"bitbucket.org/ttec-digital-ip/hos-forgeqa/pkg/lib/ports"
 )
 
-// Synthesizer returns a sine tone whose pitch depends on the text and whose
-// length is 60 ms per character, at least 200 ms. The same request gives the
-// same bytes.
+// Synthesizer returns a 440 Hz tone that lasts 60 ms per character of text
+// (at least 100 ms), as mono PCM16 WAV.
 type Synthesizer struct{ base }
 
 var _ ports.Synthesizer = (*Synthesizer)(nil)
 
-// NewSynthesizer returns a synthesizer.
+// DefaultSampleRate is used when a request names none.
+const DefaultSampleRate = 8000
+
+// NewSynthesizer returns the tone generator.
 func NewSynthesizer() *Synthesizer { return &Synthesizer{} }
 
 // Synthesize implements ports.Synthesizer.
 func (f *Synthesizer) Synthesize(_ context.Context, req common.SynthRequest) (common.AudioClip, error) {
-	unlock, err := f.begin("Synthesize", req.Language, req.Voice, fmt.Sprintf("%d chars", len(req.Text)))
+	unlock, err := f.begin("Synthesize", req.Language, fmt.Sprint(len(req.Text)))
 	if err != nil {
 		return common.AudioClip{}, err
 	}
 	defer unlock()
-	if req.Text == "" || req.Language == "" {
-		return common.AudioClip{}, fmt.Errorf("%w: text and language are required", ports.ErrInvalid)
+	if strings.TrimSpace(req.Text) == "" {
+		return common.AudioClip{}, fmt.Errorf("%w: text is required", ports.ErrInvalid)
 	}
 	rate := req.SampleRate
-	if rate == 0 {
-		rate = 8000
+	if rate <= 0 {
+		rate = DefaultSampleRate
 	}
-	h := fnv.New32a()
-	h.Write([]byte(req.Text))
-	freq := 200 + float64(h.Sum32()%400)
-	ms := max(200, 60*len(req.Text))
+	ms := max(100, 60*len(req.Text))
 	n := rate * ms / 1000
-	samples := make([]int16, n)
-	for i := range samples {
-		samples[i] = int16(8000 * math.Sin(2*math.Pi*freq*float64(i)/float64(rate)))
+	pcm := make([]byte, 0, n*2)
+	for i := 0; i < n; i++ {
+		v := int16(8000 * math.Sin(2*math.Pi*440*float64(i)/float64(rate)))
+		pcm = append(pcm, byte(v), byte(v>>8))
 	}
-	return common.AudioClip{Format: WavFormat, SampleRate: rate, Channels: 1, DurationMs: int64(ms), Data: encodeWAV(samples, rate, 1)}, nil
+	return common.AudioClip{
+		Format: wavFormat, SampleRate: rate, Channels: 1, DurationMs: int64(ms),
+		Data: append(wavHeader(len(pcm), 1, rate), pcm...),
+	}, nil
 }

@@ -3,71 +3,39 @@ package fakes
 import (
 	"context"
 	"crypto/sha256"
-	"encoding/binary"
 	"encoding/hex"
 	"encoding/json"
 	"fmt"
-	"hash/fnv"
+	"math/rand"
 	"sort"
 
 	"bitbucket.org/ttec-digital-ip/hos-forgeqa/pkg/common"
 	"bitbucket.org/ttec-digital-ip/hos-forgeqa/pkg/lib/ports"
 )
 
-// Datasets generates rows from a schema of the form
-// {"tables": {"<table>": {"rows": N, "columns": {"<column>": "int|string|bool|float"}}}}.
-// A value is a pure function of seed, table, column and row index, and the same
-// schema and seed return the stored dataset with the same id.
+// Datasets generates rows from a math/rand source seeded with the request
+// seed, walking tables and columns in sorted order, so a schema and seed always
+// give the same rows and the same dataset id.
 type Datasets struct {
 	base
-	byID map[string]common.GeneratedDataset
-	byFP map[string]string
+	sets map[string]common.GeneratedDataset
 }
 
 var _ ports.Datasets = (*Datasets)(nil)
 
 // NewDatasets returns an empty generator.
-func NewDatasets() *Datasets {
-	return &Datasets{byID: map[string]common.GeneratedDataset{}, byFP: map[string]string{}}
-}
+func NewDatasets() *Datasets { return &Datasets{sets: map[string]common.GeneratedDataset{}} }
 
-func sample(seed int64, table, column string, row int) uint64 {
-	h := fnv.New64a()
-	var b [8]byte
-	binary.LittleEndian.PutUint64(b[:], uint64(seed))
-	h.Write(b[:])
-	h.Write([]byte(table + "\x00" + column + "\x00"))
-	binary.LittleEndian.PutUint64(b[:], uint64(row))
-	h.Write(b[:])
-	return h.Sum64()
-}
-
-func asInt(v any) (int, bool) {
+func rowCount(v any) (int, bool) {
 	switch n := v.(type) {
 	case int:
-		return n, true
+		return n, n >= 0
 	case int64:
-		return int(n), true
+		return int(n), n >= 0
 	case float64:
-		return int(n), true
+		return int(n), n >= 0 && n == float64(int(n))
 	}
 	return 0, false
-}
-
-func cloneRows(in map[string][]map[string]any) map[string][]map[string]any {
-	out := make(map[string][]map[string]any, len(in))
-	for t, rows := range in {
-		cp := make([]map[string]any, len(rows))
-		for i, r := range rows {
-			m := make(map[string]any, len(r))
-			for k, v := range r {
-				m[k] = v
-			}
-			cp[i] = m
-		}
-		out[t] = cp
-	}
-	return out
 }
 
 // Generate implements ports.Datasets.
@@ -81,16 +49,7 @@ func (f *Datasets) Generate(_ context.Context, schema map[string]any, seed int64
 	if len(tables) == 0 {
 		return common.GeneratedDataset{}, fmt.Errorf("%w: schema has no tables", ports.ErrInvalid)
 	}
-	raw, err := json.Marshal(schema)
-	if err != nil {
-		return common.GeneratedDataset{}, fmt.Errorf("%w: schema: %v", ports.ErrInvalid, err)
-	}
-	sum := sha256.Sum256(append(raw, []byte(fmt.Sprint(seed))...))
-	fp := hex.EncodeToString(sum[:])
-	if id, ok := f.byFP[fp]; ok {
-		ds := f.byID[id]
-		return common.GeneratedDataset{Dataset: ds.Dataset, Rows: cloneRows(ds.Rows)}, nil
-	}
+	rng := rand.New(rand.NewSource(seed))
 	names := make([]string, 0, len(tables))
 	for n := range tables {
 		names = append(names, n)
@@ -98,39 +57,54 @@ func (f *Datasets) Generate(_ context.Context, schema map[string]any, seed int64
 	sort.Strings(names)
 	rows := map[string][]map[string]any{}
 	counts := map[string]int{}
-	for _, tname := range names {
-		def, _ := tables[tname].(map[string]any)
-		n, ok := asInt(def["rows"])
-		cols, _ := def["columns"].(map[string]any)
-		if !ok || n < 0 || len(cols) == 0 {
-			return common.GeneratedDataset{}, fmt.Errorf("%w: table %s needs rows and columns", ports.ErrInvalid, tname)
+	for _, name := range names {
+		spec, _ := tables[name].(map[string]any)
+		n, ok := rowCount(spec["rows"])
+		cols, _ := spec["columns"].(map[string]any)
+		if !ok || len(cols) == 0 {
+			return common.GeneratedDataset{}, fmt.Errorf("%w: table %s needs rows and columns", ports.ErrInvalid, name)
 		}
+		colNames := make([]string, 0, len(cols))
+		for c := range cols {
+			colNames = append(colNames, c)
+		}
+		sort.Strings(colNames)
 		for i := 0; i < n; i++ {
 			row := map[string]any{}
-			for cname, ct := range cols {
-				s := sample(seed, tname, cname, i)
-				switch ct {
+			for _, c := range colNames {
+				typ, _ := cols[c].(string)
+				switch typ {
 				case "int":
-					row[cname] = int64(s % 1000)
+					row[c] = rng.Intn(1_000_000)
 				case "string":
-					row[cname] = fmt.Sprintf("s-%04x", s&0xffff)
+					row[c] = fmt.Sprintf("%s-%06d", c, rng.Intn(1_000_000))
 				case "bool":
-					row[cname] = s&1 == 1
+					row[c] = rng.Intn(2) == 1
 				case "float":
-					row[cname] = float64(s%10000) / 100
+					row[c] = float64(rng.Intn(1_000_000)) / 100
 				default:
-					return common.GeneratedDataset{}, fmt.Errorf("%w: column %s.%s has unknown type %v", ports.ErrInvalid, tname, cname, ct)
+					return common.GeneratedDataset{}, fmt.Errorf("%w: column %s.%s has unknown type %q", ports.ErrInvalid, name, c, typ)
 				}
 			}
-			rows[tname] = append(rows[tname], row)
+			rows[name] = append(rows[name], row)
 		}
-		counts[tname] = n
+		if n == 0 {
+			rows[name] = []map[string]any{}
+		}
+		counts[name] = n
 	}
-	ts := f.now()
-	ds := common.Dataset{ID: f.id(), Name: "fake-dataset", Version: 1, Schema: schema, Seed: seed, RowCounts: counts, ObjectKey: "datasets/" + fp[:12] + ".json", Fingerprint: fp, CreatedAt: &ts}
-	stored := common.GeneratedDataset{Dataset: ds, Rows: rows}
-	f.byID[ds.ID], f.byFP[fp] = stored, ds.ID
-	return common.GeneratedDataset{Dataset: ds, Rows: cloneRows(rows)}, nil
+	raw, err := json.Marshal(schema)
+	if err != nil {
+		return common.GeneratedDataset{}, fmt.Errorf("%w: schema is not JSON: %v", ports.ErrInvalid, err)
+	}
+	sum := sha256.Sum256(append(raw, byte(seed), byte(seed>>8), byte(seed>>16), byte(seed>>24)))
+	fp := hex.EncodeToString(sum[:])
+	ds := common.GeneratedDataset{
+		Dataset: common.Dataset{ID: "01DS" + fp[:22], Version: 1, Schema: schema, Seed: seed, RowCounts: counts, Fingerprint: fp},
+		Rows:    rows,
+	}
+	f.sets[ds.Dataset.ID] = ds
+	return ds, nil
 }
 
 // Load implements ports.Datasets.
@@ -140,9 +114,9 @@ func (f *Datasets) Load(_ context.Context, id string) (common.GeneratedDataset, 
 		return common.GeneratedDataset{}, err
 	}
 	defer unlock()
-	ds, ok := f.byID[id]
+	ds, ok := f.sets[id]
 	if !ok {
 		return common.GeneratedDataset{}, fmt.Errorf("%w: dataset %s", ports.ErrNotFound, id)
 	}
-	return common.GeneratedDataset{Dataset: ds.Dataset, Rows: cloneRows(ds.Rows)}, nil
+	return ds, nil
 }

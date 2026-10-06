@@ -8,8 +8,7 @@ import (
 	"bitbucket.org/ttec-digital-ip/hos-forgeqa/pkg/lib/ports"
 )
 
-// Verifiers serves manifests registered with AddManifest and returns scripted
-// JUnit-like results; an unscripted verifier passes.
+// Verifiers serves scripted manifests and scripted suite results.
 type Verifiers struct {
 	base
 	manifests map[string]common.VerifierManifest
@@ -18,7 +17,7 @@ type Verifiers struct {
 
 var _ ports.Verifiers = (*Verifiers)(nil)
 
-// NewVerifiers returns an empty set.
+// NewVerifiers returns a store with no manifests.
 func NewVerifiers() *Verifiers {
 	return &Verifiers{manifests: map[string]common.VerifierManifest{}, results: map[string]common.SuiteResult{}}
 }
@@ -31,7 +30,7 @@ func (f *Verifiers) AddManifest(path string, m common.VerifierManifest) *Verifie
 	return f
 }
 
-// OnRun scripts the result of the verifier called name.
+// OnRun scripts the result Run returns for the verifier named name.
 func (f *Verifiers) OnRun(name string, r common.SuiteResult) *Verifiers {
 	f.mu.Lock()
 	defer f.mu.Unlock()
@@ -54,20 +53,23 @@ func (f *Verifiers) Load(_ context.Context, path string) (common.VerifierManifes
 }
 
 // Run implements ports.Verifiers.
-func (f *Verifiers) Run(_ context.Context, session ports.Session, m common.VerifierManifest, _ map[string]string) (common.SuiteResult, error) {
+func (f *Verifiers) Run(_ context.Context, session ports.Session, m common.VerifierManifest, inputs map[string]string) (common.SuiteResult, error) {
 	unlock, err := f.begin("Run", m.Name)
 	if err != nil {
 		return common.SuiteResult{}, err
 	}
 	defer unlock()
-	if m.Name == "" || session == nil {
-		return common.SuiteResult{}, fmt.Errorf("%w: a verifier needs a name and a session", ports.ErrInvalid)
+	if m.Name == "" {
+		return common.SuiteResult{}, fmt.Errorf("%w: verifier manifest has no name", ports.ErrInvalid)
+	}
+	if session == nil {
+		return common.SuiteResult{}, fmt.Errorf("%w: Run needs a session", ports.ErrInvalid)
 	}
 	if r, ok := f.results[m.Name]; ok {
 		return r, nil
 	}
 	return common.SuiteResult{
-		SkillKey: "verifier:" + m.Name, Status: common.TestStatusPass, DurationMs: 1,
-		Tests: []common.TestResult{{ID: m.Name, Name: m.Name, Status: common.TestStatusPass}},
+		SkillKey: m.Name, Status: common.TestStatusPass,
+		Tests: []common.TestResult{{ID: f.id(), Name: m.Name, Status: common.TestStatusPass}},
 	}, nil
 }

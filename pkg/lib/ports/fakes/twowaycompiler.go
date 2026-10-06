@@ -4,62 +4,55 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"slices"
 
 	"bitbucket.org/ttec-digital-ip/hos-forgeqa/pkg/common"
 	"bitbucket.org/ttec-digital-ip/hos-forgeqa/pkg/lib/ports"
 )
 
-// TwowayCompiler compiles each expectation of a scenario into one string
-// test. An expectation whose source is not in the registry is unexpressible and
-// is left out; a missing operation and a numeric != are lint errors.
+// TwowayCompiler turns each expectation whose source is in the registry into
+// one test of the template. The rest are reported unexpressible, and an
+// expectation without an operation is a lint error.
 type TwowayCompiler struct{ base }
 
 var _ ports.TwowayCompiler = (*TwowayCompiler)(nil)
 
-// NewTwowayCompiler returns a compiler.
+// NewTwowayCompiler returns the golden-template compiler.
 func NewTwowayCompiler() *TwowayCompiler { return &TwowayCompiler{} }
 
 // Compile implements ports.TwowayCompiler.
-func (f *TwowayCompiler) Compile(_ context.Context, sc common.VoiceScenario, meta common.WavMeta, registry []common.ArtifactSource) (common.TwowayTemplate, common.LintReport, error) {
-	unlock, err := f.begin("Compile", sc.ID)
+func (f *TwowayCompiler) Compile(_ context.Context, s common.VoiceScenario, meta common.WavMeta, registry []common.ArtifactSource) (common.TwowayTemplate, common.LintReport, error) {
+	unlock, err := f.begin("Compile", s.ID)
 	if err != nil {
 		return common.TwowayTemplate{}, common.LintReport{}, err
 	}
 	defer unlock()
-	if sc.ID == "" {
-		return common.TwowayTemplate{}, common.LintReport{}, fmt.Errorf("%w: scenario id is required", ports.ErrInvalid)
-	}
-	known := map[string]bool{}
-	for _, s := range registry {
-		known[s.Name] = true
+	known := make([]string, 0, len(registry))
+	for _, r := range registry {
+		known = append(known, r.Name)
 	}
 	tpl := common.TwowayTemplate{
-		Name: sc.Name, Description: "compiled from scenario " + sc.ID, AudioFilename: meta.Filename, AudioLength: meta.LengthSec, AudioPackets: meta.Packets,
-		Forge: &common.TwowayForge{ScenarioID: sc.ID, ACMap: map[string]string{}},
+		Name: s.Name, Description: "scenario " + s.ID,
+		AudioFilename: meta.Filename, AudioLength: meta.LengthSec, AudioPackets: meta.Packets,
+		Forge: &common.TwowayForge{ScenarioID: s.ID, ACMap: map[string]string{}},
 	}
 	var lint common.LintReport
-	for i, e := range sc.Expectations {
-		name := fmt.Sprintf("%s_%d", sc.Name, i+1)
-		switch {
-		case !known[e.Source]:
-			lint.Unexpressible = append(lint.Unexpressible, fmt.Sprintf("expectation %d: no registered artifact source %q", i+1, e.Source))
-			continue
-		case e.Op == "":
-			lint.Errors = append(lint.Errors, fmt.Sprintf("expectation %d: operation is required", i+1))
-			continue
-		case e.Op == "!=" && isNumber(e.Expected):
-			lint.Errors = append(lint.Errors, fmt.Sprintf("expectation %d: numeric != is not allowed, use Range or two tests", i+1))
+	for i, e := range s.Expectations {
+		if !slices.Contains(known, e.Source) {
+			lint.Unexpressible = append(lint.Unexpressible, fmt.Sprintf("%s (%s): no artifact source %q", e.ACID, e.Op, e.Source))
 			continue
 		}
-		tpl.Tests = append(tpl.Tests, common.TwowayTest{Name: name, Source: e.Source, Location: e.Location, ValueType: valueType(e.Expected), Operation: e.Op, Expected: e.Expected})
+		if e.Op == "" {
+			lint.Errors = append(lint.Errors, fmt.Sprintf("expectation %d has no operation", i+1))
+			continue
+		}
+		name := fmt.Sprintf("%s_%d", e.ACID, i+1)
+		tpl.Tests = append(tpl.Tests, common.TwowayTest{
+			Name: name, Source: e.Source, Location: e.Location, ValueType: valueType(e.Expected), Operation: e.Op, Expected: e.Expected,
+		})
 		tpl.Forge.ACMap[name] = e.ACID
 	}
 	return tpl, lint, nil
-}
-
-func isNumber(raw json.RawMessage) bool {
-	var f float64
-	return json.Unmarshal(raw, &f) == nil
 }
 
 func valueType(raw json.RawMessage) string {
@@ -69,7 +62,7 @@ func valueType(raw json.RawMessage) string {
 	}
 	switch v.(type) {
 	case float64:
-		return "numeric"
+		return "number"
 	case bool:
 		return "bool"
 	}

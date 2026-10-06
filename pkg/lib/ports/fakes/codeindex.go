@@ -9,44 +9,46 @@ import (
 	"bitbucket.org/ttec-digital-ip/hos-forgeqa/pkg/lib/ports"
 )
 
-// CodeIndex answers from a fixture graph built with AddSymbol and AddReference.
+// CodeIndex answers from a fixture graph built with Define and Refer.
 type CodeIndex struct {
 	base
-	symbols map[string][]common.CodeSymbol
-	refs    map[string][]common.CodeSymbol
+	byFile    map[string][]common.CodeSymbol
+	byName    map[string]common.CodeSymbol
+	referrers map[string][]string
 }
 
 var _ ports.CodeIndex = (*CodeIndex)(nil)
 
 // NewCodeIndex returns an empty graph.
 func NewCodeIndex() *CodeIndex {
-	return &CodeIndex{symbols: map[string][]common.CodeSymbol{}, refs: map[string][]common.CodeSymbol{}}
+	return &CodeIndex{byFile: map[string][]common.CodeSymbol{}, byName: map[string]common.CodeSymbol{}, referrers: map[string][]string{}}
 }
 
-// AddSymbol defines a symbol at ref.
-func (f *CodeIndex) AddSymbol(ref string, s common.CodeSymbol) *CodeIndex {
+// Define adds a symbol to the graph.
+func (f *CodeIndex) Define(s common.CodeSymbol) *CodeIndex {
 	f.mu.Lock()
 	defer f.mu.Unlock()
-	f.symbols[ref] = append(f.symbols[ref], s)
+	f.byFile[s.File] = append(f.byFile[s.File], s)
+	f.byName[s.Name] = s
 	return f
 }
 
-// AddReference records that from refers to the symbol called name.
-func (f *CodeIndex) AddReference(name string, from common.CodeSymbol) *CodeIndex {
+// Refer records that the symbol named from refers to the symbol named to.
+func (f *CodeIndex) Refer(from, to string) *CodeIndex {
 	f.mu.Lock()
 	defer f.mu.Unlock()
-	f.refs[name] = append(f.refs[name], from)
+	f.referrers[to] = append(f.referrers[to], from)
 	return f
 }
 
-// Symbols implements ports.CodeIndex.
+// Symbols implements ports.CodeIndex. ref is a file path.
 func (f *CodeIndex) Symbols(_ context.Context, ref string) ([]common.CodeSymbol, error) {
 	unlock, err := f.begin("Symbols", ref)
 	if err != nil {
 		return nil, err
 	}
 	defer unlock()
-	return append([]common.CodeSymbol{}, f.symbols[ref]...), nil
+	return append([]common.CodeSymbol{}, f.byFile[ref]...), nil
 }
 
 // References implements ports.CodeIndex.
@@ -56,58 +58,61 @@ func (f *CodeIndex) References(_ context.Context, symbol string) ([]common.CodeS
 		return nil, err
 	}
 	defer unlock()
-	return append([]common.CodeSymbol{}, f.refs[symbol]...), nil
+	out := []common.CodeSymbol{}
+	for _, name := range f.referrers[symbol] {
+		if s, ok := f.byName[name]; ok {
+			out = append(out, s)
+		}
+	}
+	return out, nil
 }
 
-// Impact implements ports.CodeIndex. A seed is a symbol name or a file path.
+// Impact implements ports.CodeIndex. A seed is a file path or a symbol name;
+// the walk follows "is referred to by" edges for depth hops.
 func (f *CodeIndex) Impact(_ context.Context, seeds []string, depth int) (common.ImpactSet, error) {
-	unlock, err := f.begin("Impact", fmt.Sprint(depth))
+	unlock, err := f.begin("Impact", fmt.Sprint(len(seeds)), fmt.Sprint(depth))
 	if err != nil {
 		return common.ImpactSet{}, err
 	}
 	defer unlock()
 	if depth < 0 {
-		return common.ImpactSet{}, fmt.Errorf("%w: depth must not be negative", ports.ErrInvalid)
+		return common.ImpactSet{}, fmt.Errorf("%w: depth %d is negative", ports.ErrInvalid, depth)
 	}
-	files, symbols := map[string]bool{}, map[string]bool{}
+	reached := map[string]bool{}
 	var frontier []string
-	visit := func(s common.CodeSymbol) {
-		files[s.File] = true
-		if !symbols[s.Name] {
-			symbols[s.Name] = true
-			frontier = append(frontier, s.Name)
+	add := func(name string) {
+		if !reached[name] {
+			reached[name] = true
+			frontier = append(frontier, name)
 		}
 	}
 	for _, seed := range seeds {
-		for _, all := range f.symbols {
-			for _, s := range all {
-				if s.Name == seed || s.File == seed {
-					visit(s)
-				}
-			}
+		if _, ok := f.byName[seed]; ok {
+			add(seed)
 		}
-		if len(frontier) == 0 && f.refs[seed] != nil {
-			symbols[seed] = true
-			frontier = append(frontier, seed)
+		for _, s := range f.byFile[seed] {
+			add(s.Name)
 		}
 	}
 	for hop := 0; hop < depth && len(frontier) > 0; hop++ {
-		current := frontier
+		cur := frontier
 		frontier = nil
-		for _, name := range current {
-			for _, r := range f.refs[name] {
-				visit(r)
+		for _, name := range cur {
+			for _, from := range f.referrers[name] {
+				add(from)
 			}
 		}
 	}
-	set := common.ImpactSet{}
-	for p := range files {
-		set.Files = append(set.Files, p)
+	files := map[string]bool{}
+	var set common.ImpactSet
+	for name := range reached {
+		set.Symbols = append(set.Symbols, name)
+		files[f.byName[name].File] = true
 	}
-	for s := range symbols {
-		set.Symbols = append(set.Symbols, s)
+	for file := range files {
+		set.Files = append(set.Files, file)
 	}
-	sort.Strings(set.Files)
 	sort.Strings(set.Symbols)
+	sort.Strings(set.Files)
 	return set, nil
 }
