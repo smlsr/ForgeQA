@@ -1,0 +1,18 @@
+# Builds pkg/lib/bus/busprobe, the stand-in subscriber for qa-worker.
+# Build context is the repo root. Base images come from versions.yaml.
+ARG GOLANG_IMAGE=golang:1.23.2
+ARG DISTROLESS_IMAGE=gcr.io/distroless/static-debian12:nonroot
+
+FROM ${GOLANG_IMAGE} AS build
+WORKDIR /src
+COPY go.mod go.sum ./
+RUN go mod download
+COPY . .
+RUN CGO_ENABLED=0 go build -trimpath -ldflags "-s -w" -o /out/busprobe ./pkg/lib/bus/busprobe
+
+FROM ${DISTROLESS_IMAGE}
+COPY --from=build /out/busprobe /busprobe
+USER nonroot:nonroot
+EXPOSE 8081
+ENV QA_HEALTH_ADDR=:8081
+ENTRYPOINT ["/busprobe"]
