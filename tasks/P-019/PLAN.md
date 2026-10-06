@@ -54,7 +54,7 @@ updated: 2026-10-06T19:05
 ## Verification
 All commands run from the repo root of the branch worktree with `DOCKER="sudo docker"` (the VM user is not in the docker group).
 
-- `go test ./cmd/docs-check/... -v`: 42 tests pass (frontmatter, ownership, images, Mermaid, make wiring, config, live build).
+- `go test ./cmd/docs-check/... -v`: 39 tests pass (frontmatter, ownership, images, Mermaid, make wiring, config, live build).
 - `make docs`: both sites build in strict mode with no warnings; `bin/docs/technical/index.html` contains `<pre class="mermaid"><code>flowchart` (AC-1).
 - `make docs-check` on the branch: `docs-check: ok`, strict build of both sites, lychee 0 errors over `bin/docs/technical` and `bin/docs/user`.
 - Negative runs of `make docs-check` in a scratch clone (log: `p019-negative-checks.log`): page without `ticket` -> `docs/technical/platform/no-ticket.md: frontmatter: missing field "ticket"` (AC-2); commit with `Forge-Ticket: P-010` -> `docs/technical/platform/dapr-qa-bus-pub-sub.md: ticket P-010 has Forge-Ticket commits ... does not exist` (AC-3); user page with a missing image -> `docs/user/review.md:11: image "../img/04-run-detail.png" does not exist`; empty mermaid block -> `docs/user/review.md:11: mermaid block is empty` (AC-4). Each exits non-zero.
