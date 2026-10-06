@@ -1,0 +1,178 @@
+{
+  "$defs": {
+    "APIOperationChange": {
+      "properties": {
+        "change": {
+          "description": "added, changed, removed or breaking.",
+          "enum": [
+            "added",
+            "changed",
+            "removed",
+            "breaking"
+          ],
+          "type": "string"
+        },
+        "method": {
+          "description": "HTTP method.",
+          "type": "string"
+        },
+        "path": {
+          "description": "Path template.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "method",
+        "path",
+        "change"
+      ],
+      "title": "APIOperationChange",
+      "type": "object"
+    },
+    "AreaTag": {
+      "properties": {
+        "area": {
+          "description": "Area slug.",
+          "type": "string"
+        },
+        "confidence": {
+          "description": "Confidence from 0 to 1. Below 0.6 the tag is only proposed.",
+          "maximum": 1,
+          "minimum": 0,
+          "type": "number"
+        },
+        "source": {
+          "description": "rule, model or human.",
+          "enum": [
+            "rule",
+            "model",
+            "human"
+          ],
+          "type": "string"
+        }
+      },
+      "required": [
+        "area",
+        "confidence",
+        "source"
+      ],
+      "title": "AreaTag",
+      "type": "object"
+    },
+    "AreaTags": {
+      "properties": {
+        "applied": {
+          "description": "Tags applied to the ticket.",
+          "items": {
+            "$ref": "#/$defs/AreaTag"
+          },
+          "type": "array"
+        },
+        "proposed": {
+          "description": "Tags proposed for a human to confirm.",
+          "items": {
+            "$ref": "#/$defs/AreaTag"
+          },
+          "type": "array"
+        }
+      },
+      "title": "AreaTags",
+      "type": "object"
+    },
+    "ImpactSet": {
+      "properties": {
+        "apiOperations": {
+          "description": "OpenAPI operations added, changed or removed.",
+          "items": {
+            "$ref": "#/$defs/APIOperationChange"
+          },
+          "type": "array"
+        },
+        "configKeys": {
+          "description": "Config and flag keys touched.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "files": {
+          "description": "Impacted files.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "integrations": {
+          "description": "Outbound integrations touched.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "schemaEntities": {
+          "description": "Tables, models and messages whose schema changes.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "services": {
+          "description": "Impacted services.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "sharedModules": {
+          "description": "Shared modules with many dependents.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "symbols": {
+          "description": "Impacted symbols.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "uiRoutes": {
+          "description": "Console or app routes touched.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "voiceSurfaces": {
+          "description": "Voice routes and surfaces touched.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "title": "ImpactSet",
+      "type": "object"
+    }
+  },
+  "$id": "https://forge-qa.example/schemas/stage-S03.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "Impact set and area tags.",
+  "properties": {
+    "areas": {
+      "$ref": "#/$defs/AreaTags",
+      "description": "Area tags."
+    },
+    "impact": {
+      "$ref": "#/$defs/ImpactSet",
+      "description": "Impact set."
+    }
+  },
+  "required": [
+    "impact",
+    "areas"
+  ],
+  "title": "Stage S03 output",
+  "type": "object"
+}

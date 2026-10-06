@@ -1,0 +1,222 @@
+{
+  "$defs": {
+    "ArtifactRef": {
+      "properties": {
+        "bytes": {
+          "description": "Object size in bytes.",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "id": {
+          "description": "Artifact id.",
+          "type": "string"
+        },
+        "key": {
+          "description": "Object key under qa/{tenant}/{project}/{ticket}/pass{N}/.",
+          "type": "string"
+        },
+        "kind": {
+          "description": "Artifact kind: junit, coverage, log, trace, video, har, report and so on.",
+          "type": "string"
+        },
+        "sha256": {
+          "description": "Hex SHA-256 of the object.",
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "key"
+      ],
+      "title": "ArtifactRef",
+      "type": "object"
+    },
+    "Attempt": {
+      "properties": {
+        "durationMs": {
+          "description": "Duration in milliseconds.",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "error": {
+          "description": "Failure message with secrets redacted.",
+          "type": "string"
+        },
+        "n": {
+          "description": "Attempt number.",
+          "minimum": 1,
+          "type": "integer"
+        },
+        "status": {
+          "description": "Outcome of the attempt.",
+          "enum": [
+            "pass",
+            "fail",
+            "skipped",
+            "error"
+          ],
+          "type": "string"
+        }
+      },
+      "required": [
+        "n",
+        "status"
+      ],
+      "title": "Attempt",
+      "type": "object"
+    },
+    "EnvProbe": {
+      "properties": {
+        "detail": {
+          "description": "Probe detail.",
+          "type": "string"
+        },
+        "environment": {
+          "description": "Environment name.",
+          "type": "string"
+        },
+        "ok": {
+          "description": "Whether the health check passed.",
+          "type": "boolean"
+        },
+        "phase": {
+          "description": "before or after the suite.",
+          "enum": [
+            "before",
+            "after"
+          ],
+          "type": "string"
+        }
+      },
+      "required": [
+        "environment",
+        "phase",
+        "ok"
+      ],
+      "title": "EnvProbe",
+      "type": "object"
+    },
+    "SuiteResult": {
+      "properties": {
+        "artifacts": {
+          "description": "Evidence the suite produced.",
+          "items": {
+            "$ref": "#/$defs/ArtifactRef"
+          },
+          "type": "array"
+        },
+        "durationMs": {
+          "description": "Duration in milliseconds.",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "skillKey": {
+          "description": "Skill that ran the suite.",
+          "type": "string"
+        },
+        "status": {
+          "description": "Suite outcome.",
+          "enum": [
+            "pass",
+            "fail",
+            "skipped",
+            "error"
+          ],
+          "type": "string"
+        },
+        "tests": {
+          "description": "Per-test results.",
+          "items": {
+            "$ref": "#/$defs/TestResult"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "skillKey",
+        "status"
+      ],
+      "title": "SuiteResult",
+      "type": "object"
+    },
+    "TestResult": {
+      "properties": {
+        "attempts": {
+          "description": "Every try, retries included.",
+          "items": {
+            "$ref": "#/$defs/Attempt"
+          },
+          "type": "array"
+        },
+        "caseId": {
+          "description": "Plan case the test proves.",
+          "type": "string"
+        },
+        "durationMs": {
+          "description": "Total duration in milliseconds.",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "evidence": {
+          "description": "Evidence keys for the test.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "id": {
+          "description": "Test id.",
+          "type": "string"
+        },
+        "name": {
+          "description": "Test name.",
+          "type": "string"
+        },
+        "status": {
+          "description": "Final outcome.",
+          "enum": [
+            "pass",
+            "fail",
+            "skipped",
+            "error"
+          ],
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "status"
+      ],
+      "title": "TestResult",
+      "type": "object"
+    }
+  },
+  "$id": "https://forge-qa.example/schemas/stage-S09.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "Execution result.",
+  "properties": {
+    "costUsdMicros": {
+      "description": "Execution spend in micros of a US dollar.",
+      "minimum": 0,
+      "type": "integer"
+    },
+    "envProbes": {
+      "description": "Environment probes.",
+      "items": {
+        "$ref": "#/$defs/EnvProbe"
+      },
+      "type": "array"
+    },
+    "suites": {
+      "description": "One entry per executed suite.",
+      "items": {
+        "$ref": "#/$defs/SuiteResult"
+      },
+      "type": "array"
+    }
+  },
+  "title": "Stage S09 output",
+  "type": "object"
+}

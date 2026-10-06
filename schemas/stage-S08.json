@@ -1,0 +1,70 @@
+{
+  "$defs": {
+    "IntegrityCheck": {
+      "properties": {
+        "check": {
+          "description": "Check name, for example path-allowlist or assertion-density.",
+          "type": "string"
+        },
+        "details": {
+          "description": "What the check found.",
+          "type": "string"
+        },
+        "passed": {
+          "description": "Whether the check passed.",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "check",
+        "passed"
+      ],
+      "title": "IntegrityCheck",
+      "type": "object"
+    }
+  },
+  "$id": "https://forge-qa.example/schemas/stage-S08.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "Authoring result with integrity checks.",
+  "properties": {
+    "costUsdMicros": {
+      "description": "Authoring spend in micros of a US dollar.",
+      "minimum": 0,
+      "type": "integer"
+    },
+    "diffKey": {
+      "description": "Evidence key of diff.patch.",
+      "type": "string"
+    },
+    "filesChanged": {
+      "description": "Files written.",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "integrity": {
+      "description": "Integrity checks and their results.",
+      "items": {
+        "$ref": "#/$defs/IntegrityCheck"
+      },
+      "type": "array"
+    },
+    "testsAdded": {
+      "description": "Tests added.",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "testsAmended": {
+      "description": "Tests amended.",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    }
+  },
+  "title": "Stage S08 output",
+  "type": "object"
+}

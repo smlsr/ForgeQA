@@ -1,0 +1,60 @@
+{
+  "$id": "https://forge-qa.example/schemas/verifier-manifest.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "Project-authored custom verifier, tests/tools/<name>/verifier.json.",
+  "properties": {
+    "approved": {
+      "description": "Whether a human approved it.",
+      "type": "boolean"
+    },
+    "assertions": {
+      "description": "What a pass proves.",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "command": {
+      "description": "Command that runs the verifier.",
+      "type": "string"
+    },
+    "description": {
+      "description": "What the verifier checks.",
+      "type": "string"
+    },
+    "fingerprint": {
+      "description": "SHA-256 of the verifier folder.",
+      "type": "string"
+    },
+    "inputs": {
+      "description": "Inputs the verifier reads.",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "name": {
+      "description": "Verifier name; equals the folder name.",
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+      "type": "string"
+    },
+    "outputs": {
+      "description": "Files the verifier writes.",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "timeoutMinutes": {
+      "description": "Time limit in minutes.",
+      "minimum": 1,
+      "type": "integer"
+    }
+  },
+  "required": [
+    "name",
+    "command"
+  ],
+  "title": "VerifierManifest",
+  "type": "object"
+}

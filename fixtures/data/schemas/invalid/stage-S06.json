@@ -1,0 +1,17 @@
+{
+  "steps": {
+    "revision": 1,
+    "source": "ai",
+    "status": "in_review",
+    "steps": [
+      {
+        "acId": "x",
+        "action": "x",
+        "expected": "x",
+        "id": "x",
+        "kind": "manual",
+        "order": 1
+      }
+    ]
+  }
+}

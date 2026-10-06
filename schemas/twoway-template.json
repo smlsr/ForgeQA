@@ -1,0 +1,120 @@
+{
+  "$defs": {
+    "TwowayForge": {
+      "properties": {
+        "acMap": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "Test name to criterion id.",
+          "type": "object"
+        },
+        "runId": {
+          "description": "Run id.",
+          "type": "string"
+        },
+        "scenarioId": {
+          "description": "Scenario id.",
+          "type": "string"
+        }
+      },
+      "title": "TwowayForge",
+      "type": "object"
+    },
+    "TwowayTest": {
+      "properties": {
+        "expected": {
+          "description": "Expected value."
+        },
+        "location": {
+          "description": "Dot path into the artifact.",
+          "type": "string"
+        },
+        "name": {
+          "description": "Unique test name within the template.",
+          "type": "string"
+        },
+        "operation": {
+          "description": "Comparison operation. There is no numeric !=.",
+          "type": "string"
+        },
+        "source": {
+          "description": "Artifact the test reads.",
+          "enum": [
+            "APP",
+            "TRANSCRIPT",
+            "STATS",
+            "QA",
+            "SCORE"
+          ],
+          "type": "string"
+        },
+        "valueType": {
+          "description": "Value type; required except for ISNULL and NOTNULL.",
+          "enum": [
+            "int",
+            "int32",
+            "int64",
+            "string",
+            "bool"
+          ],
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "source",
+        "location",
+        "operation"
+      ],
+      "title": "TwowayTest",
+      "type": "object"
+    }
+  },
+  "$id": "https://forge-qa.example/schemas/twoway-template.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "Compiled twoway voice test template.",
+  "properties": {
+    "audioFilename": {
+      "description": "WAV file the call plays.",
+      "type": "string"
+    },
+    "audioLength": {
+      "description": "Length of the audio in seconds.",
+      "minimum": 0,
+      "type": "number"
+    },
+    "audioPackets": {
+      "description": "Number of 20 ms packets.",
+      "minimum": 0,
+      "type": "integer"
+    },
+    "description": {
+      "description": "What the template checks.",
+      "type": "string"
+    },
+    "forge": {
+      "$ref": "#/$defs/TwowayForge",
+      "description": "Back-reference written by the compiler; twoway ignores it."
+    },
+    "name": {
+      "description": "Template name.",
+      "type": "string"
+    },
+    "tests": {
+      "description": "Native tests.",
+      "items": {
+        "$ref": "#/$defs/TwowayTest"
+      },
+      "minItems": 1,
+      "type": "array"
+    }
+  },
+  "required": [
+    "name",
+    "audioFilename",
+    "tests"
+  ],
+  "title": "TwowayTemplate",
+  "type": "object"
+}

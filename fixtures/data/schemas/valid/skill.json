@@ -1,0 +1,15 @@
+{
+  "applicability": {
+    "costClass": "low"
+  },
+  "execution": {
+    "runner": "gotest"
+  },
+  "key": "sample-key",
+  "maturity": "proposed",
+  "proves": [
+    "unit"
+  ],
+  "title": "x",
+  "version": "1.0.0"
+}
