@@ -5,6 +5,7 @@ import (
 	"errors"
 	"os"
 	"path/filepath"
+	"runtime"
 	"sort"
 	"strings"
 	"sync"
@@ -361,8 +362,21 @@ func TestPolicy_NFR1_EvaluateP95UnderOneMillisecond(t *testing.T) {
 	for _, in := range inputs {
 		evaluate(t, e, in)
 	}
-	// The best of several rounds is judged so that a busy CI host stealing the
-	// CPU during one round does not fail a policy that is fast.
+	// Each call is timed on the CPU clock of its thread, not the wall clock, so a busy CI host that
+	// descheduled the test does not count against the policy. A slower Evaluate burns more CPU on
+	// every call and still fails. Where no thread clock exists the wall clock is used, and the best
+	// of several rounds is judged.
+	runtime.LockOSThread()
+	defer runtime.UnlockOSThread()
+	now := time.Now
+	clock := "wall"
+	if _, ok := threadCPUTime(); ok {
+		clock = "thread CPU"
+		now = func() time.Time {
+			d, _ := threadCPUTime()
+			return time.Unix(0, int64(d))
+		}
+	}
 	const (
 		limit  = time.Millisecond
 		rounds = 8
@@ -373,9 +387,9 @@ func TestPolicy_NFR1_EvaluateP95UnderOneMillisecond(t *testing.T) {
 		samples := make([]time.Duration, n)
 		for i := range samples {
 			in := inputs[i%len(inputs)]
-			start := time.Now()
+			start := now()
 			_, _ = e.Evaluate(context.Background(), in)
-			samples[i] = time.Since(start)
+			samples[i] = now().Sub(start)
 		}
 		sort.Slice(samples, func(i, j int) bool { return samples[i] < samples[j] })
 		p95 := samples[n*95/100]
@@ -383,9 +397,9 @@ func TestPolicy_NFR1_EvaluateP95UnderOneMillisecond(t *testing.T) {
 			best = p95
 		}
 		if best <= limit {
-			t.Logf("p95 = %v", best)
+			t.Logf("p95 = %v (%s clock)", best, clock)
 			return
 		}
 	}
-	t.Fatalf("Evaluate p95 %v exceeds %v", best, limit)
+	t.Fatalf("Evaluate p95 %v (%s clock) exceeds %v", best, clock, limit)
 }
