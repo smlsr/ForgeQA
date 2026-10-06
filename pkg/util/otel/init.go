@@ -7,6 +7,7 @@ import (
 	"os"
 	"strconv"
 	"strings"
+	"sync"
 	"sync/atomic"
 	"time"
 
@@ -62,16 +63,19 @@ func current() *state {
 	return defaultState()
 }
 
-func defaultState() *state {
-	set, _ := newInstrumentSet(metricnoop.NewMeterProvider().Meter(meterName))
+// defaultState is what the package uses before Init and after shutdown: every
+// module enabled, no-op tracer and meter.
+var defaultState = sync.OnceValue(func() *state {
+	meter := metricnoop.NewMeterProvider().Meter(meterName)
+	set, _ := newInstrumentSet(meter)
 	return &state{
 		tracer:      tracenoop.NewTracerProvider().Tracer(instrumentation),
 		enabled:     true,
-		meter:       metricnoop.NewMeterProvider().Meter(meterName),
+		meter:       meter,
 		instruments: set,
 		logger:      log.New("unknown", "otel"),
 	}
-}
+})
 
 func (s *state) moduleEnabled(module string) bool {
 	if !s.enabled {
