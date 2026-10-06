@@ -1,5 +1,7 @@
 # ForgeQA
 
+[![ci-status](https://img.shields.io/bitbucket/pipelines/ttec-digital-ip/hos-forgeqa/Main?label=ci-status)](https://bitbucket.org/ttec-digital-ip/hos-forgeqa/pipelines)
+
 FORGE-QA is the QA pipeline service for FORGE. This repository holds the Go services, the console, the live contracts and the documentation.
 
 ## Quick start
@@ -15,6 +17,8 @@ curl localhost:8080/healthz   # 5. {"status":"ok"}   (make compose-down stops th
 ```
 
 `make tools` installs the pinned `golangci-lint` if `make lint` cannot find it.
+
+CI = `make ci`: Bitbucket Pipelines (`bitbucket-pipelines.yml`), the GitHub Actions mirror (`.github/workflows/ci.yml`) and `scripts/ci-local.sh` all run it, so a green local run means a green pipeline. See [`docs/technical/platform/ci-pipeline.md`](docs/technical/platform/ci-pipeline.md).
 
 ## Documentation
 

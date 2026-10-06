@@ -1,0 +1,38 @@
+#!/usr/bin/env bash
+# Prepares a golang:1.23 container (Bitbucket Pipelines, scripts/ci-local.sh) or a
+# GitHub runner to run `make ci`: Node 22 and pnpm for the front end, the pinned
+# Go tools, and the pull-request base branch for the gitleaks range.
+# Safe to run twice; every step is skipped when its result is already there.
+set -euo pipefail
+
+root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+cd "$root"
+
+sudo_cmd=""
+if [ "$(id -u)" -ne 0 ] && command -v sudo >/dev/null 2>&1; then sudo_cmd="sudo"; fi
+
+git config --global --add safe.directory "$root"
+
+node_major() { node -p 'process.versions.node.split(".")[0]' 2>/dev/null || echo 0; }
+
+if [ "$(node_major)" -lt 22 ]; then
+  echo "setup-image: installing Node 22"
+  $sudo_cmd apt-get update -qq
+  $sudo_cmd apt-get install -y -qq --no-install-recommends ca-certificates curl gnupg make
+  curl -fsSL https://deb.nodesource.com/setup_22.x | $sudo_cmd bash -
+  $sudo_cmd apt-get install -y -qq --no-install-recommends nodejs
+fi
+
+if ! command -v make >/dev/null 2>&1; then
+  $sudo_cmd apt-get update -qq
+  $sudo_cmd apt-get install -y -qq --no-install-recommends make
+fi
+
+$sudo_cmd corepack enable
+
+base="${BITBUCKET_PR_DESTINATION_BRANCH:-${GITHUB_BASE_REF:-}}"
+if [ -n "$base" ] && ! git rev-parse --verify -q "refs/remotes/origin/$base" >/dev/null; then
+  git fetch --no-tags origin "+refs/heads/$base:refs/remotes/origin/$base"
+fi
+
+make tools ci-tools

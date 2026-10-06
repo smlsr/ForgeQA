@@ -1,0 +1,61 @@
+# CI = make ci. Every pipeline runs the same two commands as .github/workflows/ci.yml
+# and scripts/ci-local.sh; ci/testdata/steps.golden pins the steps. No credentials
+# live in this file: add Bitbucket repository variables for anything a step needs.
+image: golang:1.23
+
+options:
+  max-time: 10
+
+definitions:
+  caches:
+    go-mod:
+      key:
+        files:
+          - go.sum
+      path: /go/pkg/mod
+    go-bin: /go/bin
+    pnpm:
+      key:
+        files:
+          - pnpm-lock.yaml
+      path: ~/.local/share/pnpm/store
+    turbo: .turbo
+  services:
+    postgres:
+      image: postgres:16
+      variables:
+        POSTGRES_DB: forgeqa
+        POSTGRES_USER: forgeqa
+        POSTGRES_HOST_AUTH_METHOD: trust
+    redis:
+      image: redis:7
+  steps:
+    - step: &make-ci
+        name: make ci
+        size: 2x
+        caches:
+          - go-mod
+          - go-bin
+          - pnpm
+          - turbo
+        services:
+          - postgres
+          - redis
+          - docker
+        script:
+          - bash ci/setup-image.sh
+          - make ci
+        after-script:
+          - mkdir -p test-results
+          - cp -r reports/. test-results/ || true
+        artifacts:
+          - coverage/**
+          - reports/**
+
+pipelines:
+  branches:
+    '{main,Main}':
+      - step: *make-ci
+  pull-requests:
+    '**':
+      - step: *make-ci
