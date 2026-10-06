@@ -9,6 +9,7 @@ import (
 	"path"
 	"sort"
 	"strings"
+	"sync"
 	"time"
 
 	"github.com/rs/zerolog"
@@ -160,8 +161,15 @@ type dockerBackend struct {
 	max   int
 	wsMiB int
 
+	mu                    sync.Mutex
 	netID, proxyID, boxID string
 	netName               string
+}
+
+func (b *dockerBackend) box() string {
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	return b.boxID
 }
 
 func (b *dockerBackend) labels(role string) map[string]string {
@@ -294,7 +302,8 @@ func (b *dockerBackend) waitProxy(ctx context.Context) error {
 }
 
 func (b *dockerBackend) run(ctx context.Context, e rawExec) (rawResult, error) {
-	if b.boxID == "" {
+	box := b.box()
+	if box == "" {
 		return rawResult{}, ports.ErrClosed
 	}
 	env := make([]string, 0, len(e.Env))
@@ -306,7 +315,7 @@ func (b *dockerBackend) run(ctx context.Context, e rawExec) (rawResult, error) {
 	if e.Cwd != "" {
 		dir = path.Join(WorkspaceDir, e.Cwd)
 	}
-	return b.c.exec(ctx, b.boxID, execConfig{Argv: e.Argv, Env: env, Dir: dir, Stdin: e.Stdin}, b.max)
+	return b.c.exec(ctx, box, execConfig{Argv: e.Argv, Env: env, Dir: dir, Stdin: e.Stdin}, b.max)
 }
 
 // realpaths asks the container's own realpath(1), so the answer is what the
@@ -333,10 +342,13 @@ func (b *dockerBackend) realpaths(ctx context.Context, paths []string) ([]string
 
 // egressLog returns what the proxy has logged so far.
 func (b *dockerBackend) egressLog(ctx context.Context) (string, error) {
-	if b.proxyID == "" {
+	b.mu.Lock()
+	proxy := b.proxyID
+	b.mu.Unlock()
+	if proxy == "" {
 		return "", nil
 	}
-	return b.c.containerLogs(ctx, b.proxyID)
+	return b.c.containerLogs(ctx, proxy)
 }
 
 // close removes the sandbox container, the proxy and the network. Denied
@@ -344,20 +356,22 @@ func (b *dockerBackend) egressLog(ctx context.Context) (string, error) {
 // proxy's own log goes away with its container.
 func (b *dockerBackend) close(ctx context.Context) error {
 	b.relayDenials(ctx)
+	b.mu.Lock()
+	box, proxy, net := b.boxID, b.proxyID, b.netID
+	b.boxID, b.proxyID, b.netID = "", "", ""
+	b.mu.Unlock()
 	var errs []error
-	for _, id := range []string{b.boxID, b.proxyID} {
+	for _, id := range []string{box, proxy} {
 		if id != "" {
 			if err := b.c.removeContainer(ctx, id); err != nil {
 				errs = append(errs, err)
 			}
 		}
 	}
-	b.boxID, b.proxyID = "", ""
-	if b.netID != "" {
-		if err := b.c.removeNetwork(ctx, b.netID); err != nil {
+	if net != "" {
+		if err := b.c.removeNetwork(ctx, net); err != nil {
 			errs = append(errs, err)
 		}
-		b.netID = ""
 	}
 	return errors.Join(errs...)
 }

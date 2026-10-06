@@ -6,8 +6,10 @@ import (
 	"bytes"
 	"context"
 	"crypto/rand"
+	"encoding/json"
 	"errors"
 	"net"
+	"net/url"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -140,6 +142,9 @@ func TestSandbox_AC1_dockerStartExecClose(t *testing.T) {
 	}
 	if got := leaked(t, c, run); len(got) != 0 {
 		t.Errorf("containers after Close = %v, want none", got)
+	}
+	if n := networksWithLabel(t, c, run); n != 0 {
+		t.Errorf("networks after Close = %d, want 0", n)
 	}
 }
 
@@ -290,9 +295,22 @@ func TestSandbox_AC3_egressAllowListOnly(t *testing.T) {
 	if !strings.Contains(log, `"message":"egress_denied"`) || !strings.Contains(log, `"host":"example.com"`) {
 		t.Errorf("egress proxy log lacks the denied host:\n%s", log)
 	}
-	if strings.Contains(log, `"host":"proxy.golang.org","method":"CONNECT","message":"egress_denied"`) || strings.Contains(log, `egress_denied`) && strings.Contains(log, `"host":"proxy.golang.org"`) && strings.Contains(log, `"level":"warn"`) && strings.Count(log, "proxy.golang.org") > 0 && strings.Contains(log, `"host":"proxy.golang.org","method"`) && !strings.Contains(log, "egress_tunnel") {
-		t.Errorf("the allowed host was denied:\n%s", log)
+	for _, h := range deniedHosts(log) {
+		if h == "proxy.golang.org" {
+			t.Errorf("the allowed host was denied:\n%s", log)
+		}
 	}
+}
+
+func deniedHosts(proxyLog string) []string {
+	var hosts []string
+	for _, line := range strings.Split(proxyLog, "\n") {
+		var m struct{ Message, Host string }
+		if json.Unmarshal([]byte(line), &m) == nil && m.Message == "egress_denied" {
+			hosts = append(hosts, m.Host)
+		}
+	}
+	return hosts
 }
 
 func TestSandbox_AC3_emptyAllowListDeniesEverything(t *testing.T) {
@@ -306,7 +324,7 @@ func TestSandbox_AC3_emptyAllowListDeniesEverything(t *testing.T) {
 		t.Errorf("an empty allow-list let a request through: %q", out.Stdout)
 	}
 	log, _ := s.EgressLog(context.Background())
-	if !strings.Contains(log, "example.com") {
+	if len(deniedHosts(log)) == 0 {
 		t.Errorf("proxy log lacks the denied host:\n%s", log)
 	}
 }
@@ -332,9 +350,19 @@ func TestSandbox_AC4_timeoutKillsAndRemoves(t *testing.T) {
 	if got := leaked(t, c, run); len(got) != 0 {
 		t.Errorf("containers after Close = %v, want none (docker ps -a --filter label=qa-run=%s)", got, run)
 	}
-	nets := 0
-	_ = c.do(ctx, "GET", "/networks", nil, nil, &[]any{})
-	_ = nets
+	if n := networksWithLabel(t, c, run); n != 0 {
+		t.Errorf("networks left behind = %d, want 0", n)
+	}
+}
+
+func networksWithLabel(t *testing.T, c *dockerClient, run string) int {
+	t.Helper()
+	filters, _ := json.Marshal(map[string][]string{"label": {labelRun + "=" + run}})
+	var nets []struct{ ID string }
+	if err := c.do(context.Background(), "GET", "/networks", url.Values{"filters": {string(filters)}}, nil, &nets); err != nil {
+		t.Fatal(err)
+	}
+	return len(nets)
 }
 
 func TestSandbox_AC5_renameReportsBothPaths(t *testing.T) {
@@ -397,7 +425,7 @@ func TestSandbox_AC6_startExecPolicyCollectLedger(t *testing.T) {
 
 func TestSandbox_AC6_conformanceSuiteAgainstDocker(t *testing.T) {
 	sb, _ := newDockerSandbox(t, Options{})
-	portstest.SandboxSuite(t, func() ports.Sandbox { return imageDefaulting{sb} })
+	portstest.SandboxSuite(t, func() ports.Sandbox { return closing{imageDefaulting{sb}, t} })
 }
 
 type imageDefaulting struct{ ports.Sandbox }

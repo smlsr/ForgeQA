@@ -108,3 +108,18 @@ func (l *logCapture) ctxFrom(t *testing.T, parent context.Context) context.Conte
 	t.Helper()
 	return log.WithCtx(parent, log.New("test", "sandbox", log.WithOutput(&l.buf), log.WithLevel(zerolog.DebugLevel)))
 }
+
+// closing closes every session it started when the test ends, because the
+// conformance suite leaves its sessions open.
+type closing struct {
+	ports.Sandbox
+	t *testing.T
+}
+
+func (c closing) Start(ctx context.Context, spec common.SandboxSpec) (ports.Session, error) {
+	s, err := c.Sandbox.Start(ctx, spec)
+	if err == nil {
+		c.t.Cleanup(func() { _ = s.Close(context.Background()) })
+	}
+	return s, err
+}
