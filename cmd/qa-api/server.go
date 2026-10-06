@@ -23,7 +23,7 @@ const (
 func newRouter(reg *Registry, logger zerolog.Logger) http.Handler {
 	r := chi.NewRouter()
 	r.Use(chimw.RequestID)
-	r.Use(chimw.RealIP)
+	r.Use(chimw.ClientIPFromRemoteAddr)
 	r.Use(requestLogger(logger))
 	r.Use(chimw.Recoverer)
 
