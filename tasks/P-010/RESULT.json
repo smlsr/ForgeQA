@@ -1,0 +1,116 @@
+{
+  "tempId": "P-010",
+  "summary": "Adds pkg/lib/bus: the type catalog kept equal to BUS_EVENTS.md, a CloudEvents publisher (DaprPublisher over the go-sdk client, FakeBus for tests) that refuses unknown types, missing keys and secret-looking keys and redacts values, and a Subscriber that dedupes on (consumer, event id) in qa_bus_dedupe, retries a failing handler 5 times and then drops it, with counters. Adds the Dapr components (Redis Streams, GCP Pub/Sub, state store), compose sidecars for qa-api and qa-worker/qa-poller placeholders with a busprobe subscriber, the dev-only /v1/_debug/publish handler and its registration in routes.go, and the technical page. Verified on real daprd 1.14.4 and Redis 7.4.1.",
+  "acs": [
+    {
+      "id": "AC-1",
+      "status": "pass",
+      "test": "TestDebug_AC1_PublishesRunStartedToASubscriber; TestBus_AC1_PublishedEventReachesSubscriberAsCloudEvent; TestBus_AC1_DaprComponents; TestBus_AC1_ComposeSidecars; TestBusIntegration_AC1_PublishReachesProbeThroughDaprAndRedis",
+      "evidence": "go test ./pkg/lib/bus/... -run AC1 and go test ./cmd/qa-api/handlers/debug -run AC1: ok. go test -tags busintegration ./pkg/lib/bus -run BusIntegration against compose daprd + Redis: probe received one CloudEvent specversion 1.0, source forge-qa/qa-api, type com.forgeqa.run.started, the six keys. The debug route is not yet mounted in newRouter (see blockers)."
+    },
+    {
+      "id": "AC-2",
+      "status": "pass",
+      "test": "TestBus_AC2_ForbiddenKeyRefusedNothingPublished; TestBus_AC2_BearerValueIsRedactedNotPublishedRaw",
+      "evidence": "go test ./pkg/lib/bus/... -run AC2: ok; authorization key (11 shapes incl. nested and typed) returns 'bus: forbidden key' and FakeBus/DaprPublisher record zero events; a Bearer value is published as 'Bearer ***'"
+    },
+    {
+      "id": "AC-3",
+      "status": "pass",
+      "test": "TestBus_AC3_UnknownTypeRefused; TestBus_AC3_TypesMatchBusEventsDoc; TestBus_AC3_CatalogKeysMatchBusEventsDoc",
+      "evidence": "go test ./pkg/lib/bus/... -run AC3: ok; 'bus: unknown type'; types.go consts, Catalog and the BUS_EVENTS.md table are equal in both directions, required and optional keys included"
+    },
+    {
+      "id": "AC-4",
+      "status": "pass",
+      "test": "TestBus_AC4_RedeliveryRunsHandlerOnce; TestBus_AC4_SQLDedupeStoresOneRowPerConsumerAndEvent",
+      "evidence": "go test ./pkg/lib/bus/... -run AC4: ok; handler ran once, second delivery SUCCESS, one dedupe row, forgeqa_bus_dedupe_hits_total +1"
+    },
+    {
+      "id": "AC-5",
+      "status": "pass",
+      "test": "go test ./pkg/lib/bus/...",
+      "evidence": "ok, 97.0% statements, also under -race; FakeBus, envelope validation, catalog sync, redaction guard, dedupe, retry-then-drop all covered"
+    }
+  ],
+  "filesChanged": [
+    "deploy/compose/docker-compose.yml",
+    "go.mod",
+    "go.sum"
+  ],
+  "filesAdded": [
+    "cmd/qa-api/handlers/debug/debug.go",
+    "cmd/qa-api/handlers/debug/debug_test.go",
+    "cmd/qa-api/routes.go",
+    "cmd/qa-api/routes_test.go",
+    "deploy/compose/dapr/Dockerfile.probe",
+    "deploy/compose/dapr/docker-compose.dapr.yml",
+    "deploy/dapr/components/qa-bus.yaml",
+    "deploy/dapr/components/qa-bus.gcp.yaml",
+    "deploy/dapr/components/qa-statestore.yaml",
+    "docs/technical/contracts/BUS_EVENTS.md",
+    "docs/technical/contracts/CONFIG-KEYS.md",
+    "docs/technical/platform/dapr-qa-bus-pub-sub.md",
+    "pkg/lib/bus/busprobe/main.go",
+    "pkg/lib/bus/busprobe/main_test.go",
+    "pkg/lib/bus/catalog_test.go",
+    "pkg/lib/bus/dedupe.go",
+    "pkg/lib/bus/dedupe_test.go",
+    "pkg/lib/bus/deploy_test.go",
+    "pkg/lib/bus/doc.go",
+    "pkg/lib/bus/event.go",
+    "pkg/lib/bus/fake.go",
+    "pkg/lib/bus/fake_test.go",
+    "pkg/lib/bus/helpers_test.go",
+    "pkg/lib/bus/integration_test.go",
+    "pkg/lib/bus/metrics.go",
+    "pkg/lib/bus/publisher.go",
+    "pkg/lib/bus/publisher_test.go",
+    "pkg/lib/bus/subscriber.go",
+    "pkg/lib/bus/subscriber_test.go",
+    "pkg/lib/bus/types.go",
+    "tasks/P-010/PLAN.md",
+    "tasks/P-010/RESULT.json",
+    "tasks/lessons/general--P-010--sandbox-bridge-forwarding-dropped.md"
+  ],
+  "docs": {
+    "technical": [
+      "docs/technical/platform/dapr-qa-bus-pub-sub.md"
+    ],
+    "user": [],
+    "screenshots": []
+  },
+  "migrations": [],
+  "openapiChanged": false,
+  "busEventsChanged": true,
+  "configKeysAdded": [
+    "QA_ENV"
+  ],
+  "assumptions": [
+    "qa_bus_dedupe.event_id is the PK, so the stored key is '<consumer>:<event id>' to keep two consumers of one event independent; migration 004 is not edited.",
+    "fromStage in com.forgeqa.run.started is optional (AC-1 publishes without it); BUS_EVENTS.md marks it fromStage?.",
+    "Subject defaults to runId, projectId or queueId from the data.",
+    "'Retry up to 5' is read as 5 handler attempts in process, then DROP.",
+    "Subscriber speaks the Dapr programmatic-subscription protocol itself because go-sdk service/http pulls gorilla/mux, which scripts/forbidden.sh rejects.",
+    "BUS_EVENTS.md and CONFIG-KEYS.md are not on main; this PR adds them from the pack seed (plus the fromStage? mark and the QA_ENV row).",
+    "Compose bus backend is selected by QA_BUS_COMPONENT_FILE (file mounted over /components/qa-bus.yaml), not by a compose profile, because both components share the name qa-bus.",
+    "go.mod/go.sum change for github.com/dapr/go-sdk v1.11.0 (matches Dapr 1.14.4), ticket-mandated, same precedent as P-004."
+  ],
+  "openQuestions": [],
+  "blockers": [
+    "/v1/_debug/publish is implemented and unit-tested but not mounted in the live router: cmd/qa-api/server.go newRouter and the UnpackToken claims accessor are owned by the router/auth tickets and are outside this ticket's locks. The router ticket must call registerRoutes(r, routeDeps{Env: os.Getenv(\"QA_ENV\"), Publisher: bus.NewDaprPublisher(\"qa-api\"), Claims: <auth accessor>}) inside its /v1 auth group.",
+    "make check stops at the frontend gate on this runner (Node v22.14.0 < ^22.22.2 required by jsdom); all Go gates and docs-check pass.",
+    "docs/bus.md from the ticket text is outside the lock list; the sequence diagram is in the technical page."
+  ],
+  "lessons": [
+    "tasks/lessons/general--P-010--sandbox-bridge-forwarding-dropped.md"
+  ],
+  "commands": [
+    "go test ./pkg/lib/bus/... -count=1 -race -cover",
+    "go test ./pkg/lib/bus/... -run AC1|AC2|AC3|AC4",
+    "go test ./cmd/qa-api/handlers/debug -run AC1",
+    "go test -tags busintegration ./pkg/lib/bus -run BusIntegration -v (compose daprd 1.14.4 + redis 7.4.1)",
+    "make fmt-check vet lint test forbidden docs-check",
+    "gitleaks detect --log-opts=origin/main..HEAD"
+  ]
+}

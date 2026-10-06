@@ -6,8 +6,8 @@ import (
 	"sync"
 )
 
-// Metric names of the bus; labels are in the comments. They match the metric
-// catalog in docs/technical/contracts/OTEL.md.
+// Metric names of the bus; labels are in the comments. They are the bus rows of
+// the forgeqa_* metric catalog.
 const (
 	// MetricPublished counts events sent to the sidecar. Label: type.
 	MetricPublished = "forgeqa_bus_published_total"
