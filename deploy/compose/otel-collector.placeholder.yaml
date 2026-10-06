@@ -1,0 +1,25 @@
+# Placeholder collector config for the local stack: receive OTLP, drop it.
+# The real pipeline (Datadog exporter, filters) is deploy/otel/collector.yaml (P-005),
+# which then replaces this mount in docker-compose.yml.
+receivers:
+  otlp:
+    protocols:
+      grpc:
+        endpoint: 0.0.0.0:4317
+      http:
+        endpoint: 0.0.0.0:4318
+
+exporters:
+  nop: {}
+
+service:
+  pipelines:
+    traces:
+      receivers: [otlp]
+      exporters: [nop]
+    metrics:
+      receivers: [otlp]
+      exporters: [nop]
+    logs:
+      receivers: [otlp]
+      exporters: [nop]

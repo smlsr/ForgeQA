@@ -1,0 +1,5 @@
+package demo
+
+func migrate(db interface{ AutoMigrate(...any) error }) error {
+	return db.AutoMigrate()
+}
