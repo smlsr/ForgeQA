@@ -15,6 +15,6 @@
 // NewRedactingWriter, which decodes each line and runs every field through
 // package redact (Bearer tokens, JWTs, card numbers, registered secrets, PII,
 // and any value under a key such as authorization, password or token). A call
-// site cannot bypass it. fmt.Print and an unwrapped zerolog logger are
-// forbidden by the preamble.
+// site cannot bypass it. Printing to stdout and using an unwrapped zerolog
+// logger are forbidden by the preamble.
 package log
