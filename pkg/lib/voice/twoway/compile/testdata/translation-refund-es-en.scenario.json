@@ -1,0 +1,76 @@
+{
+  "id": "translation-refund-es-en",
+  "name": "translation-refund-es-en",
+  "description": "HOS-42 AC-1/AC-2/AC-4: ES caller ↔ EN agent real-time translation incl. barge-in; compiled by forge-qa from scenario translation-refund-es-en",
+  "ticketKey": "HOS-42",
+  "acIds": [
+    "AC-1",
+    "AC-2",
+    "AC-4"
+  ],
+  "route": "12345-deepl",
+  "languages": {
+    "caller": "es-MX",
+    "agent": "en-US"
+  },
+  "expectations": [
+    {
+      "name": "AC1_translation_t1_any",
+      "source": "TRANSCRIPT",
+      "location": "elements[].translated",
+      "operation": "ContainsAnyI",
+      "expected": "charged twice|double charge|charged me two times",
+      "acIds": [
+        "AC-1"
+      ]
+    },
+    {
+      "name": "AC1_translation_amount",
+      "source": "TRANSCRIPT",
+      "location": "elements[].translated",
+      "operation": "RegexMatch",
+      "expected": "(?i)(1,?240|one thousand two hundred (and )?forty)"
+    },
+    {
+      "name": "AC1_latency_translation_p95",
+      "location": "sessions[{APP.ClientCID}].translation_latency_ms",
+      "operation": "<=",
+      "expected": "1500",
+      "acIds": [
+        "AC-1"
+      ]
+    },
+    {
+      "name": "AC2_transcript_t3_contig",
+      "source": "TRANSCRIPT",
+      "location": "elements[].text",
+      "operation": "ContainsI",
+      "expected": "cuánto tarda",
+      "acIds": [
+        "AC-2"
+      ]
+    },
+    {
+      "name": "AC2_transcript_agent_t2",
+      "source": "TRANSCRIPT",
+      "location": "elements[].text",
+      "operation": "ContainsI",
+      "expected": "duplicate charge"
+    },
+    {
+      "name": "AC4_event_refund_marker",
+      "location": "resolved_primary",
+      "operation": "!=",
+      "expected": "N/A",
+      "acIds": [
+        "AC-4"
+      ]
+    },
+    {
+      "name": "Score_CallerSentiment_Range",
+      "location": "analysis.sentiment_scores.caller_sentiment",
+      "operation": "Range",
+      "expected": "1,100"
+    }
+  ]
+}
