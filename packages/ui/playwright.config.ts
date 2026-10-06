@@ -4,6 +4,7 @@ const PORT = 4173;
 
 export default defineConfig({
   testDir: "tests/visual",
+  globalSetup: "./tests/visual/global-setup.ts",
   snapshotPathTemplate: "{testDir}/__screenshots__/{testFilePath}/{arg}{ext}",
   outputDir: "test-results",
   fullyParallel: false,
