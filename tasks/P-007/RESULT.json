@@ -1,0 +1,95 @@
+{
+  "tempId": "P-007",
+  "summary": "pkg/lib/db: Open (pgx, QA_DB_MAX_CONNS, zerolog GORM logger, Ping), WithTenant and WithSystem (transaction + qa_set_tenant), 57 GORM models with JSONB schema validation in BeforeSave and tenant_id only on the four masters, q helpers, dbtest harness, and db/migrations/005_rls.sql with forced RLS policies on every tenant-scoped table plus the forgeqa_app role.",
+  "acs": [
+    {
+      "id": "AC-1",
+      "status": "pass",
+      "test": "TestIsolation_AC1_ATenantSeesOnlyItsOwnProjects",
+      "evidence": "go test -tags integration ./pkg/lib/db: t1 sees p-hos and p-loom, t2 only p-other"
+    },
+    {
+      "id": "AC-2",
+      "status": "pass",
+      "test": "TestIsolation_AC2_SubTenantFiltersByTheProjectsSubTenant",
+      "evidence": "sub-x sees the run when the project subtenant is NULL, 0 when it is sub-y; fails when the sub-tenant comparison is neutralised in the policies"
+    },
+    {
+      "id": "AC-3",
+      "status": "pass",
+      "test": "TestModels_AC3_NoTenantIDOutsideTheMasterAllowList, TestModels_AC3_EveryTableNameIsDocumented, TestModels_AC3_EveryMigratedTableHasExactlyOneModel",
+      "evidence": "go test ./pkg/lib/db/models: 57 models, tenant_id only on qa_projects, qa_audit, qa_api_keys, every table name parsed from the three schema documents"
+    },
+    {
+      "id": "AC-4",
+      "status": "pass",
+      "test": "TestModels_AC4_InvalidStageOutputIsRejectedWithItsPointer, TestJSON_AC4_InvalidStageOutputWritesNothing",
+      "evidence": "error names qa_stage_results.output, stage-S01.json and /passed, /score; no row written"
+    },
+    {
+      "id": "AC-5",
+      "status": "pass",
+      "test": "TestRLS_AC5_*, TestPagination_AC5_*, TestModels_AC5_*, TestOpen_AC5_*",
+      "evidence": "DATABASE_URL=postgres://forgeqa:forgeqa@localhost:5433/forgeqa?sslmode=disable go test -tags integration ./pkg/lib/db/... -count=1 -> ok, 005_rls applied in a scratch schema"
+    }
+  ],
+  "filesChanged": [
+    "go.mod",
+    "go.sum",
+    "pkg/lib/db/schema_test.go",
+    "docs/technical/contracts/SCHEMA-ADDENDUM-2.md"
+  ],
+  "filesAdded": [
+    "db/migrations/005_rls.sql",
+    "pkg/lib/db/doc.go",
+    "pkg/lib/db/db.go",
+    "pkg/lib/db/tenant.go",
+    "pkg/lib/db/logger.go",
+    "pkg/lib/db/db_test.go",
+    "pkg/lib/db/export_test.go",
+    "pkg/lib/db/dryrun_test.go",
+    "pkg/lib/db/isolation_test.go",
+    "pkg/lib/db/models/",
+    "pkg/lib/db/q/",
+    "pkg/lib/db/dbtest/",
+    "docs/technical/platform/gorm-models-all-qa-tables.md",
+    "tasks/P-007/PLAN.md",
+    "tasks/P-007/RESULT.json",
+    "tasks/lessons/platform--P-007--set-config-local-outlives-a-savepoint.md"
+  ],
+  "docs": [
+    "docs/technical/platform/gorm-models-all-qa-tables.md",
+    "docs/technical/contracts/SCHEMA-ADDENDUM-2.md"
+  ],
+  "migrations": [
+    "db/migrations/005_rls.sql"
+  ],
+  "openapiChanged": false,
+  "busEventsChanged": false,
+  "configKeysAdded": [],
+  "assumptions": [
+    "WithSystem takes the project id as an argument; the ticket signature has none but needs one to read the project row.",
+    "005_rls.sql creates the forgeqa_app role (NOLOGIN) when missing because the compose file does not.",
+    "Catalog rows with project_id NULL are tenant-readable and owner-writable; unrouted webhook deliveries are owner-only; qa_bus_dedupe has no RLS.",
+    "dbtest falls back to FORGEQA/spec/fixtures/seed-projects.json when fixtures/data/seed-projects.json is not tracked."
+  ],
+  "openQuestions": [],
+  "blockers": [
+    "go.mod and go.sum changed outside the lock units (unavoidable dependencies).",
+    "tasks/P-006/acceptance.sh asserts migrations 001..004 only and fails that one check with 005; not edited (another ticket's folder).",
+    "cmd/qa-api does not register db.Ping in the readiness registry (outside the lock units).",
+    "make check docs-check mkdocs build needs docker, not available in this sandbox."
+  ],
+  "lessons": [
+    "tasks/lessons/platform--P-007--set-config-local-outlives-a-savepoint.md"
+  ],
+  "commands": [
+    "go test ./pkg/lib/db/...",
+    "DATABASE_URL=postgres://forgeqa:forgeqa@localhost:5433/forgeqa?sslmode=disable go test -tags integration ./pkg/lib/db/... -count=1",
+    "make fmt-check vet lint test forbidden",
+    "golangci-lint run --build-tags integration ./pkg/lib/db/...",
+    "go mod verify",
+    "go run ./cmd/docs-check",
+    "scripts/install-schema.sh --verify"
+  ]
+}
