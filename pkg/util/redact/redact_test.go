@@ -296,6 +296,9 @@ func sampleLine() string {
 }
 
 func TestRedact_NFR1_String4KiBp95(t *testing.T) {
+	if raceEnabled {
+		t.Skip("the race detector slows String by more than 10x; the budget applies to normal builds")
+	}
 	ResetSecrets()
 	RegisterSecret("registered-secret-value")
 	t.Cleanup(ResetSecrets)
