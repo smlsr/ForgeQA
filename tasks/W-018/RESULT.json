@@ -1,0 +1,49 @@
+{
+  "tempId": "W-018",
+  "summary": "pkg/lib/integrity runs eight deterministic, fail-closed checks over an authored diff (allowlist by realpath and rename-aware, test_removed, assertion_density, snapshots, anti_patterns, scope, mutation smoke, post_hoc_diff recomputed from git), records denied writes from the session log, adapts to ports.Integrity, and ships scripts/hooks/pre-commit that calls `forge-qa integrity --staged`.",
+  "acs": [
+    {"id": "AC-1", "status": "pass", "test": "TestIntegrity_AC1_deletedAndSkippedTestsFail, TestIntegrity_AC1_otherLanguagesAndKinds, TestIntegrity_AC1_legitimateChangesPass, TestIntegrity_AC1_deletedFileAndMovedTest, TestIntegrity_AC1_amendNeedsAReason", "evidence": "go test ./pkg/lib/integrity/... -run AC1: ok; details list `deleted: TestOrders_AC1_happy` and `skipped: TestOrders_AC2_negative`"},
+    {"id": "AC-2", "status": "pass", "test": "TestIntegrity_AC2_zeroAssertionAndLowDensityFail, TestIntegrity_AC2_boundaryAndThreshold, TestIntegrity_AC2_unchangedTestsAreNotRejudged", "evidence": "go test ./pkg/lib/integrity/... -run AC2: ok; `2 assertions in 40 body lines, density 0.05 < 0.083` and `no assertions` for the empty test"},
+    {"id": "AC-3", "status": "pass", "test": "TestIntegrity_AC3_renameOutsideScopeFails, TestIntegrity_AC3_symlinkJudgedByRealpath, TestIntegrity_AC3_denyAndSkillOutputPaths, TestIntegrity_AC3_patchNamesFilesTheListOmits", "evidence": "go test ./pkg/lib/integrity/... -run AC3: ok; src/a_test.go named with its realpath, symlink targets judged instead of link names"},
+    {"id": "AC-4", "status": "pass", "test": "TestIntegrity_AC4_mutationThreshold, TestIntegrity_AC4_mutationFailsClosed, TestIntegrity_AC4_mutationTargetsAndScope", "evidence": "go test ./pkg/lib/integrity/... -run AC4: ok; 12/20 passes at threshold 60, 11/20 fails with severity risk"},
+    {"id": "AC-5", "status": "pass", "test": "TestIntegrity_AC5_densityGoldenFixtures", "evidence": "go test ./pkg/lib/integrity/... -run AC5: ok; 10 fixtures (Go, TypeScript, Python) match testdata/density/golden.json"},
+    {"id": "AC-6", "status": "pass", "test": "TestIntegrity_AC6_allEightChecks, TestIntegrity_AC6_preCommitHook, TestIntegrity_AC6_postHocIndependence, TestIntegrity_AC6_postHocJudgesCommittedSymlinks", "evidence": "go test -tags integration ./pkg/lib/integrity/...: ok (also with -race)"}
+  ],
+  "filesChanged": [],
+  "filesAdded": [
+    "pkg/lib/integrity/ (types.go, check.go, source.go, patch.go, paths.go, mask.go, langs.go, tests.go, text.go, mutation.go, denied.go, procgroup_unix.go, procgroup_other.go, doc.go)",
+    "pkg/lib/integrity/integrity_test.go, port_test.go, integration_test.go",
+    "pkg/lib/integrity/testdata/density/ (10 fixtures and golden.json)",
+    "pkg/lib/integrity/testdata/forgeqa-shim/main.go",
+    "scripts/hooks/pre-commit",
+    "docs/technical/worker/integrity.md",
+    "tasks/W-018/PLAN.md",
+    "tasks/W-018/RESULT.json"
+  ],
+  "docs": {"technical": ["docs/technical/worker/integrity.md"], "user": [], "screenshots": []},
+  "migrations": [],
+  "openapiChanged": false,
+  "busEventsChanged": false,
+  "configKeysAdded": [],
+  "assumptions": [
+    "Tests are found by lexical scanners (comments and strings blanked, bracket and indent matching), not tree-sitter: go.mod is outside this ticket's lock units and tree-sitter needs cgo plus one grammar module per language. The scanners sit behind parseTests so a tree-sitter backend can replace them.",
+    "Assertion vocabulary lives in langs.go instead of queries/*.scm; helper calls named assertX, requireX or expectX count as one assertion.",
+    "Mutation tools are reached through MutationRunner; ExecRunner runs a configured command and reads a last line {\"killed\":N,\"total\":M}. The skill images (images/skill-*) wrap gremlins, Stryker and mutmut to print it.",
+    "Java has no mutation tool in the ticket, so a changed Java test reports the mutation check as not applicable.",
+    "post_hoc_diff needs BaseRef (or Staged); without one it fails closed, because HEAD..worktree is empty after a commit.",
+    "Session-log lines count as denied writes when they are JSON with decision=deny and action=write.",
+    "Thresholds of zero take the defaults in thresholds.yaml: density 12, mutation score 60, cap 10 minutes, sample 20."
+  ],
+  "openQuestions": [
+    "The ticket asks for tree-sitter queries under pkg/lib/integrity/queries/*.scm; this PR uses lexical scanners instead. Decide in I-001 or a follow-up whether to add tree-sitter (go.mod and the worker image change)."
+  ],
+  "blockers": [],
+  "lessons": [],
+  "commands": [
+    "go test ./pkg/lib/integrity/... -run AC1 (and AC2, AC3, AC4, AC5)",
+    "go test -tags integration ./pkg/lib/integrity/...",
+    "go test -race -count=1 ./pkg/... ./cmd/...",
+    "make fmt-check vet lint forbidden",
+    "go run ./cmd/docs-check"
+  ]
+}
