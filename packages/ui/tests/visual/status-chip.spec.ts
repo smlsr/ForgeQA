@@ -19,7 +19,7 @@ test.describe("StatusChip visual baseline", () => {
     const fixture = await openSection(page, "status-chip");
     const before = await fixture.locator('[data-status="pass"][data-variant="outline"]').evaluate((node) => getComputedStyle(node).color);
     await page.addStyleTag({ content: ":root { --fqa-pass: #B45309; }" });
-    const after = await fixture.locator('[data-status="pass"][data-variant="outline"]').evaluate((node) => getComputedStyle(node).color);
-    expect(after).not.toBe(before);
+    const chip = fixture.locator('[data-status="pass"][data-variant="outline"]');
+    await expect.poll(() => chip.evaluate((node) => getComputedStyle(node).color)).not.toBe(before);
   });
 });
