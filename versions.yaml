@@ -8,8 +8,8 @@ images:
     tag: "16.4"
     digest: ""
   - name: minio
-    image: minio/minio
-    tag: "RELEASE.2024-10-02T17-50-41Z"
+    image: bitnamilegacy/minio
+    tag: "2024.10.2"
     digest: ""
   - name: redis
     image: redis

@@ -52,7 +52,7 @@ A tree that compiles, a Makefile with fixed target names and a `check` gate, a q
 - Image tags are pinned in `versions.yaml`; the `digest` column is empty until the release pipeline (I-007) resolves digests.
 
 ## Blockers
-- No docker daemon on this runner: AC-1 (`make compose-up` + curl) cannot be run here. Covered by static compose tests, the `/healthz` unit test, and a local run of the built binary with curl.
+None. (Earlier: no docker daemon; resolved, AC-1 ran live in fix attempt 1.)
 
 ## Re-plans
 
@@ -61,7 +61,7 @@ A tree that compiles, a Makefile with fixed target names and a `check` gate, a q
 - `go test -v ./cmd/qa-api/...`: 23 tests pass, none skipped (AC-1 healthz body, AC-2 ok/503, AC-3 gin and the auto-migrate call fail with file and token, AC-4 `/v1/anything` 404 JSON while `/healthz` 200, AC-6 help lists every target and `make build` stamps VERSION).
 - `make build && ./bin/qa-api --version` prints `0.1.0`. Running `QA_HTTP_ADDR=127.0.0.1:18080 ./bin/qa-api` then curl: `/healthz` 200 `{"status":"ok"}`, `/readyz` 200 `{"status":"ok","checks":{}}`, `/v1/anything` 404 `{"code":"not_found",...}`; `./bin/qa-api --healthcheck` exit 0.
 - `scripts/forbidden.sh` on a scratch tree with a gin import, the auto-migrate call and `fmt.Println`: exit 1, three `file:line: forbidden token ...` lines.
-- AC-1 stack boot is not run: no docker daemon here. Compose is checked statically (services, network `forge-qa`, healthchecks, `depends_on` healthy, images only from `versions.yaml`).
+- AC-1 live (fix attempt 1): `make compose-down && make compose-up` exit 0 with all services healthy; `curl -i localhost:8080/healthz` 200 `{"status":"ok"}`. The pinned `minio/minio` release no longer pulls, so `versions.yaml` now pins `bitnamilegacy/minio:2024.10.2` (same upstream build) and the MinIO healthcheck is curl on `/minio/health/ready` instead of `mc ready local`.
 
 ## Review
 Adds the Go module, qa-api (Chi, zerolog, readiness registry, `--version`, `--healthcheck`), Makefile with a `CHECK_TARGETS` plus `mk/*.mk` extension point, forbidden gate, `versions.yaml` with the env generator, Dockerfile, compose stack, OpenAPI `/readyz`, README and the technical page. Risks: compose and the Dockerfile are not booted on this runner, and the otel-collector and Dapr placement containers cannot expose a healthcheck. Follow-ups: P-005 repoints the collector mount; P-004 swaps in `pkg/util/log`; the observability tickets add `forgeqa_http_requests_total`; A-024 should reconcile `/readyz` appearing in both `forge-qa.yaml` and `forge-qa-ext.yaml`. No lessons: no corrections.

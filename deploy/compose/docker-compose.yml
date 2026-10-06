@@ -31,7 +31,7 @@ services:
 
   minio:
     image: ${MINIO_IMAGE:?run scripts/versions-env.sh > deploy/compose/.env}
-    command: ["server", "/data", "--console-address", ":9001"]
+    command: ["minio", "server", "/bitnami/minio/data", "--console-address", ":9001"]
     environment:
       MINIO_ROOT_USER: forgeqa
       MINIO_ROOT_PASSWORD: forgeqa-local-only
@@ -39,10 +39,10 @@ services:
       - "9000:9000"
       - "9001:9001"
     volumes:
-      - minio-data:/data
+      - minio-data:/bitnami/minio/data
     networks: [forge-qa]
     healthcheck:
-      test: ["CMD", "mc", "ready", "local"]
+      test: ["CMD", "curl", "-fsS", "http://localhost:9000/minio/health/ready"]
       interval: 5s
       timeout: 3s
       retries: 20

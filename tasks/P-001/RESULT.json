@@ -2,7 +2,7 @@
   "tempId": "P-001",
   "summary": "Monorepo skeleton: Go module, qa-api with /healthz and /readyz (readiness registry), Makefile gates with a mk/*.mk extension point, forbidden-import script, versions.yaml, qa-api Dockerfile and local compose stack.",
   "acs": [
-    {"id": "AC-1", "status": "partial", "test": "TestHealth_AC1_healthzExactBody, TestCompose_AC1_stackDeclaresEveryService, TestCompose_AC1_qaAPIWaitsForHealthyDependencies, TestCompose_AC1_imagesComeFromVersionsYAML", "evidence": "go test ./cmd/qa-api/... pass; built binary answers curl /healthz 200 {\"status\":\"ok\"}. `make compose-up` not run: no docker daemon on this runner."},
+    {"id": "AC-1", "status": "pass", "test": "TestHealth_AC1_healthzExactBody, TestCompose_AC1_stackDeclaresEveryService, TestCompose_AC1_qaAPIWaitsForHealthyDependencies, TestCompose_AC1_imagesComeFromVersionsYAML", "evidence": "go test ./cmd/qa-api/... pass. Live run: `make compose-down && make compose-up` exit 0, all 7 services Up (postgres, minio, redis, unpack-stub, qa-api healthy); `curl -i localhost:8080/healthz` -> 200 {\"status\":\"ok\"}; `curl localhost:8080/readyz` -> 200; `curl localhost:9000/minio/health/ready` -> 200. Fix attempt 1: minio/minio:RELEASE.2024-10-02T17-50-41Z no longer pulls; versions.yaml now pins bitnamilegacy/minio:2024.10.2 (same upstream build, commit ded0b19d), healthcheck `mc ready local` replaced by curl on /minio/health/ready."},
     {"id": "AC-2", "status": "pass", "test": "TestReady_AC2_okWithNoChecks, TestReady_AC2_passingCheckListedAsOK, TestReady_AC2_failingCheckIs503, TestReady_AC2_registerRejectsBadChecks", "evidence": "go test ./cmd/qa-api/... -run AC2: ok"},
     {"id": "AC-3", "status": "pass", "test": "TestForbidden_AC3_ginImport, TestForbidden_AC3_autoMigrate, TestForbidden_AC3_cleanTreePasses, TestForbidden_AC3_redisClientOnlyInBus, TestForbidden_AC3_repoIsClean", "evidence": "go test ./cmd/qa-api/... -run AC3: ok; scripts/forbidden.sh on a bad tree exits 1 naming file:line and token"},
     {"id": "AC-4", "status": "pass", "test": "TestRouting_AC4_v1WithoutAuthIs404HealthzStays200, TestRouting_AC4_wrongMethodIs405JSON", "evidence": "go test ./cmd/qa-api/... -run AC4: ok"},
@@ -32,15 +32,14 @@
     "go.mod, go.sum, .golangci.yml, .editorconfig and scripts/versions-env.sh are named by the ticket's What/notes and owned by no other ticket.",
     "qa-api logs with zerolog directly until pkg/util/log (P-004) exists.",
     "forgeqa_http_requests_total is not exported yet; no AC covers it and the OTel SDK wiring belongs to the observability tickets.",
-    "Dapr placement and otel-collector images are distroless, so they have no container healthcheck."
+    "Dapr placement and otel-collector images are distroless, so they have no container healthcheck.",
+    "MinIO image: docker.io/minio/minio, quay.io/minio/minio and dl.min.io no longer serve the pinned release. bitnamilegacy/minio:2024.10.2 still pulls and is the same upstream build (2024-10-02T17-50-41Z); chainguard only serves an unpinned :latest and has no mc/curl for a healthcheck. It runs `minio server` on /bitnami/minio/data (uid 1001) and is health-checked with curl because the image has no preconfigured `mc` alias `local`."
   ],
   "openQuestions": [
     "The What text says /readyz returns checks:{db:'skipped'}; AC-2 says checks:{}. Built to AC-2 (empty checks until a ticket registers one).",
     "api/openapi/forge-qa-ext.yaml already declares /readyz; the ticket asks for it in forge-qa.yaml. Both now declare it; A-024 should reconcile when it merges the files."
   ],
-  "blockers": [
-    "No docker daemon on this runner: `make compose-up` and the live curl of AC-1 were not run; compose, Dockerfile and healthchecks are covered by static tests only."
-  ],
+  "blockers": [],
   "lessons": [],
   "commands": [
     "make check",
@@ -48,6 +47,8 @@
     "go test -v ./cmd/qa-api/...",
     "make build && ./bin/qa-api --version",
     "make help",
-    "scripts/forbidden.sh <scratch tree with forbidden tokens>"
+    "scripts/forbidden.sh <scratch tree with forbidden tokens>",
+    "make compose-down && make compose-up",
+    "curl -i localhost:8080/healthz"
   ]
 }
