@@ -1,0 +1,12 @@
+{
+  "call_id": "CAmock0001",
+  "transaction_id": "CAmock0001",
+  "analysis": {
+    "ttec_pq_score": {"score": 82, "rationale": "Clear greeting and a correct order lookup."},
+    "csat_score": {"score": 4, "rationale": "Caller thanked the agent."},
+    "cr_score": {"score": 90, "rationale": "Order status was given."},
+    "sentence_error_analysis": {"total_sentences": 4, "error_rate_percentage": "0.0%"},
+    "word_error_analysis": {"total_words": 40, "error_rate_percentage": "2.5%"},
+    "sentiment_scores": {"caller_sentiment": 70, "rationale": "Neutral to positive."}
+  }
+}
