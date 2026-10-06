@@ -2,9 +2,15 @@ import { createAuth, webSessionAdapter, type Auth } from "@forge-qa/platform/aut
 import { createHttpClient, type HttpClient } from "@forge-qa/platform/http";
 import { AuthProvider, HttpClientProvider } from "@forge-qa/platform/react";
 import { QueryClient, QueryClientProvider, type UseMutationResult, type UseQueryResult } from "@tanstack/react-query";
-import { act, renderHook, waitFor, type RenderHookResult } from "@testing-library/react";
-import { expect, vi } from "vitest";
+import { act, cleanup, renderHook, waitFor, type RenderHookResult } from "@testing-library/react";
+import { afterEach, expect, vi } from "vitest";
 import type { Failure, Key } from "../dashboard";
+
+(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+
+afterEach(() => {
+  cleanup();
+});
 
 export const BASE_URL = "http://qa.test";
 /** Administrator of tenant t1 in fixtures/data/tokens.json: reaches p-hos and p-loom. */

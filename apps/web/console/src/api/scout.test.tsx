@@ -24,11 +24,11 @@ describe("scout api", () => {
     msw.server.use(
       http.get("*/v1/scout/sc-1", ({ request }) => {
         seen = new URL(request.url);
-        return HttpResponse.json({"id": "sc-1", "state": "ready"});
+        return HttpResponse.json({id: "sc-1", state: "ready"});
       }),
     );
     const data = await queryData(() => useScoutResult("sc-1"));
-    expect(data).toMatchObject({"id": "sc-1", "state": "ready"});
+    expect(data).toMatchObject({id: "sc-1", state: "ready"});
     expect(seen?.pathname).toBe("/v1/scout/sc-1");
   });
 
@@ -38,12 +38,12 @@ describe("scout api", () => {
       http.post("*/v1/scout", async ({ request }) => {
         const text = await request.text();
         seen = { key: request.headers.get("Idempotency-Key"), body: text === "" ? undefined : (JSON.parse(text) as unknown) };
-        return HttpResponse.json({"id": "sc-2"}, { status: 202 });
+        return HttpResponse.json({id: "sc-2"}, { status: 202 });
       }),
     );
-    const done = await runMutation(() => useStartScout(), {"scope": "repo"});
-    expect(done.result).toEqual({"id": "sc-2"});
-    expect(seen?.body).toEqual({"scope": "repo"});
+    const done = await runMutation(() => useStartScout(), {scope: "repo"});
+    expect(done.result).toEqual({id: "sc-2"});
+    expect(seen?.body).toEqual({scope: "repo"});
     expect(seen?.key).toMatch(/^[0-9a-f-]{36}$/);
     expect(done.invalidated).toEqual([
       scoutKeys.all(PROJECT),
@@ -56,12 +56,12 @@ describe("scout api", () => {
       http.post("*/v1/scout/sc-1/apply", async ({ request }) => {
         const text = await request.text();
         seen = { key: request.headers.get("Idempotency-Key"), body: text === "" ? undefined : (JSON.parse(text) as unknown) };
-        return HttpResponse.json({"id": "sc-1"}, { status: 200 });
+        return HttpResponse.json({id: "sc-1"}, { status: 200 });
       }),
     );
-    const done = await runMutation(() => useApplyScout(), { id: "sc-1", body: {"proposalIds": ["p-1"]} });
-    expect(done.result).toEqual({"id": "sc-1"});
-    expect(seen?.body).toEqual({"proposalIds": ["p-1"]});
+    const done = await runMutation(() => useApplyScout(), { id: "sc-1", body: {proposalIds: ["p-1"]} });
+    expect(done.result).toEqual({id: "sc-1"});
+    expect(seen?.body).toEqual({proposalIds: ["p-1"]});
     expect(seen?.key).toBeNull();
     expect(done.invalidated).toEqual([
       scoutKeys.result(PROJECT, "sc-1"),

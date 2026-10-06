@@ -20,11 +20,11 @@ describe("artifacts api", () => {
     msw.server.use(
       http.get("*/v1/runs/run-1/artifacts", ({ request }) => {
         seen = new URL(request.url);
-        return HttpResponse.json({"items": [{"id": "x-1"}], "nextCursor": null});
+        return HttpResponse.json({items: [{id: "x-1"}], nextCursor: null});
       }),
     );
     const data = await queryData(() => useRunArtifacts("run-1", { q: "1" }));
-    expect(data).toMatchObject({"items": [{"id": "x-1"}], "nextCursor": null});
+    expect(data).toMatchObject({items: [{id: "x-1"}], nextCursor: null});
     expect(seen?.pathname).toBe("/v1/runs/run-1/artifacts");
     expect(seen?.searchParams.get("q")).toBe("1");
   });

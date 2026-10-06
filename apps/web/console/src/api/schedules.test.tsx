@@ -23,11 +23,11 @@ describe("schedules api", () => {
     msw.server.use(
       http.get("*/v1/schedules", ({ request }) => {
         seen = new URL(request.url);
-        return HttpResponse.json({"items": [{"id": "x-1"}], "nextCursor": null});
+        return HttpResponse.json({items: [{id: "x-1"}], nextCursor: null});
       }),
     );
     const data = await queryData(() => useSchedules({ q: "1" }));
-    expect(data).toMatchObject({"items": [{"id": "x-1"}], "nextCursor": null});
+    expect(data).toMatchObject({items: [{id: "x-1"}], nextCursor: null});
     expect(seen?.pathname).toBe("/v1/schedules");
     expect(seen?.searchParams.get("q")).toBe("1");
   });
@@ -38,12 +38,12 @@ describe("schedules api", () => {
       http.post("*/v1/schedules", async ({ request }) => {
         const text = await request.text();
         seen = { key: request.headers.get("Idempotency-Key"), body: text === "" ? undefined : (JSON.parse(text) as unknown) };
-        return HttpResponse.json({"id": "sch-1"}, { status: 201 });
+        return HttpResponse.json({id: "sch-1"}, { status: 201 });
       }),
     );
-    const done = await runMutation(() => useCreateSchedule(), {"kind": "regression", "cron": "0 6 * * *"});
-    expect(done.result).toEqual({"id": "sch-1"});
-    expect(seen?.body).toEqual({"kind": "regression", "cron": "0 6 * * *"});
+    const done = await runMutation(() => useCreateSchedule(), {kind: "regression", cron: "0 6 * * *"});
+    expect(done.result).toEqual({id: "sch-1"});
+    expect(seen?.body).toEqual({kind: "regression", cron: "0 6 * * *"});
     expect(seen?.key).toMatch(/^[0-9a-f-]{36}$/);
     expect(done.invalidated).toEqual([
       schedulesKeys.list(PROJECT),
@@ -56,12 +56,12 @@ describe("schedules api", () => {
       http.put("*/v1/schedules/sch-1", async ({ request }) => {
         const text = await request.text();
         seen = { key: request.headers.get("Idempotency-Key"), body: text === "" ? undefined : (JSON.parse(text) as unknown) };
-        return HttpResponse.json({"id": "sch-1"}, { status: 200 });
+        return HttpResponse.json({id: "sch-1"}, { status: 200 });
       }),
     );
-    const done = await runMutation(() => useUpdateSchedule(), { id: "sch-1", body: {"cron": "0 7 * * *"} });
-    expect(done.result).toEqual({"id": "sch-1"});
-    expect(seen?.body).toEqual({"cron": "0 7 * * *"});
+    const done = await runMutation(() => useUpdateSchedule(), { id: "sch-1", body: {cron: "0 7 * * *"} });
+    expect(done.result).toEqual({id: "sch-1"});
+    expect(seen?.body).toEqual({cron: "0 7 * * *"});
     expect(seen?.key).toBeNull();
     expect(done.invalidated).toEqual([
       schedulesKeys.list(PROJECT),

@@ -23,11 +23,11 @@ describe("areas api", () => {
     msw.server.use(
       http.get("*/v1/areas", ({ request }) => {
         seen = new URL(request.url);
-        return HttpResponse.json({"items": [{"id": "x-1"}], "nextCursor": null});
+        return HttpResponse.json({items: [{id: "x-1"}], nextCursor: null});
       }),
     );
     const data = await queryData(() => useAreas({ q: "1" }));
-    expect(data).toMatchObject({"items": [{"id": "x-1"}], "nextCursor": null});
+    expect(data).toMatchObject({items: [{id: "x-1"}], nextCursor: null});
     expect(seen?.pathname).toBe("/v1/areas");
     expect(seen?.searchParams.get("q")).toBe("1");
   });
@@ -38,12 +38,12 @@ describe("areas api", () => {
       http.post("*/v1/areas", async ({ request }) => {
         const text = await request.text();
         seen = { key: request.headers.get("Idempotency-Key"), body: text === "" ? undefined : (JSON.parse(text) as unknown) };
-        return HttpResponse.json({"slug": "checkout"}, { status: 201 });
+        return HttpResponse.json({slug: "checkout"}, { status: 201 });
       }),
     );
-    const done = await runMutation(() => useCreateArea(), {"slug": "checkout", "name": "Checkout"});
-    expect(done.result).toEqual({"slug": "checkout"});
-    expect(seen?.body).toEqual({"slug": "checkout", "name": "Checkout"});
+    const done = await runMutation(() => useCreateArea(), {slug: "checkout", name: "Checkout"});
+    expect(done.result).toEqual({slug: "checkout"});
+    expect(seen?.body).toEqual({slug: "checkout", name: "Checkout"});
     expect(seen?.key).toMatch(/^[0-9a-f-]{36}$/);
     expect(done.invalidated).toEqual([
       areasKeys.list(PROJECT),
@@ -56,12 +56,12 @@ describe("areas api", () => {
       http.put("*/v1/areas/checkout", async ({ request }) => {
         const text = await request.text();
         seen = { key: request.headers.get("Idempotency-Key"), body: text === "" ? undefined : (JSON.parse(text) as unknown) };
-        return HttpResponse.json({"slug": "checkout"}, { status: 200 });
+        return HttpResponse.json({slug: "checkout"}, { status: 200 });
       }),
     );
-    const done = await runMutation(() => useUpdateArea(), { slug: "checkout", body: {"name": "Checkout and payment"} });
-    expect(done.result).toEqual({"slug": "checkout"});
-    expect(seen?.body).toEqual({"name": "Checkout and payment"});
+    const done = await runMutation(() => useUpdateArea(), { slug: "checkout", body: {name: "Checkout and payment"} });
+    expect(done.result).toEqual({slug: "checkout"});
+    expect(seen?.body).toEqual({name: "Checkout and payment"});
     expect(seen?.key).toBeNull();
     expect(done.invalidated).toEqual([
       areasKeys.list(PROJECT),

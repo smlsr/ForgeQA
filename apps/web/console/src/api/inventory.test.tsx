@@ -28,11 +28,11 @@ describe("inventory api", () => {
       http.post("*/v1/inventory/rebuild", async ({ request }) => {
         const text = await request.text();
         seen = { key: request.headers.get("Idempotency-Key"), body: text === "" ? undefined : (JSON.parse(text) as unknown) };
-        return HttpResponse.json({"id": "job-1"}, { status: 202 });
+        return HttpResponse.json({id: "job-1"}, { status: 202 });
       }),
     );
     const done = await runMutation(() => useRebuildInventory(), undefined);
-    expect(done.result).toEqual({"id": "job-1"});
+    expect(done.result).toEqual({id: "job-1"});
     expect(seen?.key).toMatch(/^[0-9a-f-]{36}$/);
     expect(done.invalidated).toEqual([
       inventoryKeys.all(PROJECT),
@@ -45,12 +45,12 @@ describe("inventory api", () => {
       http.put("*/v1/inventory/f-1/acmap", async ({ request }) => {
         const text = await request.text();
         seen = { key: request.headers.get("Idempotency-Key"), body: text === "" ? undefined : (JSON.parse(text) as unknown) };
-        return HttpResponse.json({"id": "f-1"}, { status: 200 });
+        return HttpResponse.json({id: "f-1"}, { status: 200 });
       }),
     );
-    const done = await runMutation(() => useSaveAcMap(), { fileId: "f-1", body: {"acId": "AC-1", "ticketRef": "HOS-1"} });
-    expect(done.result).toEqual({"id": "f-1"});
-    expect(seen?.body).toEqual({"acId": "AC-1", "ticketRef": "HOS-1"});
+    const done = await runMutation(() => useSaveAcMap(), { fileId: "f-1", body: {acId: "AC-1", ticketRef: "HOS-1"} });
+    expect(done.result).toEqual({id: "f-1"});
+    expect(seen?.body).toEqual({acId: "AC-1", ticketRef: "HOS-1"});
     expect(seen?.key).toBeNull();
     expect(done.invalidated).toEqual([
       inventoryKeys.list(PROJECT),

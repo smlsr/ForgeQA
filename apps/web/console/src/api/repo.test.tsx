@@ -21,8 +21,8 @@ describe("repo api", () => {
   });
 
   it("AC-5 useProposeRepoChange calls POST /v1/repo/propose on the shared handlers and invalidates its keys", async () => {
-    const done = await runMutation(() => useProposeRepoChange(), {"paths": [".forge/qa/qa.yaml"], "message": "Raise the retry limit"});
-    expect(done.result).toMatchObject({"state": "proposed"});
+    const done = await runMutation(() => useProposeRepoChange(), {paths: [".forge/qa/qa.yaml"], message: "Raise the retry limit"});
+    expect(done.result).toMatchObject({state: "proposed"});
     expect(done.invalidated).toEqual([
       repoKeys.tree(PROJECT),
     ]);

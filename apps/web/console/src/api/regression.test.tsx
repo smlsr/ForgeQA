@@ -27,11 +27,11 @@ describe("regression api", () => {
     msw.server.use(
       http.get("*/v1/regression/plans", ({ request }) => {
         seen = new URL(request.url);
-        return HttpResponse.json({"items": [{"id": "x-1"}], "nextCursor": null});
+        return HttpResponse.json({items: [{id: "x-1"}], nextCursor: null});
       }),
     );
     const data = await queryData(() => useRegressionPlans({ q: "1" }));
-    expect(data).toMatchObject({"items": [{"id": "x-1"}], "nextCursor": null});
+    expect(data).toMatchObject({items: [{id: "x-1"}], nextCursor: null});
     expect(seen?.pathname).toBe("/v1/regression/plans");
     expect(seen?.searchParams.get("q")).toBe("1");
   });
@@ -41,11 +41,11 @@ describe("regression api", () => {
     msw.server.use(
       http.get("*/v1/regression/plans/rp-1", ({ request }) => {
         seen = new URL(request.url);
-        return HttpResponse.json({"id": "rp-1"});
+        return HttpResponse.json({id: "rp-1"});
       }),
     );
     const data = await queryData(() => useRegressionPlan("rp-1"));
-    expect(data).toMatchObject({"id": "rp-1"});
+    expect(data).toMatchObject({id: "rp-1"});
     expect(seen?.pathname).toBe("/v1/regression/plans/rp-1");
   });
 
@@ -55,12 +55,12 @@ describe("regression api", () => {
       http.post("*/v1/regression/plans", async ({ request }) => {
         const text = await request.text();
         seen = { key: request.headers.get("Idempotency-Key"), body: text === "" ? undefined : (JSON.parse(text) as unknown) };
-        return HttpResponse.json({"id": "rp-2"}, { status: 201 });
+        return HttpResponse.json({id: "rp-2"}, { status: 201 });
       }),
     );
-    const done = await runMutation(() => useCreateRegressionPlan(), {"name": "Nightly"});
-    expect(done.result).toEqual({"id": "rp-2"});
-    expect(seen?.body).toEqual({"name": "Nightly"});
+    const done = await runMutation(() => useCreateRegressionPlan(), {name: "Nightly"});
+    expect(done.result).toEqual({id: "rp-2"});
+    expect(seen?.body).toEqual({name: "Nightly"});
     expect(seen?.key).toMatch(/^[0-9a-f-]{36}$/);
     expect(done.invalidated).toEqual([
       regressionKeys.plans(PROJECT),
@@ -73,12 +73,12 @@ describe("regression api", () => {
       http.put("*/v1/regression/plans/rp-1", async ({ request }) => {
         const text = await request.text();
         seen = { key: request.headers.get("Idempotency-Key"), body: text === "" ? undefined : (JSON.parse(text) as unknown) };
-        return HttpResponse.json({"id": "rp-1"}, { status: 200 });
+        return HttpResponse.json({id: "rp-1"}, { status: 200 });
       }),
     );
-    const done = await runMutation(() => useUpdateRegressionPlan(), { id: "rp-1", body: {"name": "Nightly full"} });
-    expect(done.result).toEqual({"id": "rp-1"});
-    expect(seen?.body).toEqual({"name": "Nightly full"});
+    const done = await runMutation(() => useUpdateRegressionPlan(), { id: "rp-1", body: {name: "Nightly full"} });
+    expect(done.result).toEqual({id: "rp-1"});
+    expect(seen?.body).toEqual({name: "Nightly full"});
     expect(seen?.key).toBeNull();
     expect(done.invalidated).toEqual([
       regressionKeys.plan(PROJECT, "rp-1"),
@@ -108,11 +108,11 @@ describe("regression api", () => {
       http.post("*/v1/regression/plans/rp-1/run", async ({ request }) => {
         const text = await request.text();
         seen = { key: request.headers.get("Idempotency-Key"), body: text === "" ? undefined : (JSON.parse(text) as unknown) };
-        return HttpResponse.json({"id": "run-new"}, { status: 202 });
+        return HttpResponse.json({id: "run-new"}, { status: 202 });
       }),
     );
     const done = await runMutation(() => useRunRegressionPlan(), { id: "rp-1" });
-    expect(done.result).toEqual({"id": "run-new"});
+    expect(done.result).toEqual({id: "run-new"});
     expect(seen?.key).toMatch(/^[0-9a-f-]{36}$/);
     expect(done.invalidated).toEqual([
       regressionKeys.plan(PROJECT, "rp-1"),

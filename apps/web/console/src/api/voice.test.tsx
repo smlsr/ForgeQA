@@ -38,7 +38,7 @@ describe("voice api", () => {
 
   it("AC-5 useVoiceScenario reads /v1/voice/scenarios/vs-1 through the shared handlers", async () => {
     const data = await queryData(() => useVoiceScenario("vs-1"));
-    expect(data).toMatchObject({"id": "vs-1"});
+    expect(data).toMatchObject({id: "vs-1"});
   });
 
   it("AC-5 useVoiceReplay parses /v1/voice/scenarios/vs-1/replay", async () => {
@@ -46,11 +46,11 @@ describe("voice api", () => {
     msw.server.use(
       http.get("*/v1/voice/scenarios/vs-1/replay", ({ request }) => {
         seen = new URL(request.url);
-        return HttpResponse.json({"id": "vs-1", "turns": []});
+        return HttpResponse.json({id: "vs-1", turns: []});
       }),
     );
     const data = await queryData(() => useVoiceReplay("vs-1"));
-    expect(data).toMatchObject({"id": "vs-1", "turns": []});
+    expect(data).toMatchObject({id: "vs-1", turns: []});
     expect(seen?.pathname).toBe("/v1/voice/scenarios/vs-1/replay");
   });
 
@@ -64,17 +64,17 @@ describe("voice api", () => {
     msw.server.use(
       http.get("*/v1/voice/artifact-sources", ({ request }) => {
         seen = new URL(request.url);
-        return HttpResponse.json({"items": [{"id": "x-1"}], "nextCursor": null});
+        return HttpResponse.json({items: [{id: "x-1"}], nextCursor: null});
       }),
     );
     const data = await queryData(() => useVoiceArtifactSources({ q: "1" }));
-    expect(data).toMatchObject({"items": [{"id": "x-1"}], "nextCursor": null});
+    expect(data).toMatchObject({items: [{id: "x-1"}], nextCursor: null});
     expect(seen?.pathname).toBe("/v1/voice/artifact-sources");
     expect(seen?.searchParams.get("q")).toBe("1");
   });
 
   it("AC-5 useCreateVoiceScenario calls POST /v1/voice/scenarios on the shared handlers and invalidates its keys", async () => {
-    const done = await runMutation(() => useCreateVoiceScenario(), {"name": "Refund call", "route": "+15550100", "turns": [{"party": "caller", "lang": "en", "text": "I want a refund"}]});
+    const done = await runMutation(() => useCreateVoiceScenario(), {name: "Refund call", route: "+15550100", turns: [{party: "caller", lang: "en", text: "I want a refund"}]});
     expect(done.result).toBeTruthy();
     expect(done.invalidated).toEqual([
       voiceKeys.scenarios(PROJECT),
@@ -87,12 +87,12 @@ describe("voice api", () => {
       http.put("*/v1/voice/scenarios/vs-1", async ({ request }) => {
         const text = await request.text();
         seen = { key: request.headers.get("Idempotency-Key"), body: text === "" ? undefined : (JSON.parse(text) as unknown) };
-        return HttpResponse.json({"id": "vs-1"}, { status: 200 });
+        return HttpResponse.json({id: "vs-1"}, { status: 200 });
       }),
     );
-    const done = await runMutation(() => useUpdateVoiceScenario(), { id: "vs-1", body: {"name": "Refund call v2"} });
-    expect(done.result).toEqual({"id": "vs-1"});
-    expect(seen?.body).toEqual({"name": "Refund call v2"});
+    const done = await runMutation(() => useUpdateVoiceScenario(), { id: "vs-1", body: {name: "Refund call v2"} });
+    expect(done.result).toEqual({id: "vs-1"});
+    expect(seen?.body).toEqual({name: "Refund call v2"});
     expect(seen?.key).toBeNull();
     expect(done.invalidated).toEqual([
       voiceKeys.scenario(PROJECT, "vs-1"),
@@ -123,11 +123,11 @@ describe("voice api", () => {
       http.post("*/v1/voice/scenarios/vs-1/compile", async ({ request }) => {
         const text = await request.text();
         seen = { key: request.headers.get("Idempotency-Key"), body: text === "" ? undefined : (JSON.parse(text) as unknown) };
-        return HttpResponse.json({"id": "vs-1", "lint": []}, { status: 200 });
+        return HttpResponse.json({id: "vs-1", lint: []}, { status: 200 });
       }),
     );
     const done = await runMutation(() => useCompileVoiceScenario(), { id: "vs-1" });
-    expect(done.result).toEqual({"id": "vs-1", "lint": []});
+    expect(done.result).toEqual({id: "vs-1", lint: []});
     expect(seen?.key).toBeNull();
     expect(done.invalidated).toEqual([
       voiceKeys.scenario(PROJECT, "vs-1"),
@@ -136,7 +136,7 @@ describe("voice api", () => {
 
   it("AC-5 useRunVoiceScenario calls POST /v1/voice/scenarios/vs-1/run on the shared handlers and invalidates its keys", async () => {
     const done = await runMutation(() => useRunVoiceScenario(), { id: "vs-1" });
-    expect(done.result).toMatchObject({"scenarioId": "vs-1", "state": "queued"});
+    expect(done.result).toMatchObject({scenarioId: "vs-1", state: "queued"});
     expect(done.invalidated).toEqual([
       voiceKeys.scenario(PROJECT, "vs-1"),
       voiceKeys.replay(PROJECT, "vs-1"),
@@ -151,11 +151,11 @@ describe("voice api", () => {
       http.post("*/v1/voice/scenarios/vs-1/promote", async ({ request }) => {
         const text = await request.text();
         seen = { key: request.headers.get("Idempotency-Key"), body: text === "" ? undefined : (JSON.parse(text) as unknown) };
-        return HttpResponse.json({"id": "vs-1"}, { status: 201 });
+        return HttpResponse.json({id: "vs-1"}, { status: 201 });
       }),
     );
     const done = await runMutation(() => usePromoteVoiceScenario(), { id: "vs-1" });
-    expect(done.result).toEqual({"id": "vs-1"});
+    expect(done.result).toEqual({id: "vs-1"});
     expect(seen?.key).toMatch(/^[0-9a-f-]{36}$/);
     expect(done.invalidated).toEqual([
       voiceKeys.scenario(PROJECT, "vs-1"),
@@ -169,12 +169,12 @@ describe("voice api", () => {
       http.post("*/v1/voice/routes", async ({ request }) => {
         const text = await request.text();
         seen = { key: request.headers.get("Idempotency-Key"), body: text === "" ? undefined : (JSON.parse(text) as unknown) };
-        return HttpResponse.json({"id": "+15550101"}, { status: 201 });
+        return HttpResponse.json({id: "+15550101"}, { status: 201 });
       }),
     );
-    const done = await runMutation(() => useCreateVoiceRoute(), {"dest": "+15550101"});
-    expect(done.result).toEqual({"id": "+15550101"});
-    expect(seen?.body).toEqual({"dest": "+15550101"});
+    const done = await runMutation(() => useCreateVoiceRoute(), {dest: "+15550101"});
+    expect(done.result).toEqual({id: "+15550101"});
+    expect(seen?.body).toEqual({dest: "+15550101"});
     expect(seen?.key).toMatch(/^[0-9a-f-]{36}$/);
     expect(done.invalidated).toEqual([
       voiceKeys.routes(PROJECT),
@@ -187,12 +187,12 @@ describe("voice api", () => {
       http.put("*/v1/voice/routes/%2B15550100", async ({ request }) => {
         const text = await request.text();
         seen = { key: request.headers.get("Idempotency-Key"), body: text === "" ? undefined : (JSON.parse(text) as unknown) };
-        return HttpResponse.json({"id": "+15550100"}, { status: 200 });
+        return HttpResponse.json({id: "+15550100"}, { status: 200 });
       }),
     );
-    const done = await runMutation(() => useUpdateVoiceRoute(), { dest: "+15550100", body: {"agent": "support"} });
-    expect(done.result).toEqual({"id": "+15550100"});
-    expect(seen?.body).toEqual({"agent": "support"});
+    const done = await runMutation(() => useUpdateVoiceRoute(), { dest: "+15550100", body: {agent: "support"} });
+    expect(done.result).toEqual({id: "+15550100"});
+    expect(seen?.body).toEqual({agent: "support"});
     expect(seen?.key).toBeNull();
     expect(done.invalidated).toEqual([
       voiceKeys.routes(PROJECT),
@@ -205,12 +205,12 @@ describe("voice api", () => {
       http.post("*/v1/voice/artifact-sources", async ({ request }) => {
         const text = await request.text();
         seen = { key: request.headers.get("Idempotency-Key"), body: text === "" ? undefined : (JSON.parse(text) as unknown) };
-        return HttpResponse.json({"id": "src-1"}, { status: 201 });
+        return HttpResponse.json({id: "src-1"}, { status: 201 });
       }),
     );
-    const done = await runMutation(() => useCreateVoiceArtifactSource(), {"kind": "bucket"});
-    expect(done.result).toEqual({"id": "src-1"});
-    expect(seen?.body).toEqual({"kind": "bucket"});
+    const done = await runMutation(() => useCreateVoiceArtifactSource(), {kind: "bucket"});
+    expect(done.result).toEqual({id: "src-1"});
+    expect(seen?.body).toEqual({kind: "bucket"});
     expect(seen?.key).toMatch(/^[0-9a-f-]{36}$/);
     expect(done.invalidated).toEqual([
       voiceKeys.artifactSources(PROJECT),
@@ -223,12 +223,12 @@ describe("voice api", () => {
       http.post("*/v1/voice/route-requests", async ({ request }) => {
         const text = await request.text();
         seen = { key: request.headers.get("Idempotency-Key"), body: text === "" ? undefined : (JSON.parse(text) as unknown) };
-        return HttpResponse.json({"id": "rr-1"}, { status: 201 });
+        return HttpResponse.json({id: "rr-1"}, { status: 201 });
       }),
     );
-    const done = await runMutation(() => useRequestVoiceRoute(), {"dest": "+15550102"});
-    expect(done.result).toEqual({"id": "rr-1"});
-    expect(seen?.body).toEqual({"dest": "+15550102"});
+    const done = await runMutation(() => useRequestVoiceRoute(), {dest: "+15550102"});
+    expect(done.result).toEqual({id: "rr-1"});
+    expect(seen?.body).toEqual({dest: "+15550102"});
     expect(seen?.key).toMatch(/^[0-9a-f-]{36}$/);
     expect(done.invalidated).toEqual([
       voiceKeys.routes(PROJECT),

@@ -22,11 +22,11 @@ describe("setup api", () => {
     msw.server.use(
       http.get("*/v1/setup/state", ({ request }) => {
         seen = new URL(request.url);
-        return HttpResponse.json({"steps": []});
+        return HttpResponse.json({steps: []});
       }),
     );
     const data = await queryData(() => useSetupState());
-    expect(data).toMatchObject({"steps": []});
+    expect(data).toMatchObject({steps: []});
     expect(seen?.pathname).toBe("/v1/setup/state");
   });
 
@@ -36,12 +36,12 @@ describe("setup api", () => {
       http.post("*/v1/setup/verify", async ({ request }) => {
         const text = await request.text();
         seen = { key: request.headers.get("Idempotency-Key"), body: text === "" ? undefined : (JSON.parse(text) as unknown) };
-        return HttpResponse.json({"ok": true}, { status: 200 });
+        return HttpResponse.json({ok: true}, { status: 200 });
       }),
     );
-    const done = await runMutation(() => useVerifySetup(), {"step": "repo"});
-    expect(done.result).toEqual({"ok": true});
-    expect(seen?.body).toEqual({"step": "repo"});
+    const done = await runMutation(() => useVerifySetup(), {step: "repo"});
+    expect(done.result).toEqual({ok: true});
+    expect(seen?.body).toEqual({step: "repo"});
     expect(seen?.key).toBeNull();
     expect(done.invalidated).toEqual([
       setupKeys.all(PROJECT),
@@ -54,11 +54,11 @@ describe("setup api", () => {
       http.post("*/v1/setup/scan", async ({ request }) => {
         const text = await request.text();
         seen = { key: request.headers.get("Idempotency-Key"), body: text === "" ? undefined : (JSON.parse(text) as unknown) };
-        return HttpResponse.json({"id": "scan-1"}, { status: 200 });
+        return HttpResponse.json({id: "scan-1"}, { status: 200 });
       }),
     );
     const done = await runMutation(() => useScanSetup(), undefined);
-    expect(done.result).toEqual({"id": "scan-1"});
+    expect(done.result).toEqual({id: "scan-1"});
     expect(seen?.key).toMatch(/^[0-9a-f-]{36}$/);
     expect(done.invalidated).toEqual([
       setupKeys.all(PROJECT),

@@ -24,11 +24,11 @@ describe("connectors api", () => {
     msw.server.use(
       http.get("*/v1/connectors", ({ request }) => {
         seen = new URL(request.url);
-        return HttpResponse.json({"items": [{"id": "x-1"}], "nextCursor": null});
+        return HttpResponse.json({items: [{id: "x-1"}], nextCursor: null});
       }),
     );
     const data = await queryData(() => useConnectors({ q: "1" }));
-    expect(data).toMatchObject({"items": [{"id": "x-1"}], "nextCursor": null});
+    expect(data).toMatchObject({items: [{id: "x-1"}], nextCursor: null});
     expect(seen?.pathname).toBe("/v1/connectors");
     expect(seen?.searchParams.get("q")).toBe("1");
   });
@@ -39,12 +39,12 @@ describe("connectors api", () => {
       http.post("*/v1/connectors", async ({ request }) => {
         const text = await request.text();
         seen = { key: request.headers.get("Idempotency-Key"), body: text === "" ? undefined : (JSON.parse(text) as unknown) };
-        return HttpResponse.json({"id": "cn-1"}, { status: 201 });
+        return HttpResponse.json({id: "cn-1"}, { status: 201 });
       }),
     );
-    const done = await runMutation(() => useCreateConnector(), {"kind": "jira", "name": "Jira"});
-    expect(done.result).toEqual({"id": "cn-1"});
-    expect(seen?.body).toEqual({"kind": "jira", "name": "Jira"});
+    const done = await runMutation(() => useCreateConnector(), {kind: "jira", name: "Jira"});
+    expect(done.result).toEqual({id: "cn-1"});
+    expect(seen?.body).toEqual({kind: "jira", name: "Jira"});
     expect(seen?.key).toMatch(/^[0-9a-f-]{36}$/);
     expect(done.invalidated).toEqual([
       connectorsKeys.list(PROJECT),
@@ -57,12 +57,12 @@ describe("connectors api", () => {
       http.put("*/v1/connectors/cn-1", async ({ request }) => {
         const text = await request.text();
         seen = { key: request.headers.get("Idempotency-Key"), body: text === "" ? undefined : (JSON.parse(text) as unknown) };
-        return HttpResponse.json({"id": "cn-1"}, { status: 200 });
+        return HttpResponse.json({id: "cn-1"}, { status: 200 });
       }),
     );
-    const done = await runMutation(() => useUpdateConnector(), { id: "cn-1", body: {"name": "Jira Cloud"} });
-    expect(done.result).toEqual({"id": "cn-1"});
-    expect(seen?.body).toEqual({"name": "Jira Cloud"});
+    const done = await runMutation(() => useUpdateConnector(), { id: "cn-1", body: {name: "Jira Cloud"} });
+    expect(done.result).toEqual({id: "cn-1"});
+    expect(seen?.body).toEqual({name: "Jira Cloud"});
     expect(seen?.key).toBeNull();
     expect(done.invalidated).toEqual([
       connectorsKeys.list(PROJECT),
@@ -90,11 +90,11 @@ describe("connectors api", () => {
       http.post("*/v1/connectors/cn-1/probe", async ({ request }) => {
         const text = await request.text();
         seen = { key: request.headers.get("Idempotency-Key"), body: text === "" ? undefined : (JSON.parse(text) as unknown) };
-        return HttpResponse.json({"ok": true}, { status: 200 });
+        return HttpResponse.json({ok: true}, { status: 200 });
       }),
     );
     const done = await runMutation(() => useProbeConnector(), { id: "cn-1" });
-    expect(done.result).toEqual({"ok": true});
+    expect(done.result).toEqual({ok: true});
     expect(seen?.key).toBeNull();
     expect(done.invalidated).toEqual([
       connectorsKeys.list(PROJECT),

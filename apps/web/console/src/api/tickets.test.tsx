@@ -28,7 +28,7 @@ describe("tickets api", () => {
 
   it("AC-5 useTicket reads /v1/tickets/HOS-1 through the shared handlers", async () => {
     const data = await queryData(() => useTicket("HOS-1"));
-    expect(data).toMatchObject({"ref": "HOS-1"});
+    expect(data).toMatchObject({ref: "HOS-1"});
   });
 
   it("AC-5 useTicketGate reads /v1/tickets/HOS-1/gate through the shared handlers", async () => {
@@ -42,12 +42,12 @@ describe("tickets api", () => {
       http.post("*/v1/tickets", async ({ request }) => {
         const text = await request.text();
         seen = { key: request.headers.get("Idempotency-Key"), body: text === "" ? undefined : (JSON.parse(text) as unknown) };
-        return HttpResponse.json({"ref": "HOS-9"}, { status: 201 });
+        return HttpResponse.json({ref: "HOS-9"}, { status: 201 });
       }),
     );
-    const done = await runMutation(() => useCreateTicket(), {"source": "pasted", "markdown": "# HOS-9\n\nAs a user I log in.\n\n- AC-1: it works"});
-    expect(done.result).toEqual({"ref": "HOS-9"});
-    expect(seen?.body).toEqual({"source": "pasted", "markdown": "# HOS-9\n\nAs a user I log in.\n\n- AC-1: it works"});
+    const done = await runMutation(() => useCreateTicket(), {source: "pasted", markdown: "# HOS-9\n\nAs a user I log in.\n\n- AC-1: it works"});
+    expect(done.result).toEqual({ref: "HOS-9"});
+    expect(seen?.body).toEqual({source: "pasted", markdown: "# HOS-9\n\nAs a user I log in.\n\n- AC-1: it works"});
     expect(seen?.key).toMatch(/^[0-9a-f-]{36}$/);
     expect(done.invalidated).toEqual([
       ticketsKeys.list(PROJECT),
@@ -56,8 +56,8 @@ describe("tickets api", () => {
   });
 
   it("AC-5 useUpdateTicket calls PUT /v1/tickets/HOS-1 on the shared handlers and invalidates its keys", async () => {
-    const done = await runMutation(() => useUpdateTicket(), { ref: "HOS-1", body: {"why": "Users must sign in"} });
-    expect(done.result).toMatchObject({"ref": "HOS-1"});
+    const done = await runMutation(() => useUpdateTicket(), { ref: "HOS-1", body: {why: "Users must sign in"} });
+    expect(done.result).toMatchObject({ref: "HOS-1"});
     expect(done.invalidated).toEqual([
       ticketsKeys.detail(PROJECT, "HOS-1"),
       ticketsKeys.gate(PROJECT, "HOS-1"),
@@ -71,12 +71,12 @@ describe("tickets api", () => {
       http.post("*/v1/tickets/HOS-1/link-jira", async ({ request }) => {
         const text = await request.text();
         seen = { key: request.headers.get("Idempotency-Key"), body: text === "" ? undefined : (JSON.parse(text) as unknown) };
-        return HttpResponse.json({"ref": "HOS-1"}, { status: 200 });
+        return HttpResponse.json({ref: "HOS-1"}, { status: 200 });
       }),
     );
-    const done = await runMutation(() => useLinkJira(), { ref: "HOS-1", body: {"jiraKey": "FQA-1"} });
-    expect(done.result).toEqual({"ref": "HOS-1"});
-    expect(seen?.body).toEqual({"jiraKey": "FQA-1"});
+    const done = await runMutation(() => useLinkJira(), { ref: "HOS-1", body: {jiraKey: "FQA-1"} });
+    expect(done.result).toEqual({ref: "HOS-1"});
+    expect(seen?.body).toEqual({jiraKey: "FQA-1"});
     expect(seen?.key).toBeNull();
     expect(done.invalidated).toEqual([
       ticketsKeys.detail(PROJECT, "HOS-1"),

@@ -22,11 +22,11 @@ describe("models api", () => {
     msw.server.use(
       http.get("*/v1/models/routes", ({ request }) => {
         seen = new URL(request.url);
-        return HttpResponse.json({"id": "x-1"});
+        return HttpResponse.json({id: "x-1"});
       }),
     );
     const data = await queryData(() => useModelRoutes());
-    expect(data).toMatchObject({"id": "x-1"});
+    expect(data).toMatchObject({id: "x-1"});
     expect(seen?.pathname).toBe("/v1/models/routes");
   });
 
@@ -36,12 +36,12 @@ describe("models api", () => {
       http.put("*/v1/models/routes", async ({ request }) => {
         const text = await request.text();
         seen = { key: request.headers.get("Idempotency-Key"), body: text === "" ? undefined : (JSON.parse(text) as unknown) };
-        return HttpResponse.json({"plan": "model-a"}, { status: 200 });
+        return HttpResponse.json({plan: "model-a"}, { status: 200 });
       }),
     );
-    const done = await runMutation(() => useSaveModelRoutes(), {"plan": "model-a"});
-    expect(done.result).toEqual({"plan": "model-a"});
-    expect(seen?.body).toEqual({"plan": "model-a"});
+    const done = await runMutation(() => useSaveModelRoutes(), {plan: "model-a"});
+    expect(done.result).toEqual({plan: "model-a"});
+    expect(seen?.body).toEqual({plan: "model-a"});
     expect(seen?.key).toBeNull();
     expect(done.invalidated).toEqual([
       modelsKeys.routes(PROJECT),
@@ -54,12 +54,12 @@ describe("models api", () => {
       http.post("*/v1/models/probe", async ({ request }) => {
         const text = await request.text();
         seen = { key: request.headers.get("Idempotency-Key"), body: text === "" ? undefined : (JSON.parse(text) as unknown) };
-        return HttpResponse.json({"ok": true}, { status: 200 });
+        return HttpResponse.json({ok: true}, { status: 200 });
       }),
     );
-    const done = await runMutation(() => useProbeModel(), {"model": "model-a"});
-    expect(done.result).toEqual({"ok": true});
-    expect(seen?.body).toEqual({"model": "model-a"});
+    const done = await runMutation(() => useProbeModel(), {model: "model-a"});
+    expect(done.result).toEqual({ok: true});
+    expect(seen?.body).toEqual({model: "model-a"});
     expect(seen?.key).toBeNull();
     expect(done.invalidated).toEqual([]);
   });

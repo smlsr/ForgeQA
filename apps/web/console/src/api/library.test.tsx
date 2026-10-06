@@ -29,7 +29,7 @@ describe("library api", () => {
 
   it("AC-5 useLibraryAsset reads /v1/library/lib-1 through the shared handlers", async () => {
     const data = await queryData(() => useLibraryAsset("lib-1"));
-    expect(data).toMatchObject({"id": "lib-1"});
+    expect(data).toMatchObject({id: "lib-1"});
   });
 
   it("AC-5 useLibraryVersions reads /v1/library/lib-1/versions through the shared handlers", async () => {
@@ -42,18 +42,18 @@ describe("library api", () => {
     msw.server.use(
       http.get("*/v1/verifiers", ({ request }) => {
         seen = new URL(request.url);
-        return HttpResponse.json({"items": [{"id": "x-1"}], "nextCursor": null});
+        return HttpResponse.json({items: [{id: "x-1"}], nextCursor: null});
       }),
     );
     const data = await queryData(() => useVerifiers({ q: "1" }));
-    expect(data).toMatchObject({"items": [{"id": "x-1"}], "nextCursor": null});
+    expect(data).toMatchObject({items: [{id: "x-1"}], nextCursor: null});
     expect(seen?.pathname).toBe("/v1/verifiers");
     expect(seen?.searchParams.get("q")).toBe("1");
   });
 
   it("AC-5 useApproveLibraryAsset calls POST /v1/library/lib-1/approve on the shared handlers and invalidates its keys", async () => {
-    const done = await runMutation(() => useApproveLibraryAsset(), { id: "lib-1", body: {"approval": "approved"} });
-    expect(done.result).toMatchObject({"id": "lib-1"});
+    const done = await runMutation(() => useApproveLibraryAsset(), { id: "lib-1", body: {approval: "approved"} });
+    expect(done.result).toMatchObject({id: "lib-1"});
     expect(done.invalidated).toEqual([
       libraryKeys.detail(PROJECT, "lib-1"),
       libraryKeys.versions(PROJECT, "lib-1"),
@@ -62,7 +62,7 @@ describe("library api", () => {
   });
 
   it("AC-5 useSearchLibrary calls POST /v1/library/search on the shared handlers and invalidates its keys", async () => {
-    const done = await runMutation(() => useSearchLibrary(), {"acText": "login"});
+    const done = await runMutation(() => useSearchLibrary(), {acText: "login"});
     expect(done.result).toBeTruthy();
     expect(done.invalidated).toEqual([]);
   });
@@ -73,12 +73,12 @@ describe("library api", () => {
       http.post("*/v1/verifiers", async ({ request }) => {
         const text = await request.text();
         seen = { key: request.headers.get("Idempotency-Key"), body: text === "" ? undefined : (JSON.parse(text) as unknown) };
-        return HttpResponse.json({"id": "v-1"}, { status: 201 });
+        return HttpResponse.json({id: "v-1"}, { status: 201 });
       }),
     );
-    const done = await runMutation(() => useCreateVerifier(), {"name": "total-matches"});
-    expect(done.result).toEqual({"id": "v-1"});
-    expect(seen?.body).toEqual({"name": "total-matches"});
+    const done = await runMutation(() => useCreateVerifier(), {name: "total-matches"});
+    expect(done.result).toEqual({id: "v-1"});
+    expect(seen?.body).toEqual({name: "total-matches"});
     expect(seen?.key).toMatch(/^[0-9a-f-]{36}$/);
     expect(done.invalidated).toEqual([
       libraryKeys.verifiers(PROJECT),
@@ -91,11 +91,11 @@ describe("library api", () => {
       http.post("*/v1/verifiers/v-1/approve", async ({ request }) => {
         const text = await request.text();
         seen = { key: request.headers.get("Idempotency-Key"), body: text === "" ? undefined : (JSON.parse(text) as unknown) };
-        return HttpResponse.json({"id": "v-1"}, { status: 200 });
+        return HttpResponse.json({id: "v-1"}, { status: 200 });
       }),
     );
     const done = await runMutation(() => useApproveVerifier(), { id: "v-1" });
-    expect(done.result).toEqual({"id": "v-1"});
+    expect(done.result).toEqual({id: "v-1"});
     expect(seen?.key).toBeNull();
     expect(done.invalidated).toEqual([
       libraryKeys.verifiers(PROJECT),

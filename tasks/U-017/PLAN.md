@@ -2,8 +2,8 @@
 ticket: U-017
 prompt: IMPLEMENT U-017
 branch: warp/U-017-FQA-283
-status: building
-updated: 2026-10-06T20:20
+status: pr-open
+updated: 2026-10-06T20:35
 ---
 # U-017 — Console api layer: TanStack Query queries, mutations, keys per resource
 
@@ -13,11 +13,11 @@ Every console-facing resource in `api/openapi` has one file `apps/web/console/sr
 ## Acceptance criteria → tests
 | AC | Test name | Command | Status |
 |---|---|---|---|
-| AC-1 | `it("AC-1 stage.completed S04 updates runsKeys.stages in place without a refetch")` in `src/api/runs.test.tsx` | `pnpm --filter @forge-qa/console test -- api` | todo |
-| AC-2 | `it("AC-2 submit-review invalidates inbox, review and dashboard summary")` in `src/api/manual.test.tsx` | same | todo |
-| AC-3 | `it("AC-3 a response that breaks its schema ends in a ContractError and reports telemetry once")` in `src/api/dashboard.test.tsx` | same | todo |
-| AC-4 | `it("AC-4 every key starts with the project id")` in every `src/api/<resource>.test.tsx` | same | todo |
-| AC-5 | one test file per api file: query, mutation, invalidation (and SSE for runs) against `@forge-qa/testing` handlers | same | todo |
+| AC-1 | `it("AC-1 stage.completed S04 updates runsKeys.stages in place without a refetch")` in `src/api/runs.test.tsx` | `pnpm --filter @forge-qa/console test -- api` | pass |
+| AC-2 | `it("AC-2 submit-review invalidates inbox, review and dashboard summary")` in `src/api/manual.test.tsx` | same | pass |
+| AC-3 | `it("AC-3 a response that breaks its schema ends in a ContractError and reports telemetry once")` in `src/api/dashboard.test.tsx` | same | pass |
+| AC-4 | `it("AC-4 every key starts with the project id")` in every `src/api/<resource>.test.tsx` | same | pass |
+| AC-5 | one test file per api file: query, mutation, invalidation (and SSE for runs) against `@forge-qa/testing` handlers | same | pass |
 
 ## Files
 - `apps/web/console/src/api/<resource>.ts` x 32 (the ticket lock list). `dashboard.ts` also holds the shared plumbing (see Decisions).
@@ -27,13 +27,13 @@ Every console-facing resource in `api/openapi` has one file `apps/web/console/sr
 
 ## Steps
 - [x] 1. Read ticket, platform / contracts / testing packages, handlers.
-- [ ] 2. Plumbing in `dashboard.ts`: Scope, useScope, fetchContract, getQuery, pagedQuery, useApiMutation, ContractFailure + telemetry.
-- [ ] 3. Test harness (jsdom, MSW, QueryClient, AuthProvider, HttpClientProvider).
-- [ ] 4. runs.ts (+ SSE), manual.ts with their AC tests.
-- [ ] 5. The other 29 resource files with one test file each.
-- [ ] 6. Docs page.
-- [ ] 7. Verify: `pnpm --filter @forge-qa/console test lint typecheck`, `make check` where possible, self-review.
-- [ ] RESULT.json filled, PR opened.
+- [x] 2. Plumbing in `dashboard.ts`: Scope, useScope, fetchContract, getQuery, pagedQuery, useApiMutation, ContractFailure + telemetry.
+- [x] 3. Test harness (jsdom, MSW, QueryClient, AuthProvider, HttpClientProvider).
+- [x] 4. runs.ts (+ SSE), manual.ts with their AC tests.
+- [x] 5. The other 29 resource files with one test file each.
+- [x] 6. Docs page.
+- [x] 7. Verify: `pnpm --filter @forge-qa/console test lint typecheck`, `make check` where possible, self-review.
+- [x] RESULT.json filled, PR opened.
 
 ## Decisions
 - **Project in keys.** The ticket writes `runsKeys.stages('run-1')`. A pure factory cannot know the project, and a module singleton for it is forbidden, so the project id is the first argument of every factory (`runsKeys.stages(project, 'run-1')`) and hooks read it from `useSession()`. Keys are `[projectId, resource, ...]`.
@@ -50,5 +50,11 @@ None.
 ## Re-plans
 
 ## Verification
+- `pnpm --filter @forge-qa/console test -- api`: 32 files, 192 tests passed.
+- `pnpm turbo run lint typecheck test`: 33 tasks successful (Node 22.22.2).
+- `node scripts/check-boundaries.mjs`: no violations. `go run ./cmd/docs-check`: ok. `pnpm install --frozen-lockfile`: ok.
+- The Go half of `make check` is untouched by this ticket (no Go file changed).
+- AC-1 caught a real race while writing it: an event that arrives before the first stage fetch finished was applied to nothing; the handler now refetches once in that case (lesson written).
 
 ## Review
+Changed: 32 api files, 32 test files, a test harness, the console dependencies, the technical page. Risks: the plumbing sits in `dashboard.ts` (see Decisions); list filters are loosely typed (`Query`) because most list parameters are not in the contracts. Follow-ups: multipart upload on the platform client (U-003), raw-body GET for downloads. Lesson: `tasks/lessons/console--U-017--generated-list-schemas-drop-nextcursor.md`.

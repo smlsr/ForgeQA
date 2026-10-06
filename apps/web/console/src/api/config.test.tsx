@@ -29,7 +29,7 @@ describe("config api", () => {
 
   it("AC-5 useConfigKind reads /v1/config/thresholds through the shared handlers", async () => {
     const data = await queryData(() => useConfigKind("thresholds"));
-    expect(data).toMatchObject({"kind": "thresholds"});
+    expect(data).toMatchObject({kind: "thresholds"});
   });
 
   it("AC-5 useConfigRevisions reads /v1/config/revisions through the shared handlers", async () => {
@@ -42,16 +42,16 @@ describe("config api", () => {
     msw.server.use(
       http.get("*/v1/config/applicability", ({ request }) => {
         seen = new URL(request.url);
-        return HttpResponse.json({"rules": []});
+        return HttpResponse.json({rules: []});
       }),
     );
     const data = await queryData(() => useApplicability());
-    expect(data).toMatchObject({"rules": []});
+    expect(data).toMatchObject({rules: []});
     expect(seen?.pathname).toBe("/v1/config/applicability");
   });
 
   it("AC-5 useSaveConfig calls PUT /v1/config/thresholds on the shared handlers and invalidates its keys", async () => {
-    const done = await runMutation(() => useSaveConfig(), { kind: "thresholds", body: {"minPassRate": 0.9} });
+    const done = await runMutation(() => useSaveConfig(), { kind: "thresholds", body: {minPassRate: 0.9} });
     expect(done.result).toBeTruthy();
     expect(done.invalidated).toEqual([
       configKeys.kind(PROJECT, "thresholds"),
@@ -66,11 +66,11 @@ describe("config api", () => {
       http.post("*/v1/config/revisions/cr-1/rollback", async ({ request }) => {
         const text = await request.text();
         seen = { key: request.headers.get("Idempotency-Key"), body: text === "" ? undefined : (JSON.parse(text) as unknown) };
-        return HttpResponse.json({"id": "cr-3"}, { status: 200 });
+        return HttpResponse.json({id: "cr-3"}, { status: 200 });
       }),
     );
     const done = await runMutation(() => useRollbackConfig(), { id: "cr-1" });
-    expect(done.result).toEqual({"id": "cr-3"});
+    expect(done.result).toEqual({id: "cr-3"});
     expect(seen?.key).toBeNull();
     expect(done.invalidated).toEqual([
       configKeys.all(PROJECT),
@@ -83,12 +83,12 @@ describe("config api", () => {
       http.post("*/v1/config/sync", async ({ request }) => {
         const text = await request.text();
         seen = { key: request.headers.get("Idempotency-Key"), body: text === "" ? undefined : (JSON.parse(text) as unknown) };
-        return HttpResponse.json({"id": "job-3"}, { status: 202 });
+        return HttpResponse.json({id: "job-3"}, { status: 202 });
       }),
     );
-    const done = await runMutation(() => useSyncConfig(), {"direction": "pull"});
-    expect(done.result).toEqual({"id": "job-3"});
-    expect(seen?.body).toEqual({"direction": "pull"});
+    const done = await runMutation(() => useSyncConfig(), {direction: "pull"});
+    expect(done.result).toEqual({id: "job-3"});
+    expect(seen?.body).toEqual({direction: "pull"});
     expect(seen?.key).toMatch(/^[0-9a-f-]{36}$/);
     expect(done.invalidated).toEqual([
       configKeys.all(PROJECT),
@@ -101,12 +101,12 @@ describe("config api", () => {
       http.put("*/v1/config/applicability", async ({ request }) => {
         const text = await request.text();
         seen = { key: request.headers.get("Idempotency-Key"), body: text === "" ? undefined : (JSON.parse(text) as unknown) };
-        return HttpResponse.json({"rules": []}, { status: 200 });
+        return HttpResponse.json({rules: []}, { status: 200 });
       }),
     );
-    const done = await runMutation(() => useSaveApplicability(), {"rules": []});
-    expect(done.result).toEqual({"rules": []});
-    expect(seen?.body).toEqual({"rules": []});
+    const done = await runMutation(() => useSaveApplicability(), {rules: []});
+    expect(done.result).toEqual({rules: []});
+    expect(seen?.body).toEqual({rules: []});
     expect(seen?.key).toBeNull();
     expect(done.invalidated).toEqual([
       configKeys.applicability(PROJECT),

@@ -22,11 +22,11 @@ describe("api-keys api", () => {
     msw.server.use(
       http.get("*/v1/api-keys", ({ request }) => {
         seen = new URL(request.url);
-        return HttpResponse.json({"items": [{"id": "x-1"}], "nextCursor": null});
+        return HttpResponse.json({items: [{id: "x-1"}], nextCursor: null});
       }),
     );
     const data = await queryData(() => useApiKeys({ q: "1" }));
-    expect(data).toMatchObject({"items": [{"id": "x-1"}], "nextCursor": null});
+    expect(data).toMatchObject({items: [{id: "x-1"}], nextCursor: null});
     expect(seen?.pathname).toBe("/v1/api-keys");
     expect(seen?.searchParams.get("q")).toBe("1");
   });
@@ -37,12 +37,12 @@ describe("api-keys api", () => {
       http.post("*/v1/api-keys", async ({ request }) => {
         const text = await request.text();
         seen = { key: request.headers.get("Idempotency-Key"), body: text === "" ? undefined : (JSON.parse(text) as unknown) };
-        return HttpResponse.json({"id": "ak-1"}, { status: 201 });
+        return HttpResponse.json({id: "ak-1"}, { status: 201 });
       }),
     );
-    const done = await runMutation(() => useCreateApiKey(), {"name": "ci"});
-    expect(done.result).toEqual({"id": "ak-1"});
-    expect(seen?.body).toEqual({"name": "ci"});
+    const done = await runMutation(() => useCreateApiKey(), {name: "ci"});
+    expect(done.result).toEqual({id: "ak-1"});
+    expect(seen?.body).toEqual({name: "ci"});
     expect(seen?.key).toMatch(/^[0-9a-f-]{36}$/);
     expect(done.invalidated).toEqual([
       apiKeysKeys.list(PROJECT),

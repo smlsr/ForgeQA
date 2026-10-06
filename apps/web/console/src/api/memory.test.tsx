@@ -45,12 +45,12 @@ describe("memory api", () => {
       http.post("*/v1/memory", async ({ request }) => {
         const text = await request.text();
         seen = { key: request.headers.get("Idempotency-Key"), body: text === "" ? undefined : (JSON.parse(text) as unknown) };
-        return HttpResponse.json({"id": "me-9"}, { status: 201 });
+        return HttpResponse.json({id: "me-9"}, { status: 201 });
       }),
     );
-    const done = await runMutation(() => useWriteMemory(), {"text": "Checkout uses SSO"});
-    expect(done.result).toEqual({"id": "me-9"});
-    expect(seen?.body).toEqual({"text": "Checkout uses SSO"});
+    const done = await runMutation(() => useWriteMemory(), {text: "Checkout uses SSO"});
+    expect(done.result).toEqual({id: "me-9"});
+    expect(seen?.body).toEqual({text: "Checkout uses SSO"});
     expect(seen?.key).toMatch(/^[0-9a-f-]{36}$/);
     expect(done.invalidated).toEqual([
       memoryKeys.all(PROJECT),
@@ -58,8 +58,8 @@ describe("memory api", () => {
   });
 
   it("AC-5 useCreateMemoryEntry calls POST /v1/memory/entries on the shared handlers and invalidates its keys", async () => {
-    const done = await runMutation(() => useCreateMemoryEntry(), {"text": "Staging resets nightly", "kind": "fact"});
-    expect(done.result).toMatchObject({"text": "Staging resets nightly"});
+    const done = await runMutation(() => useCreateMemoryEntry(), {text: "Staging resets nightly", kind: "fact"});
+    expect(done.result).toMatchObject({text: "Staging resets nightly"});
     expect(done.invalidated).toEqual([
       memoryKeys.all(PROJECT),
     ]);
@@ -71,12 +71,12 @@ describe("memory api", () => {
       http.put("*/v1/memory/entries/me-1", async ({ request }) => {
         const text = await request.text();
         seen = { key: request.headers.get("Idempotency-Key"), body: text === "" ? undefined : (JSON.parse(text) as unknown) };
-        return HttpResponse.json({"id": "me-1"}, { status: 200 });
+        return HttpResponse.json({id: "me-1"}, { status: 200 });
       }),
     );
-    const done = await runMutation(() => useUpdateMemoryEntry(), { id: "me-1", body: {"text": "Staging resets at 02:00"} });
-    expect(done.result).toEqual({"id": "me-1"});
-    expect(seen?.body).toEqual({"text": "Staging resets at 02:00"});
+    const done = await runMutation(() => useUpdateMemoryEntry(), { id: "me-1", body: {text: "Staging resets at 02:00"} });
+    expect(done.result).toEqual({id: "me-1"});
+    expect(seen?.body).toEqual({text: "Staging resets at 02:00"});
     expect(seen?.key).toBeNull();
     expect(done.invalidated).toEqual([
       memoryKeys.all(PROJECT),
@@ -92,7 +92,7 @@ describe("memory api", () => {
   });
 
   it("AC-5 useConfirmMemoryEntry calls POST /v1/memory/entries/me-2/confirm on the shared handlers and invalidates its keys", async () => {
-    const done = await runMutation(() => useConfirmMemoryEntry(), { id: "me-2", body: {"decision": "confirm"} });
+    const done = await runMutation(() => useConfirmMemoryEntry(), { id: "me-2", body: {decision: "confirm"} });
     expect(done.result).toBeTruthy();
     expect(done.invalidated).toEqual([
       memoryKeys.all(PROJECT),
@@ -105,11 +105,11 @@ describe("memory api", () => {
       http.post("*/v1/memory/import", async ({ request }) => {
         const text = await request.text();
         seen = { key: request.headers.get("Idempotency-Key"), body: text === "" ? undefined : (JSON.parse(text) as unknown) };
-        return HttpResponse.json({"id": "job-1"}, { status: 202 });
+        return HttpResponse.json({id: "job-1"}, { status: 202 });
       }),
     );
     const done = await runMutation(() => useImportMemory(), undefined);
-    expect(done.result).toEqual({"id": "job-1"});
+    expect(done.result).toEqual({id: "job-1"});
     expect(seen?.key).toMatch(/^[0-9a-f-]{36}$/);
     expect(done.invalidated).toEqual([
       memoryKeys.all(PROJECT),
@@ -122,12 +122,12 @@ describe("memory api", () => {
       http.post("*/v1/memory/sync", async ({ request }) => {
         const text = await request.text();
         seen = { key: request.headers.get("Idempotency-Key"), body: text === "" ? undefined : (JSON.parse(text) as unknown) };
-        return HttpResponse.json({"id": "job-2"}, { status: 202 });
+        return HttpResponse.json({id: "job-2"}, { status: 202 });
       }),
     );
-    const done = await runMutation(() => useSyncMemory(), {"direction": "push"});
-    expect(done.result).toEqual({"id": "job-2"});
-    expect(seen?.body).toEqual({"direction": "push"});
+    const done = await runMutation(() => useSyncMemory(), {direction: "push"});
+    expect(done.result).toEqual({id: "job-2"});
+    expect(seen?.body).toEqual({direction: "push"});
     expect(seen?.key).toMatch(/^[0-9a-f-]{36}$/);
     expect(done.invalidated).toEqual([
       memoryKeys.all(PROJECT),

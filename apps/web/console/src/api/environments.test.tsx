@@ -22,11 +22,11 @@ describe("environments api", () => {
     msw.server.use(
       http.get("*/v1/environments", ({ request }) => {
         seen = new URL(request.url);
-        return HttpResponse.json({"items": [{"id": "x-1"}], "nextCursor": null});
+        return HttpResponse.json({items: [{id: "x-1"}], nextCursor: null});
       }),
     );
     const data = await queryData(() => useEnvironments({ q: "1" }));
-    expect(data).toMatchObject({"items": [{"id": "x-1"}], "nextCursor": null});
+    expect(data).toMatchObject({items: [{id: "x-1"}], nextCursor: null});
     expect(seen?.pathname).toBe("/v1/environments");
     expect(seen?.searchParams.get("q")).toBe("1");
   });
@@ -37,12 +37,12 @@ describe("environments api", () => {
       http.post("*/v1/environments", async ({ request }) => {
         const text = await request.text();
         seen = { key: request.headers.get("Idempotency-Key"), body: text === "" ? undefined : (JSON.parse(text) as unknown) };
-        return HttpResponse.json({"name": "staging"}, { status: 201 });
+        return HttpResponse.json({name: "staging"}, { status: 201 });
       }),
     );
-    const done = await runMutation(() => useCreateEnvironment(), {"name": "staging", "baseUrl": "https://staging.example.test"});
-    expect(done.result).toEqual({"name": "staging"});
-    expect(seen?.body).toEqual({"name": "staging", "baseUrl": "https://staging.example.test"});
+    const done = await runMutation(() => useCreateEnvironment(), {name: "staging", baseUrl: "https://staging.example.test"});
+    expect(done.result).toEqual({name: "staging"});
+    expect(seen?.body).toEqual({name: "staging", baseUrl: "https://staging.example.test"});
     expect(seen?.key).toMatch(/^[0-9a-f-]{36}$/);
     expect(done.invalidated).toEqual([
       environmentsKeys.list(PROJECT),
@@ -55,11 +55,11 @@ describe("environments api", () => {
       http.post("*/v1/environments/staging/probe", async ({ request }) => {
         const text = await request.text();
         seen = { key: request.headers.get("Idempotency-Key"), body: text === "" ? undefined : (JSON.parse(text) as unknown) };
-        return HttpResponse.json({"ok": true}, { status: 200 });
+        return HttpResponse.json({ok: true}, { status: 200 });
       }),
     );
     const done = await runMutation(() => useProbeEnvironment(), { name: "staging" });
-    expect(done.result).toEqual({"ok": true});
+    expect(done.result).toEqual({ok: true});
     expect(seen?.key).toBeNull();
     expect(done.invalidated).toEqual([
       environmentsKeys.list(PROJECT),

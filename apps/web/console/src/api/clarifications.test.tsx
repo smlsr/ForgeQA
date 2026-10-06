@@ -29,12 +29,12 @@ describe("clarifications api", () => {
       http.post("*/v1/clarifications/cl-1/answers", async ({ request }) => {
         const text = await request.text();
         seen = { key: request.headers.get("Idempotency-Key"), body: text === "" ? undefined : (JSON.parse(text) as unknown) };
-        return HttpResponse.json({"id": "cl-1"}, { status: 201 });
+        return HttpResponse.json({id: "cl-1"}, { status: 201 });
       }),
     );
-    const done = await runMutation(() => useAnswerClarification(), { id: "cl-1", body: {"n": 1, "text": "Yes, the SSO login is in scope"} });
-    expect(done.result).toEqual({"id": "cl-1"});
-    expect(seen?.body).toEqual({"n": 1, "text": "Yes, the SSO login is in scope"});
+    const done = await runMutation(() => useAnswerClarification(), { id: "cl-1", body: {n: 1, text: "Yes, the SSO login is in scope"} });
+    expect(done.result).toEqual({id: "cl-1"});
+    expect(seen?.body).toEqual({n: 1, text: "Yes, the SSO login is in scope"});
     expect(seen?.key).toMatch(/^[0-9a-f-]{36}$/);
     expect(done.invalidated).toEqual([
       clarificationsKeys.list(PROJECT),

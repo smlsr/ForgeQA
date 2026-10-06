@@ -27,12 +27,12 @@ describe("tenants api", () => {
       http.post("*/v1/tenants", async ({ request }) => {
         const text = await request.text();
         seen = { key: request.headers.get("Idempotency-Key"), body: text === "" ? undefined : (JSON.parse(text) as unknown) };
-        return HttpResponse.json({"name": "Acme"}, { status: 201 });
+        return HttpResponse.json({name: "Acme"}, { status: 201 });
       }),
     );
-    const done = await runMutation(() => useCreateTenant(), {"name": "Acme"});
-    expect(done.result).toEqual({"name": "Acme"});
-    expect(seen?.body).toEqual({"name": "Acme"});
+    const done = await runMutation(() => useCreateTenant(), {name: "Acme"});
+    expect(done.result).toEqual({name: "Acme"});
+    expect(seen?.body).toEqual({name: "Acme"});
     expect(seen?.key).toMatch(/^[0-9a-f-]{36}$/);
     expect(done.invalidated).toEqual([
       tenantsKeys.list(PROJECT),

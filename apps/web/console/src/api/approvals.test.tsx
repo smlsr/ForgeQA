@@ -29,12 +29,12 @@ describe("approvals api", () => {
       http.post("*/v1/approvals/ap-1", async ({ request }) => {
         const text = await request.text();
         seen = { key: request.headers.get("Idempotency-Key"), body: text === "" ? undefined : (JSON.parse(text) as unknown) };
-        return HttpResponse.json({"id": "ap-1"}, { status: 200 });
+        return HttpResponse.json({id: "ap-1"}, { status: 200 });
       }),
     );
-    const done = await runMutation(() => useDecideApproval(), { id: "ap-1", body: {"decision": "approve"} });
-    expect(done.result).toEqual({"id": "ap-1"});
-    expect(seen?.body).toEqual({"decision": "approve"});
+    const done = await runMutation(() => useDecideApproval(), { id: "ap-1", body: {decision: "approve"} });
+    expect(done.result).toEqual({id: "ap-1"});
+    expect(seen?.body).toEqual({decision: "approve"});
     expect(seen?.key).toBeNull();
     expect(done.invalidated).toEqual([
       approvalsKeys.list(PROJECT),

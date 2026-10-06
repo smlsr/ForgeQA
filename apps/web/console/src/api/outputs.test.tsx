@@ -20,11 +20,11 @@ describe("outputs api", () => {
     msw.server.use(
       http.get("*/v1/outputs/run-1/verdict", ({ request }) => {
         seen = new URL(request.url);
-        return HttpResponse.json({"kind": "verdict"});
+        return HttpResponse.json({kind: "verdict"});
       }),
     );
     const data = await queryData(() => useRunOutput("run-1", "verdict"));
-    expect(data).toMatchObject({"kind": "verdict"});
+    expect(data).toMatchObject({kind: "verdict"});
     expect(seen?.pathname).toBe("/v1/outputs/run-1/verdict");
   });
 

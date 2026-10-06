@@ -22,11 +22,11 @@ describe("secrets api", () => {
     msw.server.use(
       http.get("*/v1/secrets", ({ request }) => {
         seen = new URL(request.url);
-        return HttpResponse.json({"items": [{"id": "x-1"}], "nextCursor": null});
+        return HttpResponse.json({items: [{id: "x-1"}], nextCursor: null});
       }),
     );
     const data = await queryData(() => useSecrets({ q: "1" }));
-    expect(data).toMatchObject({"items": [{"id": "x-1"}], "nextCursor": null});
+    expect(data).toMatchObject({items: [{id: "x-1"}], nextCursor: null});
     expect(seen?.pathname).toBe("/v1/secrets");
     expect(seen?.searchParams.get("q")).toBe("1");
   });
@@ -37,12 +37,12 @@ describe("secrets api", () => {
       http.post("*/v1/secrets", async ({ request }) => {
         const text = await request.text();
         seen = { key: request.headers.get("Idempotency-Key"), body: text === "" ? undefined : (JSON.parse(text) as unknown) };
-        return HttpResponse.json({"name": "JIRA_TOKEN"}, { status: 201 });
+        return HttpResponse.json({name: "JIRA_TOKEN"}, { status: 201 });
       }),
     );
-    const done = await runMutation(() => useCreateSecret(), {"name": "JIRA_TOKEN", "value": "not-a-real-token"});
-    expect(done.result).toEqual({"name": "JIRA_TOKEN"});
-    expect(seen?.body).toEqual({"name": "JIRA_TOKEN", "value": "not-a-real-token"});
+    const done = await runMutation(() => useCreateSecret(), {name: "JIRA_TOKEN", value: "not-a-real-token"});
+    expect(done.result).toEqual({name: "JIRA_TOKEN"});
+    expect(seen?.body).toEqual({name: "JIRA_TOKEN", value: "not-a-real-token"});
     expect(seen?.key).toMatch(/^[0-9a-f-]{36}$/);
     expect(done.invalidated).toEqual([
       secretsKeys.list(PROJECT),

@@ -23,12 +23,12 @@ describe("datasets api", () => {
 
   it("AC-5 useDataset reads /v1/datasets/ds-1 through the shared handlers", async () => {
     const data = await queryData(() => useDataset("ds-1"));
-    expect(data).toMatchObject({"id": "ds-1"});
+    expect(data).toMatchObject({id: "ds-1"});
   });
 
   it("AC-5 useCreateDataset calls POST /v1/datasets on the shared handlers and invalidates its keys", async () => {
-    const done = await runMutation(() => useCreateDataset(), {"name": "seed-42", "seed": 42});
-    expect(done.result).toMatchObject({"name": "seed-42"});
+    const done = await runMutation(() => useCreateDataset(), {name: "seed-42", seed: 42});
+    expect(done.result).toMatchObject({name: "seed-42"});
     expect(done.invalidated).toEqual([
       datasetsKeys.list(PROJECT),
     ]);
