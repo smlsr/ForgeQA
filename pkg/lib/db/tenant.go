@@ -47,11 +47,15 @@ func (d *DB) WithSystem(ctx context.Context, projectID string, fn func(tx *gorm.
 	}
 	ctx = log.WithReq(ctx, "", "", projectID, "", "")
 	return d.g.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
+		restore, err := d.remember(tx)
+		if err != nil {
+			return err
+		}
 		var project models.Project
 		if err := tx.Exec("SELECT set_config('app.project_id', ?, true)", projectID).Error; err != nil {
 			return fmt.Errorf("db: select project: %w", err)
 		}
-		err := tx.Where("id = ?", projectID).Take(&project).Error
+		err = tx.Where("id = ?", projectID).Take(&project).Error
 		if errors.Is(err, gorm.ErrRecordNotFound) {
 			return ErrProjectNotFound
 		}
@@ -69,37 +73,45 @@ func (d *DB) WithSystem(ctx context.Context, projectID string, fn func(tx *gorm.
 		if err := tx.Exec("SELECT set_config('app.project_id', '', true)").Error; err != nil {
 			return fmt.Errorf("db: clear project: %w", err)
 		}
-		return d.finish(tx, fn)
+		return finish(tx, restore, fn)
 	})
 }
 
 func (d *DB) scoped(ctx context.Context, tenantID, subTenantID string, fn func(tx *gorm.DB) error) error {
 	return d.g.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
+		restore, err := d.remember(tx)
+		if err != nil {
+			return err
+		}
 		if err := setTenant(tx, tenantID, subTenantID); err != nil {
 			return err
 		}
-		return d.finish(tx, fn)
+		return finish(tx, restore, fn)
 	})
 }
 
-// finish runs fn and, inside an outer transaction, puts back the settings the
-// outer transaction had, because set_config(.., true) outlives a released savepoint.
-func (d *DB) finish(tx *gorm.DB, fn func(tx *gorm.DB) error) error {
-	_, nested := d.g.Statement.ConnPool.(gorm.TxCommitter)
-	var prevTenant, prevSub string
-	if nested {
-		row := struct{ Tenant, Sub string }{}
-		if err := tx.Raw(`SELECT COALESCE(current_setting('app.tenant_id', true), '') AS tenant,
-			COALESCE(current_setting('app.subtenant_id', true), '') AS sub`).Scan(&row).Error; err != nil {
-			return fmt.Errorf("db: read tenant: %w", err)
-		}
-		prevTenant, prevSub = row.Tenant, row.Sub
+// remember reads the tenant settings of an outer transaction so they can be put
+// back: set_config(.., true) outlives a released savepoint. It returns nil when d
+// owns a real connection pool, where commit discards the settings.
+func (d *DB) remember(tx *gorm.DB) (func() error, error) {
+	if _, nested := d.g.Statement.ConnPool.(gorm.TxCommitter); !nested {
+		return nil, nil
 	}
+	var prev struct{ Tenant, Sub string }
+	err := tx.Raw(`SELECT COALESCE(current_setting('app.tenant_id', true), '') AS tenant,
+		COALESCE(current_setting('app.subtenant_id', true), '') AS sub`).Scan(&prev).Error
+	if err != nil {
+		return nil, fmt.Errorf("db: read tenant: %w", err)
+	}
+	return func() error { return setTenant(tx, prev.Tenant, prev.Sub) }, nil
+}
+
+func finish(tx *gorm.DB, restore func() error, fn func(tx *gorm.DB) error) error {
 	if err := fn(tx); err != nil {
 		return err
 	}
-	if nested {
-		return setTenant(tx, prevTenant, prevSub)
+	if restore != nil {
+		return restore()
 	}
 	return nil
 }

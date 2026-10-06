@@ -13,7 +13,7 @@ type WebhookDelivery struct {
 	Source      string    `gorm:"column:source"`
 	Event       string    `gorm:"column:event"`
 	DeliveryID  *string   `gorm:"column:delivery_id"`
-	SignatureOk bool      `gorm:"column:signature_ok"`
+	SignatureOK bool      `gorm:"column:signature_ok"`
 	Status      string    `gorm:"column:status"`
 	PayloadKey  *string   `gorm:"column:payload_key"`
 	ReceivedAt  time.Time `gorm:"column:received_at;autoCreateTime"`
