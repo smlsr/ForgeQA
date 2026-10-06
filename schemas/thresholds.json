@@ -1,0 +1,145 @@
+{
+  "$defs": {
+    "ACSufficiencyThresholds": {
+      "properties": {
+        "mean": {
+          "description": "Minimum mean score. Default 3.8.",
+          "maximum": 5,
+          "minimum": 0,
+          "type": "number"
+        },
+        "min": {
+          "description": "Minimum score of every dimension. Default 3.",
+          "maximum": 5,
+          "minimum": 0,
+          "type": "number"
+        }
+      },
+      "required": [
+        "min",
+        "mean"
+      ],
+      "title": "ACSufficiencyThresholds",
+      "type": "object"
+    },
+    "VoiceThresholds": {
+      "properties": {
+        "judgeMin": {
+          "description": "Minimum judge score. Default 4.",
+          "maximum": 5,
+          "minimum": 0,
+          "type": "number"
+        },
+        "werMax": {
+          "description": "Maximum word error rate. Default 0.15.",
+          "maximum": 1,
+          "minimum": 0,
+          "type": "number"
+        }
+      },
+      "required": [
+        "werMax",
+        "judgeMin"
+      ],
+      "title": "VoiceThresholds",
+      "type": "object"
+    }
+  },
+  "$id": "https://forge-qa.example/schemas/thresholds.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "Quality-gate thresholds, thresholds.yaml.",
+  "properties": {
+    "a11ySerious": {
+      "description": "Allowed serious accessibility violations.",
+      "minimum": 0,
+      "type": "integer"
+    },
+    "acSufficiency": {
+      "$ref": "#/$defs/ACSufficiencyThresholds",
+      "description": "S02 pass marks."
+    },
+    "apiBreaking": {
+      "description": "block or risk.",
+      "enum": [
+        "block",
+        "risk"
+      ],
+      "type": "string"
+    },
+    "apiFuzzMinutes": {
+      "description": "Time box of API fuzzing.",
+      "minimum": 0,
+      "type": "integer"
+    },
+    "assertionDensityLines": {
+      "description": "At least one assertion per this many lines.",
+      "minimum": 1,
+      "type": "integer"
+    },
+    "coverageChangedPct": {
+      "description": "Minimum coverage of changed lines, percent.",
+      "maximum": 100,
+      "minimum": 0,
+      "type": "number"
+    },
+    "flakeScoreRisk": {
+      "description": "Flake score above which a failure is classified flaky.",
+      "maximum": 1,
+      "minimum": 0,
+      "type": "number"
+    },
+    "mutationMinutesCap": {
+      "description": "Time cap of mutation smoke runs.",
+      "minimum": 0,
+      "type": "integer"
+    },
+    "mutationScore": {
+      "description": "Minimum mutation score, percent.",
+      "maximum": 100,
+      "minimum": 0,
+      "type": "number"
+    },
+    "retries": {
+      "description": "Retries of a failing test, in isolation.",
+      "minimum": 0,
+      "type": "integer"
+    },
+    "securityHigh": {
+      "description": "Allowed high-severity security findings.",
+      "minimum": 0,
+      "type": "integer"
+    },
+    "spectralErrors": {
+      "description": "Allowed OpenAPI lint errors.",
+      "minimum": 0,
+      "type": "integer"
+    },
+    "voice": {
+      "$ref": "#/$defs/VoiceThresholds",
+      "description": "Voice gates."
+    },
+    "zapHigh": {
+      "description": "Allowed high-severity ZAP findings.",
+      "minimum": 0,
+      "type": "integer"
+    }
+  },
+  "required": [
+    "coverageChangedPct",
+    "mutationScore",
+    "assertionDensityLines",
+    "retries",
+    "a11ySerious",
+    "spectralErrors",
+    "apiBreaking",
+    "zapHigh",
+    "securityHigh",
+    "voice",
+    "acSufficiency",
+    "flakeScoreRisk",
+    "apiFuzzMinutes",
+    "mutationMinutesCap"
+  ],
+  "title": "Thresholds",
+  "type": "object"
+}

@@ -1,0 +1,175 @@
+{
+  "$defs": {
+    "ApplicabilityDecision": {
+      "properties": {
+        "actor": {
+          "description": "Who overrode the decision.",
+          "type": "string"
+        },
+        "applicable": {
+          "description": "Whether the kind applies.",
+          "type": "boolean"
+        },
+        "kind": {
+          "description": "Test kind.",
+          "enum": [
+            "unit",
+            "integration",
+            "api",
+            "contract",
+            "ui",
+            "visual",
+            "a11y",
+            "perf",
+            "security",
+            "ai",
+            "observability",
+            "voice",
+            "data",
+            "cli",
+            "custom",
+            "manual"
+          ],
+          "type": "string"
+        },
+        "overridable": {
+          "description": "Whether a human may override the decision.",
+          "type": "boolean"
+        },
+        "reason": {
+          "description": "Why it applies or not, for example not applicable - no voice surfaces.",
+          "type": "string"
+        },
+        "source": {
+          "description": "rule, model or human.",
+          "enum": [
+            "rule",
+            "model",
+            "human"
+          ],
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "applicable",
+        "reason",
+        "source"
+      ],
+      "title": "ApplicabilityDecision",
+      "type": "object"
+    },
+    "CoverageEntry": {
+      "properties": {
+        "acId": {
+          "description": "Criterion id.",
+          "type": "string"
+        },
+        "assetId": {
+          "description": "Library asset reused or amended.",
+          "type": "string"
+        },
+        "decision": {
+          "description": "reuse, amend, new or skip.",
+          "enum": [
+            "reuse",
+            "amend",
+            "new",
+            "skip"
+          ],
+          "type": "string"
+        },
+        "path": {
+          "description": "Test path reused or amended.",
+          "type": "string"
+        },
+        "reason": {
+          "description": "Why the decision was made; required for skip.",
+          "type": "string"
+        },
+        "similarity": {
+          "description": "Similarity of the matched asset to the criterion text.",
+          "maximum": 1,
+          "minimum": 0,
+          "type": "number"
+        },
+        "skillKey": {
+          "description": "Skill that will prove the criterion.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "acId",
+        "decision"
+      ],
+      "title": "CoverageEntry",
+      "type": "object"
+    },
+    "CoverageMap": {
+      "properties": {
+        "entries": {
+          "description": "One entry per criterion.",
+          "items": {
+            "$ref": "#/$defs/CoverageEntry"
+          },
+          "type": "array"
+        }
+      },
+      "title": "CoverageMap",
+      "type": "object"
+    },
+    "RegressionSelection": {
+      "properties": {
+        "areas": {
+          "description": "Area slugs whose tests were included.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "pins": {
+          "description": "Tests pinned by a regression plan.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "tests": {
+          "description": "Tests selected for regression.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "title": "RegressionSelection",
+      "type": "object"
+    }
+  },
+  "$id": "https://forge-qa.example/schemas/stage-S05.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "Coverage map, regression selection and applicability.",
+  "properties": {
+    "applicability": {
+      "description": "Applicability per test kind.",
+      "items": {
+        "$ref": "#/$defs/ApplicabilityDecision"
+      },
+      "type": "array"
+    },
+    "coverage": {
+      "$ref": "#/$defs/CoverageMap",
+      "description": "Reuse decision per criterion."
+    },
+    "regression": {
+      "$ref": "#/$defs/RegressionSelection",
+      "description": "Regression selection."
+    }
+  },
+  "required": [
+    "coverage",
+    "regression"
+  ],
+  "title": "Stage S05 output",
+  "type": "object"
+}

@@ -1,0 +1,90 @@
+{
+  "$id": "https://forge-qa.example/schemas/ledger.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "Tokens, spend and wall time of one unit of work (qa_work_ledger).",
+  "properties": {
+    "costUsdMicros": {
+      "description": "Spend in micros of a US dollar.",
+      "minimum": 0,
+      "type": "integer"
+    },
+    "createdAt": {
+      "description": "When the entry was written (UTC).",
+      "format": "date-time",
+      "type": "string"
+    },
+    "id": {
+      "description": "Ledger entry id (ULID).",
+      "type": "string"
+    },
+    "kind": {
+      "description": "What was spent on: model, sandbox or tool.",
+      "type": "string"
+    },
+    "model": {
+      "description": "Logical model name.",
+      "type": "string"
+    },
+    "prRef": {
+      "description": "Pull request the work was for.",
+      "type": "string"
+    },
+    "projectId": {
+      "description": "Project id.",
+      "type": "string"
+    },
+    "runId": {
+      "description": "Run id.",
+      "type": "string"
+    },
+    "skillKey": {
+      "description": "Skill that spent it.",
+      "type": "string"
+    },
+    "stage": {
+      "description": "Stage that spent it.",
+      "enum": [
+        "S00",
+        "S01",
+        "S02",
+        "S03",
+        "S03b",
+        "S04",
+        "S05",
+        "S06",
+        "S07",
+        "S08",
+        "S09",
+        "S10",
+        "S11"
+      ],
+      "type": "string"
+    },
+    "ticketRef": {
+      "description": "Ticket the work was for.",
+      "type": "string"
+    },
+    "tokensIn": {
+      "description": "Prompt tokens.",
+      "minimum": 0,
+      "type": "integer"
+    },
+    "tokensOut": {
+      "description": "Completion tokens.",
+      "minimum": 0,
+      "type": "integer"
+    },
+    "wallMs": {
+      "description": "Wall-clock milliseconds.",
+      "minimum": 0,
+      "type": "integer"
+    }
+  },
+  "required": [
+    "projectId",
+    "kind",
+    "costUsdMicros"
+  ],
+  "title": "LedgerEntry",
+  "type": "object"
+}

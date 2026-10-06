@@ -1,0 +1,79 @@
+{
+  "$defs": {
+    "TestAuthoringTicket": {
+      "properties": {
+        "acs": {
+          "description": "Done criteria: each case has a test, integrity passes, suite green.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "id": {
+          "description": "Authoring ticket id.",
+          "type": "string"
+        },
+        "inputs": {
+          "description": "Plan, steps and brief the author reads.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "outputs": {
+          "description": "Exact paths the author may write, inside the write scope.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "runId": {
+          "description": "Run the ticket belongs to.",
+          "type": "string"
+        },
+        "skillKeys": {
+          "description": "Skills the author uses.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "tests": {
+          "description": "Case ids to author.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "ticketRef": {
+          "description": "Ticket under test.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "inputs",
+        "outputs",
+        "acs"
+      ],
+      "title": "TestAuthoringTicket",
+      "type": "object"
+    }
+  },
+  "$id": "https://forge-qa.example/schemas/stage-S07.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "Authoring tickets.",
+  "properties": {
+    "tickets": {
+      "description": "One ticket per kind or per batch of cases.",
+      "items": {
+        "$ref": "#/$defs/TestAuthoringTicket"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "tickets"
+  ],
+  "title": "Stage S07 output",
+  "type": "object"
+}
