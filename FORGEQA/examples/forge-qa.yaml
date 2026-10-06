@@ -1,0 +1,29 @@
+# forge-qa.yaml — standalone RUNTIME config (server/CLI). Repo-level behavior lives in .forge/qa/*.
+runtime:
+  store: { kind: postgres, urlRef: env:FORGE_QA_DATABASE_URL }     # sqlite for CLI: { kind: sqlite, path: ~/.forge-qa/runs.db }
+  temporal: { enabled: false, address: temporal:7233 }
+  sandbox: { kind: docker, image: ghcr.io/ttec/forge-qa-agent:1.0.0, resources: { cpu: 4, memGi: 8 }, ttlMinutes: 120, egressAllow: [registry.npmjs.org, proxy.golang.org, pypi.org] }
+  pollers: { enabled: true, jira: { jql: 'labels = agent:qa AND status = "Ready for QA"', intervalSec: 15, maxBackoffSec: 120 }, prs: { intervalSec: 60 }, comments: { intervalSec: 30 } }
+  webhooks: { enabled: false, jiraSecretRef: env:JIRA_WEBHOOK_SECRET, githubSecretRef: env:GH_WEBHOOK_SECRET }
+  auth: { oidc: { issuer: https://accounts.google.com, clientIdRef: env:OIDC_CLIENT_ID, clientSecretRef: env:OIDC_CLIENT_SECRET, allowedDomain: ttec.com }, approverGroups: [forge-qa-approvers@ttec.com] }
+tenants:
+  - id: ttec
+    name: TTEC
+    jira: { baseUrl: https://ttec.atlassian.net, authRef: env:JIRA_TOKEN, user: forge-qa@ttec.com }
+    scm: [ { kind: github, authRef: env:GITHUB_APP_PRIVATE_KEY, appId: 12345, installationId: 67890 } ]
+    evidence: { store: s3, endpoint: https://s3.forge.home.lan, bucket: forge-qa-evidence, prefix: qa/, authRef: env:MINIO_CREDS, signedUrlTtlMinutes: 720 }
+    models:
+      endpoint: http://bifrost:8080/v1                                    # any OpenAI-compatible endpoint
+      authRef: env:BIFROST_VIRTUAL_KEY
+      logical:                                                            # only needed when Bifrost model groups are absent
+        qa-planner-200k: anthropic/claude-sonnet-4-6
+        qa-judge-64k: anthropic/claude-sonnet-4-6
+        qa-author-200k: anthropic/claude-sonnet-4-6
+        qa-analyst-200k: anthropic/claude-sonnet-4-6
+        qa-voice-writer-200k: anthropic/claude-sonnet-4-6
+        qa-explorer-200k: anthropic/claude-sonnet-4-6
+        qa-embed: openai/text-embedding-3-large
+    projects:
+      - key: HOS
+        repos: [https://github.com/ttec/humanifyos-voice, https://github.com/ttec/humanifyos-console]
+        defaultsFrom: .forge/qa                                            # read per-repo config from the repo at the run ref

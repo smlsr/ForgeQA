@@ -1,0 +1,3576 @@
+{
+ "module": "FORGEQA",
+ "generatedAt": "2026-10-01",
+ "groups": [
+  {
+   "key": "platform",
+   "desc": "Platform core + ports"
+  },
+  {
+   "key": "api",
+   "desc": "API (cmd/qa-api handlers per area)"
+  },
+  {
+   "key": "worker",
+   "desc": "Worker: runner, stages S00–S11, engines"
+  },
+  {
+   "key": "skills",
+   "desc": "Skill registry/runtime, built-in skills, images"
+  },
+  {
+   "key": "voice",
+   "desc": "Voice: scenario, TTS, WAV, twoway, replay, promotion"
+  },
+  {
+   "key": "connectors",
+   "desc": "Connectors, poller, notifications, repo, reports"
+  },
+  {
+   "key": "console",
+   "desc": "Front end (apps/web/console, packages/*, services/mock-api, tooling)"
+  },
+  {
+   "key": "install",
+   "desc": "CLI, all-in-one, installers, Helm, Terraform, CI includes"
+  },
+  {
+   "key": "quality",
+   "desc": "Forge mount, parity, E2E, security, docs, performance"
+  }
+ ],
+ "nodes": [
+  {
+   "id": "P-001",
+   "summary": "Monorepo skeleton: Makefile, qa-api healthz/readyz, compose, lint gates",
+   "group": "platform",
+   "level": 0,
+   "deps": [],
+   "locks": [
+    "cmd/qa-api",
+    "Makefile",
+    "deploy/compose",
+    "images/qa-api",
+    "scripts/forbidden.sh",
+    "VERSION",
+    "versions.yaml",
+    "README.md",
+    ".gitignore",
+    "tasks/P-001",
+    "docs/technical/platform/monorepo-skeleton.md"
+   ],
+   "priority": "Highest",
+   "layer": "backend",
+   "acs": 6,
+   "whatWords": 276,
+   "why": "Every later ticket assumes a tree that compiles, a Makefile with fixed target names, a compose file that boots the sidecars, and a health endpoint that proves the install. Cloud Agents start with zero context; if the skeleton is loose (no lint config, no forbidden-import check, no VERSION), each agent invents its own conventions and the 130 tickets that follow diverge. This ticket freezes the mechanics once.",
+   "screens": []
+  },
+  {
+   "id": "P-002",
+   "summary": "CI pipeline: make ci on Bitbucket Pipelines with GitHub Actions mirror",
+   "group": "platform",
+   "level": 1,
+   "deps": [
+    "P-001"
+   ],
+   "locks": [
+    "ci",
+    "bitbucket-pipelines.yml",
+    ".github/workflows",
+    "scripts/ci-local.sh",
+    "tasks/P-002",
+    "docs/technical/platform/ci-pipeline.md"
+   ],
+   "priority": "High",
+   "layer": "backend",
+   "acs": 5,
+   "whatWords": 154,
+   "why": "Cloud Agents open PRs continuously; without a pipeline that runs the same `make check` the reviewer runs locally, red PRs get merged and the next agent inherits a broken tree. The pipeline must not need Docker-in-Docker tricks beyond compose service containers and must never contain plaintext secrets, because the repo is shared with agents.",
+   "screens": []
+  },
+  {
+   "id": "P-003",
+   "summary": "pkg/common shared types, enums, IDs and spec/schemas JSON Schemas",
+   "group": "platform",
+   "level": 1,
+   "deps": [
+    "P-001"
+   ],
+   "locks": [
+    "pkg/common",
+    "pkg/util/jsonschema",
+    "schemas",
+    "tools/schemagen",
+    "tasks/P-003",
+    "docs/technical/platform/pkg-common-shared-types-enums.md"
+   ],
+   "priority": "Highest",
+   "layer": "backend",
+   "acs": 6,
+   "whatWords": 172,
+   "why": "qa-api, qa-worker, qa-poller and the CLI must agree on every enum and struct: Claims, run status, stage ids, verdict outcomes, queue states, skill decisions, bundle shapes. If each cmd declares its own, the JSON on the bus and in JSONB columns drifts and the console client (generated from OpenAPI) breaks. One package, one set of JSON Schemas, validated on write.",
+   "screens": []
+  },
+  {
+   "id": "P-004",
+   "summary": "pkg/util: zerolog helper, redaction, ULIDs, clock, retry, fs helpers",
+   "group": "platform",
+   "level": 1,
+   "deps": [
+    "P-001"
+   ],
+   "locks": [
+    "pkg/util/log",
+    "pkg/util/redact",
+    "pkg/util/ids",
+    "pkg/util/clock",
+    "pkg/util/retry",
+    "pkg/util/fsx",
+    "tasks/P-004",
+    "docs/technical/platform/pkg-util.md"
+   ],
+   "priority": "Highest",
+   "layer": "backend",
+   "acs": 5,
+   "whatWords": 137,
+   "why": "The preamble forbids fmt.Print and raw zerolog use; it requires service/module/req_id on every line and redaction of Bearer, secrets, PAN and prompt bodies across logs, traces, bus and renders. These primitives must exist before any handler or stage is written, or thirty agents will each reinvent logging and one of them will leak a token.",
+   "screens": []
+  },
+  {
+   "id": "P-005",
+   "summary": "OpenTelemetry helper, collector compose, span budget, metric catalog",
+   "group": "platform",
+   "level": 2,
+   "deps": [
+    "P-004"
+   ],
+   "locks": [
+    "pkg/util/otel",
+    "deploy/otel",
+    "tasks/P-005",
+    "docs/technical/platform/opentelemetry-helper-collector-compose-span.md"
+   ],
+   "priority": "High",
+   "layer": "backend",
+   "acs": 5,
+   "whatWords": 187,
+   "why": "Traces and metrics must flow OTLP → collector → Datadog with no Datadog SDK in app code, a hard cap of three spans per request or stage, five low-cardinality attributes, module gating and 100 % recording of failed business operations. A shared helper is the only way the cap and attribute rules survive across thirty agents.",
+   "screens": []
+  },
+  {
+   "id": "P-006",
+   "summary": "Schema install script applying sql/001–004, qa_set_tenant, idempotency",
+   "group": "platform",
+   "level": 1,
+   "deps": [
+    "P-001"
+   ],
+   "locks": [
+    "scripts/install-schema.sh",
+    "db/migrations/README.md",
+    "tasks/P-006",
+    "docs/technical/platform/schema-install-script-applying-sql.md"
+   ],
+   "priority": "Highest",
+   "layer": "backend",
+   "acs": 5,
+   "whatWords": 141,
+   "why": "GORM AutoMigrate is banned; the only schema path is the versioned SQL in spec/sql applied by one script so every environment — laptop, CI, all-in-one, GCP — has byte-identical tables. The script must be idempotent and safe to run on every upgrade, and CI must prove every table in the four schema documents exists.",
+   "screens": []
+  },
+  {
+   "id": "P-007",
+   "summary": "GORM models for all qa_* tables, tenant session hook, isolation tests",
+   "group": "platform",
+   "level": 2,
+   "deps": [
+    "P-003",
+    "P-006"
+   ],
+   "locks": [
+    "pkg/lib/db",
+    "db/migrations/005_rls.sql",
+    "tasks/P-007",
+    "docs/technical/platform/gorm-models-all-qa-tables.md"
+   ],
+   "priority": "Highest",
+   "layer": "backend",
+   "acs": 5,
+   "whatWords": 208,
+   "why": "Every handler and stage reads and writes through GORM; models must match the SQL exactly, child tables must not carry tenant_id, and every query must run inside a transaction where qa_set_tenant has been called so the RLS EXISTS pattern isolates projects. Isolation is acceptance query Q7; it is proven here at the data layer before any HTTP exists.",
+   "screens": []
+  },
+  {
+   "id": "P-008",
+   "summary": "Chi middleware: UnpackToken auth, membership, roles, errors, pagination",
+   "group": "platform",
+   "level": 3,
+   "deps": [
+    "P-004",
+    "P-007"
+   ],
+   "locks": [
+    "pkg/lib/auth",
+    "pkg/lib/httpx",
+    "cmd/qa-api/router",
+    "cmd/unpack-stub",
+    "db/migrations/006_idempotency.sql",
+    "tasks/P-008",
+    "docs/technical/platform/chi-middleware.md"
+   ],
+   "priority": "Highest",
+   "layer": "backend",
+   "acs": 7,
+   "whatWords": 260,
+   "why": "Every /v1 route depends on one middleware chain that decodes the Bearer with the provided UnpackToken, ignores body tenant fields, checks project membership from the header or path, applies a role allow-list per route, shapes every error as {code,message}, and offers pagination and idempotency helpers. Getting this wrong once leaks a tenant; building it once keeps every later handler five lines long.",
+   "screens": []
+  },
+  {
+   "id": "P-009",
+   "summary": "API keys for CLI/CI: create-once keys, hashing, roles, expiry, revocation",
+   "group": "platform",
+   "level": 4,
+   "deps": [
+    "P-008"
+   ],
+   "locks": [
+    "pkg/lib/auth",
+    "cmd/qa-api/handlers/apikeys",
+    "tasks/P-009",
+    "docs/technical/platform/api-keys-cli-ci.md",
+    "docs/user/cli/api-keys-cli-ci.md"
+   ],
+   "priority": "High",
+   "layer": "backend",
+   "acs": 5,
+   "whatWords": 117,
+   "why": "The CLI, CI includes and webhooks-less pollers run without a human's Bearer. They need machine keys scoped to a tenant or project with roles and expiry, stored hashed, shown once, revocable, and auditable — otherwise teams will paste long-lived human tokens into pipelines.",
+   "screens": []
+  },
+  {
+   "id": "P-010",
+   "summary": "Dapr qa-bus pub/sub, CloudEvents publisher/subscriber, type catalog, dedupe",
+   "group": "platform",
+   "level": 2,
+   "deps": [
+    "P-003",
+    "P-004"
+   ],
+   "locks": [
+    "pkg/lib/bus",
+    "deploy/dapr",
+    "deploy/compose/dapr",
+    "cmd/qa-api/handlers/debug",
+    "tasks/P-010",
+    "docs/technical/platform/dapr-qa-bus-pub-sub.md"
+   ],
+   "priority": "Highest",
+   "layer": "backend",
+   "acs": 5,
+   "whatWords": 203,
+   "why": "qa-api, qa-worker and qa-poller only talk through Dapr pub/sub on qa-bus with CloudEvents whose types come from one catalog. Publishing must strip secrets and refuse unknown types; consuming must be idempotent because delivery is at-least-once. Without this package every process would invent its own envelope and the SSE fan-out, Jira writes and learner would race.",
+   "screens": []
+  },
+  {
+   "id": "P-011",
+   "summary": "Secret vault: AES-GCM store, secret_ref resolver, write-only API",
+   "group": "platform",
+   "level": 4,
+   "deps": [
+    "P-008"
+   ],
+   "locks": [
+    "pkg/lib/vault",
+    "cmd/qa-api/handlers/secrets",
+    "db/migrations/007_secrets.sql",
+    "tasks/P-011",
+    "docs/technical/platform/secret-vault.md"
+   ],
+   "priority": "Highest",
+   "layer": "backend",
+   "acs": 5,
+   "whatWords": 139,
+   "why": "Connectors, model providers, TTS vendors and webhooks need credentials, but the repo, logs, bus, renders and exports must never contain a value. A vault that stores only encrypted values, resolves `secret_ref` names at use time, registers every decrypted value with the redactor and exposes a write-only API is the single mechanism every later ticket relies on.",
+   "screens": []
+  },
+  {
+   "id": "P-012",
+   "summary": "Object store adapter (S3/GCS/fs), evidence keys, artifact index, signed URLs",
+   "group": "platform",
+   "level": 4,
+   "deps": [
+    "P-008",
+    "P-018"
+   ],
+   "locks": [
+    "pkg/lib/objstore",
+    "pkg/lib/evidence",
+    "cmd/qa-api/handlers/artifacts",
+    "deploy/compose/minio",
+    "tasks/P-012",
+    "docs/technical/platform/object-store-adapter-s3-gcs.md"
+   ],
+   "priority": "High",
+   "layer": "backend",
+   "acs": 5,
+   "whatWords": 156,
+   "why": "Evidence — junit, videos, traces, WAVs, transcripts, datasets, bundles — is the product's proof and is never stored in Postgres. One adapter with the fixed key scheme, sha256 indexing, signed download URLs and a TTL sweeper lets S09, manual QA uploads, bundles and the console share a single path on MinIO locally, GCS in production and plain disk in the all-in-one.",
+   "screens": []
+  },
+  {
+   "id": "P-013",
+   "summary": "Model router: logical models, providers, JSON-mode, pricing, ledger, budgets",
+   "group": "platform",
+   "level": 3,
+   "deps": [
+    "P-007",
+    "P-010",
+    "P-018"
+   ],
+   "locks": [
+    "pkg/lib/models",
+    "cmd/qa-api/handlers/models",
+    "tasks/P-013",
+    "docs/technical/platform/model-router.md"
+   ],
+   "priority": "Highest",
+   "layer": "backend",
+   "acs": 6,
+   "whatWords": 197,
+   "why": "Stages call models by logical name (qa-planner, qa-judge, qa-author, qa-analyst, qa-voice-writer, qa-researcher, qa-explorer, qa-embed) and never touch a vendor SDK, so Forge can route through Bifrost while standalone uses OpenAI/Anthropic/Vertex/Azure/Ollama. Every call must be ledgered with tokens and cost in micros and stopped by a per-run budget — the work ledger and the $25/run cap depend on it.",
+   "screens": []
+  },
+  {
+   "id": "P-014",
+   "summary": "seed-dev fixtures and fixtures/qa systems under test (6 tiny projects)",
+   "group": "platform",
+   "level": 3,
+   "deps": [
+    "P-007"
+   ],
+   "locks": [
+    "scripts/seed-dev.sh",
+    "pkg/lib/seed",
+    "fixtures/qa",
+    "fixtures/data",
+    "tasks/P-014",
+    "docs/technical/platform/seed-dev-fixtures-fixtures-qa.md"
+   ],
+   "priority": "Highest",
+   "layer": "backend",
+   "acs": 5,
+   "whatWords": 208,
+   "why": "Acceptance queries Q1–Q12 and every stage test need t1/t2 projects, stub tokens, model routes pointing at the mock, and real tiny systems to run tests against: a web app, an API service with OpenAPI, a Go service with Redis and Postgres, a logger-only service (Q8), a voice mock and a Python service. Without them the pipeline can only be tested with fakes.",
+   "screens": []
+  },
+  {
+   "id": "P-015",
+   "summary": "Config engine: schemas, DB revisions, precedence merge, rollback, repo sync",
+   "group": "platform",
+   "level": 4,
+   "deps": [
+    "P-008",
+    "P-010"
+   ],
+   "locks": [
+    "pkg/lib/config",
+    "cmd/qa-api/handlers/config",
+    "schemas/config",
+    "examples/.forge/qa",
+    "tasks/P-015",
+    "docs/technical/platform/config-engine.md"
+   ],
+   "priority": "High",
+   "layer": "backend",
+   "acs": 6,
+   "whatWords": 183,
+   "why": "Everything is web-configurable: the run store is the primary configuration source, repo `.forge/qa/*` files are optional, every change is a revision with diff and rollback, and stages read one merged effective config. Without a single engine each stage would read YAML from different places and the console could not show where a value came from.",
+   "screens": []
+  },
+  {
+   "id": "P-016",
+   "summary": "Policy engine: embedded OPA, qa.rego write-scope and tool rules, fail-closed",
+   "group": "platform",
+   "level": 3,
+   "deps": [
+    "P-004",
+    "P-018"
+   ],
+   "locks": [
+    "pkg/lib/policy",
+    "policies",
+    "tasks/P-016",
+    "docs/technical/platform/policy-engine.md"
+   ],
+   "priority": "High",
+   "layer": "backend",
+   "acs": 5,
+   "whatWords": 178,
+   "why": "Authoring writes only under test paths and never weakens tests; the first of the three enforcement layers is an OPA policy evaluated at the sandbox tool boundary on every write and exec. It must fail closed — a policy error denies — and be the same rego inside Forge (appended to F-181) and standalone.",
+   "screens": []
+  },
+  {
+   "id": "P-017",
+   "summary": "Sandbox adapter: interface, docker impl, host dev mode, egress and write scope",
+   "group": "platform",
+   "level": 3,
+   "deps": [
+    "P-004",
+    "P-018"
+   ],
+   "locks": [
+    "pkg/lib/sandbox",
+    "cmd/qa-egress",
+    "images/qa-egress",
+    "tasks/P-017",
+    "docs/technical/platform/sandbox-adapter.md"
+   ],
+   "priority": "Highest",
+   "layer": "backend",
+   "acs": 6,
+   "whatWords": 199,
+   "why": "Authoring (S08), execution (S09), code brief (S03b) and skill self-tests run untrusted, model-written code against target repos. They need an isolated workspace with the repo at a ref, mounted skills, resource limits, an egress allow-list, a tool boundary that consults the policy engine, and artifact collection. Forge supplies its own sandbox; standalone needs docker today and k8s-job later, behind the same interface.",
+   "screens": []
+  },
+  {
+   "id": "P-019",
+   "summary": "Living docs toolchain: technical and user MkDocs sites, Mermaid, docs check",
+   "group": "platform",
+   "level": 1,
+   "deps": [
+    "P-001"
+   ],
+   "locks": [
+    "docs/mkdocs.technical.yml",
+    "docs/mkdocs.user.yml",
+    "docs/technical/index.md",
+    "docs/user/index.md",
+    "cmd/docs-check",
+    "mk/docs.mk",
+    "tasks/P-019",
+    "docs/technical/platform/living-docs-toolchain.md"
+   ],
+   "priority": "High",
+   "layer": "backend",
+   "acs": 5,
+   "whatWords": 202,
+   "why": "Documentation is written by up to eighteen agents in parallel, one page per ticket, as each feature lands. Without one build for each source, a page check inside `make check` and diagrams that render, the docs drift from the code within days and nobody notices a missing page until the end. The toolchain must exist early so that every later ticket's documentation is verified in the same PR as its code.",
+   "screens": []
+  },
+  {
+   "id": "P-018",
+   "summary": "Ports: every engine/adapter interface + in-memory fakes + conformance suites",
+   "group": "platform",
+   "level": 2,
+   "deps": [
+    "P-003"
+   ],
+   "locks": [
+    "pkg/lib/ports",
+    "cmd/qa-api/wire.go",
+    "cmd/qa-worker/wire.go",
+    "cmd/qa-poller/wire.go",
+    "docs/technical/contracts/PORTS.md",
+    "tasks/P-018",
+    "docs/technical/platform/ports.md"
+   ],
+   "priority": "Highest",
+   "layer": "backend",
+   "acs": 5,
+   "whatWords": 169,
+   "why": "Without frozen interfaces every stage, handler and engine ticket must wait for the concrete implementation it calls, which turns the build into one long chain and keeps most Cloud Agents idle. Freezing the ports once — with fakes and conformance suites — lets ~90 tickets start the moment the platform core lands, and E2E tickets prove the real wiring later.",
+   "screens": []
+  },
+  {
+   "id": "A-001",
+   "summary": "Projects, members, tenants, archive and audit API with tenancy enforcement",
+   "group": "api",
+   "level": 4,
+   "deps": [
+    "P-008",
+    "P-018"
+   ],
+   "locks": [
+    "cmd/qa-api/handlers/projects",
+    "pkg/lib/projects",
+    "pkg/lib/audit",
+    "tasks/A-001",
+    "docs/technical/api/projects-members-tenants-archive-audit.md"
+   ],
+   "priority": "Highest",
+   "layer": "backend",
+   "acs": 6,
+   "whatWords": 161,
+   "why": "Console and CLI need a project record before any run, and the tenancy rules — tenant from token, body tenant ignored, cross-tenant reads 404, membership from a table — must be proven on the first real resource so every later handler copies a correct pattern. Audit rows for every write are required by the platform locks.",
+   "screens": []
+  },
+  {
+   "id": "A-002",
+   "summary": "Runs API: start (lock, pass, idempotency), list, detail, SSE, cancel, resume",
+   "group": "api",
+   "level": 4,
+   "deps": [
+    "P-008",
+    "P-010",
+    "P-018"
+   ],
+   "locks": [
+    "cmd/qa-api/handlers/runs",
+    "pkg/lib/runs",
+    "tasks/A-002",
+    "docs/technical/api/runs-api.md"
+   ],
+   "priority": "Highest",
+   "layer": "backend",
+   "acs": 7,
+   "whatWords": 212,
+   "why": "Starting a run is the entry to everything: it must create qa_runs with the right pass number and mode, take the per-ticket lock, publish run.started so the worker wakes over the bus (never HTTP), and expose detail plus a live SSE stream so the console and Jira readers see progress. Q1 and Q7 are answered by this API.",
+   "screens": []
+  },
+  {
+   "id": "A-003",
+   "summary": "Work queue API and dashboard counters",
+   "group": "api",
+   "level": 4,
+   "deps": [
+    "P-008"
+   ],
+   "locks": [
+    "cmd/qa-api/handlers/queue",
+    "cmd/qa-api/handlers/dashboard",
+    "tasks/A-003",
+    "docs/technical/api/work-queue-api-dashboard-counters.md"
+   ],
+   "priority": "High",
+   "layer": "backend",
+   "acs": 5,
+   "whatWords": 108,
+   "why": "Screen 02 is the agent's work queue — running, awaiting, waiting-author, kicked-back — and must never be confused with the human manual inbox. The dashboard needs one cheap endpoint with the counters every user looks at first: in-flight, queue depths, last verdicts, cost today, integrity failures, open clarifications and approvals.",
+   "screens": []
+  },
+  {
+   "id": "A-004",
+   "summary": "Tickets API: one parser (Jira/paste/JSON/file), workbench GET/PUT, gate, link",
+   "group": "api",
+   "level": 4,
+   "deps": [
+    "P-008",
+    "P-018",
+    "P-014"
+   ],
+   "locks": [
+    "cmd/qa-api/handlers/tickets",
+    "pkg/lib/tickets",
+    "tasks/A-004",
+    "docs/technical/api/tickets-api.md"
+   ],
+   "priority": "Highest",
+   "layer": "backend",
+   "acs": 6,
+   "whatWords": 217,
+   "why": "Every ticket source — Jira description, pasted markdown, expanded JSON, a local file, a PR — must go through the same template-v3 parser so the gate is identical and ticketless projects work. The workbench needs to load, edit and save Why/What/ACs without waiting for Jira, and a local ticket must be linkable to Jira later with replay of what Phase A/B already produced.",
+   "screens": []
+  },
+  {
+   "id": "A-005",
+   "summary": "Skills API: catalog, project pins, import, selftest, manifest, delete guard",
+   "group": "api",
+   "level": 4,
+   "deps": [
+    "P-008",
+    "P-018"
+   ],
+   "locks": [
+    "cmd/qa-api/handlers/skills",
+    "tasks/A-005",
+    "docs/technical/api/skills-api.md"
+   ],
+   "priority": "High",
+   "layer": "backend",
+   "acs": 6,
+   "whatWords": 145,
+   "why": "Skills are the product's unit of capability and are data; the console and CLI must list the platform catalog, enable/disable/pin per project, import new skill folders, run their self-tests and read manifests, and be prevented from deleting a skill that runs or assets still reference. Disabling twoway must hide voice everywhere.",
+   "screens": []
+  },
+  {
+   "id": "A-006",
+   "summary": "Library API: list, search by AC text, approve/retire, versions, provenance",
+   "group": "api",
+   "level": 4,
+   "deps": [
+    "P-008",
+    "P-018"
+   ],
+   "locks": [
+    "cmd/qa-api/handlers/library",
+    "tasks/A-006",
+    "docs/technical/api/library-api.md"
+   ],
+   "priority": "High",
+   "layer": "backend",
+   "acs": 5,
+   "whatWords": 94,
+   "why": "Reuse must query the approved library, not grep the inventory, and humans must be able to approve, retire and inspect the provenance of every asset the agent authored. Q4 (can we reuse a prior asset for this AC?) is answered here.",
+   "screens": []
+  },
+  {
+   "id": "A-007",
+   "summary": "Manual queue API: enqueue rule (FAIL never), list, accept/reject, SLA",
+   "group": "api",
+   "level": 4,
+   "deps": [
+    "P-008",
+    "P-010",
+    "P-018"
+   ],
+   "locks": [
+    "cmd/qa-api/handlers/manualqueue",
+    "pkg/lib/queue",
+    "tasks/A-007",
+    "docs/technical/api/manual-queue-api.md"
+   ],
+   "priority": "Highest",
+   "layer": "backend",
+   "acs": 6,
+   "whatWords": 126,
+   "why": "Humans only see pass and risk runs; a FAIL in the manual inbox violates the golden record and Q6. The API must expose the queue per project with SLA, and accept/reject must update state, publish queue.decided so Jira and the PR are updated, and remain as aliases of the richer submit flow.",
+   "screens": []
+  },
+  {
+   "id": "A-008",
+   "summary": "Manual-only sessions and per-AC marks",
+   "group": "api",
+   "level": 5,
+   "deps": [
+    "A-007"
+   ],
+   "locks": [
+    "cmd/qa-api/handlers/manualqa",
+    "pkg/lib/manualqa",
+    "tasks/A-008",
+    "docs/technical/api/manual-only-sessions-ac-marks.md"
+   ],
+   "priority": "High",
+   "layer": "backend",
+   "acs": 5,
+   "whatWords": 128,
+   "why": "Approvers must be able to run a human QA session when no skill applies or extra proof is required, and record which AC a person checked with what outcome; accept/reject alone cannot capture that. Manual-only runs still go through the same run and queue tables so reports and Jira stay consistent.",
+   "screens": []
+  },
+  {
+   "id": "A-009",
+   "summary": "Manual evidence files: upload, list, stream, delete with limits",
+   "group": "api",
+   "level": 6,
+   "deps": [
+    "A-008",
+    "P-012"
+   ],
+   "locks": [
+    "cmd/qa-api/handlers/manualevidence",
+    "tasks/A-009",
+    "docs/technical/api/manual-evidence-files.md"
+   ],
+   "priority": "High",
+   "layer": "backend",
+   "acs": 5,
+   "whatWords": 117,
+   "why": "A pass/fail mark without a screenshot, video or log is not evidence. Reviewers must attach files to a review and optionally to one AC, stored in the object store under the manual key scheme, indexed with sha256, size-limited, and never buffered whole in memory or logged.",
+   "screens": []
+  },
+  {
+   "id": "A-010",
+   "summary": "Manual submit: overall pass/fail/accept_risk/request_test_fix with AC rule",
+   "group": "api",
+   "level": 6,
+   "deps": [
+    "A-008"
+   ],
+   "locks": [
+    "cmd/qa-api/handlers/manualqa",
+    "pkg/lib/manualqa",
+    "tasks/A-010",
+    "docs/technical/api/manual-submit.md"
+   ],
+   "priority": "High",
+   "layer": "backend",
+   "acs": 6,
+   "whatWords": 133,
+   "why": "The reviewer must give an overall human verdict with a rule that pass cannot hide untested or failed ACs, and the outcome must drive the queue state, Jira label and — for request_test_fix — a new worker run in test_fix mode. Accept/Reject become aliases so the console has one flow.",
+   "screens": []
+  },
+  {
+   "id": "A-011",
+   "summary": "Plan API and approvals inbox: approve/rework plan, generic approval kinds",
+   "group": "api",
+   "level": 4,
+   "deps": [
+    "P-008",
+    "P-018"
+   ],
+   "locks": [
+    "cmd/qa-api/handlers/approvals",
+    "pkg/lib/approvals",
+    "tasks/A-011",
+    "docs/technical/api/plan-api-approvals-inbox.md"
+   ],
+   "priority": "High",
+   "layer": "backend",
+   "acs": 6,
+   "whatWords": 160,
+   "why": "Screen 05 cannot approve air: the plan must list cases with AC ↔ step ↔ skill ↔ asset decisions, and approvals of many kinds — plan, steps, accepted risk, costly skill, strategy proposal, memory, route request — need one inbox with one decision endpoint that resumes the waiting run.",
+   "screens": []
+  },
+  {
+   "id": "A-012",
+   "summary": "Test steps API: revisions, comments, English rework, accept/reject, Jira write",
+   "group": "api",
+   "level": 4,
+   "deps": [
+    "P-008",
+    "P-018"
+   ],
+   "locks": [
+    "cmd/qa-api/handlers/steps",
+    "tasks/A-012",
+    "docs/technical/api/test-steps-api.md"
+   ],
+   "priority": "Highest",
+   "layer": "backend",
+   "acs": 6,
+   "whatWords": 143,
+   "why": "The English test steps are what humans read, edit and approve before any test is written; they need list/get with diff, human edits as new revisions, per-step comments, an AI rework request in plain English that re-runs S06, and an accept that writes the accepted revision to Jira and unlocks Phase C. Everything must be stored and auditable.",
+   "screens": []
+  },
+  {
+   "id": "A-013",
+   "summary": "Clarifications API: list, answer, resume run, memory qa_answers",
+   "group": "api",
+   "level": 4,
+   "deps": [
+    "P-008",
+    "P-018"
+   ],
+   "locks": [
+    "cmd/qa-api/handlers/clarifications",
+    "tasks/A-013",
+    "docs/technical/api/clarifications-api.md"
+   ],
+   "priority": "High",
+   "layer": "backend",
+   "acs": 5,
+   "whatWords": 101,
+   "why": "When the agent cannot infer how to run, seed or reach something, it asks; a human must be able to see open questions across tickets and answer them from the console, Jira or the CLI. Each answer must land in project memory so the question is never asked twice, and the parked run must resume automatically.",
+   "screens": []
+  },
+  {
+   "id": "A-014",
+   "summary": "Applicability override API and strategy selections read API",
+   "group": "api",
+   "level": 5,
+   "deps": [
+    "P-008",
+    "P-015"
+   ],
+   "locks": [
+    "cmd/qa-api/handlers/applicability",
+    "tasks/A-014",
+    "docs/technical/api/applicability-override-api-strategy-selections.md"
+   ],
+   "priority": "High",
+   "layer": "backend",
+   "acs": 5,
+   "whatWords": 92,
+   "why": "Nothing is mandatory, but humans must be able to see why a test kind was judged applicable or not and override it — for example enabling voice E2E for a ticket the rules missed or disabling load tests against a shared environment — with the decision and actor recorded. Selections with alternatives explain why a skill was chosen.",
+   "screens": []
+  },
+  {
+   "id": "A-015",
+   "summary": "Memory and Scout API: entries, confirm/reject, render, import, scout run/apply",
+   "group": "api",
+   "level": 4,
+   "deps": [
+    "P-008",
+    "P-018"
+   ],
+   "locks": [
+    "cmd/qa-api/handlers/memory",
+    "tasks/A-015",
+    "docs/technical/api/memory-scout-api.md"
+   ],
+   "priority": "High",
+   "layer": "backend",
+   "acs": 6,
+   "whatWords": 141,
+   "why": "Project memory is how the agent knows how to build, run, seed and observe a project, and how it learns; humans must confirm or reject proposals, edit entries, read the rendered MEMORY.md, import one, and run the scout that proposes entries from the repository. The console Memory and Scout screens bind here.",
+   "screens": []
+  },
+  {
+   "id": "A-016",
+   "summary": "Strategies API: CRUD, versions, proposals list/decide, human propose",
+   "group": "api",
+   "level": 5,
+   "deps": [
+    "P-008",
+    "P-015",
+    "P-018"
+   ],
+   "locks": [
+    "cmd/qa-api/handlers/strategies",
+    "tasks/A-016",
+    "docs/technical/api/strategies-api.md"
+   ],
+   "priority": "High",
+   "layer": "backend",
+   "acs": 6,
+   "whatWords": 116,
+   "why": "Strategies are the selection policies humans tune and the learning system proposes; the console needs full CRUD with versioning, a proposals inbox with evidence and draft, and a way to hand a plain-English proposal to the learner. Selections explain past choices.",
+   "screens": []
+  },
+  {
+   "id": "A-017",
+   "summary": "Inventory, Areas, Regression plans and Schedules API",
+   "group": "api",
+   "level": 5,
+   "deps": [
+    "P-008",
+    "P-015"
+   ],
+   "locks": [
+    "cmd/qa-api/handlers/catalog",
+    "tasks/A-017",
+    "docs/technical/api/inventory-areas-regression-plans-schedules.md"
+   ],
+   "priority": "High",
+   "layer": "backend",
+   "acs": 6,
+   "whatWords": 128,
+   "why": "The inventory browser, area taxonomy editor, regression plans and cron schedules are the operational side of the product: humans map files to ACs, define areas whose rules drive tagging and regression selection, and schedule nightly runs, scouts and sweeps. Without these APIs the screens are static mocks.",
+   "screens": []
+  },
+  {
+   "id": "A-018",
+   "summary": "Voice API: scenarios, compile/run/replay/promote, routes, artifacts, gating",
+   "group": "api",
+   "level": 4,
+   "deps": [
+    "P-008",
+    "P-018"
+   ],
+   "locks": [
+    "cmd/qa-api/handlers/voice",
+    "tasks/A-018",
+    "docs/technical/api/voice-api.md"
+   ],
+   "priority": "High",
+   "layer": "backend",
+   "acs": 5,
+   "whatWords": 129,
+   "why": "The Voice Scenario Studio and the CLI need to create scenarios, compile them into WAV + twoway templates, run them, view replays, promote suites, manage the route catalog and extend the artifact registry — but only when the twoway skill is enabled for the project; otherwise every voice route must be 403 and hidden.",
+   "screens": []
+  },
+  {
+   "id": "A-019",
+   "summary": "Repository API: tree, file, blame, PRs, search, propose test-path patch",
+   "group": "api",
+   "level": 4,
+   "deps": [
+    "P-008",
+    "P-018"
+   ],
+   "locks": [
+    "cmd/qa-api/handlers/repo",
+    "tasks/A-019",
+    "docs/technical/api/repository-api.md"
+   ],
+   "priority": "High",
+   "layer": "backend",
+   "acs": 5,
+   "whatWords": 111,
+   "why": "Testers and reviewers need to see the code the agent tested without leaving the console — tree, file, blame, PRs, search — across Bitbucket, GitHub, GitLab and local repos, and to propose a small test-path patch as a PR. Any path outside the write scope must be refused.",
+   "screens": []
+  },
+  {
+   "id": "A-020",
+   "summary": "Reports, outputs and bundle API: ledger, monthly, changelog, CSV, renders",
+   "group": "api",
+   "level": 5,
+   "deps": [
+    "P-008",
+    "P-012",
+    "P-018"
+   ],
+   "locks": [
+    "cmd/qa-api/handlers/reports",
+    "tasks/A-020",
+    "docs/technical/api/reports-outputs-bundle-api.md"
+   ],
+   "priority": "High",
+   "layer": "backend",
+   "acs": 6,
+   "whatWords": 116,
+   "why": "Screens 09/12/13/14/15 are renderings of the bundle and ledger: cost per PR and stage, printable monthly quality report, weekly changelog from release notes, CSV exports, the persisted Jira/PR renders and the verdict JSON. Everything must come from stored data, never recomputed differently from what Jira received.",
+   "screens": []
+  },
+  {
+   "id": "A-021",
+   "summary": "Connectors, environments, models, setup wizard and notifications API",
+   "group": "api",
+   "level": 5,
+   "deps": [
+    "P-011",
+    "C-001",
+    "P-014"
+   ],
+   "locks": [
+    "cmd/qa-api/handlers/connectors",
+    "cmd/qa-api/handlers/setup",
+    "cmd/qa-api/handlers/notifications",
+    "cmd/qa-api/handlers/environments",
+    "tasks/A-021",
+    "docs/technical/api/connectors-environments-models-setup-wizard.md"
+   ],
+   "priority": "High",
+   "layer": "backend",
+   "acs": 6,
+   "whatWords": 150,
+   "why": "Everything must be configurable from the web and easy to set up: connectors with probe, named environments with capabilities and health, model routes and budgets, a setup wizard state with verify, and notification channels. These endpoints are what the Configuration and Setup screens bind to.",
+   "screens": []
+  },
+  {
+   "id": "A-022",
+   "summary": "Datasets and custom verifiers API",
+   "group": "api",
+   "level": 4,
+   "deps": [
+    "P-008",
+    "P-018"
+   ],
+   "locks": [
+    "cmd/qa-api/handlers/datasets",
+    "tasks/A-022",
+    "docs/technical/api/datasets-custom-verifiers-api.md"
+   ],
+   "priority": "High",
+   "layer": "backend",
+   "acs": 5,
+   "whatWords": 83,
+   "why": "Synthetic datasets and project-authored verifier tools are first-class test assets: humans need to generate, version, download and inspect datasets, and to register and approve verifier manifests so the agent can reuse them and the learner can turn repeated ones into skills.",
+   "screens": []
+  },
+  {
+   "id": "A-023",
+   "summary": "Intake webhooks (signed, audited) and the /forge-qa command endpoint",
+   "group": "api",
+   "level": 4,
+   "deps": [
+    "P-008",
+    "P-010",
+    "P-018",
+    "P-014"
+   ],
+   "locks": [
+    "cmd/qa-api/handlers/intake",
+    "pkg/lib/commands",
+    "pkg/lib/intake",
+    "tasks/A-023",
+    "docs/technical/api/intake-webhooks-signed-audited-forge.md"
+   ],
+   "priority": "High",
+   "layer": "backend",
+   "acs": 6,
+   "whatWords": 187,
+   "why": "Jira transitions and comments, Bitbucket/GitHub/GitLab PR events and pushes must start or re-enter runs automatically; every inbound event must be signature-verified, audited without storing its body in Postgres, mapped to a project, and turned into a run request or a comment command. Zero-inbound projects use polling instead (C-007).",
+   "screens": []
+  },
+  {
+   "id": "A-024",
+   "summary": "Merged /openapi.json, readiness aggregation, docs page, route coverage test",
+   "group": "api",
+   "level": 4,
+   "deps": [
+    "P-008"
+   ],
+   "locks": [
+    "cmd/qa-api/openapi",
+    "api/openapi/merge",
+    "tasks/A-024",
+    "docs/technical/api/merged-openapi-json-readiness-aggregation.md"
+   ],
+   "priority": "High",
+   "layer": "backend",
+   "acs": 5,
+   "whatWords": 164,
+   "why": "The console client, the CLI and partners consume one merged OpenAPI document that must match the running router exactly; readiness must aggregate every subsystem so installers and Kubernetes can gate traffic; and a coverage test must guarantee no route ships without an OpenAPI entry, a role rule and a test.",
+   "screens": []
+  },
+  {
+   "id": "W-001",
+   "summary": "Worker skeleton: bus subscriber, pipeline runner, awaiting/resume, stub stages",
+   "group": "worker",
+   "level": 3,
+   "deps": [
+    "P-007",
+    "P-010",
+    "P-018"
+   ],
+   "locks": [
+    "cmd/qa-worker",
+    "pkg/lib/pipeline",
+    "pkg/lib/workqueue",
+    "tasks/W-001",
+    "docs/technical/worker/worker-skeleton.md"
+   ],
+   "priority": "Highest",
+   "layer": "backend",
+   "acs": 7,
+   "whatWords": 263,
+   "why": "The worker owns every S00–S11 write. Before any real stage exists the runner must subscribe to run.started over the bus, execute a stage graph honouring fromStage, phase ranges and option stage lists, persist one qa_stage_results row per stage, publish stage.completed, park and resume on awaiting states, respect cancellation and budget, and run stub stages so the API can show progress end to end.",
+   "screens": []
+  },
+  {
+   "id": "W-002",
+   "summary": "RunBundle writer, ledger recorder, events.jsonl, artifacts index, export",
+   "group": "worker",
+   "level": 5,
+   "deps": [
+    "P-012"
+   ],
+   "locks": [
+    "pkg/lib/bundle",
+    "pkg/lib/ledger",
+    "tasks/W-002",
+    "docs/technical/worker/runbundle-writer-ledger-recorder-events.md"
+   ],
+   "priority": "Highest",
+   "layer": "backend",
+   "acs": 5,
+   "whatWords": 138,
+   "why": "Every Jira comment, PR comment, console page and report is a rendering of the RunBundle; if stages write ad-hoc files there is no single source and exports cannot reproduce a run. The ledger must capture tokens, cost and wall time per stage, model and skill so the work ledger per PR is exact.",
+   "screens": []
+  },
+  {
+   "id": "W-003",
+   "summary": "S00 intake: ticket sources, config, pass numbering, lock, marker, noop tracker",
+   "group": "worker",
+   "level": 5,
+   "deps": [
+    "W-001",
+    "A-004"
+   ],
+   "locks": [
+    "pkg/lib/stages/s00intake",
+    "tasks/W-003",
+    "docs/technical/worker/s00-intake.md"
+   ],
+   "priority": "High",
+   "layer": "backend",
+   "acs": 5,
+   "whatWords": 162,
+   "why": "S00 turns any trigger into a normalized run context: it resolves the ticket from Jira, a pasted/API/file ticket or a PR, loads the effective project config and memory, links the previous pass, refreshes the living-comment marker and records the work-queue entry. Ticketless runs must behave identically with a tracker that only logs what it would write.",
+   "screens": []
+  },
+  {
+   "id": "W-004",
+   "summary": "S01 completeness gate: structural rules, semantic rubric, kick-back rendering",
+   "group": "worker",
+   "level": 5,
+   "deps": [
+    "W-001",
+    "A-004"
+   ],
+   "locks": [
+    "pkg/lib/stages/s01gate",
+    "pkg/lib/gate",
+    "templates/comments/completeness",
+    "skills/roles/qa/s01",
+    "tasks/W-004",
+    "docs/technical/worker/s01-completeness-gate.md"
+   ],
+   "priority": "Highest",
+   "layer": "backend",
+   "acs": 6,
+   "whatWords": 135,
+   "why": "Untestable tickets must stop before any planning: Why 40–150 words, What present, ≥ 2 Given/When/Then ACs, known layer/systems/environment, and no placeholder prose. Optional sections must never cause a kick-back. When it fails, the author gets one comment naming every missing item with a fix, the exclusive label and the transition — and the run must never reach the manual queue.",
+   "screens": []
+  },
+  {
+   "id": "W-005",
+   "summary": "S02 AC sufficiency judge: rubric scoring, rewrites, proposed ACs, auto-apply",
+   "group": "worker",
+   "level": 4,
+   "deps": [
+    "W-001"
+   ],
+   "locks": [
+    "pkg/lib/stages/s02judge",
+    "templates/comments/ac-rewrites",
+    "skills/roles/qa/s02",
+    "tasks/W-005",
+    "docs/technical/worker/s02-ac-sufficiency-judge.md"
+   ],
+   "priority": "High",
+   "layer": "backend",
+   "acs": 5,
+   "whatWords": 164,
+   "why": "A ticket can be complete yet untestable: ACs that are ambiguous, unobservable, unbounded or unmeasurable produce tests that prove nothing. The judge scores each AC on five dimensions, proposes concrete Given/When/Then rewrites and missing negative/edge/NFR ACs in paste-ready syntax, and either kicks back or — when trusted — applies the rewrites itself.",
+   "screens": []
+  },
+  {
+   "id": "W-006",
+   "summary": "S03 impact analysis and area tagging (symbols, diff, OpenAPI, schema)",
+   "group": "worker",
+   "level": 4,
+   "deps": [
+    "W-001"
+   ],
+   "locks": [
+    "pkg/lib/stages/s03impact",
+    "pkg/lib/code",
+    "images/qa-worker/code-tools",
+    "tasks/W-006",
+    "docs/technical/worker/s03-impact-analysis-area-tagging.md"
+   ],
+   "priority": "High",
+   "layer": "backend",
+   "acs": 6,
+   "whatWords": 190,
+   "why": "Planning must know what the change touches: files, symbols and their callers, API operations (and whether a change is breaking), schema entities, config keys, integrations, UI routes and voice surfaces. Area tags from rules drive regression selection and Jira labels. Without a real impact set the applicability engine and the planner guess.",
+   "screens": []
+  },
+  {
+   "id": "W-007",
+   "summary": "S03b code brief: read-only whole-repo research worker with budget",
+   "group": "worker",
+   "level": 4,
+   "deps": [
+    "W-001"
+   ],
+   "locks": [
+    "pkg/lib/stages/s03bbrief",
+    "pkg/lib/brief",
+    "skills/roles/qa/s03b",
+    "tasks/W-007",
+    "docs/technical/worker/s03b-code-brief.md"
+   ],
+   "priority": "High",
+   "layer": "backend",
+   "acs": 5,
+   "whatWords": 147,
+   "why": "Test steps that name real endpoints, fields, states and commands come from understanding the whole repository, not the diff. A budgeted, read-only research worker produces a CodeBrief the planner, the reuse engine and the console rely on, and raises clarifications for what it cannot infer instead of guessing.",
+   "screens": []
+  },
+  {
+   "id": "W-008",
+   "summary": "S04 complexity scores and blast radius: deterministic factors, Jira fields",
+   "group": "worker",
+   "level": 4,
+   "deps": [
+    "W-001"
+   ],
+   "locks": [
+    "pkg/lib/stages/s04scores",
+    "tasks/W-008",
+    "docs/technical/worker/s04-complexity-scores-blast-radius.md"
+   ],
+   "priority": "High",
+   "layer": "backend",
+   "acs": 5,
+   "whatWords": 118,
+   "why": "Reviewers, planners and reports need comparable numbers for task complexity, testing complexity and blast radius. The numbers must be reproducible from the impact set with published weights; the model may only explain them, never change them. The three Jira fields are how engineering leaders read the pipeline at a glance.",
+   "screens": []
+  },
+  {
+   "id": "W-009",
+   "summary": "S05 inventory indexer: frameworks, test parsing, incremental cache, flake scores",
+   "group": "worker",
+   "level": 4,
+   "deps": [
+    "W-001"
+   ],
+   "locks": [
+    "pkg/lib/stages/s05inventory",
+    "pkg/lib/inventory",
+    "tasks/W-009",
+    "docs/technical/worker/s05-inventory-indexer.md"
+   ],
+   "priority": "High",
+   "layer": "backend",
+   "acs": 5,
+   "whatWords": 156,
+   "why": "Reuse, regression selection and the inventory screen depend on knowing every test that exists, its framework, kind, areas, AC references, symbols and history. The index must be incremental per commit so a 50k-LOC repo does not re-parse on every run, and it must feed flake scores from past results.",
+   "screens": []
+  },
+  {
+   "id": "W-010",
+   "summary": "S05 reuse engine (library-first) and regression selection (TIA)",
+   "group": "worker",
+   "level": 5,
+   "deps": [
+    "W-009",
+    "W-011"
+   ],
+   "locks": [
+    "pkg/lib/stages/s05inventory",
+    "tasks/W-010",
+    "docs/technical/worker/s05-reuse-engine-library-first.md"
+   ],
+   "priority": "High",
+   "layer": "backend",
+   "acs": 6,
+   "whatWords": 157,
+   "why": "The agent should reuse an approved asset before amending an inventory test and before writing anything new; every decision needs a reason. Regression selection must pick the tests that touch the impact set plus area tests, bounded by strategy limits, so Phase C runs what matters and nothing pointless.",
+   "screens": []
+  },
+  {
+   "id": "W-011",
+   "summary": "S05a applicability engine: nothing mandatory, voice strictly opt-in, overrides",
+   "group": "worker",
+   "level": 3,
+   "deps": [
+    "P-018"
+   ],
+   "locks": [
+    "pkg/lib/applicability",
+    "tasks/W-011",
+    "docs/technical/worker/s05a-applicability-engine.md"
+   ],
+   "priority": "Highest",
+   "layer": "backend",
+   "acs": 5,
+   "whatWords": 216,
+   "why": "A logger-service PR must not load a browser or a SIP stack; a UI change should not fuzz an API it does not touch. Deciding which test kinds apply — with a recorded reason and a human override — is what keeps runs cheap, fast and credible, and it is acceptance query Q8.",
+   "screens": []
+  },
+  {
+   "id": "W-012",
+   "summary": "Strategy selection engine: signals, maturity, history, vetoes, gaps → proposals",
+   "group": "worker",
+   "level": 3,
+   "deps": [
+    "P-018"
+   ],
+   "locks": [
+    "pkg/lib/strategies",
+    "tasks/W-012",
+    "docs/technical/worker/strategy-selection-engine.md"
+   ],
+   "priority": "Highest",
+   "layer": "backend",
+   "acs": 5,
+   "whatWords": 142,
+   "why": "For every planned case the system must choose the skill that proves it, explain why, list alternatives, honour project strategies and MEMORY vetoes, and turn a missing fit into a learning proposal instead of a silent gap. Deterministic scoring is what makes the choice reviewable.",
+   "screens": []
+  },
+  {
+   "id": "W-013",
+   "summary": "S06 plan generator: cases, RTM, environments, data needs, gates, Jira attachment",
+   "group": "worker",
+   "level": 4,
+   "deps": [
+    "W-001"
+   ],
+   "locks": [
+    "pkg/lib/stages/s06plan",
+    "skills/roles/qa/s06-plan",
+    "tasks/W-013",
+    "docs/technical/worker/s06-plan-generator.md"
+   ],
+   "priority": "Highest",
+   "layer": "backend",
+   "acs": 5,
+   "whatWords": 146,
+   "why": "The plan is the machine view every later stage executes from: one or more cases per AC with skill, target, data, environment and priority; regression selection; exit criteria; and a traceability matrix. It must be complete for AIO validation, explain non-applicable kinds, and be written to Jira for humans who never open the console.",
+   "screens": []
+  },
+  {
+   "id": "W-014",
+   "summary": "S06 English test steps: revisions, diff, rework mode, comments, accept",
+   "group": "worker",
+   "level": 5,
+   "deps": [
+    "W-013"
+   ],
+   "locks": [
+    "pkg/lib/steps",
+    "pkg/lib/stages/s06plan",
+    "skills/roles/qa/s06-steps",
+    "tasks/W-014",
+    "docs/technical/worker/s06-english-test-steps.md"
+   ],
+   "priority": "Highest",
+   "layer": "backend",
+   "acs": 5,
+   "whatWords": 193,
+   "why": "Humans review and approve English test steps, not JSON plans. The steps must be generated per AC with preconditions, actions, expected results and data; every AI rework, human edit or comment produces a new revision with a diff; unchanged steps must be preserved verbatim during rework; and acceptance must write the revision to Jira and unlock Phase C.",
+   "screens": []
+  },
+  {
+   "id": "W-015",
+   "summary": "Clarification engine: questions, delivery, parking, answers, assume mode",
+   "group": "worker",
+   "level": 4,
+   "deps": [
+    "W-001"
+   ],
+   "locks": [
+    "pkg/lib/clarify",
+    "templates/comments/clarification",
+    "tasks/W-015",
+    "docs/technical/worker/clarification-engine.md"
+   ],
+   "priority": "High",
+   "layer": "backend",
+   "acs": 6,
+   "whatWords": 166,
+   "why": "When the agent cannot infer how to run, seed or reach something it must ask instead of guess, and it must not ask twice. Questions need delivery to the workbench, Jira and Slack, a parked run that resumes when answered, answers stored as memory, and an unattended mode that records assumptions with a RISK note.",
+   "screens": []
+  },
+  {
+   "id": "W-016",
+   "summary": "S07 authoring ticket: Forge-format render, split by kind, inline or sub-tasks",
+   "group": "worker",
+   "level": 4,
+   "deps": [
+    "W-001"
+   ],
+   "locks": [
+    "pkg/lib/stages/s07authoring",
+    "templates/authoring",
+    "tasks/W-016",
+    "docs/technical/worker/s07-authoring-ticket.md"
+   ],
+   "priority": "High",
+   "layer": "backend",
+   "acs": 5,
+   "whatWords": 145,
+   "why": "Before tests are written the work must be described the way any Forge coding agent expects — inputs, exact output paths under the write scope, acceptance criteria and how the authoring is verified — and large plans must be split so each authoring run stays inside one skill family. Standalone projects may want these as Jira sub-tasks; Forge hands them straight to S08.",
+   "screens": []
+  },
+  {
+   "id": "W-017",
+   "summary": "S08 authoring worker: harness adapter, skill injection, RESULT.json, commit, PR",
+   "group": "worker",
+   "level": 4,
+   "deps": [
+    "W-001",
+    "W-018"
+   ],
+   "locks": [
+    "pkg/lib/stages/s08author",
+    "pkg/lib/harness",
+    "images/qa-worker/harness",
+    "tasks/W-017",
+    "docs/technical/worker/s08-authoring-worker.md"
+   ],
+   "priority": "Highest",
+   "layer": "backend",
+   "acs": 6,
+   "whatWords": 202,
+   "why": "This is where tests get written: a coding harness runs inside the sandbox with the authoring ticket, the selected skills' SKILL.md and templates, MEMORY conventions and MCP tools, writes only under the allowed paths, runs the subset, and commits on the QA branch so a PR exists for humans and for S09. The harness must be swappable — OpenCode in Forge, Cursor CLI or Claude Code CLI standalone.",
+   "screens": []
+  },
+  {
+   "id": "W-018",
+   "summary": "Integrity: forge-qa integrity checks, post-hoc diff, mutation smoke, OPA wiring",
+   "group": "worker",
+   "level": 3,
+   "deps": [
+    "P-018"
+   ],
+   "locks": [
+    "pkg/lib/integrity",
+    "scripts/hooks",
+    "tasks/W-018",
+    "docs/technical/worker/integrity.md"
+   ],
+   "priority": "Highest",
+   "layer": "backend",
+   "acs": 6,
+   "whatWords": 239,
+   "why": "Never weaken tests to go green: deleted or skipped tests, renamed-to-skip, assertion-free tests, mass snapshot updates, sleeps instead of waits and low mutation scores must be caught deterministically. Together with the OPA hook and the post-hoc diff this is the second and third enforcement layer of the write scope, and it must fail closed.",
+   "screens": []
+  },
+  {
+   "id": "W-019",
+   "summary": "S09 execute and capture: skill runners, evidence rules, probes, retries, budget",
+   "group": "worker",
+   "level": 4,
+   "deps": [
+    "W-001"
+   ],
+   "locks": [
+    "pkg/lib/stages/s09execute",
+    "pkg/lib/runners",
+    "tasks/W-019",
+    "docs/technical/worker/s09-execute-capture.md"
+   ],
+   "priority": "Highest",
+   "layer": "backend",
+   "acs": 7,
+   "whatWords": 188,
+   "why": "Proof is evidence: junit, coverage on changed lines, video and traces, HAR, k6 JSON, ZAP reports, observations, datasets used, recordings and voice artifacts. S09 must run every planned case with the skill's runner in the sandbox, capture what the skill's evidenceRules require, probe the environment before and after, retry in isolation within limits, and stop on budget — never counting a result as proof without its evidence.",
+   "screens": []
+  },
+  {
+   "id": "W-020",
+   "summary": "S10 analyze: classification, per-AC verdict, gates, pass diff, analyst notes",
+   "group": "worker",
+   "level": 4,
+   "deps": [
+    "W-001"
+   ],
+   "locks": [
+    "pkg/lib/stages/s10analyze",
+    "pkg/lib/verdict",
+    "skills/roles/qa/s10",
+    "tasks/W-020",
+    "docs/technical/worker/s10-analyze.md"
+   ],
+   "priority": "Highest",
+   "layer": "backend",
+   "acs": 7,
+   "whatWords": 198,
+   "why": "A red test is not automatically a product bug and a green suite is not automatically proof. Failures must be classified product, environment, flaky, infra or test_defect; each AC gets PASS only with satisfied evidence, FAIL on product failures, RISK otherwise; gates from thresholds decide the overall; and the diff against the previous pass tells reviewers what actually changed.",
+   "screens": []
+  },
+  {
+   "id": "W-021",
+   "summary": "S11 dispose: render engine, Jira/PR write plan, queue XOR kick-back, assets",
+   "group": "worker",
+   "level": 4,
+   "deps": [
+    "W-001"
+   ],
+   "locks": [
+    "pkg/lib/stages/s11dispose",
+    "pkg/lib/render",
+    "templates/render",
+    "tasks/W-021",
+    "docs/technical/worker/s11-dispose.md"
+   ],
+   "priority": "Highest",
+   "layer": "backend",
+   "acs": 6,
+   "whatWords": 176,
+   "why": "The run must end with one consistent story everywhere: a living Jira comment, fields, the exclusive label and transition, a PR check and comment, notifications, the ledger closed, the lock released — and the disposition rule that FAIL goes to engineering while pass/risk enter the manual queue. Everything rendered must come from the bundle so the console and Jira never disagree.",
+   "screens": []
+  },
+  {
+   "id": "W-022",
+   "summary": "Re-entry modes: retest, test_fix, replan, steps_rework, regression, resume",
+   "group": "worker",
+   "level": 5,
+   "deps": [
+    "W-001",
+    "A-002"
+   ],
+   "locks": [
+    "pkg/lib/reentry",
+    "pkg/lib/pipeline",
+    "tasks/W-022",
+    "docs/technical/worker/re-entry-modes.md"
+   ],
+   "priority": "High",
+   "layer": "backend",
+   "acs": 6,
+   "whatWords": 192,
+   "why": "A QA run is rarely one pass: developers push fixes, humans ask for test fixes in English, plans get redone, steps get reworked, nightly regressions run from plans. Each re-entry must start at the right stage, reuse what is still valid, link to the previous pass and show a pass history — without re-running expensive stages needlessly.",
+   "screens": []
+  },
+  {
+   "id": "W-023",
+   "summary": "Approvals engine handlers: plan, steps, risk, costly skill, proposal, memory",
+   "group": "worker",
+   "level": 5,
+   "deps": [
+    "A-011",
+    "W-001"
+   ],
+   "locks": [
+    "pkg/lib/approvals",
+    "tasks/W-023",
+    "docs/technical/worker/approvals-engine-handlers.md"
+   ],
+   "priority": "High",
+   "layer": "backend",
+   "acs": 5,
+   "whatWords": 141,
+   "why": "Several stages must pause for a human — plan approval, steps acceptance, accepting a RISK, allowing a costly skill, installing a proposed strategy, confirming a memory fact, sending a route request — and resume exactly where they stopped once decided. One engine with kind-specific handlers keeps the parking/resume logic identical everywhere.",
+   "screens": []
+  },
+  {
+   "id": "W-024",
+   "summary": "Memory engine: entries, injection budget, learning, render, import, repo sync",
+   "group": "worker",
+   "level": 3,
+   "deps": [
+    "P-007",
+    "P-018"
+   ],
+   "locks": [
+    "pkg/lib/memory",
+    "tasks/W-024",
+    "docs/technical/worker/memory-engine.md"
+   ],
+   "priority": "Highest",
+   "layer": "backend",
+   "acs": 6,
+   "whatWords": 167,
+   "why": "The agent must know how a project is built, run, seeded and observed, and it must learn from every run without a human typing it in. Memory is injected into every planning and authoring prompt within a token budget, proposals are confirmed in one click, stale facts stop being used, and the file in the repo can stay in sync for teams who prefer editing there.",
+   "screens": []
+  },
+  {
+   "id": "W-025",
+   "summary": "Scout engine: repository scan to ScoutReport and proposals; nightly propose-only",
+   "group": "worker",
+   "level": 4,
+   "deps": [
+    "P-017"
+   ],
+   "locks": [
+    "pkg/lib/scout",
+    "tasks/W-025",
+    "docs/technical/worker/scout-engine.md"
+   ],
+   "priority": "High",
+   "layer": "backend",
+   "acs": 5,
+   "whatWords": 177,
+   "why": "Onboarding a project should not require hand-writing memory, areas, environments and test commands: the scout reads the repository — README, Makefile, CI, Dockerfiles, compose, OpenAPI, migrations, env examples, test roots, voice paths — and proposes them. Nightly scouts keep memory current as the codebase changes.",
+   "screens": []
+  },
+  {
+   "id": "W-026",
+   "summary": "Learning engine: proposals from gaps, verifiers, patterns, failures, humans",
+   "group": "worker",
+   "level": 3,
+   "deps": [
+    "P-018",
+    "P-007"
+   ],
+   "locks": [
+    "pkg/lib/learn",
+    "tasks/W-026",
+    "docs/technical/worker/learning-engine.md"
+   ],
+   "priority": "High",
+   "layer": "backend",
+   "acs": 5,
+   "whatWords": 198,
+   "why": "A QA system that only executes what it was given never improves. The learner watches selection gaps, repeated custom verifiers, recurring authoring patterns and failure signatures, drafts a skill folder or a strategy change with evidence, hands it to human review, and promotes or demotes experimental skills on results. This is how the QA library grows with the software it tests.",
+   "screens": []
+  },
+  {
+   "id": "W-027",
+   "summary": "Library engine: registration, fingerprints, approval, stats, retire, search",
+   "group": "worker",
+   "level": 3,
+   "deps": [
+    "P-007",
+    "P-018"
+   ],
+   "locks": [
+    "pkg/lib/library",
+    "tasks/W-027",
+    "docs/technical/worker/library-engine.md"
+   ],
+   "priority": "High",
+   "layer": "backend",
+   "acs": 5,
+   "whatWords": 138,
+   "why": "Every test, template, WAV, k6 script, dataset, verifier and scenario the agent authors should become reusable with provenance, not lost in a branch. Registration, fingerprinting, automatic approval after repeated passes, usage statistics, retirement on repeated failure and semantic search are what make reuse real and measurable.",
+   "screens": []
+  },
+  {
+   "id": "W-028",
+   "summary": "Synthetic datasets engine: schema-driven generation, seeds, versions",
+   "group": "worker",
+   "level": 3,
+   "deps": [
+    "P-007",
+    "P-018"
+   ],
+   "locks": [
+    "pkg/lib/datasets",
+    "skills/synthetic-data",
+    "tasks/W-028",
+    "docs/technical/worker/synthetic-datasets-engine.md"
+   ],
+   "priority": "High",
+   "layer": "backend",
+   "acs": 5,
+   "whatWords": 104,
+   "why": "Tests must never use production PII; they need realistic, deterministic, versioned synthetic data that the plan can name, the authoring worker can load, and reviewers can inspect. Same schema and seed must always produce the same dataset so results are reproducible across passes.",
+   "screens": []
+  },
+  {
+   "id": "W-029",
+   "summary": "Recording service: Playwright video, desktop ffmpeg capture, WebVTT chapters",
+   "group": "worker",
+   "level": 4,
+   "deps": [
+    "P-017"
+   ],
+   "locks": [
+    "pkg/lib/recording",
+    "skills/screen-recording",
+    "tasks/W-029",
+    "docs/technical/worker/recording-service.md"
+   ],
+   "priority": "High",
+   "layer": "backend",
+   "acs": 5,
+   "whatWords": 136,
+   "why": "Reviewers in the manual queue want to watch what happened, not read logs: a run-level recording with chapters that jump to each test step and AC. Browser runs record via Playwright; desktop tooling and voice studio runs record the sandbox display; both need chapter markers aligned to step timestamps.",
+   "screens": []
+  },
+  {
+   "id": "W-030",
+   "summary": "Observability verifiers: logs, metrics, statistics, traces as evidence",
+   "group": "worker",
+   "level": 4,
+   "deps": [
+    "P-017"
+   ],
+   "locks": [
+    "pkg/lib/observe",
+    "skills/observability-logs-metrics",
+    "tasks/W-030",
+    "docs/technical/worker/observability-verifiers.md"
+   ],
+   "priority": "High",
+   "layer": "backend",
+   "acs": 5,
+   "whatWords": 155,
+   "why": "Many backend ACs are only observable through logs, metrics or statistics — a retention job logs `removed=1`, a counter increments, a p95 stays under a threshold. The pipeline must query those sources after a test action, store the matched excerpt as evidence and classify a missing observation correctly, so that a logger-service change can be verified without a UI or a SIP call.",
+   "screens": []
+  },
+  {
+   "id": "W-031",
+   "summary": "Custom verifier tools: manifest, sandboxed run, evidence, registration",
+   "group": "worker",
+   "level": 4,
+   "deps": [
+    "P-017"
+   ],
+   "locks": [
+    "pkg/lib/verifiers",
+    "skills/custom-verifier",
+    "tasks/W-031",
+    "docs/technical/worker/custom-verifier-tools.md"
+   ],
+   "priority": "High",
+   "layer": "backend",
+   "acs": 5,
+   "whatWords": 105,
+   "why": "Some acceptance criteria need a bespoke check — diffing SIP headers, comparing exports, replaying a queue — that no skill covers. The agent may write a small verifier tool under the test tool path with a manifest; the runner executes it in the sandbox with declared inputs and outputs, treats its result as evidence, and the learner turns repeated verifiers into skills.",
+   "screens": []
+  },
+  {
+   "id": "W-032",
+   "summary": "Golden-eval framework for stage prompts: fixtures, rubric, determinism, cost",
+   "group": "worker",
+   "level": 5,
+   "deps": [
+    "P-013",
+    "W-005"
+   ],
+   "locks": [
+    "tools/qa-eval",
+    "evals",
+    "tasks/W-032",
+    "docs/technical/worker/golden-eval-framework-stage-prompts.md"
+   ],
+   "priority": "High",
+   "layer": "backend",
+   "acs": 5,
+   "whatWords": 170,
+   "why": "The gate, judge, planner, steps writer, analyst and voice writer are prompts; without a repeatable evaluation their quality drifts silently with every edit or model change. A golden-eval harness with fixtures, expected outputs, rubric scoring, determinism checks and cost tracking is how prompt changes get reviewed like code.",
+   "screens": []
+  },
+  {
+   "id": "K-001",
+   "summary": "Skill registry and runtime: manifests, loader, project pins, selftest, Q8 guard",
+   "group": "skills",
+   "level": 4,
+   "deps": [
+    "P-017"
+   ],
+   "locks": [
+    "pkg/lib/skills",
+    "skills/README.md",
+    "schemas/skill",
+    "tasks/K-001",
+    "docs/technical/skills/skill-registry-runtime.md"
+   ],
+   "priority": "Highest",
+   "layer": "backend",
+   "acs": 6,
+   "whatWords": 173,
+   "why": "Skills are data: a folder with a manifest, a SKILL.md and templates. The runtime must load and validate every folder, expose the platform catalog and per-project enabled set, render templates for authoring, execute with the declared runner and image, verify evidence rules, run self-tests, clone a base pack on project create and guarantee that disabled or non-applicable skills are never pulled into a run.",
+   "screens": []
+  },
+  {
+   "id": "K-002",
+   "summary": "Unit framework skills: gotest-unit, vitest-unit, pytest-unit, junit-unit",
+   "group": "skills",
+   "level": 5,
+   "deps": [
+    "K-001",
+    "K-013",
+    "P-014"
+   ],
+   "locks": [
+    "skills/gotest-unit",
+    "skills/vitest-unit",
+    "skills/pytest-unit",
+    "skills/junit-unit",
+    "fixtures/qa/java-service",
+    "tasks/K-002",
+    "docs/technical/skills/unit-framework-skills.md",
+    "docs/user/skills/unit-framework-skills.md"
+   ],
+   "priority": "High",
+   "layer": "backend",
+   "acs": 5,
+   "whatWords": 150,
+   "why": "Unit and integration tests in the project's own framework are always considered and are the cheapest proof. Each framework needs a skill that teaches naming after ACs, annotation, coverage on changed lines and junit output, and a runner configuration that the execution stage can drive identically across Go, TypeScript, Python and Java.",
+   "screens": []
+  },
+  {
+   "id": "K-003",
+   "summary": "playwright-ui skill: video/trace/HAR, axe and visual hooks, Playwright MCP",
+   "group": "skills",
+   "level": 5,
+   "deps": [
+    "K-001",
+    "K-013",
+    "W-029"
+   ],
+   "locks": [
+    "skills/playwright-ui",
+    "tasks/K-003",
+    "docs/technical/skills/playwright-ui-skill.md",
+    "docs/user/skills/playwright-ui-skill.md"
+   ],
+   "priority": "High",
+   "layer": "backend",
+   "acs": 5,
+   "whatWords": 128,
+   "why": "UI changes are proven by driving the real browser with video and traces as evidence. The skill must teach robust selectors and per-AC specs, capture video/trace/HAR by default, hook accessibility and visual checks, and give the authoring worker the Playwright MCP so it can explore the running app instead of guessing selectors.",
+   "screens": []
+  },
+  {
+   "id": "K-004",
+   "summary": "API request skills: playwright-api and python-api-pytest with schema validation",
+   "group": "skills",
+   "level": 5,
+   "deps": [
+    "K-001",
+    "K-013"
+   ],
+   "locks": [
+    "skills/playwright-api",
+    "skills/python-api-pytest",
+    "tasks/K-004",
+    "docs/technical/skills/api-request-skills.md",
+    "docs/user/skills/api-request-skills.md"
+   ],
+   "priority": "High",
+   "layer": "backend",
+   "acs": 5,
+   "whatWords": 118,
+   "why": "Most backend ACs are observable through HTTP: a request with concrete data returns a status and body that must match the contract. These skills author request tests validated against the OpenAPI schema so a passing test proves both behaviour and contract, in TypeScript or Python depending on the project.",
+   "screens": []
+  },
+  {
+   "id": "K-005",
+   "summary": "API contract skills: openapi-schemathesis, spectral-oasdiff, pact-contract",
+   "group": "skills",
+   "level": 5,
+   "deps": [
+    "K-001",
+    "K-013"
+   ],
+   "locks": [
+    "skills/openapi-schemathesis",
+    "skills/spectral-oasdiff",
+    "skills/pact-contract",
+    "tasks/K-005",
+    "docs/technical/skills/api-contract-skills.md",
+    "docs/user/skills/api-contract-skills.md"
+   ],
+   "priority": "High",
+   "layer": "backend",
+   "acs": 5,
+   "whatWords": 154,
+   "why": "Contracts break silently: a removed field, a changed enum, a lint error in the spec, a provider drifting from consumer expectations. These skills fuzz the live API against its OpenAPI document, lint and diff the spec for breaking changes, and verify Pact contracts so S10 can block breaking changes without an approval label.",
+   "screens": []
+  },
+  {
+   "id": "K-006",
+   "summary": "k6-perf skill: thresholds from NFR ACs, scripts, summary JSON, load guardrails",
+   "group": "skills",
+   "level": 5,
+   "deps": [
+    "K-001",
+    "K-013"
+   ],
+   "locks": [
+    "skills/k6-perf",
+    "tasks/K-006",
+    "docs/technical/skills/k6-perf-skill.md",
+    "docs/user/skills/k6-perf-skill.md"
+   ],
+   "priority": "High",
+   "layer": "backend",
+   "acs": 5,
+   "whatWords": 118,
+   "why": "Non-functional ACs with numbers — p95 latency, error rate, RPS — need a load tool whose thresholds are derived from the AC text so the pass/fail is objective, and guardrails so that load is never generated against an environment that does not allow it.",
+   "screens": []
+  },
+  {
+   "id": "K-007",
+   "summary": "Security skills: zap-baseline scan and sast-pack (semgrep, gitleaks, trivy)",
+   "group": "skills",
+   "level": 5,
+   "deps": [
+    "K-001",
+    "K-013"
+   ],
+   "locks": [
+    "skills/zap-baseline",
+    "skills/sast-pack",
+    "tasks/K-007",
+    "docs/technical/skills/security-skills.md",
+    "docs/user/skills/security-skills.md"
+   ],
+   "priority": "High",
+   "layer": "backend",
+   "acs": 5,
+   "whatWords": 137,
+   "why": "Security ACs and the securityHigh gate need evidence: a passive scan of the running environment for common web weaknesses and static analysis of the changed code for vulnerable patterns, leaked secrets and vulnerable dependencies. Findings are evidence and gates, not tests to game.",
+   "screens": []
+  },
+  {
+   "id": "K-008",
+   "summary": "Accessibility and visual skills: axe-a11y and lostpixel-visual baselines",
+   "group": "skills",
+   "level": 5,
+   "deps": [
+    "K-001",
+    "K-013"
+   ],
+   "locks": [
+    "skills/axe-a11y",
+    "skills/lostpixel-visual",
+    "tasks/K-008",
+    "docs/technical/skills/accessibility-visual-skills.md",
+    "docs/user/skills/accessibility-visual-skills.md"
+   ],
+   "priority": "High",
+   "layer": "backend",
+   "acs": 5,
+   "whatWords": 132,
+   "why": "UI tickets carry accessibility requirements (WCAG 2.2 AA) and visual baselines; the gate a11ySerious=0 and visual regression need dedicated skills that can run without a full Playwright authoring pass — scanning routes from the plan and comparing screenshots against a per-project baseline bucket.",
+   "screens": []
+  },
+  {
+   "id": "K-009",
+   "summary": "promptfoo-ai skill: eval suites for AI features with judge and dataset inputs",
+   "group": "skills",
+   "level": 5,
+   "deps": [
+    "K-001",
+    "K-013"
+   ],
+   "locks": [
+    "skills/promptfoo-ai",
+    "tasks/K-009",
+    "docs/technical/skills/promptfoo-ai-skill.md",
+    "docs/user/skills/promptfoo-ai-skill.md"
+   ],
+   "priority": "High",
+   "layer": "backend",
+   "acs": 5,
+   "whatWords": 115,
+   "why": "Products with model-driven features need behavioural evals, not unit tests: given prompts and inputs, outputs must satisfy assertions or a judge rubric within cost and latency bounds. The skill lets the pipeline author and run promptfoo suites as evidence when a ticket touches prompts, models or evals.",
+   "screens": []
+  },
+  {
+   "id": "K-010",
+   "summary": "observability-logs-metrics skill: author observation assertions from steps",
+   "group": "skills",
+   "level": 5,
+   "deps": [
+    "K-001",
+    "W-030"
+   ],
+   "locks": [
+    "skills/observability-logs-metrics",
+    "tasks/K-010",
+    "docs/technical/skills/observability-logs-metrics-skill.md",
+    "docs/user/skills/observability-logs-metrics-skill.md"
+   ],
+   "priority": "Highest",
+   "layer": "backend",
+   "acs": 5,
+   "whatWords": 127,
+   "why": "Backend behaviour that is only visible in logs, metrics or statistics — the logger service is the canonical case — needs a skill that turns English expected results into observation assertions, correlates them with the test action through a run marker, and produces evidence excerpts. It is the skill that makes Q8 possible without a browser.",
+   "screens": []
+  },
+  {
+   "id": "K-011",
+   "summary": "Injector skills: redis, kafka, http-webhook inject and db-seed-and-query",
+   "group": "skills",
+   "level": 5,
+   "deps": [
+    "K-001",
+    "K-013",
+    "W-028"
+   ],
+   "locks": [
+    "skills/redis-inject",
+    "skills/kafka-inject",
+    "skills/http-webhook-inject",
+    "skills/db-seed-and-query",
+    "tasks/K-011",
+    "docs/technical/skills/injector-skills.md",
+    "docs/user/skills/injector-skills.md"
+   ],
+   "priority": "High",
+   "layer": "backend",
+   "acs": 5,
+   "whatWords": 147,
+   "why": "Backend services react to inputs that are not HTTP requests: stream entries, Kafka messages, inbound webhooks, database state. Proving such ACs requires skills that inject synthetic inputs with correlation ids, run the code path and assert on the observable effect — pairing with observability and unit skills.",
+   "screens": []
+  },
+  {
+   "id": "K-012",
+   "summary": "Utility skills: cli-golden, synthetic-data, recording, manual, custom-verifier",
+   "group": "skills",
+   "level": 5,
+   "deps": [
+    "K-001",
+    "W-028",
+    "W-029",
+    "W-031"
+   ],
+   "locks": [
+    "skills/cli-golden",
+    "skills/manual",
+    "skills/custom-verifier/authoring",
+    "skills/synthetic-data/authoring",
+    "skills/screen-recording/authoring",
+    "tasks/K-012",
+    "docs/technical/skills/utility-skills.md",
+    "docs/user/skills/utility-skills.md"
+   ],
+   "priority": "High",
+   "layer": "backend",
+   "acs": 5,
+   "whatWords": 133,
+   "why": "Several capabilities are exposed to the planner as skills so selection stays uniform: golden tests for CLIs, dataset generation as a plan step, run recording, human-executed steps, and project-specific verifier tools. Without skill wrappers these would be special cases in stage code, which the platform locks forbid.",
+   "screens": []
+  },
+  {
+   "id": "K-013",
+   "summary": "Skill images: Dockerfiles per family, pinned digests, CI build and scan",
+   "group": "skills",
+   "level": 2,
+   "deps": [
+    "P-002"
+   ],
+   "locks": [
+    "images/skill-go",
+    "images/skill-node",
+    "images/skill-ui",
+    "images/skill-python",
+    "images/skill-java",
+    "images/skill-k6",
+    "images/skill-zap",
+    "images/skill-sast",
+    "images/skill-voice",
+    "versions.yaml",
+    "tasks/K-013",
+    "docs/technical/skills/skill-images.md"
+   ],
+   "priority": "High",
+   "layer": "backend",
+   "acs": 5,
+   "whatWords": 163,
+   "why": "Skills execute in sandbox images that must contain exactly the pinned tools — Go, Node/Playwright browsers, Python, Java, k6, ZAP, ffmpeg/Xvfb, twoway, mutation tools — be reproducible, non-root, scanned for vulnerabilities and referenced by digest so a run today and a run in six months behave the same.",
+   "screens": []
+  },
+  {
+   "id": "V-001",
+   "summary": "Voice scenario schema and writer: multi-language turns, expectations, routes",
+   "group": "voice",
+   "level": 3,
+   "deps": [
+    "P-018"
+   ],
+   "locks": [
+    "pkg/lib/voice/scenario",
+    "skills/roles/qa/voice-scenario",
+    "tasks/V-001",
+    "docs/technical/voice/voice-scenario-schema-writer.md",
+    "docs/user/voice/voice-scenario-schema-writer.md"
+   ],
+   "priority": "High",
+   "layer": "backend",
+   "acs": 5,
+   "whatWords": 150,
+   "why": "Voice-to-voice validation starts from a scenario: who says what, in which language, with which pauses, DTMF and overlaps, and what must be true afterwards in the transcript, stats, QA and score artifacts. The writer must produce scenarios from ACs and steps that compile cleanly and pick a route whose features match, or say why it cannot.",
+   "screens": []
+  },
+  {
+   "id": "V-002",
+   "summary": "TTS adapters: Google, Deepgram, Azure and mock with caching and voice selection",
+   "group": "voice",
+   "level": 3,
+   "deps": [
+    "P-018"
+   ],
+   "locks": [
+    "pkg/lib/voice/tts",
+    "pkg/lib/voice/audio",
+    "tasks/V-002",
+    "docs/technical/voice/tts-adapters.md"
+   ],
+   "priority": "High",
+   "layer": "backend",
+   "acs": 5,
+   "whatWords": 124,
+   "why": "Scenario turns become speech through a TTS vendor chosen per project and per language; the adapters must share one interface, select voices per language and party, cache synthesized clips by content hash to control cost, and never leak vendor keys — with a mock that generates deterministic tones so the pipeline runs in CI without vendor spend.",
+   "screens": []
+  },
+  {
+   "id": "V-003",
+   "summary": "WAV authoring for twoway: stereo 8 kHz, channel mapping, μ-law, DTMF, lead-in",
+   "group": "voice",
+   "level": 3,
+   "deps": [
+    "P-018"
+   ],
+   "locks": [
+    "pkg/lib/voice/mixer",
+    "tasks/V-003",
+    "docs/technical/voice/wav-authoring-twoway.md"
+   ],
+   "priority": "High",
+   "layer": "backend",
+   "acs": 5,
+   "whatWords": 169,
+   "why": "twoway plays one WAV where each channel is a party; timing, packet alignment, codec round-trip, DTMF tones and the lead-in for call setup and the route greeting decide whether the call behaves like a real conversation. Getting the WAV wrong makes every downstream assertion meaningless.",
+   "screens": []
+  },
+  {
+   "id": "V-004",
+   "summary": "twoway template compiler and linter with the extensible artifact registry",
+   "group": "voice",
+   "level": 3,
+   "deps": [
+    "P-018"
+   ],
+   "locks": [
+    "pkg/lib/voice/twoway/compile",
+    "tasks/V-004",
+    "docs/technical/voice/twoway-template-compiler-linter-extensible.md"
+   ],
+   "priority": "High",
+   "layer": "backend",
+   "acs": 5,
+   "whatWords": 173,
+   "why": "twoway evaluates a JSON template with a fixed DSL over the TRANSCRIPT, STATS, QA and SCORE artifacts; expectations written by the agent must compile into valid tests, obey the DSL's limits (no numeric !=, valueType rules, iteration semantics) and be robust to ASR variance. New ADDI outputs must be addable as registry entries without code changes.",
+   "screens": []
+  },
+  {
+   "id": "V-005",
+   "summary": "twoway driver: route catalog, invocation, ports, bucket artifacts, ingestion",
+   "group": "voice",
+   "level": 3,
+   "deps": [
+    "P-018",
+    "K-013"
+   ],
+   "locks": [
+    "pkg/lib/voice/twoway/driver",
+    "images/skill-voice",
+    "tasks/V-005",
+    "docs/technical/voice/twoway-driver.md"
+   ],
+   "priority": "High",
+   "layer": "backend",
+   "acs": 6,
+   "whatWords": 187,
+   "why": "Running a voice case means invoking the ADDI twoway CLI with the right route, WAV and template, on a free port with a unique output prefix, waiting for the bucket artifacts, and reading back JUnit, stdout ids and the four (or more) artifact objects. The route catalog decides which behaviour is under test and whether a call costs vendor money.",
+   "screens": []
+  },
+  {
+   "id": "V-006",
+   "summary": "Agent-side voice assertions: WER, chrF/judge, timing, trends; merged result",
+   "group": "voice",
+   "level": 3,
+   "deps": [
+    "P-018"
+   ],
+   "locks": [
+    "pkg/lib/voice/assert",
+    "tasks/V-006",
+    "docs/technical/voice/agent-side-voice-assertions.md"
+   ],
+   "priority": "High",
+   "layer": "backend",
+   "acs": 5,
+   "whatWords": 133,
+   "why": "twoway's native tests prove structure; quality needs agent-side measures on the same artifacts — word error rate against the scripted text, translation adequacy via chrF or a judge, turn timing, and trends across passes — merged into one result with per-AC mapping so S10 can gate on werMax and judgeMin and classify correctly.",
+   "screens": []
+  },
+  {
+   "id": "V-007",
+   "summary": "Voice replay: two-column transcript HTML, timeline, audio, twoway-native results",
+   "group": "voice",
+   "level": 3,
+   "deps": [
+    "P-018"
+   ],
+   "locks": [
+    "pkg/lib/voice/replay",
+    "templates/voice/replay.html.tmpl",
+    "templates/voice/summary.md.tmpl",
+    "tasks/V-007",
+    "docs/technical/voice/voice-replay.md",
+    "docs/user/voice/voice-replay.md"
+   ],
+   "priority": "High",
+   "layer": "backend",
+   "acs": 5,
+   "whatWords": 132,
+   "why": "Reviewers must be able to listen to the call and read what each side said, what was translated, what twoway asserted natively and what the agent measured — in one page attached as evidence and embedded in the console. Without replay a voice RISK is unexplainable to a human.",
+   "screens": []
+  },
+  {
+   "id": "V-008",
+   "summary": "twoway-voice-e2e skill and S06/S08/S09/S10 stage integration",
+   "group": "voice",
+   "level": 6,
+   "deps": [
+    "P-014",
+    "P-017",
+    "V-001",
+    "V-002",
+    "V-003",
+    "V-004",
+    "V-005",
+    "V-006",
+    "V-007",
+    "W-014",
+    "W-017",
+    "W-019",
+    "K-001"
+   ],
+   "locks": [
+    "skills/twoway-voice-e2e",
+    "pkg/lib/stages/s06plan",
+    "pkg/lib/stages/s08author",
+    "pkg/lib/stages/s09execute",
+    "fixtures/qa/voice-mock",
+    "tasks/V-008",
+    "docs/technical/voice/twoway-voice-e2e-skill-s06.md"
+   ],
+   "priority": "Highest",
+   "layer": "backend",
+   "acs": 5,
+   "whatWords": 176,
+   "why": "Voice becomes a skill like any other: applicable only when the engine says so, selected by strategy, authored by compiling scenarios into WAV and template, executed through the driver, judged by the assertion engine and gated by S10. The fixture voice-mock must let the whole path run in CI without SIP, TTS spend or a real ADDI server.",
+   "screens": []
+  },
+  {
+   "id": "V-009",
+   "summary": "Suite promotion PR into the ADDI repo and route requests for missing routes",
+   "group": "voice",
+   "level": 5,
+   "deps": [
+    "V-004",
+    "C-006"
+   ],
+   "locks": [
+    "pkg/lib/voice/promote",
+    "templates/voice/route-request.md.tmpl",
+    "templates/voice/suite-row.md.tmpl",
+    "tasks/V-009",
+    "docs/technical/voice/suite-promotion-pr-into-addi.md"
+   ],
+   "priority": "High",
+   "layer": "backend",
+   "acs": 5,
+   "whatWords": 140,
+   "why": "Accepted voice scenarios should join the product's own E2E suite so they run on every ADDI change, and scenarios that need a route or flag the server lacks must produce a precise request for the dev team instead of a vague failure. Promotion must touch only the allowed test paths of the ADDI repository.",
+   "screens": []
+  },
+  {
+   "id": "C-001",
+   "summary": "Connector framework: tracker/SCM interfaces, registry, probe, recorded HTTP",
+   "group": "connectors",
+   "level": 3,
+   "deps": [
+    "P-005",
+    "P-007",
+    "P-018"
+   ],
+   "locks": [
+    "pkg/lib/connectors",
+    "pkg/lib/connectors/testutil",
+    "tasks/C-001",
+    "docs/technical/connectors/connector-framework.md"
+   ],
+   "priority": "Highest",
+   "layer": "backend",
+   "acs": 5,
+   "whatWords": 171,
+   "why": "Jira, Bitbucket, GitHub, GitLab and local repositories must look identical to the pipeline: the same TrackerAdapter and ScmAdapter methods, resolved per project from qa_connectors with secret refs, probeable from the console, testable with recorded HTTP and replaceable by a logging no-op for ticketless runs. Forge later supplies its own implementations behind the same interfaces.",
+   "screens": []
+  },
+  {
+   "id": "C-002",
+   "summary": "Jira Cloud and DC connector: issues, comments, labels, fields, transitions, poll",
+   "group": "connectors",
+   "level": 5,
+   "deps": [
+    "C-001",
+    "A-004"
+   ],
+   "locks": [
+    "pkg/lib/connectors/jira",
+    "tasks/C-002",
+    "docs/technical/connectors/jira-cloud-dc-connector.md",
+    "docs/user/integrations/jira-cloud-dc-connector.md"
+   ],
+   "priority": "Highest",
+   "layer": "backend",
+   "acs": 6,
+   "whatWords": 200,
+   "why": "Jira is the control plane for most projects: the pipeline reads expanded tickets from it and writes gate feedback, test steps, verdicts, fields, the exclusive label and transitions back, idempotently. Cloud and Data Center differ in auth and API version; both must work, including a polling mode for tenants that allow no inbound webhooks.",
+   "screens": []
+  },
+  {
+   "id": "C-003",
+   "summary": "Bitbucket Cloud and DC SCM connector: PRs, comments, build status, webhooks",
+   "group": "connectors",
+   "level": 4,
+   "deps": [
+    "C-001"
+   ],
+   "locks": [
+    "pkg/lib/connectors/bitbucket",
+    "deploy/ci/bitbucket",
+    "tasks/C-003",
+    "docs/technical/connectors/bitbucket-cloud-dc-scm-connector.md",
+    "docs/user/integrations/bitbucket-cloud-dc-scm-connector.md"
+   ],
+   "priority": "Highest",
+   "layer": "backend",
+   "acs": 5,
+   "whatWords": 147,
+   "why": "Bitbucket is the default SCM for this product's users: PR events trigger Phase C, the verdict must appear as a build status and an upserted PR comment, the repository browser reads trees and blame, and pipelines can include the QA step. Cloud (2.0 API, workspace) and Data Center (1.0 API, project key) differ and both are required.",
+   "screens": []
+  },
+  {
+   "id": "C-004",
+   "summary": "GitHub SCM connector: App/PAT auth, check runs, comments, webhooks, Action",
+   "group": "connectors",
+   "level": 4,
+   "deps": [
+    "C-001"
+   ],
+   "locks": [
+    "pkg/lib/connectors/github",
+    "deploy/ci/github-action",
+    "tasks/C-004",
+    "docs/technical/connectors/github-scm-connector.md",
+    "docs/user/integrations/github-scm-connector.md"
+   ],
+   "priority": "High",
+   "layer": "backend",
+   "acs": 5,
+   "whatWords": 136,
+   "why": "Teams on GitHub must get the same experience as Bitbucket users: PR-triggered runs, a check run named forge-qa, an upserted PR comment, repository browsing and a reusable Action for CI. GitHub App authentication keeps permissions scoped and avoids personal tokens in production.",
+   "screens": []
+  },
+  {
+   "id": "C-005",
+   "summary": "GitLab SCM connector: MR notes, commit statuses, webhooks, browse, CI template",
+   "group": "connectors",
+   "level": 4,
+   "deps": [
+    "C-001"
+   ],
+   "locks": [
+    "pkg/lib/connectors/gitlab",
+    "deploy/ci/gitlab",
+    "tasks/C-005",
+    "docs/technical/connectors/gitlab-scm-connector.md",
+    "docs/user/integrations/gitlab-scm-connector.md"
+   ],
+   "priority": "High",
+   "layer": "backend",
+   "acs": 5,
+   "whatWords": 98,
+   "why": "GitLab users need parity too: merge-request events trigger runs, the verdict is a commit status plus an upserted MR note, the browser reads trees and blame, and a CI template lets pipelines include the QA step. Self-managed instances must work with a configurable base URL.",
+   "screens": []
+  },
+  {
+   "id": "C-006",
+   "summary": "Git operations library and local_fs SCM: clone, branch, commit trailers, push",
+   "group": "connectors",
+   "level": 4,
+   "deps": [
+    "C-001"
+   ],
+   "locks": [
+    "pkg/lib/git",
+    "pkg/lib/connectors/localfs",
+    "tasks/C-006",
+    "docs/technical/connectors/git-operations-library-local-fs.md"
+   ],
+   "priority": "Highest",
+   "layer": "backend",
+   "acs": 5,
+   "whatWords": 135,
+   "why": "Authoring commits, promotion PRs, config sync PRs and the repository cache all need git operations that are safe inside the sandbox and on the worker: shallow clones with short-lived tokens, branch creation, commits with Forge trailers, pushes limited to qa/* branches, and diffs. A local_fs SCM lets fixtures and air-gapped projects work without any hosting service.",
+   "screens": []
+  },
+  {
+   "id": "C-007",
+   "summary": "qa-poller: Jira/PR writes, comment commands, polling loops, schedules, SLA sweep",
+   "group": "connectors",
+   "level": 5,
+   "deps": [
+    "C-001",
+    "C-008",
+    "A-023"
+   ],
+   "locks": [
+    "cmd/qa-poller",
+    "pkg/lib/poller",
+    "db/migrations/010_poller.sql",
+    "tasks/C-007",
+    "docs/technical/connectors/qa-poller.md",
+    "docs/user/integrations/qa-poller.md"
+   ],
+   "priority": "Highest",
+   "layer": "backend",
+   "acs": 6,
+   "whatWords": 180,
+   "why": "Vendor writes and time-based work belong in one process that never blocks the pipeline: it applies the S11 write plan to Jira and the PR when a run finishes or a queue decision lands, writes accepted steps and clarification comments, processes /forge-qa commands, polls trackers and repositories for tenants without webhooks, fires schedules and sweeps SLAs and expiries.",
+   "screens": []
+  },
+  {
+   "id": "C-008",
+   "summary": "Notifications: Slack, Teams, email, generic webhook with templates and redaction",
+   "group": "connectors",
+   "level": 3,
+   "deps": [
+    "P-010",
+    "P-018"
+   ],
+   "locks": [
+    "pkg/lib/notify",
+    "templates/notify",
+    "tasks/C-008",
+    "docs/technical/connectors/notifications.md",
+    "docs/user/integrations/notifications.md"
+   ],
+   "priority": "High",
+   "layer": "backend",
+   "acs": 5,
+   "whatWords": 116,
+   "why": "People must learn about verdicts, queue items, questions, approvals and SLA breaches where they work, without secrets or ticket bodies leaking into chat. One notifier with channel adapters, per-project event subscriptions and templates keeps every process from inventing its own messages.",
+   "screens": []
+  },
+  {
+   "id": "C-009",
+   "summary": "Jira Rovo MCP tracker connector for Forge deployments with REST fallback",
+   "group": "connectors",
+   "level": 6,
+   "deps": [
+    "C-002"
+   ],
+   "locks": [
+    "pkg/lib/connectors/jira_rovo",
+    "pkg/lib/mcp",
+    "tasks/C-009",
+    "docs/technical/connectors/jira-rovo-mcp-tracker-connector.md",
+    "docs/user/integrations/jira-rovo-mcp-tracker-connector.md"
+   ],
+   "priority": "Medium",
+   "layer": "backend",
+   "acs": 5,
+   "whatWords": 98,
+   "why": "Inside Forge the platform already speaks to Jira through Rovo MCP with its own permissions and audit; the QA agent should use that path when mounted and fall back to REST when a capability is missing, so behaviour stays identical to standalone and F-165 comment parity holds.",
+   "screens": []
+  },
+  {
+   "id": "C-010",
+   "summary": "Repository service: tree, file, blame, PRs, code search, test-path proposals",
+   "group": "connectors",
+   "level": 5,
+   "deps": [
+    "C-006",
+    "P-016"
+   ],
+   "locks": [
+    "pkg/lib/repo",
+    "tasks/C-010",
+    "docs/technical/connectors/repository-service.md"
+   ],
+   "priority": "High",
+   "layer": "backend",
+   "acs": 5,
+   "whatWords": 115,
+   "why": "The console's repository browser and the code brief need one service that answers tree/file/blame/PR/search across every SCM kind with caching, masks secret-looking files, and can turn a small test-path change into a PR — the same rules as authoring: never outside the write scope.",
+   "screens": []
+  },
+  {
+   "id": "C-011",
+   "summary": "Reports engine: ledger aggregations, monthly report, weekly changelog, CSV",
+   "group": "connectors",
+   "level": 3,
+   "deps": [
+    "P-007",
+    "P-018"
+   ],
+   "locks": [
+    "pkg/lib/reports",
+    "templates/reports",
+    "images/qa-worker/pdf",
+    "tasks/C-011",
+    "docs/technical/connectors/reports-engine.md"
+   ],
+   "priority": "High",
+   "layer": "backend",
+   "acs": 5,
+   "whatWords": 152,
+   "why": "Leaders need to see what QA costs and delivers: tokens and dollars per PR and stage, pass/fail/risk trends, time to verdict, flaky tests, and the release notes of what shipped. These reports must be generated from stored data, cached as renders and exportable, so numbers in a meeting match numbers in Jira.",
+   "screens": []
+  },
+  {
+   "id": "C-012",
+   "summary": "Jira setup: custom fields, transitions bootstrap and template conformance check",
+   "group": "connectors",
+   "level": 6,
+   "deps": [
+    "C-002",
+    "P-015"
+   ],
+   "locks": [
+    "pkg/lib/connectors/jira",
+    "tasks/C-012",
+    "docs/technical/connectors/jira-setup.md",
+    "docs/user/integrations/jira-setup.md"
+   ],
+   "priority": "Medium",
+   "layer": "backend",
+   "acs": 5,
+   "whatWords": 140,
+   "why": "A new Jira project needs the Forge/QA custom fields, the exclusive label conventions, workflow transition names and a template check before the pipeline can write anything; doing this by hand is error-prone and undocumented. A setup command and verifier make onboarding a Jira project a ten-minute task.",
+   "screens": []
+  },
+  {
+   "id": "U-020",
+   "summary": "Front-end workspace: pnpm catalogs, Turborepo, tooling presets, boundary lint",
+   "group": "console",
+   "level": 1,
+   "deps": [
+    "P-001"
+   ],
+   "locks": [
+    "package.json",
+    "pnpm-workspace.yaml",
+    "turbo.json",
+    "tooling",
+    "scripts/check-boundaries.mjs",
+    "apps/web/console/package.json",
+    "apps/web/console/vite.config.ts",
+    "apps/web/console/index.html",
+    "apps/web/console/tsconfig.json",
+    "tasks/U-020",
+    "docs/technical/console/front-end-workspace.md"
+   ],
+   "priority": "Highest",
+   "layer": "ui",
+   "acs": 4,
+   "whatWords": 220,
+   "why": "Every front-end ticket after this one installs packages, builds, lints and tests through the same workspace. If the workspace, version catalog, task pipeline and import-boundary rules are not fixed first, six agents working on console packages in parallel will each pick their own versions and configs, phantom dependencies will creep in, and the dependency rules in the architecture will be unenforced from day one.",
+   "screens": []
+  },
+  {
+   "id": "U-016",
+   "summary": "packages/contracts: Zod schemas generated from spec/openapi, drift check",
+   "group": "console",
+   "level": 3,
+   "deps": [
+    "U-020",
+    "U-018"
+   ],
+   "locks": [
+    "packages/contracts",
+    "tasks/U-016",
+    "docs/technical/console/packages-contracts.md"
+   ],
+   "priority": "Highest",
+   "layer": "ui",
+   "acs": 4,
+   "whatWords": 134,
+   "why": "The console must parse every API response at the HTTP boundary so a server change fails loudly in one place instead of as a blank screen deep in a page. FORGE-QA already has an OpenAPI specification, so the architecture's rule applies: generate the Zod contracts from it, keep them in one package, and fail CI when the spec and the schemas drift.",
+   "screens": []
+  },
+  {
+   "id": "U-018",
+   "summary": "packages/platform: HTTP client, auth core + adapters, SSE, telemetry, result",
+   "group": "console",
+   "level": 2,
+   "deps": [
+    "U-020"
+   ],
+   "locks": [
+    "packages/platform",
+    "tasks/U-018",
+    "docs/technical/console/packages-platform.md"
+   ],
+   "priority": "Highest",
+   "layer": "ui",
+   "acs": 5,
+   "whatWords": 178,
+   "why": "Every screen talks to the API, streams run events and reports errors. Putting transport, auth, SSE and telemetry behind one small platform package keeps pages simple, keeps vendor SDKs out of app code, and makes the same code usable later from a Chrome extension worker, which the architecture requires.",
+   "screens": []
+  },
+  {
+   "id": "U-015",
+   "summary": "packages/ui: tokens, vendored shadcn on Base UI, Tailwind v4 preset, patterns",
+   "group": "console",
+   "level": 2,
+   "deps": [
+    "U-020"
+   ],
+   "locks": [
+    "packages/ui",
+    "tasks/U-015",
+    "docs/technical/console/packages-ui.md"
+   ],
+   "priority": "Highest",
+   "layer": "ui",
+   "acs": 5,
+   "whatWords": 228,
+   "why": "All 32 screens share one visual language: brand tokens, accessible primitives and a small set of patterns (tables, evidence viewers, editors, status chips). Owning them once in packages/ui lets fifteen page tickets build in parallel without copying components, keeps accessibility and theming consistent, and lets the Forge Console mount and any later extension render the same components.",
+   "screens": [
+    "FORGEQA/ui/screens/00-shell-and-states.png"
+   ]
+  },
+  {
+   "id": "U-019",
+   "summary": "packages/testing + services/mock-api: MSW handlers, fixtures, local API",
+   "group": "console",
+   "level": 4,
+   "deps": [
+    "U-016"
+   ],
+   "locks": [
+    "packages/testing",
+    "services/mock-api",
+    "tasks/U-019",
+    "docs/technical/console/packages-testing-services-mock-api.md"
+   ],
+   "priority": "Highest",
+   "layer": "ui",
+   "acs": 4,
+   "whatWords": 135,
+   "why": "Page tickets start before the real API endpoints they call are merged. They need realistic, contract-valid responses in unit tests and a local API for development and Playwright, and both must fail when they drift from the contracts, or the console will pass its tests against data the server never sends.",
+   "screens": []
+  },
+  {
+   "id": "U-001",
+   "summary": "Console app shell: TanStack Router SPA, providers, auth, switcher, nav",
+   "group": "console",
+   "level": 5,
+   "deps": [
+    "U-015",
+    "U-016",
+    "U-018",
+    "U-019"
+   ],
+   "locks": [
+    "apps/web/console/src/main.tsx",
+    "apps/web/console/src/app",
+    "apps/web/console/src/lib",
+    "apps/web/console/src/routes/__root.tsx",
+    "apps/web/console/src/routes/qa.tsx",
+    "apps/web/console/src/routes/qa_.login.tsx",
+    "apps/web/console/src/api/projects.ts",
+    "apps/web/console/src/api/skills.ts",
+    "apps/web/console/e2e",
+    "tasks/U-001",
+    "docs/technical/console/console-app-shell.md",
+    "docs/user/console/console-app-shell.md",
+    "docs/user/img/00-shell-and-states.png"
+   ],
+   "priority": "Highest",
+   "layer": "ui",
+   "acs": 5,
+   "whatWords": 341,
+   "why": "Every screen shares one application shell: the router, providers, sign-in, the project switcher, navigation, error boundaries and the rule that server data, URL state and UI state each have one owner. Without it, each page ticket would reinvent them and the product would be single-tenant in practice, with blank pages on errors.",
+   "screens": [
+    "FORGEQA/ui/screens/00-shell-and-states.png"
+   ]
+  },
+  {
+   "id": "U-017",
+   "summary": "Console api layer: TanStack Query queries, mutations, keys per resource",
+   "group": "console",
+   "level": 5,
+   "deps": [
+    "U-016",
+    "U-018",
+    "U-019"
+   ],
+   "locks": [
+    "apps/web/console/src/api/dashboard.ts",
+    "apps/web/console/src/api/queue.ts",
+    "apps/web/console/src/api/manual.ts",
+    "apps/web/console/src/api/tickets.ts",
+    "apps/web/console/src/api/steps.ts",
+    "apps/web/console/src/api/clarifications.ts",
+    "apps/web/console/src/api/approvals.ts",
+    "apps/web/console/src/api/runs.ts",
+    "apps/web/console/src/api/outputs.ts",
+    "apps/web/console/src/api/artifacts.ts",
+    "apps/web/console/src/api/inventory.ts",
+    "apps/web/console/src/api/library.ts",
+    "apps/web/console/src/api/datasets.ts",
+    "apps/web/console/src/api/strategies.ts",
+    "apps/web/console/src/api/memory.ts",
+    "apps/web/console/src/api/scout.ts",
+    "apps/web/console/src/api/areas.ts",
+    "apps/web/console/src/api/regression.ts",
+    "apps/web/console/src/api/schedules.ts",
+    "apps/web/console/src/api/voice.ts",
+    "apps/web/console/src/api/repo.ts",
+    "apps/web/console/src/api/reports.ts",
+    "apps/web/console/src/api/audit.ts",
+    "apps/web/console/src/api/setup.ts",
+    "apps/web/console/src/api/connectors.ts",
+    "apps/web/console/src/api/secrets.ts",
+    "apps/web/console/src/api/environments.ts",
+    "apps/web/console/src/api/models.ts",
+    "apps/web/console/src/api/config.ts",
+    "apps/web/console/src/api/notifications.ts",
+    "apps/web/console/src/api/api-keys.ts",
+    "apps/web/console/src/api/tenants.ts",
+    "tasks/U-017",
+    "docs/technical/console/console-api-layer.md"
+   ],
+   "priority": "Highest",
+   "layer": "ui",
+   "acs": 5,
+   "whatWords": 173,
+   "why": "Pages must never build URLs, keys or invalidation rules themselves: when two pages cache the same resource under different keys, the console shows stale data after every action. One api file per resource, mirroring the contracts, gives every page the same queries, keys and invalidation, and lets thirteen page tickets run in parallel without touching shared files.",
+   "screens": []
+  },
+  {
+   "id": "U-002",
+   "summary": "Dashboard and Work queue screens with live stage chips",
+   "group": "console",
+   "level": 6,
+   "deps": [
+    "U-017",
+    "U-001",
+    "A-003"
+   ],
+   "locks": [
+    "apps/web/console/src/modules/dashboard-queue",
+    "apps/web/console/src/routes/qa.index.tsx",
+    "apps/web/console/src/routes/qa.queue.index.tsx",
+    "tasks/U-002",
+    "docs/technical/console/dashboard-work-queue-screens-live.md",
+    "docs/user/console/dashboard-work-queue-screens-live.md",
+    "docs/user/img/01-dashboard.png",
+    "docs/user/img/02-work-queue.png"
+   ],
+   "priority": "High",
+   "layer": "ui",
+   "acs": 5,
+   "whatWords": 248,
+   "why": "The first two screens people open must answer 'what is happening and what needs me': in-flight runs, queue depths, last verdicts, cost against budget, integrity failures, open questions and approvals, and the agent's work queue with live stage progress — clearly separated from the human manual inbox.",
+   "screens": [
+    "FORGEQA/ui/screens/01-dashboard.png",
+    "FORGEQA/ui/screens/02-work-queue.png"
+   ]
+  },
+  {
+   "id": "U-003",
+   "summary": "Manual QA inbox and Manual review page: marks, evidence upload, submit rules",
+   "group": "console",
+   "level": 7,
+   "deps": [
+    "U-017",
+    "U-001",
+    "A-010",
+    "A-009"
+   ],
+   "locks": [
+    "apps/web/console/src/modules/manual-qa",
+    "apps/web/console/src/routes/qa.queue.manual.index.tsx",
+    "apps/web/console/src/routes/qa.queue.manual.$id.tsx",
+    "tasks/U-003",
+    "docs/technical/console/manual-qa-inbox-manual-review.md",
+    "docs/user/console/manual-qa-inbox-manual-review.md",
+    "docs/user/img/02b-manual-qa-inbox.png",
+    "docs/user/img/02c-manual-review.png"
+   ],
+   "priority": "Highest",
+   "layer": "ui",
+   "acs": 6,
+   "whatWords": 309,
+   "why": "Humans finish the loop here: only pass/risk runs appear, each opens a review where every AC is marked, evidence is attached and watched inline, and the overall verdict is submitted under the rule that pass cannot hide failed or untested ACs. Manual-only sessions start from the same inbox.",
+   "screens": [
+    "FORGEQA/ui/screens/02b-manual-qa-inbox.png",
+    "FORGEQA/ui/screens/02c-manual-review.png"
+   ]
+  },
+  {
+   "id": "U-004",
+   "summary": "Ticket workbench: paste/load, gate, code brief, steps editor, AI rework, Jira",
+   "group": "console",
+   "level": 6,
+   "deps": [
+    "U-017",
+    "U-001",
+    "A-004",
+    "A-012",
+    "A-013"
+   ],
+   "locks": [
+    "apps/web/console/src/modules/workbench",
+    "apps/web/console/src/routes/qa.tickets.new.tsx",
+    "apps/web/console/src/routes/qa.tickets.$ref.tsx",
+    "tasks/U-004",
+    "docs/technical/console/ticket-workbench.md",
+    "docs/user/console/ticket-workbench.md",
+    "docs/user/img/03-ticket-workbench.png",
+    "docs/user/img/03a-ticket-new.png"
+   ],
+   "priority": "Highest",
+   "layer": "ui",
+   "acs": 7,
+   "whatWords": 335,
+   "why": "This is the daily screen for authors and QA: bring a ticket in (paste, JSON, file or Jira), see the gate result with one-click fixes, read the code brief, review the English test steps grouped by AC, comment, ask the AI to rework in plain English, compare revisions, accept, answer clarifications, push to Jira and run phases — all live.",
+   "screens": [
+    "FORGEQA/ui/screens/03a-ticket-new.png",
+    "FORGEQA/ui/screens/03-ticket-workbench.png"
+   ]
+  },
+  {
+   "id": "U-005",
+   "summary": "Run detail and output previews: stages, AC matrix, evidence, integrity, diff",
+   "group": "console",
+   "level": 6,
+   "deps": [
+    "U-017",
+    "U-001",
+    "A-020",
+    "A-014"
+   ],
+   "locks": [
+    "apps/web/console/src/modules/run-detail",
+    "apps/web/console/src/routes/qa.runs.$id.index.tsx",
+    "apps/web/console/src/routes/qa.runs.$id.outputs.jira.tsx",
+    "apps/web/console/src/routes/qa.runs.$id.outputs.pr.tsx",
+    "apps/web/console/src/routes/qa.runs.$id.outputs.bundle.tsx",
+    "tasks/U-005",
+    "docs/technical/console/run-detail-output-previews.md",
+    "docs/user/console/run-detail-output-previews.md",
+    "docs/user/img/04-run-detail.png",
+    "docs/user/img/12-output-jira-comment.png",
+    "docs/user/img/13-output-pr-check.png",
+    "docs/user/img/14-output-bundle.png"
+   ],
+   "priority": "Highest",
+   "layer": "ui",
+   "acs": 7,
+   "whatWords": 315,
+   "why": "A run must be explainable to anyone: which stage did what, how each AC was proven or not, which tests ran with which evidence, what integrity found, how this pass differs from the last, what it cost, and exactly what Jira and the PR received. The output previews prove that renders come from the bundle.",
+   "screens": [
+    "FORGEQA/ui/screens/04-run-detail.png",
+    "FORGEQA/ui/screens/12-output-jira-comment.png",
+    "FORGEQA/ui/screens/13-output-pr-check.png",
+    "FORGEQA/ui/screens/14-output-bundle.png"
+   ]
+  },
+  {
+   "id": "U-006",
+   "summary": "Plan review: cases, RTM, applicability overrides, selections, approve/rework",
+   "group": "console",
+   "level": 6,
+   "deps": [
+    "U-017",
+    "U-001",
+    "A-011",
+    "A-014"
+   ],
+   "locks": [
+    "apps/web/console/src/modules/plan-review",
+    "apps/web/console/src/routes/qa.runs.$id.plan.tsx",
+    "tasks/U-006",
+    "docs/technical/console/plan-review.md",
+    "docs/user/console/plan-review.md",
+    "docs/user/img/05-plan-review.png"
+   ],
+   "priority": "High",
+   "layer": "ui",
+   "acs": 5,
+   "whatWords": 228,
+   "why": "Before tests are written a reviewer must be able to see the plan as a matrix — AC to steps to skill to asset decision — understand why a test kind applies or not, see the alternatives for each skill choice, and approve or send it back with a reason. Approving air is not allowed.",
+   "screens": [
+    "FORGEQA/ui/screens/05-plan-review.png"
+   ]
+  },
+  {
+   "id": "U-007",
+   "summary": "Inventory, Library and Datasets screens",
+   "group": "console",
+   "level": 6,
+   "deps": [
+    "U-017",
+    "U-001",
+    "A-017",
+    "A-006",
+    "A-022"
+   ],
+   "locks": [
+    "apps/web/console/src/modules/inventory-library-datasets",
+    "apps/web/console/src/routes/qa.inventory.tsx",
+    "apps/web/console/src/routes/qa.library.tsx",
+    "apps/web/console/src/routes/qa.datasets.tsx",
+    "tasks/U-007",
+    "docs/technical/console/inventory-library-datasets-screens.md",
+    "docs/user/console/inventory-library-datasets-screens.md",
+    "docs/user/img/06-test-inventory.png",
+    "docs/user/img/17-library.png",
+    "docs/user/img/24-datasets.png"
+   ],
+   "priority": "High",
+   "layer": "ui",
+   "acs": 5,
+   "whatWords": 253,
+   "why": "Reuse is only real when humans can see what exists: the raw test inventory with flake heat and AC mapping, the curated library of approved assets with provenance and statistics, and the synthetic datasets tests depend on. These screens turn the reuse engine's decisions into something a QA lead can curate.",
+   "screens": [
+    "FORGEQA/ui/screens/06-test-inventory.png",
+    "FORGEQA/ui/screens/17-library.png",
+    "FORGEQA/ui/screens/24-datasets.png"
+   ]
+  },
+  {
+   "id": "U-008",
+   "summary": "Strategies (editor, versions, proposals review) and Skills screens",
+   "group": "console",
+   "level": 6,
+   "deps": [
+    "U-017",
+    "U-001",
+    "A-016",
+    "A-005"
+   ],
+   "locks": [
+    "apps/web/console/src/modules/strategies-skills",
+    "apps/web/console/src/routes/qa.strategies.index.tsx",
+    "apps/web/console/src/routes/qa.strategies.$key.tsx",
+    "apps/web/console/src/routes/qa.strategies.proposals.tsx",
+    "apps/web/console/src/routes/qa.skills.tsx",
+    "tasks/U-008",
+    "docs/technical/console/strategies-editor-versions-proposals-review.md",
+    "docs/user/console/strategies-editor-versions-proposals-review.md",
+    "docs/user/img/16-strategies.png",
+    "docs/user/img/18-skills.png"
+   ],
+   "priority": "High",
+   "layer": "ui",
+   "acs": 6,
+   "whatWords": 290,
+   "why": "The learning QA system needs a human face: see and tune strategies as forms or YAML with history, review proposals with their evidence and drafted skill folders, enable, pin, import and self-test skills, read SKILL.md, and be stopped from deleting anything still in use.",
+   "screens": [
+    "FORGEQA/ui/screens/16-strategies.png",
+    "FORGEQA/ui/screens/18-skills.png"
+   ]
+  },
+  {
+   "id": "U-009",
+   "summary": "Memory, Scout review, Areas & regression and Schedules screens",
+   "group": "console",
+   "level": 6,
+   "deps": [
+    "U-017",
+    "U-001",
+    "A-015",
+    "A-017"
+   ],
+   "locks": [
+    "apps/web/console/src/modules/memory-scout-areas",
+    "apps/web/console/src/routes/qa.memory.tsx",
+    "apps/web/console/src/routes/qa.scout.tsx",
+    "apps/web/console/src/routes/qa.areas.tsx",
+    "apps/web/console/src/routes/qa.schedules.tsx",
+    "tasks/U-009",
+    "docs/technical/console/memory-scout-review-areas-regression.md",
+    "docs/user/console/memory-scout-review-areas-regression.md",
+    "docs/user/img/19-memory.png",
+    "docs/user/img/20-scout.png",
+    "docs/user/img/21-areas-regression.png"
+   ],
+   "priority": "High",
+   "layer": "ui",
+   "acs": 6,
+   "whatWords": 291,
+   "why": "How the agent understands a project must be visible and editable: memory entries by section with confidence and provenance, scout proposals as a diff to apply, the area taxonomy whose rules drive tagging and regression, regression plans with schedules and history. These are the knobs a QA lead turns weekly.",
+   "screens": [
+    "FORGEQA/ui/screens/19-memory.png",
+    "FORGEQA/ui/screens/20-scout.png",
+    "FORGEQA/ui/screens/21-areas-regression.png"
+   ]
+  },
+  {
+   "id": "U-010",
+   "summary": "Voice Scenario Studio: timeline, compile lint, run, replay, routes, artifacts",
+   "group": "console",
+   "level": 6,
+   "deps": [
+    "U-017",
+    "U-001",
+    "A-018"
+   ],
+   "locks": [
+    "apps/web/console/src/modules/voice-studio",
+    "apps/web/console/src/routes/qa.voice.index.tsx",
+    "apps/web/console/src/routes/qa.voice.$id.tsx",
+    "apps/web/console/src/routes/qa.voice.routes.tsx",
+    "apps/web/console/src/routes/qa.voice.artifact-sources.tsx",
+    "tasks/U-010",
+    "docs/technical/console/voice-scenario-studio.md",
+    "docs/user/console/voice-scenario-studio.md",
+    "docs/user/img/07-voice-studio.png"
+   ],
+   "priority": "High",
+   "layer": "ui",
+   "acs": 6,
+   "whatWords": 270,
+   "why": "Voice scenarios are authored and reviewed visually: turns on a timeline with languages, voices, DTMF and overlaps; compile shows lint errors before a call costs money; runs produce a replay with the transcript in two columns; the route catalog and artifact registry are edited here. The whole studio disappears when the twoway skill is off.",
+   "screens": [
+    "FORGEQA/ui/screens/07-voice-studio.png"
+   ]
+  },
+  {
+   "id": "U-011",
+   "summary": "Repository browser: tree, file viewer, blame, PRs, search, propose patch",
+   "group": "console",
+   "level": 6,
+   "deps": [
+    "U-017",
+    "U-001",
+    "A-019"
+   ],
+   "locks": [
+    "apps/web/console/src/modules/repo",
+    "apps/web/console/src/routes/qa.repo.index.tsx",
+    "apps/web/console/src/routes/qa.repo.prs.tsx",
+    "apps/web/console/src/routes/qa.repo.search.tsx",
+    "tasks/U-011",
+    "docs/technical/console/repository-browser.md",
+    "docs/user/console/repository-browser.md",
+    "docs/user/img/08-repository.png"
+   ],
+   "priority": "High",
+   "layer": "ui",
+   "acs": 5,
+   "whatWords": 230,
+   "why": "Testers and reviewers should see the code the agent tested without leaving the console — navigate the tree, read files with syntax highlighting, see blame, open PRs with their forge-qa status and comments, search code — and propose a small test-path change as a PR when a fix is obvious.",
+   "screens": [
+    "FORGEQA/ui/screens/08-repository.png"
+   ]
+  },
+  {
+   "id": "U-012",
+   "summary": "Reports (ledger, trends, monthly, changelog, export) and Audit screens",
+   "group": "console",
+   "level": 6,
+   "deps": [
+    "U-017",
+    "U-001",
+    "A-020"
+   ],
+   "locks": [
+    "apps/web/console/src/modules/reports-audit",
+    "apps/web/console/src/routes/qa.reports.index.tsx",
+    "apps/web/console/src/routes/qa.reports.monthly.tsx",
+    "apps/web/console/src/routes/qa.reports.changelog.tsx",
+    "apps/web/console/src/routes/qa.audit.tsx",
+    "tasks/U-012",
+    "docs/technical/console/reports-ledger-trends-monthly-changelog.md",
+    "docs/user/console/reports-ledger-trends-monthly-changelog.md",
+    "docs/user/img/09-reports.png",
+    "docs/user/img/09b-monthly-report.png",
+    "docs/user/img/09c-changelog.png",
+    "docs/user/img/25-audit.png"
+   ],
+   "priority": "High",
+   "layer": "ui",
+   "acs": 5,
+   "whatWords": 244,
+   "why": "Cost and quality must be visible to people who never open a run: ledger per PR, ticket, stage, model and skill; trends over time; the printable monthly report; the weekly changelog ready to paste; CSV of any table; and an audit trail of who did what. These are the screens leaders and compliance ask for.",
+   "screens": [
+    "FORGEQA/ui/screens/09-reports.png",
+    "FORGEQA/ui/screens/09b-monthly-report.png",
+    "FORGEQA/ui/screens/09c-changelog.png",
+    "FORGEQA/ui/screens/25-audit.png"
+   ]
+  },
+  {
+   "id": "U-013",
+   "summary": "Setup wizard and Configuration: integrations, vault, environments, models, YAML",
+   "group": "console",
+   "level": 6,
+   "deps": [
+    "U-017",
+    "U-001",
+    "A-021",
+    "P-015",
+    "P-009"
+   ],
+   "locks": [
+    "apps/web/console/src/modules/setup-config",
+    "apps/web/console/src/routes/qa.setup.tsx",
+    "apps/web/console/src/routes/qa.config.index.tsx",
+    "apps/web/console/src/routes/qa.config.$tab.tsx",
+    "tasks/U-013",
+    "docs/technical/console/setup-wizard-configuration.md",
+    "docs/user/console/setup-wizard-configuration.md",
+    "docs/user/img/10-setup-wizard.png",
+    "docs/user/img/11-configuration.png"
+   ],
+   "priority": "Highest",
+   "layer": "ui",
+   "acs": 6,
+   "whatWords": 296,
+   "why": "Easy setup and web-managed configuration are core requirements: a new project should reach a green verify without editing a file, and every knob — connectors, secrets, environments, model routes and budgets, YAML configs with history and rollback, repo sync, notifications, API keys — must be editable with validation and an audit trail.",
+   "screens": [
+    "FORGEQA/ui/screens/10-setup-wizard.png",
+    "FORGEQA/ui/screens/11-configuration.png"
+   ]
+  },
+  {
+   "id": "U-014",
+   "summary": "Approvals inbox, Clarifications, Steps browser and Tenants admin screens",
+   "group": "console",
+   "level": 6,
+   "deps": [
+    "U-017",
+    "U-001",
+    "A-011",
+    "A-013",
+    "A-012"
+   ],
+   "locks": [
+    "apps/web/console/src/modules/approvals-clarifications-admin",
+    "apps/web/console/src/routes/qa.approvals.tsx",
+    "apps/web/console/src/routes/qa.clarifications.tsx",
+    "apps/web/console/src/routes/qa.steps.tsx",
+    "apps/web/console/src/routes/qa.admin.tenants.tsx",
+    "tasks/U-014",
+    "docs/technical/console/approvals-inbox-clarifications-steps-browser.md",
+    "docs/user/console/approvals-inbox-clarifications-steps-browser.md",
+    "docs/user/img/22-approvals.png",
+    "docs/user/img/23-steps-browser.png",
+    "docs/user/img/26-clarifications.png",
+    "docs/user/img/27-tenants-admin.png"
+   ],
+   "priority": "High",
+   "layer": "ui",
+   "acs": 6,
+   "whatWords": 243,
+   "why": "Several human decisions arrive from many places — plan approvals, steps acceptance, accepted risks, costly skills, proposals, memory confirmations, route requests — and unanswered questions block runs. One inbox and one clarifications page keep them from being missed; a steps browser and a tenants admin page complete the console.",
+   "screens": [
+    "FORGEQA/ui/screens/22-approvals.png",
+    "FORGEQA/ui/screens/23-steps-browser.png",
+    "FORGEQA/ui/screens/26-clarifications.png",
+    "FORGEQA/ui/screens/27-tenants-admin.png"
+   ]
+  },
+  {
+   "id": "I-001",
+   "summary": "CLI forge-qa: run/phase/steps/memory/skills/library/integrity/doctor/jira/export",
+   "group": "install",
+   "level": 5,
+   "deps": [
+    "A-024",
+    "P-009",
+    "W-018"
+   ],
+   "locks": [
+    "cmd/qa-cli",
+    "pkg/client",
+    "tasks/I-001",
+    "docs/technical/install/cli-forge-qa.md",
+    "docs/user/cli/cli-forge-qa.md"
+   ],
+   "priority": "Highest",
+   "layer": "backend",
+   "acs": 6,
+   "whatWords": 176,
+   "why": "Engineers and CI need the whole product from a terminal: start runs and phases, gate a pasted ticket, review and accept steps, answer questions, manage memory, skills, strategies and the library, run integrity locally as a pre-commit, export bundles, diagnose an install and bootstrap Jira — with JSON output for scripts and API-key auth for pipelines.",
+   "screens": []
+  },
+  {
+   "id": "I-002",
+   "summary": "All-in-one: serve --all with embedded console, images, compose, release",
+   "group": "install",
+   "level": 6,
+   "deps": [
+    "I-001",
+    "C-007",
+    "K-013",
+    "U-001",
+    "W-001"
+   ],
+   "locks": [
+    "cmd/qa-cli/serve",
+    "images/forge-qa",
+    "deploy/compose/all-in-one",
+    "Makefile.release",
+    "tasks/I-002",
+    "docs/technical/install/all-one.md",
+    "docs/user/install/all-one.md"
+   ],
+   "priority": "Highest",
+   "layer": "backend",
+   "acs": 5,
+   "whatWords": 187,
+   "why": "A single Linux box or a laptop must run the whole product with one process or one compose command: API, worker and poller in-process, the console embedded in the binary, pinned images for everything else, and a release process that tags the repo-wide version and publishes images so installers have something to pull.",
+   "screens": []
+  },
+  {
+   "id": "I-003",
+   "summary": "install.sh, upgrade/backup/uninstall, systemd unit, cloud-init (Go re-target)",
+   "group": "install",
+   "level": 7,
+   "deps": [
+    "I-002"
+   ],
+   "locks": [
+    "scripts/install",
+    "install",
+    "deploy/systemd",
+    "deploy/cloud-init",
+    "tasks/I-003",
+    "docs/technical/install/install-sh-upgrade-backup-uninstall.md",
+    "docs/user/install/install-sh-upgrade-backup-uninstall.md"
+   ],
+   "priority": "High",
+   "layer": "backend",
+   "acs": 5,
+   "whatWords": 179,
+   "why": "Standing the product up on a fresh Linux server or a cloud VM must be one command with sensible prompts, idempotent re-runs, safe upgrades with backups and a clean uninstall. The previous scripts targeted a different runtime; they must be re-written for the Go binaries and images with a doctor check at the end.",
+   "screens": []
+  },
+  {
+   "id": "I-004",
+   "summary": "Helm chart, k8s-job sandbox implementation, ExternalSecrets, HPA",
+   "group": "install",
+   "level": 7,
+   "deps": [
+    "I-002",
+    "P-017"
+   ],
+   "locks": [
+    "deploy/helm/forge-qa",
+    "pkg/lib/sandbox/k8sjob",
+    "tasks/I-004",
+    "docs/technical/install/helm-chart-k8s-job-sandbox.md",
+    "docs/user/install/helm-chart-k8s-job-sandbox.md"
+   ],
+   "priority": "High",
+   "layer": "backend",
+   "acs": 5,
+   "whatWords": 139,
+   "why": "Teams running Kubernetes need a chart that deploys api, worker and poller with Dapr sidecars, scales workers, runs skill executions as Jobs instead of docker-in-docker, pulls secrets from their secret manager and exposes the console behind an ingress — using the same CONFIG-KEYS as every other mode.",
+   "screens": []
+  },
+  {
+   "id": "I-005",
+   "summary": "GCP Terraform: Cloud Run/GKE, Cloud SQL, GCS, Pub/Sub, Memorystore, secrets",
+   "group": "install",
+   "level": 7,
+   "deps": [
+    "I-002"
+   ],
+   "locks": [
+    "deploy/terraform/gcp",
+    "tasks/I-005",
+    "docs/technical/install/gcp-terraform.md",
+    "docs/user/install/gcp-terraform.md"
+   ],
+   "priority": "Medium",
+   "layer": "backend",
+   "acs": 5,
+   "whatWords": 180,
+   "why": "Production on GCP must be reproducible from code: managed Postgres, buckets with lifecycle for evidence TTL, Pub/Sub as the Dapr bus, Memorystore for locks/cache, Secret Manager for secret refs, Artifact Registry for images, a collector shipping to Datadog, and the services deployed with least-privilege service accounts.",
+   "screens": []
+  },
+  {
+   "id": "I-006",
+   "summary": "CI includes: Bitbucket pipe, GitHub Action, GitLab template and forge-qa ci mode",
+   "group": "install",
+   "level": 6,
+   "deps": [
+    "I-001",
+    "C-003",
+    "C-004",
+    "C-005"
+   ],
+   "locks": [
+    "cmd/qa-cli/ci",
+    "deploy/ci",
+    "examples/ci",
+    "tasks/I-006",
+    "docs/technical/install/ci-includes.md",
+    "docs/user/integrations/ci-includes.md"
+   ],
+   "priority": "High",
+   "layer": "backend",
+   "acs": 5,
+   "whatWords": 134,
+   "why": "Teams that cannot receive webhooks still want Phase C on every PR: their pipeline calls the QA agent, waits for the verdict and fails the build on FAIL. One CLI mode plus three thin CI wrappers make the product work in zero-inbound environments and give every SCM the same experience.",
+   "screens": []
+  },
+  {
+   "id": "I-007",
+   "summary": "Installer CI on clean VM, system-works gate script, forge-qa doctor checks",
+   "group": "install",
+   "level": 8,
+   "deps": [
+    "I-003",
+    "E-005"
+   ],
+   "locks": [
+    "scripts/system-works.sh",
+    "cmd/qa-cli/doctor",
+    "ci/install-e2e",
+    "tasks/I-007",
+    "docs/technical/install/installer-ci-clean-vm-system.md",
+    "docs/user/install/installer-ci-clean-vm-system.md"
+   ],
+   "priority": "High",
+   "layer": "backend",
+   "acs": 5,
+   "whatWords": 158,
+   "why": "An installer that is not exercised in CI rots. A job must run the real install on a clean machine, execute the system-works gate from the plan, run the acceptance queries, upgrade, back up, restore and uninstall — and `forge-qa doctor` must be the single diagnostic everyone runs first.",
+   "screens": []
+  },
+  {
+   "id": "F-001",
+   "summary": "Forge adapters: sandbox-agent, evidence service, OPA, Bifrost, Rovo tracker",
+   "group": "quality",
+   "level": 7,
+   "deps": [
+    "P-017",
+    "C-009",
+    "P-012",
+    "W-017",
+    "P-016"
+   ],
+   "locks": [
+    "pkg/lib/sandbox/forge",
+    "pkg/lib/evidence/forge",
+    "pkg/lib/policy/forge",
+    "pkg/lib/harness/forge",
+    "pkg/lib/forgetest",
+    "tasks/F-001",
+    "docs/technical/forge/forge-adapters.md"
+   ],
+   "priority": "High",
+   "layer": "backend",
+   "acs": 5,
+   "whatWords": 130,
+   "why": "Mounted in Forge, the QA agent must use the platform's own sandboxes, evidence service, policy engine, model router and Jira path so that permissions, audit and cost accounting stay in one place — while every stage keeps running the same code as standalone. The adapters are the only Forge-specific code.",
+   "screens": []
+  },
+  {
+   "id": "F-002",
+   "summary": "Forge executor: Temporal activity per stage, console mount, F-160 supersession",
+   "group": "quality",
+   "level": 8,
+   "deps": [
+    "F-001",
+    "U-001",
+    "W-001"
+   ],
+   "locks": [
+    "cmd/qa-forge-worker",
+    "pkg/forge",
+    "apps/web/console/src/mount",
+    "tasks/F-002",
+    "docs/technical/forge/forge-executor.md",
+    "docs/user/integrations/forge-executor.md"
+   ],
+   "priority": "High",
+   "layer": "backend",
+   "acs": 5,
+   "whatWords": 138,
+   "why": "Forge dispatches work through Symphony/Temporal; the QA role must expose each stage as an idempotent activity with heartbeats and retries, keep run state in FORGE-QA's own store, mount the same console pages inside the Forge Console, and replace the old F-160 verdict with the new bundle so nothing in Forge reads two truths.",
+   "screens": []
+  },
+  {
+   "id": "F-003",
+   "summary": "Parity suite: identical outputs across standalone worker and Forge activities",
+   "group": "quality",
+   "level": 9,
+   "deps": [
+    "F-002",
+    "E-005",
+    "V-008"
+   ],
+   "locks": [
+    "tests/parity",
+    "tasks/F-003",
+    "docs/technical/forge/parity-suite.md"
+   ],
+   "priority": "High",
+   "layer": "backend",
+   "acs": 5,
+   "whatWords": 125,
+   "why": "Same code, every caller is a promise that must be tested: the fixture tickets run through the standalone worker and through the Forge activities with fake platform services must produce byte-identical stage outputs after normalization, identical verdicts and identical bundle file lists. This is acceptance query Q9.",
+   "screens": []
+  },
+  {
+   "id": "E-002",
+   "summary": "Security hardening: redaction proofs, secret scans, upload limits, IDOR fuzz",
+   "group": "quality",
+   "level": 8,
+   "deps": [
+    "E-005"
+   ],
+   "locks": [
+    "tests/security",
+    "docs/technical/security",
+    "tasks/E-002",
+    "docs/technical/quality/security-hardening.md"
+   ],
+   "priority": "Highest",
+   "layer": "backend",
+   "acs": 5,
+   "whatWords": 204,
+   "why": "The product handles credentials, source code, evidence and model prompts across tenants; a single leak or IDOR is disqualifying. Before release, redaction must be proven across every sink, secrets scanned everywhere, uploads and paths fuzzed, cross-project access fuzzed, and every policy failure shown to fail closed.",
+   "screens": []
+  },
+  {
+   "id": "E-003",
+   "summary": "Docs and runbooks: getting started, concepts, guides, reference, ADRs, help",
+   "group": "quality",
+   "level": 8,
+   "deps": [
+    "I-003",
+    "U-013",
+    "I-001"
+   ],
+   "locks": [
+    "docs/user/getting-started",
+    "docs/user/concepts",
+    "docs/user/guides",
+    "docs/user/release-notes.md",
+    "scripts/docs-release-notes.sh",
+    "docs/technical/architecture",
+    "docs/technical/reference",
+    "docs/technical/operations",
+    "docs/technical/adr",
+    "tests/docs",
+    "apps/web/console/src/modules/help",
+    "apps/web/console/src/routes/qa.help.tsx",
+    "tasks/E-003",
+    "docs/technical/quality/docs-runbooks.md"
+   ],
+   "priority": "Medium",
+   "layer": "backend",
+   "acs": 5,
+   "whatWords": 283,
+   "why": "Feature pages are written by each ticket as it lands, but a product built by agents and operated by humans also needs the documentation no single ticket owns: how to get started and onboard a project in ten minutes, the concepts behind a verdict, task guides, the operator runbook, the reference and why the architecture is what it is. The console Help must show the same user documentation.",
+   "screens": []
+  },
+  {
+   "id": "E-004",
+   "summary": "Performance and limits: API load test, worker concurrency, indexes, sweepers",
+   "group": "quality",
+   "level": 8,
+   "deps": [
+    "E-005"
+   ],
+   "locks": [
+    "tests/perf",
+    "tests/load-worker",
+    "db/migrations/011_perf.sql",
+    "tasks/E-004",
+    "docs/technical/quality/performance-limits.md"
+   ],
+   "priority": "Medium",
+   "layer": "backend",
+   "acs": 5,
+   "whatWords": 163,
+   "why": "The product must stay responsive with many projects and long histories: list endpoints paginated and indexed, dashboards O(days), evidence and dedupe tables swept, workers scaled by concurrency without starving projects, and the bus kept within lag budgets. Numbers must be measured, not assumed, before the first real tenant.",
+   "screens": []
+  },
+  {
+   "id": "E-001",
+   "summary": "E2E harness + Phase A/B: gate, judge, plan, steps rework, clarifications",
+   "group": "quality",
+   "level": 6,
+   "deps": [
+    "P-012",
+    "P-016",
+    "P-017",
+    "W-003",
+    "W-004",
+    "W-005",
+    "W-006",
+    "W-007",
+    "W-008",
+    "W-010",
+    "W-012",
+    "W-014",
+    "W-015",
+    "W-016",
+    "W-024",
+    "W-025",
+    "W-027",
+    "A-002",
+    "A-004",
+    "A-012",
+    "A-013",
+    "C-002",
+    "P-014",
+    "K-001"
+   ],
+   "locks": [
+    "tests/e2e/harness",
+    "tests/e2e/phaseab",
+    "Makefile.e2e",
+    "tasks/E-001",
+    "docs/technical/quality/e2e-harness-phase-b.md"
+   ],
+   "priority": "Highest",
+   "layer": "backend",
+   "acs": 5,
+   "whatWords": 207,
+   "why": "Contract-first tickets are proven against fakes; only an end-to-end run proves the real engines are wired together. Phase A/B is the first slice that can run fully for real — ticket in, gate, impact, plan, English steps, rework, clarification — and catching wiring bugs here keeps Phase C work from building on a broken base.",
+   "screens": []
+  },
+  {
+   "id": "E-005",
+   "summary": "E2E Phase C: PASS/FAIL/RISK, Q6/Q8/Q10–Q12, re-entry, manual QA, webhooks",
+   "group": "quality",
+   "level": 7,
+   "deps": [
+    "E-001",
+    "W-017",
+    "W-019",
+    "W-020",
+    "W-021",
+    "W-022",
+    "W-023",
+    "W-026",
+    "W-030",
+    "W-031",
+    "K-002",
+    "K-010",
+    "K-011",
+    "K-012",
+    "C-003",
+    "C-004",
+    "C-005",
+    "C-007",
+    "A-007",
+    "A-009",
+    "A-010",
+    "A-017",
+    "A-023",
+    "W-002",
+    "C-011",
+    "A-020"
+   ],
+   "locks": [
+    "tests/e2e/phasec",
+    "tasks/E-005",
+    "docs/technical/quality/e2e-phase-c.md"
+   ],
+   "priority": "Highest",
+   "layer": "backend",
+   "acs": 5,
+   "whatWords": 173,
+   "why": "Phase C is where tests are written, executed, judged and disposed — the part most likely to hide wiring bugs and the part the golden record is about. It must prove FAIL never reaches the human inbox, logger tickets never load a browser, writes outside test paths fail closed and weakened tests never pass, on the real stack.",
+   "screens": []
+  },
+  {
+   "id": "E-006",
+   "summary": "E2E surfaces: web UI, API contract, voice, console smoke, all-in-one mode",
+   "group": "quality",
+   "level": 8,
+   "deps": [
+    "E-001",
+    "K-003",
+    "K-004",
+    "K-005",
+    "K-006",
+    "K-007",
+    "K-008",
+    "K-009",
+    "V-008",
+    "U-002",
+    "U-003",
+    "U-004",
+    "U-005",
+    "U-006",
+    "U-007",
+    "U-008",
+    "U-009",
+    "U-010",
+    "U-011",
+    "U-012",
+    "U-013",
+    "U-014",
+    "U-015",
+    "I-002",
+    "A-001",
+    "A-005",
+    "A-006",
+    "A-008",
+    "A-015",
+    "A-016",
+    "A-018",
+    "A-019",
+    "A-021",
+    "A-022",
+    "C-010",
+    "C-012"
+   ],
+   "locks": [
+    "tests/e2e/surfaces",
+    "tasks/E-006",
+    "docs/technical/quality/e2e-surfaces.md"
+   ],
+   "priority": "High",
+   "layer": "backend",
+   "acs": 5,
+   "whatWords": 122,
+   "why": "Browser, contract and voice paths use the heaviest skills and the console is what humans touch; each can pass unit tests and still fail together. This suite proves the UI skill records video with chapters, the contract skills block a breaking change, the voice path runs end to end on the mock, every console route renders against the real API, and the all-in-one binary works.",
+   "screens": []
+  }
+ ]
+}

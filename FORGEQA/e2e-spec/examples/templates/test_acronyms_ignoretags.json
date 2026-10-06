@@ -1,0 +1,145 @@
+{
+  "name": "Acronyms and Ignore Tags - Mixed Scenarios Test",
+  "description": "Validates acronym expansion and ignore tags in real-world scenarios",
+  "audioFilename": "test_mixed_scenarios.wav",
+  "audioLength": 30,
+  "audioPackets": 1800,
+  "tests": [
+    {
+      "name": "ACW_Acronym_Expanded_In_Text",
+      "source": "TRANSCRIPT",
+      "location": "elements[].text",
+      "valueType": "string",
+      "operation": "Contains",
+      "expected": "ACW"
+    },
+    {
+      "name": "ACW_Expansion_Protected_In_Translation",
+      "source": "TRANSCRIPT",
+      "location": "elements[].translated",
+      "valueType": "string",
+      "operation": "Contains",
+      "expected": "After Call Work"
+    },
+    {
+      "name": "AVD_IgnoreTag_In_Text",
+      "source": "TRANSCRIPT",
+      "location": "elements[].text",
+      "valueType": "string",
+      "operation": "Contains",
+      "expected": "AVD"
+    },
+    {
+      "name": "AVD_IgnoreTag_Not_Translated",
+      "source": "TRANSCRIPT",
+      "location": "elements[].translated",
+      "valueType": "string",
+      "operation": "Contains",
+      "expected": "AVD"
+    },
+    {
+      "name": "CPU_IgnoreTag_Not_Translated",
+      "source": "TRANSCRIPT",
+      "location": "elements[].translated",
+      "valueType": "string",
+      "operation": "Contains",
+      "expected": "CPU"
+    },
+    {
+      "name": "DNS_IgnoreTag_Not_Translated",
+      "source": "TRANSCRIPT",
+      "location": "elements[].translated",
+      "valueType": "string",
+      "operation": "Contains",
+      "expected": "DNS"
+    },
+    {
+      "name": "Absolute_IgnoreTag_Not_Translated",
+      "source": "TRANSCRIPT",
+      "location": "elements[].translated",
+      "valueType": "string",
+      "operation": "Contains",
+      "expected": "Absolute"
+    },
+    {
+      "name": "AD_Acronym_In_Text",
+      "source": "TRANSCRIPT",
+      "location": "elements[].text",
+      "valueType": "string",
+      "operation": "Contains",
+      "expected": "AD"
+    },
+    {
+      "name": "AD_Expansion_Protected_In_Translation",
+      "source": "TRANSCRIPT",
+      "location": "elements[].translated",
+      "valueType": "string",
+      "operation": "Contains",
+      "expected": "Active Directory"
+    },
+    {
+      "name": "Citrix_IgnoreTag_Not_Translated",
+      "source": "TRANSCRIPT",
+      "location": "elements[].translated",
+      "valueType": "string",
+      "operation": "Contains",
+      "expected": "Citrix"
+    },
+    {
+      "name": "Google_IgnoreTag_Not_Translated",
+      "source": "TRANSCRIPT",
+      "location": "elements[].translated",
+      "valueType": "string",
+      "operation": "Contains",
+      "expected": "Google"
+    },
+    {
+      "name": "Negative_ACW_Acronym_Not_In_Translation",
+      "source": "TRANSCRIPT",
+      "location": "elements[].translated",
+      "valueType": "string",
+      "operation": "NotContains",
+      "expected": "ACW"
+    },
+    {
+      "name": "Negative_AD_Acronym_Not_In_Translation",
+      "source": "TRANSCRIPT",
+      "location": "elements[].translated",
+      "valueType": "string",
+      "operation": "NotContains",
+      "expected": "AD"
+    },
+    {
+      "name": "Negative_AfterCallWork_Not_Translated_To_French",
+      "source": "TRANSCRIPT",
+      "location": "elements[].translated",
+      "valueType": "string",
+      "operation": "NotContains",
+      "expected": "Travail après appel"
+    },
+    {
+      "name": "Negative_ActiveDirectory_Not_Translated_To_French",
+      "source": "TRANSCRIPT",
+      "location": "elements[].translated",
+      "valueType": "string",
+      "operation": "NotContains",
+      "expected": "Répertoire actif"
+    },
+    {
+      "name": "Negative_CPU_Not_Translated_To_French",
+      "source": "TRANSCRIPT",
+      "location": "elements[].translated",
+      "valueType": "string",
+      "operation": "NotContains",
+      "expected": "processeur"
+    },
+    {
+      "name": "Negative_DNS_Not_Translated_To_French",
+      "source": "TRANSCRIPT",
+      "location": "elements[].translated",
+      "valueType": "string",
+      "operation": "NotContains",
+      "expected": "système de noms de domaine"
+    }
+  ]
+}

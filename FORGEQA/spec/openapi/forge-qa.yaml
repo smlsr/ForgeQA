@@ -1,0 +1,361 @@
+openapi: 3.1.0
+info:
+  title: FORGE-QA API
+  version: 1.0.0
+servers:
+  - url: http://localhost:8080
+security:
+  - bearerAuth: []
+paths:
+  /healthz:
+    get:
+      security: []
+      responses:
+        "200":
+          description: ok
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [status]
+                properties:
+                  status: { type: string, enum: [ok] }
+  /v1/projects:
+    get:
+      operationId: listProjects
+      parameters:
+        - $ref: "#/components/parameters/ProjectHeaderOptional"
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items:
+                    type: array
+                    items: { $ref: "#/components/schemas/Project" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+    post:
+      operationId: createProject
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [key, name]
+              properties:
+                key: { type: string }
+                name: { type: string }
+      responses:
+        "201":
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Project" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "409": { $ref: "#/components/responses/Conflict" }
+        "422": { $ref: "#/components/responses/Unprocessable" }
+  /v1/projects/{id}:
+    get:
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      responses:
+        "200":
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Project" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+  /v1/runs:
+    post:
+      operationId: startRun
+      parameters:
+        - $ref: "#/components/parameters/ProjectHeader"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [ticketRef]
+              properties:
+                ticketRef: { type: string }
+                trigger: { type: string, enum: [manual, webhook, poll, schedule] }
+                fromStage: { type: string }
+                mode: { type: string, enum: [fresh, retest, test_fix] }
+      responses:
+        "202":
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Run" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "409": { $ref: "#/components/responses/Conflict" }
+        "422": { $ref: "#/components/responses/Unprocessable" }
+    get:
+      parameters:
+        - $ref: "#/components/parameters/ProjectHeader"
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items:
+                    type: array
+                    items: { $ref: "#/components/schemas/Run" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+  /v1/runs/{id}:
+    get:
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      responses:
+        "200":
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/RunDetail" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound" }
+  /v1/runs/{id}/events:
+    get:
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      responses:
+        "200":
+          description: SSE text/event-stream
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound" }
+  /v1/queue/manual:
+    get:
+      parameters:
+        - $ref: "#/components/parameters/ProjectHeader"
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items:
+                    type: array
+                    items: { $ref: "#/components/schemas/ManualItem" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+  /v1/queue/manual/{id}/accept:
+    post:
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                reason: { type: string }
+      responses:
+        "200":
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ManualItem" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/Conflict" }
+  /v1/queue/manual/{id}/reject:
+    post:
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [reason]
+              properties:
+                reason: { type: string }
+      responses:
+        "200":
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ManualItem" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "422": { $ref: "#/components/responses/Unprocessable" }
+  /v1/library:
+    get:
+      parameters:
+        - $ref: "#/components/parameters/ProjectHeader"
+        - { name: area, in: query, schema: { type: string } }
+        - { name: skill, in: query, schema: { type: string } }
+        - { name: ac, in: query, schema: { type: string } }
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items:
+                    type: array
+                    items: { $ref: "#/components/schemas/TestAsset" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+  /v1/skills:
+    get:
+      parameters:
+        - $ref: "#/components/parameters/ProjectHeader"
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items:
+                    type: array
+                    items: { $ref: "#/components/schemas/ProjectSkill" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+  /v1/skills/{skillKey}:
+    patch:
+      parameters:
+        - { name: skillKey, in: path, required: true, schema: { type: string } }
+        - $ref: "#/components/parameters/ProjectHeader"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                enabled: { type: boolean }
+                version: { type: string }
+      responses:
+        "200":
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ProjectSkill" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/Conflict" }
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+  parameters:
+    Id:
+      name: id
+      in: path
+      required: true
+      schema: { type: string }
+    ProjectHeader:
+      name: X-Forge-Project
+      in: header
+      required: true
+      schema: { type: string }
+    ProjectHeaderOptional:
+      name: X-Forge-Project
+      in: header
+      required: false
+      schema: { type: string }
+  responses:
+    Unauthorized:
+      description: 401
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+    Forbidden:
+      description: 403
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+    NotFound:
+      description: 404
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+    Conflict:
+      description: 409
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+    Unprocessable:
+      description: 422
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+  schemas:
+    Error:
+      type: object
+      required: [code, message]
+      properties:
+        code: { type: string }
+        message: { type: string }
+    Project:
+      type: object
+      required: [id, key, name, tenantId, archived]
+      properties:
+        id: { type: string }
+        key: { type: string }
+        name: { type: string }
+        tenantId: { type: string }
+        archived: { type: boolean }
+    Run:
+      type: object
+      required: [id, projectId, ticketRef, pass, status]
+      properties:
+        id: { type: string }
+        projectId: { type: string }
+        ticketRef: { type: string }
+        pass: { type: integer }
+        status: { type: string }
+        mode: { type: string }
+    RunDetail:
+      allOf:
+        - $ref: "#/components/schemas/Run"
+        - type: object
+          properties:
+            overall: { type: string, enum: [pass, fail, risk, kicked_back, running] }
+            cases:
+              type: array
+              items:
+                type: object
+                properties:
+                  acId: { type: string }
+                  skillKey: { type: string }
+                  status: { type: string }
+    ManualItem:
+      type: object
+      required: [id, runId, state]
+      properties:
+        id: { type: string }
+        runId: { type: string }
+        state: { type: string, enum: [pending, in_review, accepted, rejected, test_fix] }
+        slaDueAt: { type: string, format: date-time }
+    TestAsset:
+      type: object
+      required: [id, skillKey, path, name]
+      properties:
+        id: { type: string }
+        skillKey: { type: string }
+        path: { type: string }
+        name: { type: string }
+        reusable: { type: boolean }
+    ProjectSkill:
+      type: object
+      required: [skillKey, version, enabled]
+      properties:
+        skillKey: { type: string }
+        version: { type: string }
+        enabled: { type: boolean }
+        origin: { type: string }

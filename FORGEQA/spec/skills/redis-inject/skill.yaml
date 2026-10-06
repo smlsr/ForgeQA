@@ -1,0 +1,49 @@
+# Canonical example of the skill manifest (spec/SKILLS.md). Every built-in skill follows this shape.
+key: redis-inject
+version: 1.2.0
+maturity: approved
+title: Redis stream / key injection
+summary: Drive a service that consumes from Redis (streams, pub/sub, keys) by injecting synthetic entries, then prove outputs via logs, metrics, DB or HTTP.
+proves: [integration, data, observability]
+languages: [go, python, typescript]
+applicability:
+  signals:
+    - ac.mentions: [redis, stream, XADD, XREADGROUP, XTRIM, ttl, pubsub]
+    - impact.integrations: [redis]
+    - service.kind: [consumer, worker, logger]
+  vetoSignals:
+    - memory.do_not: [redis-inject]
+    - area: [console-ui]
+  costClass: low
+requires:
+  env: [docker, redis]
+  tools: [redis-cli]
+  secrets: []
+  network: ["redis:6379"]
+outputPaths:
+  go: ["**/*_redis_test.go", "test/redis/**", "testdata/**", "docker-compose.test.yml"]
+  python: ["tests/redis/**", "tests/conftest_redis.py"]
+  typescript: ["tests/redis/**"]
+execution:
+  runner: gotest
+  image: ghcr.io/forge-qa/skill-go:1
+  command: "go test ./... -run 'Redis' -json -coverprofile=cover.out"
+  timeoutMinutes: 15
+  parallelism: 1
+evidenceRules:
+  required: [junit]
+  optional: [logs, coverage, observations]
+assertionVocabulary:
+  - "consumer produced <row|event|metric|log> for injected entry with req_id <id>"
+  - "processed count equals injected count"
+  - "entries older than N days trimmed; newer retained"
+  - "malformed entry → degraded/DLQ signal, processing continues"
+mcpTools: []
+memorySections: [build_run, services, data_and_fixtures, environments]
+selfTest:
+  fixture: fixtures/qa/go-service
+  command: "make selftest-redis"
+  expect: pass
+learning:
+  promoteAfterGreenRuns: 5
+  demoteOnFlakeRate: 0.25

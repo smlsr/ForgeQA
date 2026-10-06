@@ -1,0 +1,323 @@
+[
+ {
+  "id": "00",
+  "slug": "shell-and-states",
+  "route": "/qa/login + shell",
+  "title": "Shell, project switcher and page states",
+  "tickets": [
+   "U-001",
+   "U-015"
+  ],
+  "job": "Shell, sign-in, project switcher and the states every page implements"
+ },
+ {
+  "id": "01",
+  "slug": "dashboard",
+  "route": "/qa",
+  "title": "Dashboard",
+  "tickets": [
+   "U-002"
+  ],
+  "job": "Project health: in-flight runs, queue depths, last verdicts, cost vs budget, integrity, items needing a human"
+ },
+ {
+  "id": "02",
+  "slug": "work-queue",
+  "route": "/qa/queue",
+  "title": "Work queue (agent)",
+  "tickets": [
+   "U-002"
+  ],
+  "job": "Agent work queue: running, awaiting, waiting-author, kicked-back with live stage chips"
+ },
+ {
+  "id": "02b",
+  "slug": "manual-qa-inbox",
+  "route": "/qa/queue/manual",
+  "title": "Manual QA inbox",
+  "tickets": [
+   "U-003"
+  ],
+  "job": "Human inbox for pass/risk runs with SLA; start manual-only sessions"
+ },
+ {
+  "id": "02c",
+  "slug": "manual-review",
+  "route": "/qa/queue/manual/:id",
+  "title": "Review HOS-4 \u00b7 pass 2",
+  "tickets": [
+   "U-003"
+  ],
+  "job": "Mark each AC, attach evidence, submit pass/fail/accept_risk/request_test_fix"
+ },
+ {
+  "id": "03a",
+  "slug": "ticket-new",
+  "route": "/qa/tickets/new",
+  "title": "New ticket",
+  "tickets": [
+   "U-004"
+  ],
+  "job": "Bring a ticket in: paste markdown/JSON, upload, or load from Jira"
+ },
+ {
+  "id": "03",
+  "slug": "ticket-workbench",
+  "route": "/qa/tickets/:ref",
+  "title": "HOS-77 \u00b7 Expire conversation logs after 30 days",
+  "tickets": [
+   "U-004"
+  ],
+  "job": "Gate, code brief, English steps editor with AI rework, revisions, clarifications, Jira, phase controls"
+ },
+ {
+  "id": "04",
+  "slug": "run-detail",
+  "route": "/qa/runs/:id",
+  "title": "HOS-77 \u00b7 pass 2 \u00b7 retest",
+  "tickets": [
+   "U-005"
+  ],
+  "job": "Stages, AC matrix, evidence, gates, integrity, pass diff, outputs"
+ },
+ {
+  "id": "05",
+  "slug": "plan-review",
+  "route": "/qa/runs/:id/plan",
+  "title": "Plan review \u00b7 HOS-42 pass 1",
+  "tickets": [
+   "U-006"
+  ],
+  "job": "Cases, RTM, applicability overrides, strategy selections, approve / rework"
+ },
+ {
+  "id": "06",
+  "slug": "test-inventory",
+  "route": "/qa/inventory",
+  "title": "Test inventory",
+  "tickets": [
+   "U-007"
+  ],
+  "job": "Files on disk/repo, flake heat, file\u2192AC map, rebuild"
+ },
+ {
+  "id": "07",
+  "slug": "voice-studio",
+  "route": "/qa/voice",
+  "title": "Voice Scenario Studio \u00b7 translation-refund-es-en",
+  "tickets": [
+   "U-010"
+  ],
+  "job": "Scenario timeline, voices, DTMF, compile lint, run, replay, routes, artifact registry (hidden unless twoway enabled)"
+ },
+ {
+  "id": "08",
+  "slug": "repository",
+  "route": "/qa/repo",
+  "title": "Repository \u00b7 humanifyos-voice @ main",
+  "tickets": [
+   "U-011"
+  ],
+  "job": "Tree, file viewer, blame, PRs, search, propose test-path patch"
+ },
+ {
+  "id": "09",
+  "slug": "reports",
+  "route": "/qa/reports",
+  "title": "Reports \u00b7 ledger",
+  "tickets": [
+   "U-012"
+  ],
+  "job": "Ledger per PR/ticket/stage/model/skill, trends, CSV"
+ },
+ {
+  "id": "09b",
+  "slug": "monthly-report",
+  "route": "/qa/reports/monthly",
+  "title": "Monthly quality report \u00b7 September 2026",
+  "tickets": [
+   "U-012"
+  ],
+  "job": "Printable monthly quality report (HTML/PDF)"
+ },
+ {
+  "id": "09c",
+  "slug": "changelog",
+  "route": "/qa/reports/changelog",
+  "title": "Weekly changelog \u00b7 2026-W39",
+  "tickets": [
+   "U-012"
+  ],
+  "job": "Weekly release notes from tickets that passed and merged"
+ },
+ {
+  "id": "10",
+  "slug": "setup-wizard",
+  "route": "/qa/setup",
+  "title": "Setup \u00b7 new project LOOM",
+  "tickets": [
+   "U-013"
+  ],
+  "job": "Tracker \u2192 SCM \u2192 repos scan \u2192 models \u2192 evidence \u2192 template \u2192 voice \u2192 verify"
+ },
+ {
+  "id": "11",
+  "slug": "configuration",
+  "route": "/qa/config",
+  "title": "Configuration",
+  "tickets": [
+   "U-013"
+  ],
+  "job": "Integrations, secret vault (names only), environments, models, YAML revisions + rollback, sync, notifications, API keys"
+ },
+ {
+  "id": "12",
+  "slug": "output-jira-comment",
+  "route": "/qa/runs/:id/outputs/jira",
+  "title": "Output \u00b7 Jira living comment",
+  "tickets": [
+   "U-005"
+  ],
+  "job": "Rendered Jira living comment preview (from the bundle)"
+ },
+ {
+  "id": "13",
+  "slug": "output-pr-check",
+  "route": "/qa/runs/:id/outputs/pr",
+  "title": "Output \u00b7 PR check + comment",
+  "tickets": [
+   "U-005"
+  ],
+  "job": "PR build status/check and the upserted PR comment"
+ },
+ {
+  "id": "14",
+  "slug": "output-bundle",
+  "route": "/qa/runs/:id/outputs/bundle",
+  "title": "Output \u00b7 RunBundle",
+  "tickets": [
+   "U-005"
+  ],
+  "job": "Bundle file list and verdict.json viewer"
+ },
+ {
+  "id": "16",
+  "slug": "strategies",
+  "route": "/qa/strategies",
+  "title": "Test strategies",
+  "tickets": [
+   "U-008"
+  ],
+  "job": "Strategy registry, editor, versions, proposals review, selections explorer"
+ },
+ {
+  "id": "17",
+  "slug": "library",
+  "route": "/qa/library",
+  "title": "Approved test library",
+  "tickets": [
+   "U-007"
+  ],
+  "job": "Approved assets with provenance, stats, approve/retire, semantic search"
+ },
+ {
+  "id": "18",
+  "slug": "skills",
+  "route": "/qa/skills",
+  "title": "Skills",
+  "tickets": [
+   "U-008"
+  ],
+  "job": "Catalog vs project, enable/pin, import, manifest, SKILL.md, selftest, delete guard"
+ },
+ {
+  "id": "19",
+  "slug": "memory",
+  "route": "/qa/memory",
+  "title": "Project memory",
+  "tickets": [
+   "U-009"
+  ],
+  "job": "Sections, entries with confidence and provenance, confirm/reject, render, import, sync"
+ },
+ {
+  "id": "20",
+  "slug": "scout",
+  "route": "/qa/scout",
+  "title": "Scout review",
+  "tickets": [
+   "U-009"
+  ],
+  "job": "Scan report, proposals diff vs memory/areas/environments, apply"
+ },
+ {
+  "id": "21",
+  "slug": "areas-regression",
+  "route": "/qa/areas",
+  "title": "Areas & regression",
+  "tickets": [
+   "U-009"
+  ],
+  "job": "Area tree with rules, regression plans, schedules, run-now"
+ },
+ {
+  "id": "22",
+  "slug": "approvals",
+  "route": "/qa/approvals",
+  "title": "Approvals inbox",
+  "tickets": [
+   "U-014"
+  ],
+  "job": "Plan, steps, risk, costly skill, proposal, memory, route-request approvals"
+ },
+ {
+  "id": "23",
+  "slug": "steps-browser",
+  "route": "/qa/steps",
+  "title": "Test steps",
+  "tickets": [
+   "U-014"
+  ],
+  "job": "All step sets by ticket with revision and status"
+ },
+ {
+  "id": "24",
+  "slug": "datasets",
+  "route": "/qa/datasets",
+  "title": "Synthetic datasets",
+  "tickets": [
+   "U-007"
+  ],
+  "job": "Datasets with schema, seed, versions, download, generate"
+ },
+ {
+  "id": "25",
+  "slug": "audit",
+  "route": "/qa/audit",
+  "title": "Audit log",
+  "tickets": [
+   "U-012"
+  ],
+  "job": "Who did what, filters, CSV"
+ },
+ {
+  "id": "26",
+  "slug": "clarifications",
+  "route": "/qa/clarifications",
+  "title": "Clarifications",
+  "tickets": [
+   "U-014"
+  ],
+  "job": "Open questions across tickets; answer inline; answers become memory"
+ },
+ {
+  "id": "27",
+  "slug": "tenants-admin",
+  "route": "/qa/admin/tenants",
+  "title": "Tenants (platform admin)",
+  "tickets": [
+   "U-014"
+  ],
+  "job": "Tenants, projects, quotas (platform_admin only)"
+ }
+]

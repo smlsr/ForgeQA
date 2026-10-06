@@ -1,0 +1,237 @@
+{
+  "projectKey": "HOS",
+  "defaultIssueType": "Story",
+  "defaultLabels": ["from-prd", "forge-qa-expanded"],
+  "source": {
+    "prdTitle": "Conversation log retention",
+    "prdVersion": "1.0",
+    "generatedAt": "2026-09-25"
+  },
+  "tickets": [
+    {
+      "tempId": "PRD-01",
+      "summary": "Expire conversation logs after 30 days per tenant",
+      "issueType": "Story",
+      "priority": "High",
+      "labels": ["from-prd", "forge-qa-expanded", "area:data-platform"],
+      "layer": "backend",
+      "systems": [
+        { "system": "humanifyos-voice", "component": "logger" }
+      ],
+      "areasProposed": ["data-platform"],
+      "forgeRepo": "https://github.com/ttec/humanifyos-voice",
+      "forgeMode": "feature",
+      "parentTempId": null,
+      "blockedByTempIds": [],
+      "why": "Logger keeps conversation logs forever. Loki storage is about $4.1k/month and two client DPAs require deletion after 30 days. Retail tenants with legal holds need a longer window. Customer-visible: tenants must set retention before we enable the job for them, or logs older than 30 days start disappearing nightly.",
+      "what": "In cmd/logger (consumer of Redis stream hos.logs.raw to Loki and Prometheus remote-write), add default retention 30 days and a per-tenant override 1-3650. Nightly trim at 02:00 UTC. Behind LOGGER_RETENTION_ENABLED. Staging dry-run first. Prod off until flagged.",
+      "outOfScope": [
+        "Backfill deletion of already-stored logs",
+        "Admin UI for the override"
+      ],
+      "acceptanceCriteria": [
+        {
+          "id": "AC-1",
+          "kind": "happy",
+          "text": "Given a tenant with no override and entries aged 31 and 29 days in hos.logs.raw, when the trim runs, then the 31-day entry is removed, the 29-day entry remains, and an audit log logs.retention.trimmed with tenant_id, removed=1 and req_id is emitted."
+        },
+        {
+          "id": "AC-2",
+          "kind": "happy",
+          "text": "Given tenant t-legal with retention_days=365, when the trim runs on 31-day-old entries, then none are removed and the audit log reports removed=0 policy_source=tenant."
+        },
+        {
+          "id": "AC-3",
+          "kind": "negative",
+          "text": "Given retention_days=0 or 4000, when config is read, then the default 30 is kept and retention.invalid_override is logged with tenant_id and value."
+        },
+        {
+          "id": "AC-4",
+          "kind": "flag_off",
+          "text": "Given LOGGER_RETENTION_ENABLED=false, when the nightly job runs, then zero entries are trimmed and an audit log reports dry_run_or_disabled=true."
+        }
+      ],
+      "nfrs": [
+        { "id": "NFR-1", "text": "Consumer lag stays under 5 s during trim at staging volume." },
+        { "id": "NFR-2", "text": "Alert if no successful trim in 26 h after the flag is on in an environment." }
+      ],
+      "technicalDetails": {
+        "services": ["cmd/logger"],
+        "apiContract": "none — no public HTTP change",
+        "dataMigration": "none — XTRIM MINID on existing Redis stream partitions; Loki retention labels only",
+        "idempotency": "Trim is idempotent. Re-run on same MINID is a no-op. Timeouts: job abort after 15 min, retry next night.",
+        "configKeys": [
+          "LOGGER_RETENTION_ENABLED",
+          "LOGGER_RETENTION_DAYS_DEFAULT",
+          "LOGGER_RETENTION_DRY_RUN"
+        ],
+        "vendors": ["Redis", "Loki", "Prometheus"],
+        "implementerNotes": "Read override from tenant:{id}:config.retention_days. Do not write back corrected values in v1."
+      },
+      "featureFlag": {
+        "name": "LOGGER_RETENTION_ENABLED",
+        "owner": "platform-data",
+        "defaults": {
+          "localCompose": "on",
+          "preview": "on",
+          "staging": "on-dry-run",
+          "prod": "off"
+        },
+        "rolloutPlan": "Staging dry-run 7 days. Enable prod per tenant after DPA sign-off.",
+        "killSwitch": "LOGGER_RETENTION_ENABLED=false or LOGGER_RETENTION_DRY_RUN=true",
+        "behaviorWhenOff": "No trim. Existing logs unchanged.",
+        "cleanupTicketTempId": null
+      },
+      "releaseNotes": {
+        "title": "Expire conversation logs after 30 days per tenant",
+        "description": "Conversation logs older than the tenant retention window are deleted nightly. Default is 30 days.",
+        "impacts": [
+          "Logs older than the window disappear after the job is enabled",
+          "Legal-hold tenants can set a longer window",
+          "No UI in this release"
+        ],
+        "audience": "both",
+        "visibility": "announce"
+      },
+      "userInterface": null,
+      "logging": {
+        "events": [
+          {
+            "name": "logs.retention.trimmed",
+            "level": "info",
+            "when": "after each tenant partition trim",
+            "fields": ["tenant_id", "removed", "policy_source", "dry_run", "req_id"]
+          },
+          {
+            "name": "retention.invalid_override",
+            "level": "warn",
+            "when": "override out of 1-3650",
+            "fields": ["tenant_id", "value", "req_id"]
+          }
+        ],
+        "requiredFieldsEveryLine": ["req_id", "tenant_id"],
+        "neverLog": ["raw utterance text", "auth tokens"],
+        "retention": "audit events follow the same tenant window"
+      },
+      "metrics": {
+        "metrics": [
+          { "name": "logger_retention_removed_total", "type": "counter", "labels": ["tenant_id", "policy_source"] },
+          { "name": "logger_retention_last_success_timestamp", "type": "gauge", "labels": ["env"] }
+        ],
+        "dashboard": "logger / retention",
+        "alerts": ["No successful trim in 26h when flag on -> sev-2"],
+        "sloTouched": "logger consumer lag SLO 5s"
+      },
+      "analyticsEvents": [],
+      "environment": {
+        "name": "staging",
+        "testData": "Synthetic tenants t-default and t-legal. Seed Redis stream hos.logs.raw with aged entries. No production recordings."
+      },
+      "dependenciesRisks": {
+        "dependsOn": [],
+        "vendorsInTest": ["Redis", "Loki"],
+        "risks": "Shared staging Loki. Dry-run first. Do not run load tools against staging.",
+        "rollback": "Set LOGGER_RETENTION_ENABLED=false. Data already trimmed is not restored."
+      },
+      "notes": "",
+      "links": [
+        { "title": "PRD section 3 Retention", "url": "https://example.com/prd#retention" }
+      ]
+    },
+    {
+      "tempId": "PRD-03",
+      "summary": "Show tenant retention window on settings page",
+      "issueType": "Story",
+      "priority": "Medium",
+      "labels": ["from-prd", "forge-qa-expanded", "area:console-ui"],
+      "layer": "ui",
+      "systems": [
+        { "system": "humanifyos-voice", "component": "console-ui" }
+      ],
+      "areasProposed": ["console-ui"],
+      "forgeRepo": "https://github.com/ttec/humanifyos-console",
+      "forgeMode": "feature",
+      "parentTempId": "PRD-01",
+      "blockedByTempIds": ["PRD-01"],
+      "why": "Admins cannot see the window that will delete their logs. Support tickets will spike the week the job is enabled unless the current policy is visible on the tenant settings page.",
+      "what": "Add a read-only Retention row on Tenant Settings: default 30 days or the tenant override. Empty and error states. No editor in this ticket.",
+      "outOfScope": ["Edit/save of the override"],
+      "acceptanceCriteria": [
+        {
+          "id": "AC-1",
+          "kind": "happy",
+          "text": "Given tenant t-legal with retention_days=365, when an admin opens Tenant Settings, then the Retention row shows 365 days and source Tenant override."
+        },
+        {
+          "id": "AC-2",
+          "kind": "happy",
+          "text": "Given a tenant with no override, when an admin opens Tenant Settings, then the Retention row shows 30 days and source Default."
+        },
+        {
+          "id": "AC-3",
+          "kind": "negative",
+          "text": "Given the retention API returns 500, when the page loads, then the row shows Unavailable and a retry control; no blank page."
+        }
+      ],
+      "nfrs": [],
+      "technicalDetails": {
+        "services": ["apps/console", "GET /v1/tenants/{id}/retention"],
+        "apiContract": "additive read of existing config; no breaking change",
+        "dataMigration": "none",
+        "idempotency": "GET only",
+        "configKeys": [],
+        "vendors": [],
+        "implementerNotes": "Read-only. Use existing tenant settings layout."
+      },
+      "featureFlag": null,
+      "releaseNotes": {
+        "title": "See your conversation log retention window",
+        "description": "Tenant Settings shows how many days conversation logs are kept.",
+        "impacts": ["Admins can see default vs override"],
+        "audience": "customer",
+        "visibility": "announce"
+      },
+      "userInterface": {
+        "screens": ["Tenant Settings"],
+        "routes": ["/settings/tenant"],
+        "designLink": null,
+        "states": ["default 30", "override", "api error", "loading"],
+        "accessibility": "WCAG 2.2 AA. Row is a labeled definition list, not color-only.",
+        "browsers": ["last 2 Chrome", "last 2 Edge", "last 2 Safari"],
+        "visualBaseline": "new row; Lost Pixel after merge"
+      },
+      "logging": {
+        "events": [],
+        "requiredFieldsEveryLine": ["req_id"],
+        "neverLog": ["email"],
+        "retention": "n/a"
+      },
+      "metrics": {
+        "metrics": [],
+        "dashboard": "",
+        "alerts": [],
+        "sloTouched": "none"
+      },
+      "analyticsEvents": [
+        {
+          "name": "settings.retention.viewed",
+          "when": "row rendered",
+          "attributes": ["tenant_id", "source"],
+          "consumer": "product analytics"
+        }
+      ],
+      "environment": {
+        "name": "preview",
+        "testData": "Preview tenant fixtures t-default and t-legal. No production PII."
+      },
+      "dependenciesRisks": {
+        "dependsOn": ["PRD-01"],
+        "vendorsInTest": [],
+        "risks": "Page may ship before flag-on in prod — copy must say window applies after enablement.",
+        "rollback": "Hide the row if a settings section flag exists."
+      },
+      "notes": "",
+      "links": []
+    }
+  ]
+}

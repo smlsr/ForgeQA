@@ -1,0 +1,12 @@
+# Helm values for oci://ghcr.io/ttec/charts/forge-qa (chart built by Q-043). Used by install.sh --mode k8s.
+image: { repository: ghcr.io/ttec/forge-qa-agent, tag: latest }
+console: { enabled: true, image: ghcr.io/ttec/forge-qa-console }
+config: { existingConfigMap: forge-qa-config, existingSecret: forge-qa-env }
+postgres: { enabled: true, storage: 50Gi }              # false → set FORGE_QA_DATABASE_URL in the secret
+minio:    { enabled: true, storage: 500Gi }             # false → evidence.store s3/gcs in forge-qa.yaml
+temporal: { enabled: false }
+sandbox: { kind: k8s-job, namespace: forge-qa-sandbox, runtimeClassName: "", image: ghcr.io/ttec/forge-qa-agent, ttlMinutes: 120, resources: { cpu: 4, memory: 8Gi } }   # runtimeClassName: gvisor when available
+pollers: { enabled: true }
+ingress: { enabled: true, className: nginx, host: "", tls: false, clusterIssuer: letsencrypt }
+resources: { requests: { cpu: 1, memory: 2Gi }, limits: { cpu: 4, memory: 8Gi } }
+persistence: { logs: 10Gi }

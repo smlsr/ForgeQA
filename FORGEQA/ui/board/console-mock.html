@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <title>FORGE-QA console</title>
+  <style>
+    :root { --ink:#182A2E; --paper:#F7FAFA; --teal:#0B6E6E; --ground:#0E1719; --mint:#43B3AD; --line:#D5DEDE; }
+    * { box-sizing: border-box; }
+    body { margin:0; font: 14px/1.45 "IBM Plex Sans", system-ui, sans-serif; background: var(--paper); color: var(--ink); }
+    header { display:flex; align-items:center; gap:24px; padding:12px 20px; background: var(--ground); color: var(--paper); }
+    header strong { letter-spacing:.08em; font-size:12px; }
+    nav a { color:#C9D4D4; text-decoration:none; margin-right:16px; font-size:13px; }
+    nav a.on { color: var(--mint); }
+    main { display:grid; grid-template-columns: 240px 1fr 280px; min-height: calc(100vh - 48px); }
+    aside, .rail { padding:16px; border-right:1px solid var(--line); }
+    .rail { border-right:0; border-left:1px solid var(--line); }
+    h1 { font-size:18px; font-weight:600; margin:0 0 12px; }
+    .card { background:#fff; border:1px solid var(--line); padding:12px 14px; margin-bottom:10px; }
+    .tag { display:inline-block; font-size:11px; letter-spacing:.04em; text-transform:uppercase; color:var(--teal); border:1px solid var(--teal); padding:1px 6px; }
+    .fail { color:#8B2E2E; border-color:#8B2E2E; }
+    .pass { color:var(--teal); }
+    table { width:100%; border-collapse:collapse; font-size:13px; }
+    th, td { text-align:left; padding:8px 6px; border-bottom:1px solid var(--line); }
+    button { background:var(--teal); color:#fff; border:0; padding:8px 12px; cursor:pointer; }
+    .ghost { background:transparent; color:var(--ink); border:1px solid var(--line); }
+  </style>
+</head>
+<body>
+  <header>
+    <strong>FORGE-QA</strong>
+    <nav>
+      <a class="on" href="#queue">Queue</a>
+      <a href="#runs">Runs</a>
+      <a href="#library">Library</a>
+      <a href="#skills">Skills</a>
+      <a href="#memory">Memory</a>
+      <a href="#settings">Settings</a>
+    </nav>
+    <span style="margin-left:auto;font-size:12px;opacity:.8">Project HOS · tenant t1</span>
+  </header>
+  <main>
+    <aside>
+      <div class="card"><span class="tag">Project</span><div>HumanifyOS</div></div>
+      <div class="card"><span class="tag">Inbox</span><div>3 pending · SLA 4h</div></div>
+      <div class="card"><span class="tag fail">Never queued</span><div>FAIL runs stay with engineering</div></div>
+    </aside>
+    <section style="padding:20px">
+      <h1>Manual QA queue</h1>
+      <table>
+        <thead><tr><th>Ticket</th><th>Overall</th><th>Skills</th><th>SLA</th><th></th></tr></thead>
+        <tbody>
+          <tr><td>HOS-1 expire logs</td><td class="pass">pass</td><td>gotest-unit</td><td>3h</td><td><button>Review</button></td></tr>
+          <tr><td>HOS-4 settings row</td><td class="pass">risk</td><td>playwright-ui</td><td>6h</td><td><button>Review</button></td></tr>
+        </tbody>
+      </table>
+      <div class="card" style="margin-top:16px">
+        <strong>HOS-1 · AC matrix</strong>
+        <p>AC-1 pass · AC-2 pass · AC-3 pass (negative) · AC-4 flag_off pass</p>
+        <p>Evidence: junit.xml · audit log snippet · no video (backend skill)</p>
+        <button>Accept</button>
+        <button class="ghost">Reject to dev</button>
+      </div>
+    </section>
+    <div class="rail">
+      <div class="card"><strong>Q6</strong><p>FAIL run-fail-1 is not in this list.</p></div>
+      <div class="card"><strong>Q7</strong><p>tok-t1-loom GET /v1/runs/run-1 → 404</p></div>
+    </div>
+  </main>
+</body>
+</html>

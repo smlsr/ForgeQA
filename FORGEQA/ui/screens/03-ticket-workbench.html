@@ -1,0 +1,52 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=1440">
+<title>FORGE-QA · HOS-77 · Expire conversation logs after 30 days</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+:root{--ink:#182A2E;--paper:#F7FAFA;--card:#FFFFFF;--teal:#0B6E6E;--ground:#0E1719;--mint:#43B3AD;--line:#D5DEDE;--muted:#5C6F72;--soft:#EAF1F1;
+--pass:#0B6E6E;--fail:#8B2E2E;--risk:#9A6212;--info:#2E6FB5;--await:#6B4FA0}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:14px/1.45 "IBM Plex Sans",system-ui,-apple-system,Segoe UI,Arial,sans-serif}
+.mono{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace}
+.frame{width:1440px;height:900px;display:flex;overflow:hidden;position:relative}
+nav.side{width:224px;background:var(--ground);color:#C9D4D4;padding:14px 10px;display:flex;flex-direction:column;gap:2px;flex:none}
+.brand{display:flex;align-items:center;gap:10px;padding:6px 10px 14px;color:#fff;font-weight:600;letter-spacing:.06em;font-size:13px}
+.brand i{width:22px;height:22px;border-radius:5px;background:var(--teal);display:inline-block;box-shadow:inset 0 0 0 5px var(--mint)}
+.grp{font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:#7F9396;padding:12px 10px 4px}
+nav.side a{display:flex;justify-content:space-between;padding:6px 10px;border-radius:6px;color:#C9D4D4;text-decoration:none;font-size:13px}
+nav.side a.on{background:rgba(67,179,173,.16);color:#fff;font-weight:600;box-shadow:inset 3px 0 0 var(--mint)}
+nav.side a b{font-weight:600;font-size:11px;background:var(--fail);color:#fff;border-radius:9px;padding:0 6px}
+main{flex:1;display:flex;flex-direction:column;min-width:0}
+header.top{height:52px;display:flex;align-items:center;gap:16px;padding:0 22px;background:var(--card);border-bottom:1px solid var(--line);flex:none}
+.switch{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:7px;padding:5px 10px;font-size:13px;background:var(--paper)}
+.switch small{color:var(--muted)}.crumb{color:var(--muted);font-size:13px}.sp{flex:1}
+.pill{display:inline-flex;align-items:center;gap:5px;border-radius:999px;padding:1px 9px;font-size:11.5px;font-weight:600;letter-spacing:.02em;border:1px solid currentColor;white-space:nowrap}
+.pass{color:var(--pass)}.fail{color:var(--fail)}.risk{color:var(--risk)}.info{color:var(--info)}.await{color:var(--await)}.muted{color:var(--muted)}
+.pill.solid.pass{background:var(--pass);color:#fff;border-color:var(--pass)}.pill.solid.fail{background:var(--fail);color:#fff;border-color:var(--fail)}.pill.solid.risk{background:var(--risk);color:#fff;border-color:var(--risk)}
+section.body{flex:1;padding:18px 22px;display:flex;flex-direction:column;gap:14px;overflow:hidden}
+h1{font-size:20px;margin:0;font-weight:600}h2{font-size:14px;margin:0 0 8px;font-weight:600}
+.row{display:flex;gap:14px;align-items:stretch}.col{display:flex;flex-direction:column;gap:14px;min-width:0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px 14px;min-width:0}
+.titlebar{display:flex;align-items:center;gap:12px}.titlebar .sp{flex:1}
+.btn{font:inherit;font-size:13px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:6px;padding:6px 12px}
+.btn.pri{background:var(--teal);border-color:var(--teal);color:#fff}.btn.dan{border-color:var(--fail);color:var(--fail)}.btn[disabled]{opacity:.45}
+table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);font-size:12.5px;vertical-align:top}
+th{font-size:10.5px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:600}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+.kpi{display:grid;grid-template-columns:repeat(6,1fr);gap:10px}.kpi .card b{display:block;font-size:22px;font-weight:600;font-variant-numeric:tabular-nums}.kpi .card span{font-size:11.5px;color:var(--muted)}
+.tabs{display:flex;gap:2px;border-bottom:1px solid var(--line)}.tabs span{padding:6px 12px;font-size:13px;color:var(--muted)}.tabs span.on{color:var(--ink);font-weight:600;box-shadow:inset 0 -2px 0 var(--teal)}
+.chip{display:inline-block;font-family:"IBM Plex Mono",monospace;font-size:11px;background:var(--soft);border-radius:4px;padding:1px 6px;margin:1px 3px 1px 0}
+.bar{height:8px;background:var(--soft);border-radius:4px;overflow:hidden}.bar i{display:block;height:100%;background:var(--teal)}
+.note{font-size:12px;color:var(--muted)}.kv{display:grid;grid-template-columns:130px 1fr;gap:4px 10px;font-size:12.5px}.kv dt{color:var(--muted)}.kv dd{margin:0}
+.stage{display:grid;grid-template-columns:repeat(13,1fr);gap:4px}.stage div{font-size:10.5px;text-align:center;padding:6px 2px;border-radius:5px;background:var(--soft);border-top:3px solid var(--line)}
+.stage .ok{border-top-color:var(--pass)}.stage .run{border-top-color:var(--info);background:#E4EEF8}.stage .aw{border-top-color:var(--await)}.stage .kb{border-top-color:var(--fail)}.stage .sk{opacity:.5}
+pre{margin:0;font:12px/1.5 "IBM Plex Mono",monospace;background:var(--soft);border-radius:6px;padding:10px;white-space:pre-wrap;overflow:hidden}
+.diff-add{background:#E1F2EC}.diff-del{background:#F6E3E1;text-decoration:line-through;color:var(--muted)}
+.tag{position:absolute;right:14px;bottom:10px;font-size:10.5px;color:var(--muted);font-family:"IBM Plex Mono",monospace;background:var(--card);padding:2px 6px;border:1px solid var(--line);border-radius:4px}
+input.f,select.f,textarea.f{font:inherit;font-size:13px;border:1px solid var(--line);border-radius:6px;padding:6px 8px;background:var(--card);color:var(--ink);width:100%}
+.lint{font-size:12px;border-left:3px solid var(--fail);padding:4px 8px;background:#F8ECEA;margin-top:4px}
+.tl{position:relative;height:120px;background:var(--soft);border-radius:6px}.tl div{position:absolute;height:26px;border-radius:4px;font-size:11px;color:#fff;padding:4px 6px;overflow:hidden;white-space:nowrap}
+</style></head><body><div class="frame">
+<nav class="side"><div class="brand"><i></i>FORGE-QA</div><div class="grp">Work</div><a class="" href="01-dashboard.html">Dashboard</a><a class="" href="02-work-queue.html">Work queue</a><a class="" href="02b-manual-qa-inbox.html">Manual QA<b>2</b></a><a class="on" href="03-ticket-workbench.html">Tickets</a><a class="" href="04-run-detail.html">Runs</a><a class="" href="22-approvals.html">Approvals<b>3</b></a><div class="grp">Proof</div><a class="" href="23-steps-browser.html">Steps</a><a class="" href="06-test-inventory.html">Inventory</a><a class="" href="17-library.html">Library</a><a class="" href="16-strategies.html">Strategies</a><a class="" href="18-skills.html">Skills</a><a class="" href="24-datasets.html">Datasets</a><a class="" href="07-voice-studio.html">Voice</a><div class="grp">System</div><a class="" href="08-repository.html">Repo</a><a class="" href="19-memory.html">Memory</a><a class="" href="20-scout.html">Scout</a><a class="" href="21-areas-regression.html">Areas & regression</a><a class="" href="09-reports.html">Reports</a><a class="" href="11-configuration.html">Config</a><a class="" href="10-setup-wizard.html">Setup</a><a class="" href="25-audit.html">Audit</a></nav>
+<main><header class="top"><div class="switch">Project <b>HOS</b> <small>HumanifyOS · tenant t1</small> ▾</div><span class="crumb">FORGE-QA / Tickets / HOS-77</span><span class="sp"></span>
+<input class="f" style="width:260px" placeholder="Search tickets, runs, tests, symbols…"><span class="pill await">Approvals 3</span><span class="crumb">u-qa · qa</span></header>
+<section class="body"><div class="titlebar"><h1>HOS-77 · Expire conversation logs after 30 days</h1><span class="sp"></span><span class="pill solid pass">gate pass</span><button class="btn">Run A</button><button class="btn">Run B</button><button class="btn" disabled title="accept test steps first">Run C</button></div><div class="tabs"><span>Ticket</span><span>Gate</span><span>Code brief</span><span class="on">Steps · rev 2 in review</span><span>Clarifications (0)</span><span>Jira</span><span>Runs</span></div><div class="row"><div class="col" style="flex:1.6"><div class="card" ><h2>AC-2 · Given tenant t-legal with retention_days=365 …</h2><table><thead><tr><th class="">#</th><th class="">Action</th><th class="">Expected</th><th class="">Kind</th><th class="">Proved by</th></tr></thead><tbody><tr><td class="">1</td><td class="">Seed hos.logs.raw with entries aged 31 d for t-legal</td><td class="">stream has 1 entry for t-legal</td><td class="">automated</td><td class=""><span class="chip">redis-inject</span></td></tr><tr><td class=""><span class="diff-add">2</span></td><td class=""><span class="diff-add">Run the nightly trim with LOGGER_RETENTION_ENABLED=true</span></td><td class=""><span class="diff-add">no entries removed for t-legal</span></td><td class="">automated</td><td class=""><span class="chip">gotest-unit</span></td></tr><tr><td class="">3</td><td class="">Read audit log logs.retention.trimmed</td><td class="">removed=0, policy_source=tenant, req_id present</td><td class="">automated</td><td class=""><span class="chip">observability-logs-metrics</span></td></tr></tbody></table></div><div class="card" ><h2>Comments</h2><p class="note"><b>u-appr</b> on step 2: "state the flag value explicitly" — <span class="pass">resolved by rev 2</span></p></div></div><div class="col" style="flex:1"><div class="card" ><h2>Ask AI to rework</h2><textarea class="f" rows="4">Split AC-2 into a positive and a negative step and add the ES locale for tenant names.</textarea><p class="note">Scope</p><span class="chip">AC-2</span><span class="chip">+ step</span><p></p><button class="btn pri">Rework</button></div><div class="card" ><h2>Revisions</h2><table><thead><tr><th class="">Rev</th><th class="">Source</th><th class="">Status</th><th class=""></th></tr></thead><tbody><tr><td class="">2</td><td class="">ai_rework</td><td class=""><span class="pill info">in_review</span></td><td class="">diff vs 1</td></tr><tr><td class="">1</td><td class="">ai</td><td class="">superseded</td><td class=""></td></tr></tbody></table><p></p><button class="btn pri">Accept rev 2</button> <button class="btn">Reject…</button></div></div></div></section></main>
+<div class="tag">03 · /qa/tickets/:ref · FORGEQA/ui/screens/03-ticket-workbench.html</div></div></body></html>

@@ -1,0 +1,3246 @@
+{
+  "projectKey": "FQA",
+  "defaultIssueType": "Story",
+  "defaultLabels": [
+    "forge-qa-expanded",
+    "from-spec"
+  ],
+  "source": {
+    "prdTitle": "FORGE-QA vFINAL-3 — Platform core + ports",
+    "prdVersion": "vFINAL-3",
+    "generatedAt": "2026-10-01"
+  },
+  "tickets": [
+    {
+      "tempId": "P-001",
+      "summary": "Monorepo skeleton: Makefile, qa-api healthz/readyz, compose, lint gates",
+      "issueType": "Story",
+      "priority": "Highest",
+      "labels": [
+        "forge-qa-expanded",
+        "from-spec",
+        "layer:backend",
+        "wave:0"
+      ],
+      "layer": "backend",
+      "systems": [
+        {
+          "system": "forge-qa",
+          "component": "platform"
+        }
+      ],
+      "areasProposed": [
+        "platform"
+      ],
+      "forgeRepo": "https://bitbucket.org/ttec-digital-ip/hos-forgeqa",
+      "forgeMode": "feature",
+      "parentTempId": null,
+      "blockedByTempIds": [],
+      "why": "Every later ticket assumes a tree that compiles, a Makefile with fixed target names, a compose file that boots the sidecars, and a health endpoint that proves the install. Cloud Agents start with zero context; if the skeleton is loose (no lint config, no forbidden-import check, no VERSION), each agent invents its own conventions and the 130 tickets that follow diverge. This ticket freezes the mechanics once.",
+      "what": "Create the repo skeleton at the root of ADDI/HOS-FORGEQA exactly as FORGEQA/spec/MONOREPO.md (FORGEQA/ — the read-only spec pack — and the bootstrap-seeded api/openapi, db/migrations, fixtures/data, docs/technical/contracts, examples and install already exist: do not move or edit them; add FORGEQA/** to the lint/test ignore lists): go.mod (module bitbucket.org/ttec-digital-ip/hos-forgeqa, Go 1.23), `cmd/qa-api/main.go` starting a Chi router on QA_HTTP_ADDR (:8080) with GET /healthz → 200 {status:ok} and GET /readyz → 200 {status:ok, checks:{db:'skipped'}} (checks filled by later tickets; readyz returns 503 when any registered check fails). Add `VERSION` (0.1.0), `versions.yaml` (image/tool digest table, initially postgres:16, minio, redis:7, daprio/daprd, otel/opentelemetry-collector-contrib pinned), `.golangci.yml` (govet, staticcheck, errcheck, gofmt, goimports, revive with exported-comment rule), `.editorconfig`, `Makefile` with targets build · test · lint · check · ci · compose-up · compose-down · schema · seed · e2e · gen-api · forbidden (grep gate) — each target documented in a `help` target. `deploy/compose/docker-compose.yml` with postgres:16 (db forgeqa/forgeqa), minio + console, redis, dapr placement, otel-collector (config placeholder from deploy/otel/collector.yaml), unpack-stub placeholder service, and qa-api built from `images/qa-api/Dockerfile` (multi-stage, distroless, non-root). `scripts/forbidden.sh` fails when any of these appear outside allowed paths: gin-gonic, labstack/echo, gofiber, gorilla/mux, dd-trace-go, AutoMigrate, `fmt.Print` in cmd/ or pkg/, nats.Connect, `redis.NewClient` outside pkg/lib/bus. `make check` = gofmt + vet + golangci-lint + go test ./... + forbidden + every target listed in `CHECK_TARGETS` (the Makefile ends with `-include mk/*.mk`; later tickets add gates as their own `mk/<name>.mk` files without editing the Makefile). Add `api/openapi/forge-qa.yaml` /readyz path in this PR. Add root README.md (5-command quick start and links to `docs/technical/` and `docs/user/`, the only two documentation sources) and `.gitignore` (bin/, node_modules/, .turbo/, coverage/, reports/). No domain routes, no auth, no schema in this ticket.",
+      "outOfScope": [
+        "auth middleware",
+        "schema apply",
+        "Dapr components (P-010)",
+        "console"
+      ],
+      "acceptanceCriteria": [
+        {
+          "id": "AC-1",
+          "kind": "happy",
+          "text": "Given a clean checkout with docker available, when `make compose-up` then `curl localhost:8080/healthz`, then HTTP 200 with JSON body exactly {\"status\":\"ok\"} and the compose stack shows postgres, minio, redis, dapr placement, otel-collector and qa-api healthy."
+        },
+        {
+          "id": "AC-2",
+          "kind": "happy",
+          "text": "Given the stack is up, when GET /readyz, then 200 with {status:ok, checks:{}} and, when a registered readiness check returns an error in a unit test, then /readyz returns 503 with the failing check name in `checks`."
+        },
+        {
+          "id": "AC-3",
+          "kind": "negative",
+          "text": "Given a file under cmd/ that imports github.com/gin-gonic/gin or calls db.AutoMigrate, when `make forbidden` runs, then it exits non-zero naming the file and the forbidden token."
+        },
+        {
+          "id": "AC-4",
+          "kind": "negative",
+          "text": "Given no Authorization header, when GET /v1/anything, then 404 or 401 (no /v1 routes exist yet) while /healthz stays 200 — proving health is outside any future auth group."
+        },
+        {
+          "id": "AC-5",
+          "kind": "happy",
+          "text": "Given `make check` on this PR, when run, then gofmt, go vet, golangci-lint, `go test ./...` (including cmd/qa-api healthz and readyz unit tests) and the forbidden grep all pass with exit 0."
+        },
+        {
+          "id": "AC-6",
+          "kind": "edge",
+          "text": "Given `make help`, when run, then every Makefile target is listed with a one-line description, and `make build` produces ./bin/qa-api that prints the VERSION file content with `--version`."
+        }
+      ],
+      "nfrs": [],
+      "technicalDetails": {
+        "services": [
+          "cmd/qa-api",
+          "Makefile",
+          "deploy/compose",
+          "images/qa-api",
+          "scripts/forbidden.sh",
+          "VERSION",
+          "versions.yaml",
+          "README.md",
+          ".gitignore",
+          "tasks/P-001",
+          "docs/technical/platform/monorepo-skeleton.md"
+        ],
+        "apiContract": "additive: GET /healthz 200; GET /readyz 200/503",
+        "dataMigration": "none",
+        "idempotency": "n/a",
+        "configKeys": [
+          "QA_HTTP_ADDR",
+          "LOG_LEVEL"
+        ],
+        "vendors": [],
+        "implementerNotes": "Chi only. Use chi/v5 `middleware.Heartbeat` is NOT acceptable for readyz — implement a `readiness.Registry` in cmd/qa-api/ready.go that later tickets register into (db, bus, objstore, vault). Dockerfile: `golang:1.23` build → `gcr.io/distroless/static`. Compose network name forge-qa. Keep versions.yaml the single source of image tags; compose reads them via `${VAR}` from a generated .env (script `scripts/versions-env.sh`)."
+      },
+      "featureFlag": null,
+      "releaseNotes": {
+        "title": "Monorepo skeleton: Makefile, qa-api healthz/readyz, compose, lint gates",
+        "description": "Create the ONE monorepo exactly as spec/MONOREPO.md: go.mod (module bitbucket.org/ttec-digital-ip/hos-forgeqa, Go 1.23), `cmd/qa-api/main.go` starting a Chi router on QA_HTTP_ADDR (:8080) with GET /healthz → 200 {status:ok} and GET /readyz → 200 {status:ok, checks:{db:'skipped'}}",
+        "impacts": [
+          "internal capability; no customer-visible change"
+        ],
+        "audience": "internal",
+        "visibility": "silent"
+      },
+      "userInterface": null,
+      "logging": {
+        "events": [],
+        "requiredFieldsEveryLine": [
+          "service",
+          "module",
+          "req_id",
+          "tenant_id",
+          "project_id"
+        ],
+        "neverLog": [
+          "Bearer tokens",
+          "secret values",
+          "PAN",
+          "prompt or completion bodies",
+          "artifact bytes",
+          "production PII"
+        ],
+        "retention": "30d app logs; audit rows 400d"
+      },
+      "metrics": {
+        "metrics": [
+          {
+            "name": "forgeqa_http_requests_total",
+            "type": "counter",
+            "labels": [
+              "http.route",
+              "status_class"
+            ]
+          }
+        ],
+        "dashboard": "forge-qa / api",
+        "alerts": [],
+        "sloTouched": "none"
+      },
+      "analyticsEvents": [],
+      "environment": {
+        "name": "local-compose",
+        "testData": "fixtures/data/tokens.json, fixtures/data/seed-projects.json and fixtures/qa/* systems under test. Synthetic only. No production PII, no live Jira/Bitbucket/vendor calls in unit tests."
+      },
+      "dependenciesRisks": {
+        "dependsOn": [],
+        "vendorsInTest": [],
+        "risks": "none beyond scope creep — implement only the listed ACs",
+        "rollback": "Revert the PR; no data migration to undo unless a migration file is listed in dataMigration."
+      },
+      "notes": "Repo https://bitbucket.org/ttec-digital-ip/hos-forgeqa (FORGE-QA's own repository). Work from the repo root. FORGEQA/ is the read-only spec pack (design of record: specs, screens, plan, tickets) — never edit it in an implementation PR. Code and the live contracts (api/openapi, db/migrations, schemas, fixtures/data, docs/technical/contracts, examples, install), docs/technical, docs/user and tasks/ live at the repo root. Paths such as cmd/*, tests/**, src/ inside fixtures describe the target repo under test. WORK + DOCS (part of the definition of done): keep your plan, progress and RESULT.json in `tasks/P-001/` (PLAN.md from tasks/_TEMPLATE/PLAN.md); write the technical page `docs/technical/platform/monorepo-skeleton.md` (how it works). Use the templates in docs/_templates/, add a Mermaid diagram for any flow, never edit another ticket's page (link it in `related:`).",
+      "links": [
+        {
+          "title": "CURSOR_PREAMBLE (long-form rules; auto-loaded in Cursor via .cursor/rules/forge-qa + AGENTS.md)",
+          "url": "FORGEQA/spec/CURSOR_PREAMBLE.md"
+        },
+        {
+          "title": "MONOREPO",
+          "url": "FORGEQA/spec/MONOREPO.md"
+        },
+        {
+          "title": "OpenAPI core",
+          "url": "api/openapi/forge-qa.yaml"
+        },
+        {
+          "title": "PROCESSES",
+          "url": "FORGEQA/spec/PROCESSES.md"
+        },
+        {
+          "title": "BUILD_PLAN (step-by-step agent runbook)",
+          "url": "FORGEQA/plan/BUILD_PLAN.md"
+        },
+        {
+          "title": "DOCS (living documentation: technical + user)",
+          "url": "FORGEQA/spec/DOCS.md"
+        }
+      ],
+      "docs": {
+        "tasks": "tasks/P-001/",
+        "technical": [
+          "docs/technical/platform/monorepo-skeleton.md"
+        ],
+        "user": [],
+        "screenshots": []
+      }
+    },
+    {
+      "tempId": "P-002",
+      "summary": "CI pipeline: make ci on Bitbucket Pipelines with GitHub Actions mirror",
+      "issueType": "Story",
+      "priority": "High",
+      "labels": [
+        "forge-qa-expanded",
+        "from-spec",
+        "layer:backend",
+        "wave:1"
+      ],
+      "layer": "backend",
+      "systems": [
+        {
+          "system": "forge-qa",
+          "component": "platform"
+        }
+      ],
+      "areasProposed": [
+        "platform"
+      ],
+      "forgeRepo": "https://bitbucket.org/ttec-digital-ip/hos-forgeqa",
+      "forgeMode": "feature",
+      "parentTempId": null,
+      "blockedByTempIds": [
+        "P-001"
+      ],
+      "why": "Cloud Agents open PRs continuously; without a pipeline that runs the same `make check` the reviewer runs locally, red PRs get merged and the next agent inherits a broken tree. The pipeline must not need Docker-in-Docker tricks beyond compose service containers and must never contain plaintext secrets, because the repo is shared with agents.",
+      "what": "Add `bitbucket-pipelines.yml` (default branch + pull-requests pipelines) that runs `make ci` in a golang:1.23 image with postgres:16 and redis:7 service containers, caches Go modules and pnpm store, publishes JUnit (`go test -json | gotestsum --junitfile`) and front-end Vitest results as pipeline test reports, and uploads `coverage/` as an artifact. Add `.github/workflows/ci.yml` mirroring the same steps for GitHub-hosted forks (matrix not needed). `make ci` = `make check` + `pnpm install --frozen-lockfile && pnpm turbo run lint typecheck test build` for the front-end workspace (FORGEQA/spec/FRONTEND.md; Turborepo local cache persisted between pipeline runs; front-end steps skip gracefully with a notice until U-020 lands) + `scripts/forbidden.sh` + gitleaks (`zricethezav/gitleaks` docker or binary) on the diff + `go mod verify`. Pipeline fails on any step failure. Document in Makefile `help` and in README a “CI = make ci” sentence. Add a `ci-status` badge line to README. Provide `scripts/ci-local.sh` that runs the same steps in a local container for parity.",
+      "outOfScope": [
+        "deploy pipelines",
+        "release tagging (I-002)"
+      ],
+      "acceptanceCriteria": [
+        {
+          "id": "AC-1",
+          "kind": "happy",
+          "text": "Given all unit tests pass locally, when `make ci` runs, then it exits 0 and writes reports/junit.xml and coverage/coverage.out."
+        },
+        {
+          "id": "AC-2",
+          "kind": "negative",
+          "text": "Given a deliberately failing Go unit test is added in a scratch branch, when the Bitbucket pipeline runs, then the pipeline step fails, the failing test name appears in the pipeline test report, and the PR shows a failed build status."
+        },
+        {
+          "id": "AC-3",
+          "kind": "negative",
+          "text": "Given a file containing a string matching a Bitbucket app-password or AWS key pattern is committed, when `make ci` runs, then gitleaks fails the build naming the file and line."
+        },
+        {
+          "id": "AC-4",
+          "kind": "happy",
+          "text": "Given the pipeline file, when inspected by `grep -iE 'token|password|secret'`, then no plaintext credential values exist; only `$VARIABLE` references to Bitbucket repository variables."
+        },
+        {
+          "id": "AC-5",
+          "kind": "happy",
+          "text": "Given `go test ./scripts/...` or a shell test for scripts/ci-local.sh, when run, then the local script executes the same ordered steps as the pipeline (asserted by comparing the step list it prints to a golden file)."
+        }
+      ],
+      "nfrs": [
+        {
+          "id": "NFR-1",
+          "text": "Pipeline wall time on the P-001 tree ≤ 10 minutes."
+        }
+      ],
+      "technicalDetails": {
+        "services": [
+          "ci",
+          "bitbucket-pipelines.yml",
+          ".github/workflows",
+          "scripts/ci-local.sh",
+          "tasks/P-002",
+          "docs/technical/platform/ci-pipeline.md"
+        ],
+        "apiContract": "none",
+        "dataMigration": "none",
+        "idempotency": "n/a",
+        "configKeys": [],
+        "vendors": [
+          "Bitbucket Pipelines",
+          "GitHub Actions",
+          "gitleaks",
+          "gotestsum"
+        ],
+        "implementerNotes": "SOURCE_CONTROL is Bitbucket; the GitHub workflow exists for mirrors and for the GitHub Action ticket (I-006) later. Use `definitions: services: postgres` in bitbucket-pipelines.yml. Cache keys: go-mod (go.sum), pnpm (pnpm-lock.yaml). Keep pipeline under 10 minutes on the empty tree."
+      },
+      "featureFlag": null,
+      "releaseNotes": {
+        "title": "CI pipeline: make ci on Bitbucket Pipelines with GitHub Actions mirror",
+        "description": "Add `bitbucket-pipelines.yml` (default branch + pull-requests pipelines) that runs `make ci` in a golang:1.23 image with postgres:16 and redis:7 service containers, caches Go modules and pnpm store, publishes JUnit (`go test -json | gotestsum --junitfile`) and front-end Vitest re",
+        "impacts": [
+          "internal capability; no customer-visible change"
+        ],
+        "audience": "internal",
+        "visibility": "silent"
+      },
+      "userInterface": null,
+      "logging": {
+        "events": [],
+        "requiredFieldsEveryLine": [
+          "service",
+          "module",
+          "req_id",
+          "tenant_id",
+          "project_id"
+        ],
+        "neverLog": [
+          "Bearer tokens",
+          "secret values",
+          "PAN",
+          "prompt or completion bodies",
+          "artifact bytes",
+          "production PII"
+        ],
+        "retention": "30d app logs; audit rows 400d"
+      },
+      "metrics": {
+        "metrics": [],
+        "dashboard": "",
+        "alerts": [],
+        "sloTouched": "none"
+      },
+      "analyticsEvents": [],
+      "environment": {
+        "name": "local-compose",
+        "testData": "fixtures/data/tokens.json, fixtures/data/seed-projects.json and fixtures/qa/* systems under test. Synthetic only. No production PII, no live Jira/Bitbucket/vendor calls in unit tests."
+      },
+      "dependenciesRisks": {
+        "dependsOn": [
+          "P-001"
+        ],
+        "vendorsInTest": [],
+        "risks": "none beyond scope creep — implement only the listed ACs",
+        "rollback": "Revert the PR; no data migration to undo unless a migration file is listed in dataMigration."
+      },
+      "notes": "Repo https://bitbucket.org/ttec-digital-ip/hos-forgeqa (FORGE-QA's own repository). Work from the repo root. FORGEQA/ is the read-only spec pack (design of record: specs, screens, plan, tickets) — never edit it in an implementation PR. Code and the live contracts (api/openapi, db/migrations, schemas, fixtures/data, docs/technical/contracts, examples, install), docs/technical, docs/user and tasks/ live at the repo root. Paths such as cmd/*, tests/**, src/ inside fixtures describe the target repo under test. WORK + DOCS (part of the definition of done): keep your plan, progress and RESULT.json in `tasks/P-002/` (PLAN.md from tasks/_TEMPLATE/PLAN.md); write the technical page `docs/technical/platform/ci-pipeline.md` (how it works). Use the templates in docs/_templates/, add a Mermaid diagram for any flow, never edit another ticket's page (link it in `related:`).",
+      "links": [
+        {
+          "title": "CURSOR_PREAMBLE (long-form rules; auto-loaded in Cursor via .cursor/rules/forge-qa + AGENTS.md)",
+          "url": "FORGEQA/spec/CURSOR_PREAMBLE.md"
+        },
+        {
+          "title": "BUILD_PLAN (step-by-step agent runbook)",
+          "url": "FORGEQA/plan/BUILD_PLAN.md"
+        },
+        {
+          "title": "DOCS (living documentation: technical + user)",
+          "url": "FORGEQA/spec/DOCS.md"
+        }
+      ],
+      "docs": {
+        "tasks": "tasks/P-002/",
+        "technical": [
+          "docs/technical/platform/ci-pipeline.md"
+        ],
+        "user": [],
+        "screenshots": []
+      }
+    },
+    {
+      "tempId": "P-003",
+      "summary": "pkg/common shared types, enums, IDs and spec/schemas JSON Schemas",
+      "issueType": "Story",
+      "priority": "Highest",
+      "labels": [
+        "forge-qa-expanded",
+        "from-spec",
+        "layer:backend",
+        "wave:1"
+      ],
+      "layer": "backend",
+      "systems": [
+        {
+          "system": "forge-qa",
+          "component": "platform"
+        }
+      ],
+      "areasProposed": [
+        "platform"
+      ],
+      "forgeRepo": "https://bitbucket.org/ttec-digital-ip/hos-forgeqa",
+      "forgeMode": "feature",
+      "parentTempId": null,
+      "blockedByTempIds": [
+        "P-001"
+      ],
+      "why": "qa-api, qa-worker, qa-poller and the CLI must agree on every enum and struct: Claims, run status, stage ids, verdict outcomes, queue states, skill decisions, bundle shapes. If each cmd declares its own, the JSON on the bus and in JSONB columns drifts and the console client (generated from OpenAPI) breaks. One package, one set of JSON Schemas, validated on write.",
+      "what": "Create `pkg/common` with Go types and JSON tags matching the OpenAPI names: `Claims` (TenantID, SubTenantID, Subject, Roles, ProjectIDs, Exp), enums as typed strings with `Valid()` and `Values()`: `Role`, `StageID` (S00,S01,S02,S03,S03b,S04,S05,S06,S07,S08,S09,S10,S11), `StageStatus` (ok,fail,skipped,kicked_back,awaiting), `RunMode` (fresh,retest,test_fix,replan,steps_rework,regression,manual_only), `RunStatus` (queued,running,awaiting,pass,fail,risk,kicked_back,cancelled,failed), `Phase` (A,B,C), `Overall` (pass,fail,risk,kicked_back,running), `Classification` (product,environment,flaky,infra,test_defect), `AcStatus` (pass,fail,risk,untested,blocked,na), `QueueState` (pending,in_review,accepted,rejected,test_fix), `WorkState`, `SkillDecision` (reuse,amend,new,skip), `TestKind` (unit,integration,api,contract,ui,visual,a11y,perf,security,ai,observability,voice,data,cli,custom,manual), `Maturity`, `ApprovalKind`, `ApprovalState`, `TicketSource`, `Trigger`, `Caller`, `SandboxKind`, `ScmKind`, `TrackerKind`, `ConnectorKind`. Structs: `Ticket` (normalized, all template v3 sections incl. expanded blocks and AC tags), `RunRequest`, `Run`, `StageResult`, `CompletenessReport`, `AcAssessment`, `ImpactSet`, `AreaTags`, `CodeBrief`, `ComplexityScore`, `CoverageMap`, `ApplicabilityDecision`, `StrategySelection`, `TestPlan`/`TestCase`, `TestStepSet`/`Step`, `ClarificationRequest`, `TestAuthoringTicket`, `AuthoringResult`, `ExecutionResult`/`SuiteResult`/`TestResult`, `Verdict`, `ReportResult`, `Bundle`, `LedgerEntry`, `SkillManifest`, `StrategyBody`, `TestAsset`, `MemoryEntry`, `ScoutReport`, `VoiceScenario`, `TwowayTemplate`, `Dataset`, `Recording`, `Observation`, `VerifierManifest`, `Approval`, `ProjectConfig`, `Thresholds`, `Environment`, `ErrorBody`. Write matching JSON Schemas (draft 2020-12) under `schemas/*.json` (list in SCHEMA-ADDENDUM-2) generated from the Go types by a `go run ./tools/schemagen` command and checked in; `make gen-schemas` regenerates and CI fails on drift. Add `pkg/util/jsonschema` wrapper (santhosh-tekuri/jsonschema) with `Validate(schemaName, bytes)` and a compiled-schema cache. Every JSONB write path in later tickets calls it. No HTTP, no DB in this package.",
+      "outOfScope": [],
+      "acceptanceCriteria": [
+        {
+          "id": "AC-1",
+          "kind": "happy",
+          "text": "Given the Claims JSON example in FORGEQA/spec/UNPACK_TOKEN.md, when unmarshalled into common.Claims and marshalled back, then the round trip is byte-equal after key sorting and TenantID is non-empty."
+        },
+        {
+          "id": "AC-2",
+          "kind": "happy",
+          "text": "Given every enum type, when `Values()` is called, then it returns the exact list in this ticket, `Valid()` rejects an unknown value, and JSON unmarshal of an unknown enum value returns an error naming the field."
+        },
+        {
+          "id": "AC-3",
+          "kind": "negative",
+          "text": "Given a Ticket JSON with acceptanceCriteria[0].kind = 'sometimes', when validated against schemas/ticket.json via pkg/util/jsonschema, then validation fails with the JSON pointer /acceptanceCriteria/0/kind."
+        },
+        {
+          "id": "AC-4",
+          "kind": "edge",
+          "text": "Given an AC line `AC-7 (declined): Given x, when y, then z`, when parsed into common.AcceptanceCriterion, then Tags contains 'declined', Number is 7 and the text is preserved verbatim."
+        },
+        {
+          "id": "AC-5",
+          "kind": "happy",
+          "text": "Given `make gen-schemas` was run, when CI diffs schemas/ against a fresh generation, then there is no drift; and when a struct field is renamed without regenerating, then `make check` fails with the schema file name."
+        },
+        {
+          "id": "AC-6",
+          "kind": "happy",
+          "text": "Given `go test ./pkg/common/... ./pkg/util/jsonschema/...`, when run, then all cases pass including one test per enum and one validation test per schema file (fixtures under fixtures/data/schemas/valid|invalid)."
+        }
+      ],
+      "nfrs": [],
+      "technicalDetails": {
+        "services": [
+          "pkg/common",
+          "pkg/util/jsonschema",
+          "schemas",
+          "tools/schemagen",
+          "tasks/P-003",
+          "docs/technical/platform/pkg-common-shared-types-enums.md"
+        ],
+        "apiContract": "none (types mirror OpenAPI component names)",
+        "dataMigration": "none",
+        "idempotency": "n/a",
+        "configKeys": [],
+        "vendors": [],
+        "implementerNotes": "Use `invopop/jsonschema` or hand-written reflection for schemagen; keep `description` on every property (DOCS-IN-CODE). Enums: `type StageID string` + consts; add `func ParseStageID(string) (StageID, error)`. Money fields are `int64` with `_usd_micros` suffix. Time fields `time.Time` marshalled RFC3339 UTC. IDs are strings (ULID). Do not import gorm or chi here."
+      },
+      "featureFlag": null,
+      "releaseNotes": {
+        "title": "pkg/common shared types, enums, IDs and spec/schemas JSON Schemas",
+        "description": "Create `pkg/common` with Go types and JSON tags matching the OpenAPI names: `Claims` (TenantID, SubTenantID, Subject, Roles, ProjectIDs, Exp), enums as typed strings with `Valid()` and `Values()`: `Role`, `StageID` (S00,S01,S02,S03,S03b,S04,S05,S06,S07,S08,S09,S10,S11), `StageSta",
+        "impacts": [
+          "internal capability; no customer-visible change"
+        ],
+        "audience": "internal",
+        "visibility": "silent"
+      },
+      "userInterface": null,
+      "logging": {
+        "events": [],
+        "requiredFieldsEveryLine": [
+          "service",
+          "module",
+          "req_id",
+          "tenant_id",
+          "project_id"
+        ],
+        "neverLog": [
+          "Bearer tokens",
+          "secret values",
+          "PAN",
+          "prompt or completion bodies",
+          "artifact bytes",
+          "production PII"
+        ],
+        "retention": "30d app logs; audit rows 400d"
+      },
+      "metrics": {
+        "metrics": [],
+        "dashboard": "",
+        "alerts": [],
+        "sloTouched": "none"
+      },
+      "analyticsEvents": [],
+      "environment": {
+        "name": "local-compose",
+        "testData": "fixtures/data/tokens.json, fixtures/data/seed-projects.json and fixtures/qa/* systems under test. Synthetic only. No production PII, no live Jira/Bitbucket/vendor calls in unit tests."
+      },
+      "dependenciesRisks": {
+        "dependsOn": [
+          "P-001"
+        ],
+        "vendorsInTest": [],
+        "risks": "none beyond scope creep — implement only the listed ACs",
+        "rollback": "Revert the PR; no data migration to undo unless a migration file is listed in dataMigration."
+      },
+      "notes": "Repo https://bitbucket.org/ttec-digital-ip/hos-forgeqa (FORGE-QA's own repository). Work from the repo root. FORGEQA/ is the read-only spec pack (design of record: specs, screens, plan, tickets) — never edit it in an implementation PR. Code and the live contracts (api/openapi, db/migrations, schemas, fixtures/data, docs/technical/contracts, examples, install), docs/technical, docs/user and tasks/ live at the repo root. Paths such as cmd/*, tests/**, src/ inside fixtures describe the target repo under test. WORK + DOCS (part of the definition of done): keep your plan, progress and RESULT.json in `tasks/P-003/` (PLAN.md from tasks/_TEMPLATE/PLAN.md); write the technical page `docs/technical/platform/pkg-common-shared-types-enums.md` (how it works). Use the templates in docs/_templates/, add a Mermaid diagram for any flow, never edit another ticket's page (link it in `related:`).",
+      "links": [
+        {
+          "title": "CURSOR_PREAMBLE (long-form rules; auto-loaded in Cursor via .cursor/rules/forge-qa + AGENTS.md)",
+          "url": "FORGEQA/spec/CURSOR_PREAMBLE.md"
+        },
+        {
+          "title": "UNPACK_TOKEN",
+          "url": "FORGEQA/spec/UNPACK_TOKEN.md"
+        },
+        {
+          "title": "SCHEMA + addenda",
+          "url": "docs/technical/contracts/SCHEMA.md"
+        },
+        {
+          "title": "SCHEMA-ADDENDUM-2 + sql/004",
+          "url": "docs/technical/contracts/SCHEMA-ADDENDUM-2.md"
+        },
+        {
+          "title": "DOCS-IN-CODE",
+          "url": "FORGEQA/spec/DOCS-IN-CODE.md"
+        },
+        {
+          "title": "BUILD_PLAN (step-by-step agent runbook)",
+          "url": "FORGEQA/plan/BUILD_PLAN.md"
+        },
+        {
+          "title": "DOCS (living documentation: technical + user)",
+          "url": "FORGEQA/spec/DOCS.md"
+        }
+      ],
+      "docs": {
+        "tasks": "tasks/P-003/",
+        "technical": [
+          "docs/technical/platform/pkg-common-shared-types-enums.md"
+        ],
+        "user": [],
+        "screenshots": []
+      }
+    },
+    {
+      "tempId": "P-004",
+      "summary": "pkg/util: zerolog helper, redaction, ULIDs, clock, retry, fs helpers",
+      "issueType": "Story",
+      "priority": "Highest",
+      "labels": [
+        "forge-qa-expanded",
+        "from-spec",
+        "layer:backend",
+        "wave:1"
+      ],
+      "layer": "backend",
+      "systems": [
+        {
+          "system": "forge-qa",
+          "component": "platform"
+        }
+      ],
+      "areasProposed": [
+        "platform"
+      ],
+      "forgeRepo": "https://bitbucket.org/ttec-digital-ip/hos-forgeqa",
+      "forgeMode": "feature",
+      "parentTempId": null,
+      "blockedByTempIds": [
+        "P-001"
+      ],
+      "why": "The preamble forbids fmt.Print and raw zerolog use; it requires service/module/req_id on every line and redaction of Bearer, secrets, PAN and prompt bodies across logs, traces, bus and renders. These primitives must exist before any handler or stage is written, or thirty agents will each reinvent logging and one of them will leak a token.",
+      "what": "Create `pkg/util/log`: `New(service, module string) zerolog.Logger` reading LOG_LEVEL, `FromCtx(ctx)` / `WithCtx(ctx, l)`, `WithReq(ctx, reqID, tenantID, projectID, runID, stage)` that adds fields, a Chi-friendly request logger hook, and a `Hook` that runs every field value through redaction. `pkg/util/redact`: `String(s) string` masking Bearer tokens (`Bearer \\S+`), JWT-like strings, PAN (Luhn-valid 13–19 digits), emails when REDACT_PII=true, known secret env values registered via `RegisterSecret(value)`, and any key named `authorization|password|secret|token|api_key|value` in maps; `Map(map[string]any)` and `JSON([]byte)` deep variants; used by log hook, bus publisher (P-010), render engine and OTel attribute setter. `pkg/util/ids`: `New() string` ULID (oklog/ulid, monotonic), `NewPrefixed(prefix)` (e.g. `run_01H…`), `Validate`. `pkg/util/clock`: `Clock` interface with `Real` and `Fake` (advance, set) for tests. `pkg/util/retry`: exponential backoff with jitter, max attempts, `RetryIf(func(error) bool)`, honours `Retry-After`. `pkg/util/fsx`: `RealPath`, `WithinAny(path, allowlist)` (symlink-safe), `CopyTree`, `Sha256File`, `AtomicWrite`. Every package has a doc.go per DOCS-IN-CODE and ≥ 90 % coverage.",
+      "outOfScope": [],
+      "acceptanceCriteria": [
+        {
+          "id": "AC-1",
+          "kind": "happy",
+          "text": "Given a logger from log.New('qa-api','http') with WithReq(ctx,'r1','t1','p1','',''), when Info().Msg('x') is written, then the JSON line contains service=qa-api module=http req_id=r1 tenant_id=t1 project_id=p1 and no empty stage/run_id keys."
+        },
+        {
+          "id": "AC-2",
+          "kind": "negative",
+          "text": "Given a log call with field authorization='Bearer eyJabc.def.ghi' and a message containing card number 4111111111111111, when written, then the output contains 'Bearer ***' and '************1111' and never the original values (asserted with a regex over the captured buffer)."
+        },
+        {
+          "id": "AC-3",
+          "kind": "edge",
+          "text": "Given a symlink inside tests/ pointing to src/main.go, when fsx.WithinAny('tests/link.go', ['tests/**']) is evaluated, then it returns false because the real path is outside the allowlist."
+        },
+        {
+          "id": "AC-4",
+          "kind": "happy",
+          "text": "Given retry.Do with 5 attempts and a function failing twice with a retryable error, when run with a Fake clock, then it succeeds on attempt 3 and the recorded sleeps grow exponentially with jitter bounded by the configured max."
+        },
+        {
+          "id": "AC-5",
+          "kind": "happy",
+          "text": "Given `go test ./pkg/util/...`, when run with -cover, then all packages pass and each reports ≥ 90 % statement coverage."
+        }
+      ],
+      "nfrs": [
+        {
+          "id": "NFR-1",
+          "text": "redact.String on a 4 KiB line ≤ 50 µs p95 on the CI runner."
+        }
+      ],
+      "technicalDetails": {
+        "services": [
+          "pkg/util/log",
+          "pkg/util/redact",
+          "pkg/util/ids",
+          "pkg/util/clock",
+          "pkg/util/retry",
+          "pkg/util/fsx",
+          "tasks/P-004",
+          "docs/technical/platform/pkg-util.md"
+        ],
+        "apiContract": "none",
+        "dataMigration": "none",
+        "idempotency": "n/a",
+        "configKeys": [
+          "LOG_LEVEL",
+          "REDACT_PII"
+        ],
+        "vendors": [],
+        "implementerNotes": "rs/zerolog only. Redaction must be allocation-light (regexp compiled once). `RegisterSecret` is called by the vault (P-011) for every decrypted value so accidental logging is masked. Provide `redact.Test_NoLeak(t, buf, secrets...)` helper other tickets reuse in their leak tests."
+      },
+      "featureFlag": null,
+      "releaseNotes": {
+        "title": "pkg/util: zerolog helper, redaction, ULIDs, clock, retry, fs helpers",
+        "description": "Create `pkg/util/log`: `New(service, module string) zerolog.Logger` reading LOG_LEVEL, `FromCtx(ctx)` / `WithCtx(ctx, l)`, `WithReq(ctx, reqID, tenantID, projectID, runID, stage)` that adds fields, a Chi-friendly request logger hook, and a `Hook` that runs every field value throu",
+        "impacts": [
+          "internal capability; no customer-visible change"
+        ],
+        "audience": "internal",
+        "visibility": "silent"
+      },
+      "userInterface": null,
+      "logging": {
+        "events": [],
+        "requiredFieldsEveryLine": [
+          "service",
+          "module",
+          "req_id",
+          "tenant_id",
+          "project_id"
+        ],
+        "neverLog": [
+          "Bearer tokens",
+          "secret values",
+          "PAN",
+          "prompt or completion bodies",
+          "artifact bytes",
+          "production PII"
+        ],
+        "retention": "30d app logs; audit rows 400d"
+      },
+      "metrics": {
+        "metrics": [],
+        "dashboard": "",
+        "alerts": [],
+        "sloTouched": "none"
+      },
+      "analyticsEvents": [],
+      "environment": {
+        "name": "local-compose",
+        "testData": "fixtures/data/tokens.json, fixtures/data/seed-projects.json and fixtures/qa/* systems under test. Synthetic only. No production PII, no live Jira/Bitbucket/vendor calls in unit tests."
+      },
+      "dependenciesRisks": {
+        "dependsOn": [
+          "P-001"
+        ],
+        "vendorsInTest": [],
+        "risks": "none beyond scope creep — implement only the listed ACs",
+        "rollback": "Revert the PR; no data migration to undo unless a migration file is listed in dataMigration."
+      },
+      "notes": "Repo https://bitbucket.org/ttec-digital-ip/hos-forgeqa (FORGE-QA's own repository). Work from the repo root. FORGEQA/ is the read-only spec pack (design of record: specs, screens, plan, tickets) — never edit it in an implementation PR. Code and the live contracts (api/openapi, db/migrations, schemas, fixtures/data, docs/technical/contracts, examples, install), docs/technical, docs/user and tasks/ live at the repo root. Paths such as cmd/*, tests/**, src/ inside fixtures describe the target repo under test. WORK + DOCS (part of the definition of done): keep your plan, progress and RESULT.json in `tasks/P-004/` (PLAN.md from tasks/_TEMPLATE/PLAN.md); write the technical page `docs/technical/platform/pkg-util.md` (how it works). Use the templates in docs/_templates/, add a Mermaid diagram for any flow, never edit another ticket's page (link it in `related:`).",
+      "links": [
+        {
+          "title": "CURSOR_PREAMBLE (long-form rules; auto-loaded in Cursor via .cursor/rules/forge-qa + AGENTS.md)",
+          "url": "FORGEQA/spec/CURSOR_PREAMBLE.md"
+        },
+        {
+          "title": "BUILD_PLAN (step-by-step agent runbook)",
+          "url": "FORGEQA/plan/BUILD_PLAN.md"
+        },
+        {
+          "title": "DOCS (living documentation: technical + user)",
+          "url": "FORGEQA/spec/DOCS.md"
+        }
+      ],
+      "docs": {
+        "tasks": "tasks/P-004/",
+        "technical": [
+          "docs/technical/platform/pkg-util.md"
+        ],
+        "user": [],
+        "screenshots": []
+      }
+    },
+    {
+      "tempId": "P-005",
+      "summary": "OpenTelemetry helper, collector compose, span budget, metric catalog",
+      "issueType": "Story",
+      "priority": "High",
+      "labels": [
+        "forge-qa-expanded",
+        "from-spec",
+        "layer:backend",
+        "wave:2"
+      ],
+      "layer": "backend",
+      "systems": [
+        {
+          "system": "forge-qa",
+          "component": "platform"
+        }
+      ],
+      "areasProposed": [
+        "platform"
+      ],
+      "forgeRepo": "https://bitbucket.org/ttec-digital-ip/hos-forgeqa",
+      "forgeMode": "feature",
+      "parentTempId": null,
+      "blockedByTempIds": [
+        "P-004"
+      ],
+      "why": "Traces and metrics must flow OTLP → collector → Datadog with no Datadog SDK in app code, a hard cap of three spans per request or stage, five low-cardinality attributes, module gating and 100 % recording of failed business operations. A shared helper is the only way the cap and attribute rules survive across thirty agents.",
+      "what": "Create `pkg/util/otel`: `Init(ctx, serviceName) (shutdown func)` configuring OTLP gRPC exporter to OTEL_EXPORTER_OTLP_ENDPOINT, resource attributes service.name/version/deployment.environment, sampler from OTEL_TRACES_SAMPLER(_ARG), module gating via OTEL_TRACES_ENABLED and OTEL_TRACE_MODULES (module not listed → no-op tracer). `StartSpan(ctx, module, name, attrs...)` enforcing the per-request budget: a `spanBudget` stored on ctx counts spans (max 3); the 4th call returns the parent span unchanged and logs at debug `span_budget_exceeded` with the name; attribute setter allows only the keys service.name, module, tenant_id, project_id, http.route, stage, skill_key, overall, error_code (others dropped with a debug log) and passes values through redact. `RecordFailure(span, err, code)` sets status Error and logs error. `Meter()` with pre-registered instruments from the OTEL.md metric catalog (`forgeqa_*`), helper `Counter(name).Add(ctx, n, labels)` rejecting unknown metric names and unknown label keys at init (panic in tests, error log in prod). Chi middleware `otel.HTTPMiddleware(module)` creating the `http.server` span with `http.route` from chi.RouteContext (template, never raw path). `deploy/otel/collector.yaml` with otlp receiver, batch + memory_limiter processors, datadog exporter (API key from env `DD_API_KEY` on the collector only) and a logging exporter for compose; `deploy/otel/monitors.md` listing the alerts from OTEL.md. Wire Init into cmd/qa-api. Add a forbidden-import check for `gopkg.in/DataDog/dd-trace-go` and `DataDog/datadog-go`.",
+      "outOfScope": [],
+      "acceptanceCriteria": [
+        {
+          "id": "AC-1",
+          "kind": "happy",
+          "text": "Given OTEL_EXPORTER_OTLP_ENDPOINT points at the compose collector and OTEL_TRACE_MODULES includes api, when GET /healthz is called through the middleware, then the collector's logging exporter shows one http.server span with http.route=/healthz and service.name=qa-api."
+        },
+        {
+          "id": "AC-2",
+          "kind": "negative",
+          "text": "Given a unit test that calls StartSpan four times under one request context, when the fourth call is made, then no new span is created (same SpanContext as the third), and a debug log `span_budget_exceeded` is emitted."
+        },
+        {
+          "id": "AC-3",
+          "kind": "negative",
+          "text": "Given OTEL_TRACE_MODULES=worker and the api module starts a span, when inspected with an in-memory exporter, then zero spans are exported; and when an attribute `body` or `authorization` is set, then it is dropped and never exported."
+        },
+        {
+          "id": "AC-4",
+          "kind": "edge",
+          "text": "Given a Counter call with an unknown metric name or an unknown label key, when running under `go test`, then it panics with the offending name; and when running with QA_ENV=prod, then it logs error and drops the sample."
+        },
+        {
+          "id": "AC-5",
+          "kind": "happy",
+          "text": "Given `go test ./pkg/util/otel/...` and `make forbidden`, when run, then tests pass (budget, gating, attribute allow-list, redaction, metric registry) and the forbidden check fails a scratch file importing dd-trace-go."
+        }
+      ],
+      "nfrs": [
+        {
+          "id": "NFR-1",
+          "text": "Max 3 spans per request/stage, ≤ 5 attributes per span, enforced in code."
+        }
+      ],
+      "technicalDetails": {
+        "services": [
+          "pkg/util/otel",
+          "deploy/otel",
+          "tasks/P-005",
+          "docs/technical/platform/opentelemetry-helper-collector-compose-span.md"
+        ],
+        "apiContract": "none",
+        "dataMigration": "none",
+        "idempotency": "n/a",
+        "configKeys": [
+          "OTEL_SERVICE_NAME",
+          "OTEL_EXPORTER_OTLP_ENDPOINT",
+          "OTEL_TRACES_ENABLED",
+          "OTEL_TRACE_MODULES",
+          "OTEL_TRACES_SAMPLER",
+          "OTEL_TRACES_SAMPLER_ARG"
+        ],
+        "vendors": [
+          "OpenTelemetry Collector",
+          "Datadog (exporter on collector only)"
+        ],
+        "implementerNotes": "go.opentelemetry.io/otel + otlptracegrpc + otelhttp only for the server span helper (do not enable client auto-instrumentation). Never instrument pgx/redis. Keep the instrument registry as a map built from a Go slice that mirrors OTEL.md; add a test that the slice and the markdown table agree (parse the table)."
+      },
+      "featureFlag": null,
+      "releaseNotes": {
+        "title": "OpenTelemetry helper, collector compose, span budget, metric catalog",
+        "description": "Create `pkg/util/otel`: `Init(ctx, serviceName) (shutdown func)` configuring OTLP gRPC exporter to OTEL_EXPORTER_OTLP_ENDPOINT, resource attributes service.name/version/deployment.environment, sampler from OTEL_TRACES_SAMPLER(_ARG), module gating via OTEL_TRACES_ENABLED and OTEL_",
+        "impacts": [
+          "internal capability; no customer-visible change"
+        ],
+        "audience": "internal",
+        "visibility": "silent"
+      },
+      "userInterface": null,
+      "logging": {
+        "events": [],
+        "requiredFieldsEveryLine": [
+          "service",
+          "module",
+          "req_id",
+          "tenant_id",
+          "project_id"
+        ],
+        "neverLog": [
+          "Bearer tokens",
+          "secret values",
+          "PAN",
+          "prompt or completion bodies",
+          "artifact bytes",
+          "production PII"
+        ],
+        "retention": "30d app logs; audit rows 400d"
+      },
+      "metrics": {
+        "metrics": [
+          {
+            "name": "forgeqa_http_request_ms",
+            "type": "histogram",
+            "labels": [
+              "http.route"
+            ]
+          }
+        ],
+        "dashboard": "forge-qa / api",
+        "alerts": [
+          "stage error rate > 5%/15m (monitors.md)"
+        ],
+        "sloTouched": "none"
+      },
+      "analyticsEvents": [],
+      "environment": {
+        "name": "local-compose",
+        "testData": "fixtures/data/tokens.json, fixtures/data/seed-projects.json and fixtures/qa/* systems under test. Synthetic only. No production PII, no live Jira/Bitbucket/vendor calls in unit tests."
+      },
+      "dependenciesRisks": {
+        "dependsOn": [
+          "P-004"
+        ],
+        "vendorsInTest": [],
+        "risks": "none beyond scope creep — implement only the listed ACs",
+        "rollback": "Revert the PR; no data migration to undo unless a migration file is listed in dataMigration."
+      },
+      "notes": "Repo https://bitbucket.org/ttec-digital-ip/hos-forgeqa (FORGE-QA's own repository). Work from the repo root. FORGEQA/ is the read-only spec pack (design of record: specs, screens, plan, tickets) — never edit it in an implementation PR. Code and the live contracts (api/openapi, db/migrations, schemas, fixtures/data, docs/technical/contracts, examples, install), docs/technical, docs/user and tasks/ live at the repo root. Paths such as cmd/*, tests/**, src/ inside fixtures describe the target repo under test. WORK + DOCS (part of the definition of done): keep your plan, progress and RESULT.json in `tasks/P-005/` (PLAN.md from tasks/_TEMPLATE/PLAN.md); write the technical page `docs/technical/platform/opentelemetry-helper-collector-compose-span.md` (how it works). Use the templates in docs/_templates/, add a Mermaid diagram for any flow, never edit another ticket's page (link it in `related:`).",
+      "links": [
+        {
+          "title": "CURSOR_PREAMBLE (long-form rules; auto-loaded in Cursor via .cursor/rules/forge-qa + AGENTS.md)",
+          "url": "FORGEQA/spec/CURSOR_PREAMBLE.md"
+        },
+        {
+          "title": "OTEL",
+          "url": "docs/technical/contracts/OTEL.md"
+        },
+        {
+          "title": "BUILD_PLAN (step-by-step agent runbook)",
+          "url": "FORGEQA/plan/BUILD_PLAN.md"
+        },
+        {
+          "title": "DOCS (living documentation: technical + user)",
+          "url": "FORGEQA/spec/DOCS.md"
+        }
+      ],
+      "docs": {
+        "tasks": "tasks/P-005/",
+        "technical": [
+          "docs/technical/platform/opentelemetry-helper-collector-compose-span.md"
+        ],
+        "user": [],
+        "screenshots": []
+      }
+    },
+    {
+      "tempId": "P-006",
+      "summary": "Schema install script applying sql/001–004, qa_set_tenant, idempotency",
+      "issueType": "Story",
+      "priority": "Highest",
+      "labels": [
+        "forge-qa-expanded",
+        "from-spec",
+        "layer:backend",
+        "wave:1"
+      ],
+      "layer": "backend",
+      "systems": [
+        {
+          "system": "forge-qa",
+          "component": "platform"
+        }
+      ],
+      "areasProposed": [
+        "platform"
+      ],
+      "forgeRepo": "https://bitbucket.org/ttec-digital-ip/hos-forgeqa",
+      "forgeMode": "feature",
+      "parentTempId": null,
+      "blockedByTempIds": [
+        "P-001"
+      ],
+      "why": "GORM AutoMigrate is banned; the only schema path is the versioned SQL in spec/sql applied by one script so every environment — laptop, CI, all-in-one, GCP — has byte-identical tables. The script must be idempotent and safe to run on every upgrade, and CI must prove every table in the four schema documents exists.",
+      "what": "Add `scripts/install-schema.sh` (bash, set -euo pipefail) that reads DATABASE_URL, creates table `qa_schema_migrations(version TEXT PK, applied_at)`, and applies `db/migrations/001_init.sql`, `002_screens.sql`, `003_manual_qa.sql`, `004_full_pipeline.sql` in order inside one transaction each, skipping versions already recorded; supports `--dry-run` (prints plan), `--to 003`, and `--verify` (checks every table/column named in SCHEMA.md, SCHEMA-ADDENDUM.md and SCHEMA-ADDENDUM-2.md exists using information_schema and exits non-zero listing the missing ones). Because 001–003 were written without IF NOT EXISTS, wrap them so re-runs are no-ops (use the migrations table, not editing the SQL). Add `make schema` target and a Go test `pkg/lib/db/schema_test.go` (build tag `integration`, runs against compose postgres) that applies the script twice, asserts the unique constraint (tenant_id,key) on qa_projects, asserts `qa_set_tenant` exists and sets `app.tenant_id` within a transaction, and asserts no table other than qa_schema_migrations exists outside the spec. Document the flow in scripts/README.md. Add a CI step that runs `install-schema.sh --verify`.",
+      "outOfScope": [],
+      "acceptanceCriteria": [
+        {
+          "id": "AC-1",
+          "kind": "happy",
+          "text": "Given an empty compose postgres, when `./scripts/install-schema.sh`, then every table and column listed in docs/technical/contracts/SCHEMA.md, SCHEMA-ADDENDUM.md and SCHEMA-ADDENDUM-2.md exists and `--verify` exits 0."
+        },
+        {
+          "id": "AC-2",
+          "kind": "negative",
+          "text": "Given the script has been applied once, when run a second time, then it prints 'nothing to apply' for 001–004, exits 0, and row counts in qa_projects are unchanged (no drop, no truncate)."
+        },
+        {
+          "id": "AC-3",
+          "kind": "edge",
+          "text": "Given `--to 002`, when run on an empty database, then only 001 and 002 are applied and qa_manual_reviews does not exist; a subsequent plain run applies 003 and 004."
+        },
+        {
+          "id": "AC-4",
+          "kind": "negative",
+          "text": "Given `grep -rn AutoMigrate cmd/ pkg/ --include=*.go | grep -v _test.go | grep -v '//'`, when run, then zero matches (also enforced by scripts/forbidden.sh)."
+        },
+        {
+          "id": "AC-5",
+          "kind": "happy",
+          "text": "Given `go test -tags integration ./pkg/lib/db -run Schema`, when run against compose postgres, then it passes: double apply, unique constraint present, qa_set_tenant sets app.tenant_id and app.subtenant_id inside a transaction and they are empty after commit."
+        }
+      ],
+      "nfrs": [],
+      "technicalDetails": {
+        "services": [
+          "scripts/install-schema.sh",
+          "db/migrations/README.md",
+          "tasks/P-006",
+          "docs/technical/platform/schema-install-script-applying-sql.md"
+        ],
+        "apiContract": "none",
+        "dataMigration": "001_init + 002_screens + 003_manual_qa + 004_full_pipeline via install-schema.sh; adds qa_schema_migrations",
+        "idempotency": "script idempotent via qa_schema_migrations; each file in its own transaction",
+        "configKeys": [
+          "DATABASE_URL"
+        ],
+        "vendors": [
+          "Postgres 16",
+          "psql"
+        ],
+        "implementerNotes": "Use psql from the postgres image in compose (`docker compose exec -T postgres psql`) when psql is absent locally; detect and print which path was used. Never edit 001–003 content except to append `-- applied via migrations table` comment. Exit codes: 0 ok, 2 missing DATABASE_URL, 3 verify failed, 4 apply failed."
+      },
+      "featureFlag": null,
+      "releaseNotes": {
+        "title": "Schema install script applying sql/001–004, qa_set_tenant, idempotency",
+        "description": "Add `scripts/install-schema.sh` (bash, set -euo pipefail) that reads DATABASE_URL, creates table `qa_schema_migrations(version TEXT PK, applied_at)`, and applies `spec/sql/001_init.sql`, `002_screens.sql`, `003_manual_qa.sql`, `004_full_pipeline.sql` in order inside one transacti",
+        "impacts": [
+          "internal capability; no customer-visible change"
+        ],
+        "audience": "internal",
+        "visibility": "silent"
+      },
+      "userInterface": null,
+      "logging": {
+        "events": [],
+        "requiredFieldsEveryLine": [
+          "service",
+          "module",
+          "req_id",
+          "tenant_id",
+          "project_id"
+        ],
+        "neverLog": [
+          "Bearer tokens",
+          "secret values",
+          "PAN",
+          "prompt or completion bodies",
+          "artifact bytes",
+          "production PII"
+        ],
+        "retention": "30d app logs; audit rows 400d"
+      },
+      "metrics": {
+        "metrics": [],
+        "dashboard": "",
+        "alerts": [],
+        "sloTouched": "none"
+      },
+      "analyticsEvents": [],
+      "environment": {
+        "name": "local-compose",
+        "testData": "fixtures/data/tokens.json, fixtures/data/seed-projects.json and fixtures/qa/* systems under test. Synthetic only. No production PII, no live Jira/Bitbucket/vendor calls in unit tests."
+      },
+      "dependenciesRisks": {
+        "dependsOn": [
+          "P-001"
+        ],
+        "vendorsInTest": [],
+        "risks": "none beyond scope creep — implement only the listed ACs",
+        "rollback": "Revert the PR; no data migration to undo unless a migration file is listed in dataMigration."
+      },
+      "notes": "Repo https://bitbucket.org/ttec-digital-ip/hos-forgeqa (FORGE-QA's own repository). Work from the repo root. FORGEQA/ is the read-only spec pack (design of record: specs, screens, plan, tickets) — never edit it in an implementation PR. Code and the live contracts (api/openapi, db/migrations, schemas, fixtures/data, docs/technical/contracts, examples, install), docs/technical, docs/user and tasks/ live at the repo root. Paths such as cmd/*, tests/**, src/ inside fixtures describe the target repo under test. WORK + DOCS (part of the definition of done): keep your plan, progress and RESULT.json in `tasks/P-006/` (PLAN.md from tasks/_TEMPLATE/PLAN.md); write the technical page `docs/technical/platform/schema-install-script-applying-sql.md` (how it works). Use the templates in docs/_templates/, add a Mermaid diagram for any flow, never edit another ticket's page (link it in `related:`).",
+      "links": [
+        {
+          "title": "CURSOR_PREAMBLE (long-form rules; auto-loaded in Cursor via .cursor/rules/forge-qa + AGENTS.md)",
+          "url": "FORGEQA/spec/CURSOR_PREAMBLE.md"
+        },
+        {
+          "title": "SCHEMA + addenda",
+          "url": "docs/technical/contracts/SCHEMA.md"
+        },
+        {
+          "title": "SCHEMA-ADDENDUM",
+          "url": "docs/technical/contracts/SCHEMA-ADDENDUM.md"
+        },
+        {
+          "title": "SCHEMA-ADDENDUM-2 + sql/004",
+          "url": "docs/technical/contracts/SCHEMA-ADDENDUM-2.md"
+        },
+        {
+          "title": "BUILD_PLAN (step-by-step agent runbook)",
+          "url": "FORGEQA/plan/BUILD_PLAN.md"
+        },
+        {
+          "title": "DOCS (living documentation: technical + user)",
+          "url": "FORGEQA/spec/DOCS.md"
+        }
+      ],
+      "docs": {
+        "tasks": "tasks/P-006/",
+        "technical": [
+          "docs/technical/platform/schema-install-script-applying-sql.md"
+        ],
+        "user": [],
+        "screenshots": []
+      }
+    },
+    {
+      "tempId": "P-007",
+      "summary": "GORM models for all qa_* tables, tenant session hook, isolation tests",
+      "issueType": "Story",
+      "priority": "Highest",
+      "labels": [
+        "forge-qa-expanded",
+        "from-spec",
+        "layer:backend",
+        "wave:2"
+      ],
+      "layer": "backend",
+      "systems": [
+        {
+          "system": "forge-qa",
+          "component": "platform"
+        }
+      ],
+      "areasProposed": [
+        "platform"
+      ],
+      "forgeRepo": "https://bitbucket.org/ttec-digital-ip/hos-forgeqa",
+      "forgeMode": "feature",
+      "parentTempId": null,
+      "blockedByTempIds": [
+        "P-003",
+        "P-006"
+      ],
+      "why": "Every handler and stage reads and writes through GORM; models must match the SQL exactly, child tables must not carry tenant_id, and every query must run inside a transaction where qa_set_tenant has been called so the RLS EXISTS pattern isolates projects. Isolation is acceptance query Q7; it is proven here at the data layer before any HTTP exists.",
+      "what": "Create `pkg/lib/db`: `Open(ctx, url) (*DB, error)` with pgx driver, pool limits from QA_DB_MAX_CONNS, zerolog GORM logger at debug, `Ping` registered into the readiness registry. `WithTenant(ctx, claims, fn func(tx *gorm.DB) error) error` opening a transaction, calling `SELECT qa_set_tenant($1,$2)`, running fn, committing; `WithSystem(ctx, fn)` for worker/poller code paths that act on behalf of a project (sets tenant from the project row). GORM models under `pkg/lib/db/models` for EVERY table in SCHEMA.md + addenda (qa_tenants, qa_projects, qa_project_members, qa_connectors, qa_skills, qa_project_skills, qa_memory_entries, qa_areas, qa_test_assets, qa_test_asset_versions, qa_tickets_local, qa_runs, qa_stage_results, qa_run_cases, qa_verdicts, qa_manual_queue, qa_regression_plans, qa_regression_runs, qa_work_ledger, qa_audit, qa_locks, qa_artifacts, qa_strategies, qa_inventory_files, qa_inventory_ac_map, qa_voice_scenarios, qa_config_revisions, qa_secret_refs, qa_scout_runs, qa_work_queue, qa_output_renders, qa_plan_approvals, qa_manual_reviews, qa_manual_ac_results, qa_manual_evidence, and all 004 tables) with `TableName()`, column tags, JSONB fields typed as `datatypes.JSON` wrappers that validate against schemas on BeforeSave, and NO TenantID field on any child table (a reflection test enforces the list of master tables allowed to have it: qa_tenants, qa_projects, qa_audit, qa_api_keys). A repository layer is NOT required; handlers use tx directly with small query helpers in `pkg/lib/db/q` (Paginate(cursor, limit), ByProject). Provide `dbtest.New(t)` that opens compose postgres, runs each test in a rolled-back transaction, and seeds fixtures/data/seed-projects.json. RLS: add `db/migrations/005_rls.sql` enabling row level security and policies on every project-scoped table using the EXISTS pattern with `current_setting('app.tenant_id', true)`; document in SCHEMA-ADDENDUM-2.",
+      "outOfScope": [],
+      "acceptanceCriteria": [
+        {
+          "id": "AC-1",
+          "kind": "happy",
+          "text": "Given seed t1 p-hos and t2 p-other, when WithTenant(claims t1) queries qa_projects, then p-hos is visible and p-other is not; and when WithTenant(claims t2) queries, then only p-other."
+        },
+        {
+          "id": "AC-2",
+          "kind": "negative",
+          "text": "Given a run row on p-hos, when a session for tenant t1 with subtenant 'sub-x' set queries it and the project has subtenant_id NULL, then the row is visible; when the project has subtenant_id 'sub-y', then count=0."
+        },
+        {
+          "id": "AC-3",
+          "kind": "negative",
+          "text": "Given a reflection test over every model struct, when run, then no struct outside the master allow-list has a field or column named tenant_id, and every model's TableName is in the union of the three schema documents (parsed from markdown)."
+        },
+        {
+          "id": "AC-4",
+          "kind": "edge",
+          "text": "Given a JSONB field (qa_stage_results.output) set to a document violating schemas/stage-S01.json, when Save is called, then BeforeSave returns a validation error naming the JSON pointer and nothing is written."
+        },
+        {
+          "id": "AC-5",
+          "kind": "happy",
+          "text": "Given `go test -tags integration ./pkg/lib/db/...`, when run against compose postgres with 005_rls applied, then isolation, RLS, WithSystem, pagination helper and JSON validation tests pass."
+        }
+      ],
+      "nfrs": [],
+      "technicalDetails": {
+        "services": [
+          "pkg/lib/db",
+          "db/migrations/005_rls.sql",
+          "tasks/P-007",
+          "docs/technical/platform/gorm-models-all-qa-tables.md"
+        ],
+        "apiContract": "none",
+        "dataMigration": "005_rls.sql (RLS policies) appended to install-schema order",
+        "idempotency": "n/a",
+        "configKeys": [
+          "DATABASE_URL",
+          "QA_DB_MAX_CONNS"
+        ],
+        "vendors": [],
+        "implementerNotes": "gorm.io/gorm + gorm.io/driver/postgres (pgx). Disable GORM default transaction per write (we manage tx). `PrepareStmt: true`. Never call AutoMigrate — not even in tests; tests rely on install-schema.sh (make schema). RLS policies must use `current_setting('app.tenant_id', true)` so an unset setting yields no rows rather than an error. The application DB user must not be superuser or BYPASSRLS; compose creates `forgeqa_app` role."
+      },
+      "featureFlag": null,
+      "releaseNotes": {
+        "title": "GORM models for all qa_* tables, tenant session hook, isolation tests",
+        "description": "Create `pkg/lib/db`: `Open(ctx, url) (*DB, error)` with pgx driver, pool limits from QA_DB_MAX_CONNS, zerolog GORM logger at debug, `Ping` registered into the readiness registry.",
+        "impacts": [
+          "internal capability; no customer-visible change"
+        ],
+        "audience": "internal",
+        "visibility": "silent"
+      },
+      "userInterface": null,
+      "logging": {
+        "events": [],
+        "requiredFieldsEveryLine": [
+          "service",
+          "module",
+          "req_id",
+          "tenant_id",
+          "project_id"
+        ],
+        "neverLog": [
+          "Bearer tokens",
+          "secret values",
+          "PAN",
+          "prompt or completion bodies",
+          "artifact bytes",
+          "production PII"
+        ],
+        "retention": "30d app logs; audit rows 400d"
+      },
+      "metrics": {
+        "metrics": [],
+        "dashboard": "",
+        "alerts": [],
+        "sloTouched": "none"
+      },
+      "analyticsEvents": [],
+      "environment": {
+        "name": "local-compose",
+        "testData": "fixtures/data/tokens.json, fixtures/data/seed-projects.json and fixtures/qa/* systems under test. Synthetic only. No production PII, no live Jira/Bitbucket/vendor calls in unit tests."
+      },
+      "dependenciesRisks": {
+        "dependsOn": [
+          "P-003",
+          "P-006"
+        ],
+        "vendorsInTest": [],
+        "risks": "none beyond scope creep — implement only the listed ACs",
+        "rollback": "Revert the PR; no data migration to undo unless a migration file is listed in dataMigration."
+      },
+      "notes": "Repo https://bitbucket.org/ttec-digital-ip/hos-forgeqa (FORGE-QA's own repository). Work from the repo root. FORGEQA/ is the read-only spec pack (design of record: specs, screens, plan, tickets) — never edit it in an implementation PR. Code and the live contracts (api/openapi, db/migrations, schemas, fixtures/data, docs/technical/contracts, examples, install), docs/technical, docs/user and tasks/ live at the repo root. Paths such as cmd/*, tests/**, src/ inside fixtures describe the target repo under test. WORK + DOCS (part of the definition of done): keep your plan, progress and RESULT.json in `tasks/P-007/` (PLAN.md from tasks/_TEMPLATE/PLAN.md); write the technical page `docs/technical/platform/gorm-models-all-qa-tables.md` (how it works). Use the templates in docs/_templates/, add a Mermaid diagram for any flow, never edit another ticket's page (link it in `related:`).",
+      "links": [
+        {
+          "title": "CURSOR_PREAMBLE (long-form rules; auto-loaded in Cursor via .cursor/rules/forge-qa + AGENTS.md)",
+          "url": "FORGEQA/spec/CURSOR_PREAMBLE.md"
+        },
+        {
+          "title": "SCHEMA + addenda",
+          "url": "docs/technical/contracts/SCHEMA.md"
+        },
+        {
+          "title": "SCHEMA-ADDENDUM-2 + sql/004",
+          "url": "docs/technical/contracts/SCHEMA-ADDENDUM-2.md"
+        },
+        {
+          "title": "FIXTURES",
+          "url": "FORGEQA/spec/FIXTURES.md"
+        },
+        {
+          "title": "BUILD_PLAN (step-by-step agent runbook)",
+          "url": "FORGEQA/plan/BUILD_PLAN.md"
+        },
+        {
+          "title": "DOCS (living documentation: technical + user)",
+          "url": "FORGEQA/spec/DOCS.md"
+        }
+      ],
+      "docs": {
+        "tasks": "tasks/P-007/",
+        "technical": [
+          "docs/technical/platform/gorm-models-all-qa-tables.md"
+        ],
+        "user": [],
+        "screenshots": []
+      }
+    },
+    {
+      "tempId": "P-008",
+      "summary": "Chi middleware: UnpackToken auth, membership, roles, errors, pagination",
+      "issueType": "Story",
+      "priority": "Highest",
+      "labels": [
+        "forge-qa-expanded",
+        "from-spec",
+        "layer:backend",
+        "wave:3"
+      ],
+      "layer": "backend",
+      "systems": [
+        {
+          "system": "forge-qa",
+          "component": "platform"
+        }
+      ],
+      "areasProposed": [
+        "platform"
+      ],
+      "forgeRepo": "https://bitbucket.org/ttec-digital-ip/hos-forgeqa",
+      "forgeMode": "feature",
+      "parentTempId": null,
+      "blockedByTempIds": [
+        "P-004",
+        "P-007"
+      ],
+      "why": "Every /v1 route depends on one middleware chain that decodes the Bearer with the provided UnpackToken, ignores body tenant fields, checks project membership from the header or path, applies a role allow-list per route, shapes every error as {code,message}, and offers pagination and idempotency helpers. Getting this wrong once leaks a tenant; building it once keeps every later handler five lines long.",
+      "what": "Create `pkg/lib/auth`: `Unpacker` interface `UnpackToken(token string) (common.Claims, error)` with typed errors (ErrMalformed, ErrExpired, ErrNoTenant); implementations `StubUnpacker` (loads fixtures/data/tokens.json, honours `expired:true`), `ModuleUnpacker` (wraps the provided company module behind a build tag / import path from QA_UNPACK_TOKEN_MODE=module), `JWKSUnpacker` (mode jwks-url, for future). Middleware `Bearer(unpacker)`: strips `Bearer `, calls UnpackToken, maps errors per UNPACK_TOKEN.md (401 unauthorized for missing/malformed/expired/no tenant), stores Claims on ctx (`auth.ClaimsFrom(ctx)`); `Project()`: resolves project from chi URL param `{projectId}` or header `X-Forge-Project`, verifies membership (`qa_project_members` or roles tenant_admin/platform_admin with project in same tenant), 403 `forbidden` when the token lacks the project, 404 `not_found` when the project belongs to another tenant (never reveal); `Require(roles...)` per-route from a single table `routes.go` mapping method+route → allowed roles (viewer read-only; qa run/steps; approver approvals/queue decisions; project_admin config; tenant_admin projects/members; platform_admin tenants); `Idempotency()` storing (project, key, body sha, response) in table `qa_idempotency_keys` (new, 006_idempotency.sql, TTL 24 h) → same key+body replays the stored 2xx, different body 409 `idempotency_conflict`; `RateLimit(QA_RATE_LIMIT_RPS)` token bucket per subject; `CORS(QA_CORS_ORIGINS)`; `RequestID` + zerolog request logger + Recoverer (500 `internal` with req_id, never a stack trace in body). `httpx` helpers: `WriteJSON`, `WriteError(w, status, code, msg)`, `ParsePage(r) (limit, cursor)`, `PageResponse(items, nextCursor)`, `DecodeJSON(r, &v, maxBytes)` that strips `tenant_id`/`tenantId`/`project_id` from bodies (ignored, not rejected) and rejects unknown fields when the handler asks. Wire the stack in cmd/qa-api `router.go`: /healthz, /readyz, /openapi.json, /intake/* outside Bearer; everything under /v1 inside Bearer→Project (where applicable)→Require. Add `cmd/unpack-stub` binary serving the same fixtures over HTTP for the console dev login (GET /whoami with Bearer → claims) — the middleware itself never calls it over the network in stub mode (in-process).",
+      "outOfScope": [],
+      "acceptanceCriteria": [
+        {
+          "id": "AC-1",
+          "kind": "happy",
+          "text": "Given Authorization: Bearer tok-t1-qa on a protected test route, when the chain runs, then ClaimsFrom(ctx) has TenantID=t1, Roles=[qa], ProjectIDs=[p-hos] and the response is 200."
+        },
+        {
+          "id": "AC-2",
+          "kind": "negative",
+          "text": "Given no Authorization header, a malformed header `Bearer`, and Bearer tok-expired, when calling any /v1 route, then each returns 401 with body {code:unauthorized, message:<reason>} and /healthz still returns 200."
+        },
+        {
+          "id": "AC-3",
+          "kind": "negative",
+          "text": "Given Bearer tok-t1-loom and X-Forge-Project: p-hos, when calling a project-scoped route, then 403 forbidden; and given Bearer tok-t2-qa with X-Forge-Project: p-hos, then 404 not_found with a body that contains no project name."
+        },
+        {
+          "id": "AC-4",
+          "kind": "edge",
+          "text": "Given a POST body {\"key\":\"X\",\"name\":\"Y\",\"tenant_id\":\"t2\",\"projectId\":\"p-other\"}, when DecodeJSON runs, then the decoded struct has no tenant/project values from the body and a debug log `ignored_body_tenant_fields` lists the stripped keys."
+        },
+        {
+          "id": "AC-5",
+          "kind": "edge",
+          "text": "Given two POSTs with the same Idempotency-Key and identical bodies, when both are processed, then the second returns the stored first response (same status and body, header `Idempotent-Replayed: true`); with a different body, then 409 idempotency_conflict."
+        },
+        {
+          "id": "AC-6",
+          "kind": "negative",
+          "text": "Given Bearer tok-t1-viewer, when POST to a route whose allow-list is [qa, approver], then 403 with code forbidden and the audit log records the denied action."
+        },
+        {
+          "id": "AC-7",
+          "kind": "happy",
+          "text": "Given `go test ./pkg/lib/auth/... ./cmd/qa-api/...`, when run, then all cases above pass and a table-driven test asserts every route registered in the router has an entry in routes.go (no unlisted /v1 route)."
+        }
+      ],
+      "nfrs": [],
+      "technicalDetails": {
+        "services": [
+          "pkg/lib/auth",
+          "pkg/lib/httpx",
+          "cmd/qa-api/router",
+          "cmd/unpack-stub",
+          "db/migrations/006_idempotency.sql",
+          "tasks/P-008",
+          "docs/technical/platform/chi-middleware.md"
+        ],
+        "apiContract": "cross-cutting: 401/403/404 semantics and Error body for every /v1 route; Idempotency-Key header; ?limit&cursor pagination; documented in forge-qa.yaml components",
+        "dataMigration": "006_idempotency.sql: qa_idempotency_keys(project_id, key, body_sha, status, response JSONB, created_at) + TTL index",
+        "idempotency": "Idempotency-Key middleware replays identical requests for 24 h",
+        "configKeys": [
+          "QA_UNPACK_TOKEN_MODE",
+          "QA_UNPACK_STUB_FILE",
+          "QA_RATE_LIMIT_RPS",
+          "QA_CORS_ORIGINS"
+        ],
+        "vendors": [],
+        "implementerNotes": "Never parse a JWT in a handler; the ModuleUnpacker is the only place the company module is imported. Roles table is data: `var Routes = []RouteRule{{\"POST\", \"/v1/runs\", []Role{qa, project_admin, tenant_admin, platform_admin}}, …}`; the router test walks chi routes and requires a rule. Errors: use `httpx.E(code, msg)` sentinel errors so handlers `return httpx.NotFound(\"run not found\")`. Recoverer logs the panic with stack at error level; body is generic."
+      },
+      "featureFlag": null,
+      "releaseNotes": {
+        "title": "Chi middleware: UnpackToken auth, membership, roles, errors, pagination",
+        "description": "Create `pkg/lib/auth`: `Unpacker` interface `UnpackToken(token string) (common.Claims, error)` with typed errors (ErrMalformed, ErrExpired, ErrNoTenant); implementations `StubUnpacker` (loads spec/fixtures/tokens.json, honours `expired:true`), `ModuleUnpacker` (wraps the provided",
+        "impacts": [
+          "internal capability; no customer-visible change"
+        ],
+        "audience": "internal",
+        "visibility": "silent"
+      },
+      "userInterface": null,
+      "logging": {
+        "events": [
+          {
+            "name": "auth.denied",
+            "level": "warn",
+            "when": "401/403/404 from middleware",
+            "fields": [
+              "req_id",
+              "reason",
+              "route",
+              "subject"
+            ]
+          },
+          {
+            "name": "ignored_body_tenant_fields",
+            "level": "debug",
+            "when": "body carried tenant/project keys",
+            "fields": [
+              "req_id",
+              "keys"
+            ]
+          }
+        ],
+        "requiredFieldsEveryLine": [
+          "service",
+          "module",
+          "req_id"
+        ],
+        "neverLog": [
+          "Bearer tokens",
+          "token claims beyond subject/tenant/roles"
+        ],
+        "retention": "30d"
+      },
+      "metrics": {
+        "metrics": [
+          {
+            "name": "forgeqa_http_requests_total",
+            "type": "counter",
+            "labels": [
+              "http.route",
+              "status_class"
+            ]
+          },
+          {
+            "name": "forgeqa_auth_denied_total",
+            "type": "counter",
+            "labels": [
+              "reason"
+            ]
+          }
+        ],
+        "dashboard": "forge-qa / api",
+        "alerts": [
+          "auth denied spike"
+        ],
+        "sloTouched": "none"
+      },
+      "analyticsEvents": [],
+      "environment": {
+        "name": "local-compose",
+        "testData": "fixtures/data/tokens.json, fixtures/data/seed-projects.json and fixtures/qa/* systems under test. Synthetic only. No production PII, no live Jira/Bitbucket/vendor calls in unit tests."
+      },
+      "dependenciesRisks": {
+        "dependsOn": [
+          "P-004",
+          "P-007"
+        ],
+        "vendorsInTest": [],
+        "risks": "none beyond scope creep — implement only the listed ACs",
+        "rollback": "Revert the PR; no data migration to undo unless a migration file is listed in dataMigration."
+      },
+      "notes": "Repo https://bitbucket.org/ttec-digital-ip/hos-forgeqa (FORGE-QA's own repository). Work from the repo root. FORGEQA/ is the read-only spec pack (design of record: specs, screens, plan, tickets) — never edit it in an implementation PR. Code and the live contracts (api/openapi, db/migrations, schemas, fixtures/data, docs/technical/contracts, examples, install), docs/technical, docs/user and tasks/ live at the repo root. Paths such as cmd/*, tests/**, src/ inside fixtures describe the target repo under test. WORK + DOCS (part of the definition of done): keep your plan, progress and RESULT.json in `tasks/P-008/` (PLAN.md from tasks/_TEMPLATE/PLAN.md); write the technical page `docs/technical/platform/chi-middleware.md` (how it works). Use the templates in docs/_templates/, add a Mermaid diagram for any flow, never edit another ticket's page (link it in `related:`).",
+      "links": [
+        {
+          "title": "CURSOR_PREAMBLE (long-form rules; auto-loaded in Cursor via .cursor/rules/forge-qa + AGENTS.md)",
+          "url": "FORGEQA/spec/CURSOR_PREAMBLE.md"
+        },
+        {
+          "title": "UNPACK_TOKEN",
+          "url": "FORGEQA/spec/UNPACK_TOKEN.md"
+        },
+        {
+          "title": "OpenAPI core",
+          "url": "api/openapi/forge-qa.yaml"
+        },
+        {
+          "title": "FIXTURES",
+          "url": "FORGEQA/spec/FIXTURES.md"
+        },
+        {
+          "title": "BUILD_PLAN (step-by-step agent runbook)",
+          "url": "FORGEQA/plan/BUILD_PLAN.md"
+        },
+        {
+          "title": "DOCS (living documentation: technical + user)",
+          "url": "FORGEQA/spec/DOCS.md"
+        }
+      ],
+      "docs": {
+        "tasks": "tasks/P-008/",
+        "technical": [
+          "docs/technical/platform/chi-middleware.md"
+        ],
+        "user": [],
+        "screenshots": []
+      }
+    },
+    {
+      "tempId": "P-009",
+      "summary": "API keys for CLI/CI: create-once keys, hashing, roles, expiry, revocation",
+      "issueType": "Story",
+      "priority": "High",
+      "labels": [
+        "forge-qa-expanded",
+        "from-spec",
+        "layer:backend",
+        "wave:4"
+      ],
+      "layer": "backend",
+      "systems": [
+        {
+          "system": "forge-qa",
+          "component": "platform"
+        }
+      ],
+      "areasProposed": [
+        "platform"
+      ],
+      "forgeRepo": "https://bitbucket.org/ttec-digital-ip/hos-forgeqa",
+      "forgeMode": "feature",
+      "parentTempId": null,
+      "blockedByTempIds": [
+        "P-008"
+      ],
+      "why": "The CLI, CI includes and webhooks-less pollers run without a human's Bearer. They need machine keys scoped to a tenant or project with roles and expiry, stored hashed, shown once, revocable, and auditable — otherwise teams will paste long-lived human tokens into pipelines.",
+      "what": "Add `qa_api_keys` handling in `pkg/lib/auth/apikeys.go`: keys are `fqa_<ulid>_<32 random bytes base62>`; only sha256 stored (`hash`), plaintext returned once on create. Middleware extension: a Bearer whose value starts with `fqa_` is resolved via the api-keys table (constant-time compare on hash, expiry check, `last_used_at` update ≤ once per minute) into Claims {TenantID, ProjectIDs [project or all], Roles from row, Subject `apikey:<name>`}; otherwise UnpackToken path. Routes: GET /v1/api-keys (names, roles, expiry, last used; never hash), POST /v1/api-keys {name, projectId?, roles[], expiresInDays} 201 {id, key} (tenant_admin for tenant-wide, project_admin for project-scoped; roles ⊆ caller roles), DELETE /v1/api-keys/{id} 204 (revoked immediately; cached resolutions ≤ 60 s). Audit every create/delete. CLI ticket I-001 consumes this. Add OpenAPI paths to forge-qa-ext.yaml with full schemas.",
+      "outOfScope": [],
+      "acceptanceCriteria": [
+        {
+          "id": "AC-1",
+          "kind": "happy",
+          "text": "Given tok-t1-admin, when POST /v1/api-keys {name:ci, roles:[qa], expiresInDays:90}, then 201 with a key starting fqa_ and the row stores only its sha256; and when that key is used as Bearer on GET /v1/projects, then 200 with tenant t1 scope."
+        },
+        {
+          "id": "AC-2",
+          "kind": "negative",
+          "text": "Given a revoked key (DELETE returned 204), when used within 60 s, then 401 unauthorized (revocation is effective immediately, not just after cache expiry), and the audit log has action api_key.revoked."
+        },
+        {
+          "id": "AC-3",
+          "kind": "negative",
+          "text": "Given tok-t1-qa (role qa), when POST /v1/api-keys with roles:[approver], then 403 because roles must be a subset of the caller's roles."
+        },
+        {
+          "id": "AC-4",
+          "kind": "edge",
+          "text": "Given an expired key (expires_at in the past), when used, then 401 with message 'api key expired' and last_used_at is not updated."
+        },
+        {
+          "id": "AC-5",
+          "kind": "happy",
+          "text": "Given `go test ./pkg/lib/auth -run ApiKey`, when run, then create/use/revoke/expire/role-subset/hash-only cases pass and a leak test asserts the plaintext key never appears in logs."
+        }
+      ],
+      "nfrs": [],
+      "technicalDetails": {
+        "services": [
+          "pkg/lib/auth",
+          "cmd/qa-api/handlers/apikeys",
+          "tasks/P-009",
+          "docs/technical/platform/api-keys-cli-ci.md",
+          "docs/user/cli/api-keys-cli-ci.md"
+        ],
+        "apiContract": "additive: GET/POST /v1/api-keys, DELETE /v1/api-keys/{id} (forge-qa-ext.yaml)",
+        "dataMigration": "none",
+        "idempotency": "n/a",
+        "configKeys": [
+          "QA_API_KEYS_ENABLED"
+        ],
+        "vendors": [],
+        "implementerNotes": "Constant-time compare with subtle.ConstantTimeCompare on the hash. Rate-limit key creation to 10/min per subject. `Subject` for audit = apikey:<name>. Do not allow platform_admin role on API keys."
+      },
+      "featureFlag": null,
+      "releaseNotes": {
+        "title": "API keys for CLI/CI: create-once keys, hashing, roles, expiry, revocation",
+        "description": "Add `qa_api_keys` handling in `pkg/lib/auth/apikeys.go`: keys are `fqa_<ulid>_<32 random bytes base62>`; only sha256 stored (`hash`), plaintext returned once on create.",
+        "impacts": [
+          "internal capability; no customer-visible change"
+        ],
+        "audience": "internal",
+        "visibility": "silent"
+      },
+      "userInterface": null,
+      "logging": {
+        "events": [],
+        "requiredFieldsEveryLine": [
+          "service",
+          "module",
+          "req_id",
+          "tenant_id",
+          "project_id"
+        ],
+        "neverLog": [
+          "Bearer tokens",
+          "secret values",
+          "PAN",
+          "prompt or completion bodies",
+          "artifact bytes",
+          "production PII"
+        ],
+        "retention": "30d app logs; audit rows 400d"
+      },
+      "metrics": {
+        "metrics": [],
+        "dashboard": "",
+        "alerts": [],
+        "sloTouched": "none"
+      },
+      "analyticsEvents": [],
+      "environment": {
+        "name": "local-compose",
+        "testData": "fixtures/data/tokens.json, fixtures/data/seed-projects.json and fixtures/qa/* systems under test. Synthetic only. No production PII, no live Jira/Bitbucket/vendor calls in unit tests."
+      },
+      "dependenciesRisks": {
+        "dependsOn": [
+          "P-008"
+        ],
+        "vendorsInTest": [],
+        "risks": "none beyond scope creep — implement only the listed ACs",
+        "rollback": "Revert the PR; no data migration to undo unless a migration file is listed in dataMigration."
+      },
+      "notes": "Repo https://bitbucket.org/ttec-digital-ip/hos-forgeqa (FORGE-QA's own repository). Work from the repo root. FORGEQA/ is the read-only spec pack (design of record: specs, screens, plan, tickets) — never edit it in an implementation PR. Code and the live contracts (api/openapi, db/migrations, schemas, fixtures/data, docs/technical/contracts, examples, install), docs/technical, docs/user and tasks/ live at the repo root. Paths such as cmd/*, tests/**, src/ inside fixtures describe the target repo under test. WORK + DOCS (part of the definition of done): keep your plan, progress and RESULT.json in `tasks/P-009/` (PLAN.md from tasks/_TEMPLATE/PLAN.md); write the technical page `docs/technical/platform/api-keys-cli-ci.md` (how it works) and the user page `docs/user/cli/api-keys-cli-ci.md` (how to use it). Use the templates in docs/_templates/, add a Mermaid diagram for any flow, never edit another ticket's page (link it in `related:`).",
+      "links": [
+        {
+          "title": "CURSOR_PREAMBLE (long-form rules; auto-loaded in Cursor via .cursor/rules/forge-qa + AGENTS.md)",
+          "url": "FORGEQA/spec/CURSOR_PREAMBLE.md"
+        },
+        {
+          "title": "OpenAPI extensions",
+          "url": "api/openapi/forge-qa-ext.yaml"
+        },
+        {
+          "title": "BUILD_PLAN (step-by-step agent runbook)",
+          "url": "FORGEQA/plan/BUILD_PLAN.md"
+        },
+        {
+          "title": "DOCS (living documentation: technical + user)",
+          "url": "FORGEQA/spec/DOCS.md"
+        }
+      ],
+      "docs": {
+        "tasks": "tasks/P-009/",
+        "technical": [
+          "docs/technical/platform/api-keys-cli-ci.md"
+        ],
+        "user": [
+          "docs/user/cli/api-keys-cli-ci.md"
+        ],
+        "screenshots": []
+      }
+    },
+    {
+      "tempId": "P-010",
+      "summary": "Dapr qa-bus pub/sub, CloudEvents publisher/subscriber, type catalog, dedupe",
+      "issueType": "Story",
+      "priority": "Highest",
+      "labels": [
+        "forge-qa-expanded",
+        "from-spec",
+        "layer:backend",
+        "wave:2"
+      ],
+      "layer": "backend",
+      "systems": [
+        {
+          "system": "forge-qa",
+          "component": "platform"
+        }
+      ],
+      "areasProposed": [
+        "platform"
+      ],
+      "forgeRepo": "https://bitbucket.org/ttec-digital-ip/hos-forgeqa",
+      "forgeMode": "feature",
+      "parentTempId": null,
+      "blockedByTempIds": [
+        "P-003",
+        "P-004"
+      ],
+      "why": "qa-api, qa-worker and qa-poller only talk through Dapr pub/sub on qa-bus with CloudEvents whose types come from one catalog. Publishing must strip secrets and refuse unknown types; consuming must be idempotent because delivery is at-least-once. Without this package every process would invent its own envelope and the SSE fan-out, Jira writes and learner would race.",
+      "what": "Add `deploy/dapr/components/qa-bus.yaml` (pubsub.redis, Redis Streams, consumerID per app, `enableTLS false` locally) and `qa-bus.gcp.yaml` (pubsub.gcp.pubsub) selected by compose profile; `qa-statestore.yaml` (state.redis). Update compose to run a daprd sidecar for qa-api (app-id qa-api, app-port 8080) and placeholders for qa-worker/qa-poller (app-ids qa-worker/qa-poller). Create `pkg/lib/bus`: `types.go` with one const per type in docs/technical/contracts/BUS_EVENTS.md and a `Catalog` map (publisher, subscribers, required data keys); `Publisher` interface `Publish(ctx, evt Event) error` where `Event{Type, Subject, Data map[string]any}`; `DaprPublisher` (dapr Go SDK, component QA_BUS_COMPONENT) building the CloudEvents 1.0 envelope (id ULID, source forge-qa/<cmd>, time UTC, datacontenttype application/json), validating type ∈ catalog and required data keys present, running Data through redact.Map and refusing (error `bus: forbidden key`) if any key matches authorization|secret|token|prompt|completion|bytes; `Subscriber` registering handlers per type via Dapr programmatic subscriptions on an internal HTTP/gRPC port, with `qa_bus_dedupe` insert-or-skip on event id per consumer (TTL sweep 7 d) so a redelivered event is acknowledged without re-running the handler; retry policy (handler error → RETRY up to 5 with backoff, then DROP + error log + metric); `FakeBus` for tests (in-memory, synchronous, records published events, can inject redelivery). Add `docs/bus.md` sequence (api → worker → api/poller). Publish nothing yet from qa-api beyond a `/v1/_debug/publish` route available only when QA_ENV=dev (used by the AC below).",
+      "outOfScope": [],
+      "acceptanceCriteria": [
+        {
+          "id": "AC-1",
+          "kind": "happy",
+          "text": "Given compose with dapr + redis up, when the dev-only debug route publishes com.forgeqa.run.started {runId, projectId, ticketRef, pass, mode, phase}, then a test subscriber process receives one CloudEvent with specversion 1.0, source forge-qa/qa-api, that type and those keys."
+        },
+        {
+          "id": "AC-2",
+          "kind": "negative",
+          "text": "Given Data containing key `authorization` or a value matching a Bearer token, when Publish is called, then it returns error `bus: forbidden key` (or the value is redacted for non-key matches) and nothing is published (FakeBus records zero events)."
+        },
+        {
+          "id": "AC-3",
+          "kind": "negative",
+          "text": "Given type `com.forgeqa.made.up`, when Publish is called, then error `bus: unknown type` and a unit test asserts every const in types.go appears in docs/technical/contracts/BUS_EVENTS.md (parse the table) and vice versa."
+        },
+        {
+          "id": "AC-4",
+          "kind": "edge",
+          "text": "Given the same event id delivered twice to a subscriber, when both deliveries are processed, then the handler runs once, the second is acknowledged, qa_bus_dedupe has one row, and metric forgeqa_bus_dedupe_hits_total increments by 1."
+        },
+        {
+          "id": "AC-5",
+          "kind": "happy",
+          "text": "Given `go test ./pkg/lib/bus/...`, when run, then FakeBus publish/subscribe, envelope validation, catalog sync, redaction guard, dedupe and retry-then-drop cases pass."
+        }
+      ],
+      "nfrs": [],
+      "technicalDetails": {
+        "services": [
+          "pkg/lib/bus",
+          "deploy/dapr",
+          "deploy/compose/dapr",
+          "cmd/qa-api/handlers/debug",
+          "tasks/P-010",
+          "docs/technical/platform/dapr-qa-bus-pub-sub.md"
+        ],
+        "apiContract": "none public (dev-only /v1/_debug/publish when QA_ENV=dev)",
+        "dataMigration": "uses qa_bus_dedupe from 004",
+        "idempotency": "consumer dedupe on CloudEvents id per consumer",
+        "configKeys": [
+          "QA_BUS_COMPONENT",
+          "DAPR_HTTP_PORT",
+          "DAPR_GRPC_PORT",
+          "QA_ENV"
+        ],
+        "vendors": [
+          "Dapr",
+          "Redis Streams (local)",
+          "GCP Pub/Sub (prod)"
+        ],
+        "implementerNotes": "Use github.com/dapr/go-sdk. Programmatic subscriptions so topics equal type names (`type = topic`). Sidecar app-port for the worker's subscription server is the health port (8081). Bus over invoke always (DAPR.md). Keep the debug publish route behind QA_ENV=dev and platform_admin."
+      },
+      "featureFlag": null,
+      "releaseNotes": {
+        "title": "Dapr qa-bus pub/sub, CloudEvents publisher/subscriber, type catalog, dedupe",
+        "description": "Add `deploy/dapr/components/qa-bus.yaml` (pubsub.redis, Redis Streams, consumerID per app, `enableTLS false` locally) and `qa-bus.gcp.yaml` (pubsub.gcp.pubsub) selected by compose profile; `qa-statestore.yaml` (state.redis).",
+        "impacts": [
+          "internal capability; no customer-visible change"
+        ],
+        "audience": "internal",
+        "visibility": "silent"
+      },
+      "userInterface": null,
+      "logging": {
+        "events": [],
+        "requiredFieldsEveryLine": [
+          "service",
+          "module",
+          "req_id",
+          "tenant_id",
+          "project_id"
+        ],
+        "neverLog": [
+          "Bearer tokens",
+          "secret values",
+          "PAN",
+          "prompt or completion bodies",
+          "artifact bytes",
+          "production PII"
+        ],
+        "retention": "30d app logs; audit rows 400d"
+      },
+      "metrics": {
+        "metrics": [
+          {
+            "name": "forgeqa_bus_published_total",
+            "type": "counter",
+            "labels": [
+              "type"
+            ]
+          },
+          {
+            "name": "forgeqa_bus_consumed_total",
+            "type": "counter",
+            "labels": [
+              "type",
+              "status"
+            ]
+          },
+          {
+            "name": "forgeqa_bus_dedupe_hits_total",
+            "type": "counter",
+            "labels": [
+              "type"
+            ]
+          }
+        ],
+        "dashboard": "forge-qa / bus",
+        "alerts": [
+          "consumer lag > 60s",
+          "drop after retries"
+        ],
+        "sloTouched": "none"
+      },
+      "analyticsEvents": [],
+      "environment": {
+        "name": "local-compose",
+        "testData": "fixtures/data/tokens.json, fixtures/data/seed-projects.json and fixtures/qa/* systems under test. Synthetic only. No production PII, no live Jira/Bitbucket/vendor calls in unit tests."
+      },
+      "dependenciesRisks": {
+        "dependsOn": [
+          "P-003",
+          "P-004"
+        ],
+        "vendorsInTest": [],
+        "risks": "none beyond scope creep — implement only the listed ACs",
+        "rollback": "Revert the PR; no data migration to undo unless a migration file is listed in dataMigration."
+      },
+      "notes": "Repo https://bitbucket.org/ttec-digital-ip/hos-forgeqa (FORGE-QA's own repository). Work from the repo root. FORGEQA/ is the read-only spec pack (design of record: specs, screens, plan, tickets) — never edit it in an implementation PR. Code and the live contracts (api/openapi, db/migrations, schemas, fixtures/data, docs/technical/contracts, examples, install), docs/technical, docs/user and tasks/ live at the repo root. Paths such as cmd/*, tests/**, src/ inside fixtures describe the target repo under test. WORK + DOCS (part of the definition of done): keep your plan, progress and RESULT.json in `tasks/P-010/` (PLAN.md from tasks/_TEMPLATE/PLAN.md); write the technical page `docs/technical/platform/dapr-qa-bus-pub-sub.md` (how it works). Use the templates in docs/_templates/, add a Mermaid diagram for any flow, never edit another ticket's page (link it in `related:`).",
+      "links": [
+        {
+          "title": "CURSOR_PREAMBLE (long-form rules; auto-loaded in Cursor via .cursor/rules/forge-qa + AGENTS.md)",
+          "url": "FORGEQA/spec/CURSOR_PREAMBLE.md"
+        },
+        {
+          "title": "BUS_EVENTS",
+          "url": "docs/technical/contracts/BUS_EVENTS.md"
+        },
+        {
+          "title": "DAPR",
+          "url": "FORGEQA/spec/DAPR.md"
+        },
+        {
+          "title": "BUILD_PLAN (step-by-step agent runbook)",
+          "url": "FORGEQA/plan/BUILD_PLAN.md"
+        },
+        {
+          "title": "DOCS (living documentation: technical + user)",
+          "url": "FORGEQA/spec/DOCS.md"
+        }
+      ],
+      "docs": {
+        "tasks": "tasks/P-010/",
+        "technical": [
+          "docs/technical/platform/dapr-qa-bus-pub-sub.md"
+        ],
+        "user": [],
+        "screenshots": []
+      }
+    },
+    {
+      "tempId": "P-011",
+      "summary": "Secret vault: AES-GCM store, secret_ref resolver, write-only API",
+      "issueType": "Story",
+      "priority": "Highest",
+      "labels": [
+        "forge-qa-expanded",
+        "from-spec",
+        "layer:backend",
+        "wave:4"
+      ],
+      "layer": "backend",
+      "systems": [
+        {
+          "system": "forge-qa",
+          "component": "platform"
+        }
+      ],
+      "areasProposed": [
+        "platform"
+      ],
+      "forgeRepo": "https://bitbucket.org/ttec-digital-ip/hos-forgeqa",
+      "forgeMode": "feature",
+      "parentTempId": null,
+      "blockedByTempIds": [
+        "P-008"
+      ],
+      "why": "Connectors, model providers, TTS vendors and webhooks need credentials, but the repo, logs, bus, renders and exports must never contain a value. A vault that stores only encrypted values, resolves `secret_ref` names at use time, registers every decrypted value with the redactor and exposes a write-only API is the single mechanism every later ticket relies on.",
+      "what": "Create `pkg/lib/vault`: `Resolver.Resolve(ctx, ref string) (string, error)` for refs `store:<name>` (table qa_secret_refs + new table `qa_secret_values(project_id, name, ciphertext, nonce, key_version, created_at)` in 007_secrets.sql, AES-256-GCM with master key from QA_VAULT_KEY_REF which itself may be env: or gcpsm:), `env:<VAR>`, `gcpsm:<projects/x/secrets/y/versions/latest>` (Google Secret Manager client), `vault:<path#key>` (HashiCorp KV v2); every resolved value is passed to redact.RegisterSecret; results cached 5 min with explicit invalidate on write/delete. `Store(ctx, project, name, value)`, `Delete` (409 when any qa_connectors.secret_ref or qa_notifications.target_ref references the name), `List` (names + created_at only), `Rotate(newMasterKey)` re-encrypting all rows with key_version+1. Master key generation helper `forge-qa vault keygen` (I-001 wires the CLI; here provide the Go function). Routes in cmd/qa-api: GET /v1/secrets (names only), POST /v1/secrets {name, value} 201 (value never echoed; response {name, createdAt}), DELETE /v1/secrets/{name} 204/409; roles project_admin+. Audit create/delete with name only. Readiness check `vault` = decrypt a canary row.",
+      "outOfScope": [],
+      "acceptanceCriteria": [
+        {
+          "id": "AC-1",
+          "kind": "happy",
+          "text": "Given project_admin token, when POST /v1/secrets {name:jira, value:s3cr3t}, then 201 {name, createdAt} without the value, the DB row holds ciphertext ≠ plaintext, and Resolve('store:jira') returns s3cr3t."
+        },
+        {
+          "id": "AC-2",
+          "kind": "negative",
+          "text": "Given any GET on /v1/secrets or /v1/connectors and any log line produced during Resolve, when inspected, then the plaintext value never appears (leak test using redact.Test_NoLeak over captured logs and response bodies)."
+        },
+        {
+          "id": "AC-3",
+          "kind": "negative",
+          "text": "Given a connector references store:jira, when DELETE /v1/secrets/jira, then 409 with message naming the connector; after the connector is deleted, then 204."
+        },
+        {
+          "id": "AC-4",
+          "kind": "edge",
+          "text": "Given Rotate(newKey) on a store with 3 secrets, when Resolve is called for each afterwards, then all decrypt correctly with key_version 2 and the old key can no longer decrypt (unit test)."
+        },
+        {
+          "id": "AC-5",
+          "kind": "happy",
+          "text": "Given `go test ./pkg/lib/vault/...`, when run, then store/resolve/env/cache-invalidate/rotate/delete-guard tests pass and gcpsm/vault resolvers are tested against fakes."
+        }
+      ],
+      "nfrs": [],
+      "technicalDetails": {
+        "services": [
+          "pkg/lib/vault",
+          "cmd/qa-api/handlers/secrets",
+          "db/migrations/007_secrets.sql",
+          "tasks/P-011",
+          "docs/technical/platform/secret-vault.md"
+        ],
+        "apiContract": "additive: GET /v1/secrets, POST /v1/secrets (write-only), DELETE /v1/secrets/{name} (forge-qa-ext.yaml)",
+        "dataMigration": "007_secrets.sql: qa_secret_values (ciphertext only)",
+        "idempotency": "POST same name overwrites (new version); DELETE idempotent 204/404",
+        "configKeys": [
+          "QA_VAULT_KEY_REF"
+        ],
+        "vendors": [
+          "Google Secret Manager (optional)",
+          "HashiCorp Vault (optional)"
+        ],
+        "implementerNotes": "crypto/aes + cipher.NewGCM, 12-byte nonce per value, AAD = project_id|name. Never log ref values. Cache keyed by ref with 5 min TTL. Provide `vault.Fake` for tests with in-memory map."
+      },
+      "featureFlag": null,
+      "releaseNotes": {
+        "title": "Secret vault: AES-GCM store, secret_ref resolver, write-only API",
+        "description": "Create `pkg/lib/vault`: `Resolver.Resolve(ctx, ref string) (string, error)` for refs `store:<name>` (table qa_secret_refs + new table `qa_secret_values(project_id, name, ciphertext, nonce, key_version, created_at)` in 007_secrets.sql, AES-256-GCM with master key from QA_VAULT_KEY",
+        "impacts": [
+          "internal capability; no customer-visible change"
+        ],
+        "audience": "internal",
+        "visibility": "silent"
+      },
+      "userInterface": null,
+      "logging": {
+        "events": [],
+        "requiredFieldsEveryLine": [
+          "service",
+          "module",
+          "req_id",
+          "tenant_id",
+          "project_id"
+        ],
+        "neverLog": [
+          "Bearer tokens",
+          "secret values",
+          "PAN",
+          "prompt or completion bodies",
+          "artifact bytes",
+          "production PII"
+        ],
+        "retention": "30d app logs; audit rows 400d"
+      },
+      "metrics": {
+        "metrics": [],
+        "dashboard": "",
+        "alerts": [],
+        "sloTouched": "none"
+      },
+      "analyticsEvents": [],
+      "environment": {
+        "name": "local-compose",
+        "testData": "fixtures/data/tokens.json, fixtures/data/seed-projects.json and fixtures/qa/* systems under test. Synthetic only. No production PII, no live Jira/Bitbucket/vendor calls in unit tests."
+      },
+      "dependenciesRisks": {
+        "dependsOn": [
+          "P-008"
+        ],
+        "vendorsInTest": [],
+        "risks": "none beyond scope creep — implement only the listed ACs",
+        "rollback": "Revert the PR; no data migration to undo unless a migration file is listed in dataMigration."
+      },
+      "notes": "Repo https://bitbucket.org/ttec-digital-ip/hos-forgeqa (FORGE-QA's own repository). Work from the repo root. FORGEQA/ is the read-only spec pack (design of record: specs, screens, plan, tickets) — never edit it in an implementation PR. Code and the live contracts (api/openapi, db/migrations, schemas, fixtures/data, docs/technical/contracts, examples, install), docs/technical, docs/user and tasks/ live at the repo root. Paths such as cmd/*, tests/**, src/ inside fixtures describe the target repo under test. WORK + DOCS (part of the definition of done): keep your plan, progress and RESULT.json in `tasks/P-011/` (PLAN.md from tasks/_TEMPLATE/PLAN.md); write the technical page `docs/technical/platform/secret-vault.md` (how it works). Use the templates in docs/_templates/, add a Mermaid diagram for any flow, never edit another ticket's page (link it in `related:`).",
+      "links": [
+        {
+          "title": "CURSOR_PREAMBLE (long-form rules; auto-loaded in Cursor via .cursor/rules/forge-qa + AGENTS.md)",
+          "url": "FORGEQA/spec/CURSOR_PREAMBLE.md"
+        },
+        {
+          "title": "CONFIG-KEYS",
+          "url": "docs/technical/contracts/CONFIG-KEYS.md"
+        },
+        {
+          "title": "OpenAPI extensions",
+          "url": "api/openapi/forge-qa-ext.yaml"
+        },
+        {
+          "title": "BUILD_PLAN (step-by-step agent runbook)",
+          "url": "FORGEQA/plan/BUILD_PLAN.md"
+        },
+        {
+          "title": "DOCS (living documentation: technical + user)",
+          "url": "FORGEQA/spec/DOCS.md"
+        }
+      ],
+      "docs": {
+        "tasks": "tasks/P-011/",
+        "technical": [
+          "docs/technical/platform/secret-vault.md"
+        ],
+        "user": [],
+        "screenshots": []
+      }
+    },
+    {
+      "tempId": "P-012",
+      "summary": "Object store adapter (S3/GCS/fs), evidence keys, artifact index, signed URLs",
+      "issueType": "Story",
+      "priority": "High",
+      "labels": [
+        "forge-qa-expanded",
+        "from-spec",
+        "layer:backend",
+        "wave:4"
+      ],
+      "layer": "backend",
+      "systems": [
+        {
+          "system": "forge-qa",
+          "component": "platform"
+        }
+      ],
+      "areasProposed": [
+        "platform"
+      ],
+      "forgeRepo": "https://bitbucket.org/ttec-digital-ip/hos-forgeqa",
+      "forgeMode": "feature",
+      "parentTempId": null,
+      "blockedByTempIds": [
+        "P-008",
+        "P-018"
+      ],
+      "why": "Evidence — junit, videos, traces, WAVs, transcripts, datasets, bundles — is the product's proof and is never stored in Postgres. One adapter with the fixed key scheme, sha256 indexing, signed download URLs and a TTL sweeper lets S09, manual QA uploads, bundles and the console share a single path on MinIO locally, GCS in production and plain disk in the all-in-one.",
+      "what": "Create `pkg/lib/objstore`: interface `Store{Put(ctx, key, r io.Reader, size, contentType) (Object, error); Get(ctx, key) (io.ReadCloser, Object, error); Head; Delete; List(prefix, cursor); SignedURL(key, ttl) (string, error)}`; impls `s3` (aws-sdk-go-v2, path-style for MinIO, endpoint QA_OBJSTORE_ENDPOINT, creds via vault refs), `gcs` (cloud.google.com/go/storage, ADC), `fs` (root QA_OBJSTORE_FS_ROOT, atomic writes, signed URL = HMAC token served by GET /v1/objects/{token} in qa-api). `pkg/lib/evidence`: `Key(tenant, project, ticket, pass, name)` → `qa/{tenant}/{project}/{ticket}/pass{N}/{name}` and `ManualKey(...)/manual/{reviewId}/{evidenceId}/{filename}`; `Save(ctx, run, kind, name, r)` streams to the store computing sha256 and bytes while streaming (no full buffering above 8 MiB), inserts `qa_artifacts` row, returns ArtifactRef {key, sha256, bytes, contentType, kind}; `Open(ref)`; `Sweeper` job deleting objects past `evidence.ttlDays` (default QA_EVIDENCE_TTL_DAYS 90, project override) and their index rows, skipping artifacts referenced by accepted manual reviews or approved library assets; readiness check `objstore` = put/get/delete canary. Routes: GET /v1/artifacts/{id} → 302 signed URL (or stream for fs), GET /v1/runs/{id}/artifacts list. Compose already has MinIO; add bucket bootstrap (`mc mb`) to compose init container.",
+      "outOfScope": [],
+      "acceptanceCriteria": [
+        {
+          "id": "AC-1",
+          "kind": "happy",
+          "text": "Given the compose MinIO, when evidence.Save(run on t1/p-hos/HOS-1 pass 1, kind junit, name junit.xml, 2 MiB reader) is called, then object key qa/t1/p-hos/HOS-1/pass1/junit.xml exists, qa_artifacts has a row with matching sha256 and bytes, and GET /v1/artifacts/{id} returns 302 to a URL that downloads identical bytes."
+        },
+        {
+          "id": "AC-2",
+          "kind": "negative",
+          "text": "Given Bearer tok-t1-loom, when GET /v1/artifacts/{id} for an artifact of a p-hos run, then 404 not_found and no signed URL is generated (verified with a fake store recording SignedURL calls)."
+        },
+        {
+          "id": "AC-3",
+          "kind": "edge",
+          "text": "Given a 60 MiB reader, when Save runs, then peak process allocation attributable to the upload stays below 16 MiB (streaming) and sha256 matches an independently computed digest."
+        },
+        {
+          "id": "AC-4",
+          "kind": "edge",
+          "text": "Given an artifact older than ttlDays that is referenced by an approved qa_test_assets row, when the Sweeper runs, then it is retained; an unreferenced artifact of the same age is deleted from the store and the index."
+        },
+        {
+          "id": "AC-5",
+          "kind": "happy",
+          "text": "Given `go test ./pkg/lib/objstore/... ./pkg/lib/evidence/...`, when run, then s3 (against MinIO in compose, integration tag), fs and a gcs fake pass key-scheme, streaming digest, signed URL, list pagination and sweeper tests."
+        }
+      ],
+      "nfrs": [],
+      "technicalDetails": {
+        "services": [
+          "pkg/lib/objstore",
+          "pkg/lib/evidence",
+          "cmd/qa-api/handlers/artifacts",
+          "deploy/compose/minio",
+          "tasks/P-012",
+          "docs/technical/platform/object-store-adapter-s3-gcs.md"
+        ],
+        "apiContract": "additive: GET /v1/artifacts/{id} 302/200, GET /v1/runs/{id}/artifacts, GET /v1/objects/{token} (fs mode)",
+        "dataMigration": "uses qa_artifacts (001); adds index qa_artifacts_run_kind",
+        "idempotency": "n/a",
+        "configKeys": [
+          "QA_OBJSTORE_KIND",
+          "QA_OBJSTORE_ENDPOINT",
+          "QA_OBJSTORE_BUCKET",
+          "QA_OBJSTORE_ACCESS_KEY_REF",
+          "QA_OBJSTORE_SECRET_KEY_REF",
+          "QA_OBJSTORE_FS_ROOT",
+          "QA_EVIDENCE_TTL_DAYS"
+        ],
+        "vendors": [
+          "MinIO (local)",
+          "GCS (prod)",
+          "AWS S3 API"
+        ],
+        "implementerNotes": "Content types from a small allow-list map (xml, json, mp4, webm, png, jpeg, wav, txt, log, zip, vtt, html). Signed URL TTL 15 min. Sweeper runs in qa-poller schedule kind `evidence_ttl` (add to qa_schedules kinds) — here provide the function; C-007 schedules it."
+      },
+      "featureFlag": null,
+      "releaseNotes": {
+        "title": "Object store adapter (S3/GCS/fs), evidence keys, artifact index, signed URLs",
+        "description": "Create `pkg/lib/objstore`: interface `Store{Put(ctx, key, r io.Reader, size, contentType) (Object, error); Get(ctx, key) (io.ReadCloser, Object, error); Head; Delete; List(prefix, cursor); SignedURL(key, ttl) (string, error)}`; impls `s3` (aws-sdk-go-v2, path-style for MinIO, end",
+        "impacts": [
+          "internal capability; no customer-visible change"
+        ],
+        "audience": "internal",
+        "visibility": "silent"
+      },
+      "userInterface": null,
+      "logging": {
+        "events": [],
+        "requiredFieldsEveryLine": [
+          "service",
+          "module",
+          "req_id",
+          "tenant_id",
+          "project_id"
+        ],
+        "neverLog": [
+          "Bearer tokens",
+          "secret values",
+          "PAN",
+          "prompt or completion bodies",
+          "artifact bytes",
+          "production PII"
+        ],
+        "retention": "30d app logs; audit rows 400d"
+      },
+      "metrics": {
+        "metrics": [
+          {
+            "name": "forgeqa_evidence_bytes_total",
+            "type": "counter",
+            "labels": [
+              "kind"
+            ]
+          }
+        ],
+        "dashboard": "forge-qa / evidence",
+        "alerts": [],
+        "sloTouched": "none"
+      },
+      "analyticsEvents": [],
+      "environment": {
+        "name": "local-compose",
+        "testData": "fixtures/data/tokens.json, fixtures/data/seed-projects.json and fixtures/qa/* systems under test. Synthetic only. No production PII, no live Jira/Bitbucket/vendor calls in unit tests."
+      },
+      "dependenciesRisks": {
+        "dependsOn": [
+          "P-008",
+          "P-018"
+        ],
+        "vendorsInTest": [],
+        "risks": "none beyond scope creep — implement only the listed ACs",
+        "rollback": "Revert the PR; no data migration to undo unless a migration file is listed in dataMigration."
+      },
+      "notes": "Repo https://bitbucket.org/ttec-digital-ip/hos-forgeqa (FORGE-QA's own repository). Work from the repo root. FORGEQA/ is the read-only spec pack (design of record: specs, screens, plan, tickets) — never edit it in an implementation PR. Code and the live contracts (api/openapi, db/migrations, schemas, fixtures/data, docs/technical/contracts, examples, install), docs/technical, docs/user and tasks/ live at the repo root. Paths such as cmd/*, tests/**, src/ inside fixtures describe the target repo under test. WORK + DOCS (part of the definition of done): keep your plan, progress and RESULT.json in `tasks/P-012/` (PLAN.md from tasks/_TEMPLATE/PLAN.md); write the technical page `docs/technical/platform/object-store-adapter-s3-gcs.md` (how it works). Use the templates in docs/_templates/, add a Mermaid diagram for any flow, never edit another ticket's page (link it in `related:`).",
+      "links": [
+        {
+          "title": "CURSOR_PREAMBLE (long-form rules; auto-loaded in Cursor via .cursor/rules/forge-qa + AGENTS.md)",
+          "url": "FORGEQA/spec/CURSOR_PREAMBLE.md"
+        },
+        {
+          "title": "OUTPUTS",
+          "url": "FORGEQA/spec/OUTPUTS.md"
+        },
+        {
+          "title": "CONFIG-KEYS",
+          "url": "docs/technical/contracts/CONFIG-KEYS.md"
+        },
+        {
+          "title": "BUILD_PLAN (step-by-step agent runbook)",
+          "url": "FORGEQA/plan/BUILD_PLAN.md"
+        },
+        {
+          "title": "DOCS (living documentation: technical + user)",
+          "url": "FORGEQA/spec/DOCS.md"
+        }
+      ],
+      "docs": {
+        "tasks": "tasks/P-012/",
+        "technical": [
+          "docs/technical/platform/object-store-adapter-s3-gcs.md"
+        ],
+        "user": [],
+        "screenshots": []
+      }
+    },
+    {
+      "tempId": "P-013",
+      "summary": "Model router: logical models, providers, JSON-mode, pricing, ledger, budgets",
+      "issueType": "Story",
+      "priority": "Highest",
+      "labels": [
+        "forge-qa-expanded",
+        "from-spec",
+        "layer:backend",
+        "wave:3"
+      ],
+      "layer": "backend",
+      "systems": [
+        {
+          "system": "forge-qa",
+          "component": "platform"
+        }
+      ],
+      "areasProposed": [
+        "platform"
+      ],
+      "forgeRepo": "https://bitbucket.org/ttec-digital-ip/hos-forgeqa",
+      "forgeMode": "feature",
+      "parentTempId": null,
+      "blockedByTempIds": [
+        "P-007",
+        "P-010",
+        "P-018"
+      ],
+      "why": "Stages call models by logical name (qa-planner, qa-judge, qa-author, qa-analyst, qa-voice-writer, qa-researcher, qa-explorer, qa-embed) and never touch a vendor SDK, so Forge can route through Bifrost while standalone uses OpenAI/Anthropic/Vertex/Azure/Ollama. Every call must be ledgered with tokens and cost in micros and stopped by a per-run budget — the work ledger and the $25/run cap depend on it.",
+      "what": "Create `pkg/lib/models`: `Router.Complete(ctx, req)` with `req{Logical, System, Messages, JSONSchema *string, MaxTokens, Temperature, Tools?}` → `resp{Text, JSON json.RawMessage, TokensIn, TokensOut, CostUsdMicros, Model, Provider, LatencyMs}`; `Embed(ctx, logical, texts)`. Resolution: qa_model_routes for project → platform default rows → env defaults (QA_MODEL_PROVIDER/ENDPOINT/API_KEY_REF). Providers behind one interface: `bifrost` (OpenAI-compatible endpoint with logical names passed through), `openai`, `anthropic`, `vertex`, `azure`, `ollama`, `mock` (fixture responses keyed by prompt hash for tests). JSON mode: when JSONSchema is set, request structured output where supported, else append schema instructions; validate the result with pkg/util/jsonschema; on failure retry once with the validation error appended; then return ErrInvalidJSON. Pricing from route rows (price_in/out micros per 1k) → CostUsdMicros. Ledger: every call appends `qa_work_ledger` {project, run, ticket_ref, pr_ref, stage, model, kind=model_call, tokens_in/out, cost, wall_ms} and publishes com.forgeqa.ledger.appended. Budget: `Budget.Check(ctx, runID)` before each call; exceeding `budget.perRunUsd` (default QA_RUN_BUDGET_USD_MICROS_DEFAULT) returns ErrBudgetExceeded; caller stages mark the run RISK with reason budget. Prompt/completion bodies are never logged or put on the bus; a debug flag QA_MODEL_DEBUG_DUMP=dir writes them to local disk only in dev. Retries with backoff on 429/5xx honouring Retry-After. Routes: GET/PUT /v1/models/routes, POST /v1/models/probe (one-token completion per logical, reports latency). Register readiness check `models` (probe of qa-planner, non-fatal → readyz reports degraded).",
+      "outOfScope": [],
+      "acceptanceCriteria": [
+        {
+          "id": "AC-1",
+          "kind": "happy",
+          "text": "Given a project route mapping qa-judge → mock, when Complete is called with a JSON schema, then the mock's fixture reply is validated, resp.JSON is populated, and a qa_work_ledger row exists with kind model_call, tokens and cost computed from the route prices."
+        },
+        {
+          "id": "AC-2",
+          "kind": "negative",
+          "text": "Given the mock returns invalid JSON twice for a schema request, when Complete runs, then it retries exactly once with the validation error appended and then returns ErrInvalidJSON; both attempts are ledgered."
+        },
+        {
+          "id": "AC-3",
+          "kind": "negative",
+          "text": "Given a run whose ledger already totals 24.99 USD and a call priced at 0.02 USD, when Budget.Check runs before the call, then ErrBudgetExceeded is returned, no provider request is made, and metric forgeqa_budget_stops_total increments."
+        },
+        {
+          "id": "AC-4",
+          "kind": "edge",
+          "text": "Given a provider returning 429 with Retry-After: 2, when Complete is called, then the router waits ≈2 s (fake clock) and retries; after 3 consecutive 429s it fails with ErrRateLimited."
+        },
+        {
+          "id": "AC-5",
+          "kind": "negative",
+          "text": "Given any log output during a Complete call with a prompt containing the sentinel 'PROMPT-SECRET-XYZ', when inspected, then the sentinel does not appear in logs, spans or bus events."
+        },
+        {
+          "id": "AC-6",
+          "kind": "happy",
+          "text": "Given `go test ./pkg/lib/models/...`, when run, then resolution order, every provider adapter against an httptest fake, JSON mode, pricing, ledger, budget and retry cases pass."
+        }
+      ],
+      "nfrs": [],
+      "technicalDetails": {
+        "services": [
+          "pkg/lib/models",
+          "cmd/qa-api/handlers/models",
+          "tasks/P-013",
+          "docs/technical/platform/model-router.md"
+        ],
+        "apiContract": "additive: GET/PUT /v1/models/routes, POST /v1/models/probe (forge-qa-ext.yaml)",
+        "dataMigration": "uses qa_model_routes, qa_work_ledger (004)",
+        "idempotency": "ledger append per call; probes side-effect free",
+        "configKeys": [
+          "QA_MODEL_PROVIDER",
+          "QA_MODEL_ENDPOINT",
+          "QA_MODEL_API_KEY_REF",
+          "QA_RUN_BUDGET_USD_MICROS_DEFAULT",
+          "QA_MODEL_DEBUG_DUMP"
+        ],
+        "vendors": [
+          "Bifrost (Forge)",
+          "OpenAI",
+          "Anthropic",
+          "Google Vertex",
+          "Azure OpenAI",
+          "Ollama"
+        ],
+        "implementerNotes": "Logical model names and default token windows: qa-planner 200k, qa-judge 64k, qa-author 200k (1m optional), qa-analyst 200k, qa-voice-writer 200k, qa-researcher 200k, qa-explorer 200k, qa-embed (embedding). Seed platform default rows in seed-dev (P-014) pointing at mock. Use temperature 0 for judge/planner by default. The ledger write in this ticket goes through a small `models.LedgerSink` interface (defined here, default implementation appends to qa_work_ledger directly); W-002's `pkg/lib/ledger.Recorder` implements the same interface for stages and skills."
+      },
+      "featureFlag": null,
+      "releaseNotes": {
+        "title": "Model router: logical models, providers, JSON-mode, pricing, ledger, budgets",
+        "description": "Create `pkg/lib/models`: `Router.Complete(ctx, req)` with `req{Logical, System, Messages, JSONSchema *string, MaxTokens, Temperature, Tools?}` → `resp{Text, JSON json.RawMessage, TokensIn, TokensOut, CostUsdMicros, Model, Provider, LatencyMs}`; `Embed(ctx, logical, texts)`.",
+        "impacts": [
+          "internal capability; no customer-visible change"
+        ],
+        "audience": "internal",
+        "visibility": "silent"
+      },
+      "userInterface": null,
+      "logging": {
+        "events": [],
+        "requiredFieldsEveryLine": [
+          "service",
+          "module",
+          "req_id",
+          "tenant_id",
+          "project_id"
+        ],
+        "neverLog": [
+          "Bearer tokens",
+          "secret values",
+          "PAN",
+          "prompt or completion bodies",
+          "artifact bytes",
+          "production PII"
+        ],
+        "retention": "30d app logs; audit rows 400d"
+      },
+      "metrics": {
+        "metrics": [
+          {
+            "name": "forgeqa_model_tokens_total",
+            "type": "counter",
+            "labels": [
+              "model",
+              "direction"
+            ]
+          },
+          {
+            "name": "forgeqa_stage_cost_usd_micros",
+            "type": "counter",
+            "labels": [
+              "stage",
+              "model"
+            ]
+          },
+          {
+            "name": "forgeqa_budget_stops_total",
+            "type": "counter",
+            "labels": [
+              "project_id"
+            ]
+          }
+        ],
+        "dashboard": "forge-qa / cost",
+        "alerts": [
+          "budget stop"
+        ],
+        "sloTouched": "none"
+      },
+      "analyticsEvents": [],
+      "environment": {
+        "name": "local-compose",
+        "testData": "fixtures/data/tokens.json, fixtures/data/seed-projects.json and fixtures/qa/* systems under test. Synthetic only. No production PII, no live Jira/Bitbucket/vendor calls in unit tests."
+      },
+      "dependenciesRisks": {
+        "dependsOn": [
+          "P-007",
+          "P-010",
+          "P-018"
+        ],
+        "vendorsInTest": [],
+        "risks": "none beyond scope creep — implement only the listed ACs",
+        "rollback": "Revert the PR; no data migration to undo unless a migration file is listed in dataMigration."
+      },
+      "notes": "Repo https://bitbucket.org/ttec-digital-ip/hos-forgeqa (FORGE-QA's own repository). Work from the repo root. FORGEQA/ is the read-only spec pack (design of record: specs, screens, plan, tickets) — never edit it in an implementation PR. Code and the live contracts (api/openapi, db/migrations, schemas, fixtures/data, docs/technical/contracts, examples, install), docs/technical, docs/user and tasks/ live at the repo root. Paths such as cmd/*, tests/**, src/ inside fixtures describe the target repo under test. WORK + DOCS (part of the definition of done): keep your plan, progress and RESULT.json in `tasks/P-013/` (PLAN.md from tasks/_TEMPLATE/PLAN.md); write the technical page `docs/technical/platform/model-router.md` (how it works). Use the templates in docs/_templates/, add a Mermaid diagram for any flow, never edit another ticket's page (link it in `related:`).",
+      "links": [
+        {
+          "title": "CURSOR_PREAMBLE (long-form rules; auto-loaded in Cursor via .cursor/rules/forge-qa + AGENTS.md)",
+          "url": "FORGEQA/spec/CURSOR_PREAMBLE.md"
+        },
+        {
+          "title": "CONFIG-KEYS",
+          "url": "docs/technical/contracts/CONFIG-KEYS.md"
+        },
+        {
+          "title": "FORGE-MOUNT",
+          "url": "FORGEQA/spec/FORGE-MOUNT.md"
+        },
+        {
+          "title": "BUILD_PLAN (step-by-step agent runbook)",
+          "url": "FORGEQA/plan/BUILD_PLAN.md"
+        },
+        {
+          "title": "DOCS (living documentation: technical + user)",
+          "url": "FORGEQA/spec/DOCS.md"
+        }
+      ],
+      "docs": {
+        "tasks": "tasks/P-013/",
+        "technical": [
+          "docs/technical/platform/model-router.md"
+        ],
+        "user": [],
+        "screenshots": []
+      }
+    },
+    {
+      "tempId": "P-014",
+      "summary": "seed-dev fixtures and fixtures/qa systems under test (6 tiny projects)",
+      "issueType": "Story",
+      "priority": "Highest",
+      "labels": [
+        "forge-qa-expanded",
+        "from-spec",
+        "layer:backend",
+        "wave:3"
+      ],
+      "layer": "backend",
+      "systems": [
+        {
+          "system": "forge-qa",
+          "component": "platform"
+        }
+      ],
+      "areasProposed": [
+        "platform"
+      ],
+      "forgeRepo": "https://bitbucket.org/ttec-digital-ip/hos-forgeqa",
+      "forgeMode": "feature",
+      "parentTempId": null,
+      "blockedByTempIds": [
+        "P-007"
+      ],
+      "why": "Acceptance queries Q1–Q12 and every stage test need t1/t2 projects, stub tokens, model routes pointing at the mock, and real tiny systems to run tests against: a web app, an API service with OpenAPI, a Go service with Redis and Postgres, a logger-only service (Q8), a voice mock and a Python service. Without them the pipeline can only be tested with fakes.",
+      "what": "Add `scripts/seed-dev.sh` (and Go `pkg/lib/seed` used by it and by `forge-qa seed`) that upserts fixtures/data/seed-projects.json (tenants t1/t2, projects p-hos/p-loom/p-other), members for each fixture token, platform default qa_model_routes → mock, base-pack qa_project_skills for each project (from qa.yaml skills.basePack), sample environments (local-compose with capabilities [docker, redis, db, browser]), one reusable gotest-unit qa_test_assets row for p-hos, seeded run rows from fixtures/data/run-pass.json and run-fail-not-queued.json (with stage results and verdicts), and `--minimal` mode for installers (tenant + admin only). Create `fixtures/qa/` with six runnable systems each having README, docker-compose.yml, Makefile (build/test/run/selftest-*), `.forge/qa/{qa.yaml, areas.yaml, thresholds.yaml, environments.yaml, MEMORY.md}` and an intentional `bug/*` branch simulated by env `FIXTURE_BUG=1`: `web-app` (React+Vite, routes /, /settings, /orders, shared component, one a11y violation behind FIXTURE_BUG), `api-service` (Node Hono REST + openapi.yaml, breaking change behind FIXTURE_BUG), `go-service` (Chi + Redis stream consumer + Postgres table, go tests tagged `// @ac AC-1`), `logger-service` (Go consumer to stdout JSON; no HTTP UI; no voice paths), `voice-mock` (fake `twoway` Go binary that reads a WAV + template, writes the four artifacts from FORGEQA/e2e-spec/examples/artifacts into a `disk` bucket and prints TransactionID/ServerCID/ClientCID, exits per template evaluation), `python-service` (FastAPI + pytest). Add 12 gate fixture tickets, 30 AC sufficiency samples, 20 failure logs and webhook payload samples under fixtures/data as listed in FIXTURES.md. `make e2e-fixtures-up` boots them.",
+      "outOfScope": [],
+      "acceptanceCriteria": [
+        {
+          "id": "AC-1",
+          "kind": "happy",
+          "text": "Given `make schema && make seed`, when `SELECT key FROM qa_projects`, then HOS, LOOM, OTH exist, qa_project_members has rows for u-qa/u-appr/u-view on p-hos and u-loom on p-loom, and qa_model_routes has platform rows for all eight logical models pointing at provider mock."
+        },
+        {
+          "id": "AC-2",
+          "kind": "negative",
+          "text": "Given seed run twice, when the second run completes, then no unique-key errors occur and row counts are unchanged (pure upsert)."
+        },
+        {
+          "id": "AC-3",
+          "kind": "happy",
+          "text": "Given `make e2e-fixtures-up`, when each fixture's healthcheck is polled, then web-app :5173, api-service :3001/openapi.json, go-service :8085/healthz, logger-service (stdout heartbeat), python-service :8000/docs and voice-mock binary `--version` all respond within 90 s."
+        },
+        {
+          "id": "AC-4",
+          "kind": "edge",
+          "text": "Given FIXTURE_BUG=1 for go-service, when `make test` in fixtures/qa/go-service, then exactly the test tagged @ac AC-2 fails (deterministic failure for classification fixtures); without the flag all tests pass."
+        },
+        {
+          "id": "AC-5",
+          "kind": "happy",
+          "text": "Given `go test ./pkg/lib/seed/... ./fixtures/qa/voice-mock/...` and each fixture's own `make test`, when run in CI, then they pass, and a fixtures inventory test asserts every file listed in FORGEQA/spec/FIXTURES.md exists."
+        }
+      ],
+      "nfrs": [],
+      "technicalDetails": {
+        "services": [
+          "scripts/seed-dev.sh",
+          "pkg/lib/seed",
+          "fixtures/qa",
+          "fixtures/data",
+          "tasks/P-014",
+          "docs/technical/platform/seed-dev-fixtures-fixtures-qa.md"
+        ],
+        "apiContract": "none",
+        "dataMigration": "data only (upserts)",
+        "idempotency": "seed is upsert-only",
+        "configKeys": [],
+        "vendors": [
+          "Node 20 (fixtures)",
+          "Python 3.12 (fixtures)"
+        ],
+        "implementerNotes": "Keep fixtures tiny (< 300 LOC each). The voice-mock twoway binary must accept the exact flags of the real tool (-gotest -listen -out -dest -wav -bucket -template) and honour `-bucket disk` by writing `<tid>.json`, `<tid>_stats.json`, `<tid>_qa.json`, `<tid>_score.json` next to `-out`. Gate fixture tickets: 6 pass / 6 fail each missing exactly one distinct item (why too short, no what, one AC, AC not GWT, unknown environment, placeholder text)."
+      },
+      "featureFlag": null,
+      "releaseNotes": {
+        "title": "seed-dev fixtures and fixtures/qa systems under test (6 tiny projects)",
+        "description": "Add `scripts/seed-dev.sh` (and Go `pkg/lib/seed` used by it and by `forge-qa seed`) that upserts spec/fixtures/seed-projects.json (tenants t1/t2, projects p-hos/p-loom/p-other), members for each fixture token, platform default qa_model_routes → mock, base-pack qa_project_skills f",
+        "impacts": [
+          "internal capability; no customer-visible change"
+        ],
+        "audience": "internal",
+        "visibility": "silent"
+      },
+      "userInterface": null,
+      "logging": {
+        "events": [],
+        "requiredFieldsEveryLine": [
+          "service",
+          "module",
+          "req_id",
+          "tenant_id",
+          "project_id"
+        ],
+        "neverLog": [
+          "Bearer tokens",
+          "secret values",
+          "PAN",
+          "prompt or completion bodies",
+          "artifact bytes",
+          "production PII"
+        ],
+        "retention": "30d app logs; audit rows 400d"
+      },
+      "metrics": {
+        "metrics": [],
+        "dashboard": "",
+        "alerts": [],
+        "sloTouched": "none"
+      },
+      "analyticsEvents": [],
+      "environment": {
+        "name": "local-compose",
+        "testData": "fixtures/data/tokens.json, fixtures/data/seed-projects.json and fixtures/qa/* systems under test. Synthetic only. No production PII, no live Jira/Bitbucket/vendor calls in unit tests."
+      },
+      "dependenciesRisks": {
+        "dependsOn": [
+          "P-007"
+        ],
+        "vendorsInTest": [],
+        "risks": "none beyond scope creep — implement only the listed ACs",
+        "rollback": "Revert the PR; no data migration to undo unless a migration file is listed in dataMigration."
+      },
+      "notes": "Repo https://bitbucket.org/ttec-digital-ip/hos-forgeqa (FORGE-QA's own repository). Work from the repo root. FORGEQA/ is the read-only spec pack (design of record: specs, screens, plan, tickets) — never edit it in an implementation PR. Code and the live contracts (api/openapi, db/migrations, schemas, fixtures/data, docs/technical/contracts, examples, install), docs/technical, docs/user and tasks/ live at the repo root. Paths such as cmd/*, tests/**, src/ inside fixtures describe the target repo under test. WORK + DOCS (part of the definition of done): keep your plan, progress and RESULT.json in `tasks/P-014/` (PLAN.md from tasks/_TEMPLATE/PLAN.md); write the technical page `docs/technical/platform/seed-dev-fixtures-fixtures-qa.md` (how it works). Use the templates in docs/_templates/, add a Mermaid diagram for any flow, never edit another ticket's page (link it in `related:`).",
+      "links": [
+        {
+          "title": "CURSOR_PREAMBLE (long-form rules; auto-loaded in Cursor via .cursor/rules/forge-qa + AGENTS.md)",
+          "url": "FORGEQA/spec/CURSOR_PREAMBLE.md"
+        },
+        {
+          "title": "FIXTURES",
+          "url": "FORGEQA/spec/FIXTURES.md"
+        },
+        {
+          "title": "BUILD_PLAN (step-by-step agent runbook)",
+          "url": "FORGEQA/plan/BUILD_PLAN.md"
+        },
+        {
+          "title": "DOCS (living documentation: technical + user)",
+          "url": "FORGEQA/spec/DOCS.md"
+        }
+      ],
+      "docs": {
+        "tasks": "tasks/P-014/",
+        "technical": [
+          "docs/technical/platform/seed-dev-fixtures-fixtures-qa.md"
+        ],
+        "user": [],
+        "screenshots": []
+      }
+    },
+    {
+      "tempId": "P-015",
+      "summary": "Config engine: schemas, DB revisions, precedence merge, rollback, repo sync",
+      "issueType": "Story",
+      "priority": "High",
+      "labels": [
+        "forge-qa-expanded",
+        "from-spec",
+        "layer:backend",
+        "wave:4"
+      ],
+      "layer": "backend",
+      "systems": [
+        {
+          "system": "forge-qa",
+          "component": "platform"
+        }
+      ],
+      "areasProposed": [
+        "platform"
+      ],
+      "forgeRepo": "https://bitbucket.org/ttec-digital-ip/hos-forgeqa",
+      "forgeMode": "feature",
+      "parentTempId": null,
+      "blockedByTempIds": [
+        "P-008",
+        "P-010"
+      ],
+      "why": "Everything is web-configurable: the run store is the primary configuration source, repo `.forge/qa/*` files are optional, every change is a revision with diff and rollback, and stages read one merged effective config. Without a single engine each stage would read YAML from different places and the console could not show where a value came from.",
+      "what": "Create `pkg/lib/config`: schemas for kinds `qa` (project-config.json: configSync, writeScope, openapi[], voice{paths, areaLabels}, pipeline{planApproval, requireAcceptedSteps}, phases.autoContinue, clarification{mode, ttlHours}, authoring{target, maxCasesPerTicket}, manualQueue{skipWhen, slaHours}, report{commentPerPass}, jira{stepsTarget, planTarget, componentsFromAreas, transitions, fields}, skills{basePack, costCeiling}, memory{injectTokens, sync}, scout{nightly}, library{autoApproveAfterPasses, retireAfterFails}, learning, brief{maxTokens, maxMinutes}, budget{perRunUsd, perDayUsd}, evidence{ttlDays}, recording, datasets, notifications), `thresholds`, `environments`, `areas`, `template` (v3 sections/required/regex/acIgnoreTags), `voice` (routes, artifacts, audio defaults), `strategy`, `memory` (sync options). `Effective(ctx, projectID) (Config, Sources)` merging built-in defaults ⊕ latest DB revision per kind ⊕ repo file (when configSync ∈ repo_file|both, fetched via SCM at default branch, cached by commit) with per-key source attribution. `Put(ctx, project, kind, body, actor)` validates against the schema, computes a JSON diff vs previous, inserts `qa_config_revisions`, publishes com.forgeqa.config.revised; `Rollback(revisionID)` creates a new revision equal to the target. `Sync(direction push|pull)`: pull imports repo files as a revision; push opens a PR limited to `.forge/qa/*` via the SCM adapter (C-006) writing YAML from the store. Routes: GET /v1/config (effective + sources), GET/PUT /v1/config/{kind}, GET /v1/config/revisions (list, diff), POST /v1/config/revisions/{id}/rollback, POST /v1/config/sync. Provide `config.Load` for the worker with a 30 s cache invalidated by config.revised events. Ship `examples/.forge/qa/*` (already in repo) validated by tests.",
+      "outOfScope": [],
+      "acceptanceCriteria": [
+        {
+          "id": "AC-1",
+          "kind": "happy",
+          "text": "Given a project with no revisions, when GET /v1/config, then every key shows source=default and the values equal the documented defaults (e.g. manualQueue.slaHours 24, budget.perRunUsd 25, evidence.ttlDays 90)."
+        },
+        {
+          "id": "AC-2",
+          "kind": "happy",
+          "text": "Given PUT /v1/config/thresholds {coverageChangedPct: 85}, when GET /v1/config/revisions, then one revision of kind thresholds exists with a diff showing 80→85 and actor = caller subject; GET /v1/config shows coverageChangedPct 85 source=revision:<id>."
+        },
+        {
+          "id": "AC-3",
+          "kind": "negative",
+          "text": "Given PUT /v1/config/qa with pipeline.planApproval = 'maybe', when validated, then 422 with the JSON pointer /pipeline/planApproval and no revision row is created."
+        },
+        {
+          "id": "AC-4",
+          "kind": "edge",
+          "text": "Given configSync=both and a repo `.forge/qa/thresholds.yaml` with retries 3 while a newer DB revision sets retries 2, when Effective is computed, then retries=2 with source=revision (store wins) and a warning `config_drift` lists the differing keys."
+        },
+        {
+          "id": "AC-5",
+          "kind": "happy",
+          "text": "Given POST /v1/config/revisions/{id}/rollback to the first thresholds revision, when GET /v1/config/thresholds, then values equal that revision and a new revision row (not a delete) records the rollback."
+        },
+        {
+          "id": "AC-6",
+          "kind": "happy",
+          "text": "Given `go test ./pkg/lib/config/...`, when run, then schema validation for every kind (using examples/.forge/qa/* as valid fixtures and mutated copies as invalid), merge precedence, diff, rollback and cache-invalidation tests pass."
+        }
+      ],
+      "nfrs": [],
+      "technicalDetails": {
+        "services": [
+          "pkg/lib/config",
+          "cmd/qa-api/handlers/config",
+          "schemas/config",
+          "examples/.forge/qa",
+          "tasks/P-015",
+          "docs/technical/platform/config-engine.md"
+        ],
+        "apiContract": "additive: GET /v1/config, GET/PUT /v1/config/{kind}, GET /v1/config/revisions, POST /v1/config/revisions/{id}/rollback, POST /v1/config/sync (forge-qa-ext.yaml)",
+        "dataMigration": "uses qa_config_revisions (002), qa_projects.settings (004)",
+        "idempotency": "PUT with identical body creates no new revision (returns current)",
+        "configKeys": [],
+        "vendors": [],
+        "implementerNotes": "Diff with a JSON-patch style library (evanphx/json-patch or wI2L/jsondiff). Store the merged snapshot in qa_projects.settings on every revision for fast worker reads. Template kind ships the v3 defaults from FORGEQA/jira/JIRA-TICKET-TEMPLATE.md (required core + optional sections + acIgnoreTags [proposed, declined])."
+      },
+      "featureFlag": null,
+      "releaseNotes": {
+        "title": "Config engine: schemas, DB revisions, precedence merge, rollback, repo sync",
+        "description": "Create `pkg/lib/config`: schemas for kinds `qa` (project-config.json: configSync, writeScope, openapi[], voice{paths, areaLabels}, pipeline{planApproval, requireAcceptedSteps}, phases.autoContinue, clarification{mode, ttlHours}, authoring{target, maxCasesPerTicket}, manualQueue{s",
+        "impacts": [
+          "internal capability; no customer-visible change"
+        ],
+        "audience": "internal",
+        "visibility": "silent"
+      },
+      "userInterface": null,
+      "logging": {
+        "events": [],
+        "requiredFieldsEveryLine": [
+          "service",
+          "module",
+          "req_id",
+          "tenant_id",
+          "project_id"
+        ],
+        "neverLog": [
+          "Bearer tokens",
+          "secret values",
+          "PAN",
+          "prompt or completion bodies",
+          "artifact bytes",
+          "production PII"
+        ],
+        "retention": "30d app logs; audit rows 400d"
+      },
+      "metrics": {
+        "metrics": [],
+        "dashboard": "",
+        "alerts": [],
+        "sloTouched": "none"
+      },
+      "analyticsEvents": [],
+      "environment": {
+        "name": "local-compose",
+        "testData": "fixtures/data/tokens.json, fixtures/data/seed-projects.json and fixtures/qa/* systems under test. Synthetic only. No production PII, no live Jira/Bitbucket/vendor calls in unit tests."
+      },
+      "dependenciesRisks": {
+        "dependsOn": [
+          "P-008",
+          "P-010"
+        ],
+        "vendorsInTest": [],
+        "risks": "none beyond scope creep — implement only the listed ACs",
+        "rollback": "Revert the PR; no data migration to undo unless a migration file is listed in dataMigration."
+      },
+      "notes": "Repo https://bitbucket.org/ttec-digital-ip/hos-forgeqa (FORGE-QA's own repository). Work from the repo root. FORGEQA/ is the read-only spec pack (design of record: specs, screens, plan, tickets) — never edit it in an implementation PR. Code and the live contracts (api/openapi, db/migrations, schemas, fixtures/data, docs/technical/contracts, examples, install), docs/technical, docs/user and tasks/ live at the repo root. Paths such as cmd/*, tests/**, src/ inside fixtures describe the target repo under test. WORK + DOCS (part of the definition of done): keep your plan, progress and RESULT.json in `tasks/P-015/` (PLAN.md from tasks/_TEMPLATE/PLAN.md); write the technical page `docs/technical/platform/config-engine.md` (how it works). Use the templates in docs/_templates/, add a Mermaid diagram for any flow, never edit another ticket's page (link it in `related:`).",
+      "links": [
+        {
+          "title": "CURSOR_PREAMBLE (long-form rules; auto-loaded in Cursor via .cursor/rules/forge-qa + AGENTS.md)",
+          "url": "FORGEQA/spec/CURSOR_PREAMBLE.md"
+        },
+        {
+          "title": "CONFIG-KEYS",
+          "url": "docs/technical/contracts/CONFIG-KEYS.md"
+        },
+        {
+          "title": "JIRA",
+          "url": "FORGEQA/spec/JIRA.md"
+        },
+        {
+          "title": "OpenAPI extensions",
+          "url": "api/openapi/forge-qa-ext.yaml"
+        },
+        {
+          "title": "BUILD_PLAN (step-by-step agent runbook)",
+          "url": "FORGEQA/plan/BUILD_PLAN.md"
+        },
+        {
+          "title": "DOCS (living documentation: technical + user)",
+          "url": "FORGEQA/spec/DOCS.md"
+        }
+      ],
+      "docs": {
+        "tasks": "tasks/P-015/",
+        "technical": [
+          "docs/technical/platform/config-engine.md"
+        ],
+        "user": [],
+        "screenshots": []
+      }
+    },
+    {
+      "tempId": "P-016",
+      "summary": "Policy engine: embedded OPA, qa.rego write-scope and tool rules, fail-closed",
+      "issueType": "Story",
+      "priority": "High",
+      "labels": [
+        "forge-qa-expanded",
+        "from-spec",
+        "layer:backend",
+        "wave:3"
+      ],
+      "layer": "backend",
+      "systems": [
+        {
+          "system": "forge-qa",
+          "component": "platform"
+        }
+      ],
+      "areasProposed": [
+        "platform"
+      ],
+      "forgeRepo": "https://bitbucket.org/ttec-digital-ip/hos-forgeqa",
+      "forgeMode": "feature",
+      "parentTempId": null,
+      "blockedByTempIds": [
+        "P-004",
+        "P-018"
+      ],
+      "why": "Authoring writes only under test paths and never weakens tests; the first of the three enforcement layers is an OPA policy evaluated at the sandbox tool boundary on every write and exec. It must fail closed — a policy error denies — and be the same rego inside Forge (appended to F-181) and standalone.",
+      "what": "Create `pkg/lib/policy`: embedded OPA (open-policy-agent/opa rego package) loading `policies/qa.rego` + project overlay from config (writeScope.allow/deny, skills' outputPaths merged at run time), `Evaluate(ctx, input) Decision{Allow bool, Reasons []string}` for inputs `{kind: write|exec|network|delete, path, realpath, command, argv[], host, run{projectId, ticketRef, stage, skillKeys[]}}`; deny by default; any evaluation error → deny with reason `policy_error` and error log. Rules in qa.rego (data-driven, tested with `opa test`): write allowed iff realpath matches an allow glob and no deny glob; deny writes to `.git/**`, CI config outside allowlist, lockfiles unless skill declares; exec allowed for commands in the union of skills' declared commands and a base list (go, node, pnpm, python, pytest, make, git read-only subcommands); deny `git push` except by the harness commit step, deny `rm -rf` outside sandbox tmp; network allowed only to hosts in `qa.yaml sandbox.egressAllow` ∪ skills' `requires.network`; delete of a test file always denied (integrity handles amend). Provide `policy.Middleware` hooks used by the sandbox adapter (P-017) and by `forge-qa integrity`. Ship `policies/qa_test.rego` with ≥ 25 cases and wire `opa test policies/` into `make check`. Document overlay format in policies/README.md.",
+      "outOfScope": [],
+      "acceptanceCriteria": [
+        {
+          "id": "AC-1",
+          "kind": "happy",
+          "text": "Given writeScope.allow ['tests/**','**/*_test.go'] and a write to tests/api/orders_test.go, when Evaluate runs, then Allow=true with reason matching the glob."
+        },
+        {
+          "id": "AC-2",
+          "kind": "negative",
+          "text": "Given a write to src/handlers/orders.go, or to tests/link.go whose realpath is src/x.go, when Evaluate runs, then Allow=false with reason `outside_write_scope` and the realpath in Reasons."
+        },
+        {
+          "id": "AC-3",
+          "kind": "negative",
+          "text": "Given the rego file is syntactically broken in a unit test, when Evaluate runs, then Allow=false with reason policy_error (fail closed) and an error log is emitted."
+        },
+        {
+          "id": "AC-4",
+          "kind": "edge",
+          "text": "Given exec `git push origin main` from a skill sandbox and `git status`, when evaluated, then push is denied (`git_push_forbidden`) and status is allowed; `rm -rf /workspace/tests` is denied while `rm -rf /tmp/qa-*` is allowed."
+        },
+        {
+          "id": "AC-5",
+          "kind": "happy",
+          "text": "Given `opa test policies/ -v` and `go test ./pkg/lib/policy/...`, when run in make check, then all ≥ 25 rego cases and the Go wrapper tests pass."
+        }
+      ],
+      "nfrs": [
+        {
+          "id": "NFR-1",
+          "text": "Evaluate ≤ 1 ms p95 per decision."
+        }
+      ],
+      "technicalDetails": {
+        "services": [
+          "pkg/lib/policy",
+          "policies",
+          "tasks/P-016",
+          "docs/technical/platform/policy-engine.md"
+        ],
+        "apiContract": "none",
+        "dataMigration": "none",
+        "idempotency": "n/a",
+        "configKeys": [],
+        "vendors": [],
+        "implementerNotes": "Use github.com/open-policy-agent/opa/rego with a prepared query for speed (< 1 ms per eval). Input.realpath is computed by the caller with fsx.RealPath. Keep the base exec allow-list in policies/data.json so projects can extend it via config overlay without editing rego."
+      },
+      "featureFlag": null,
+      "releaseNotes": {
+        "title": "Policy engine: embedded OPA, qa.rego write-scope and tool rules, fail-closed",
+        "description": "Create `pkg/lib/policy`: embedded OPA (open-policy-agent/opa rego package) loading `policies/qa.rego` + project overlay from config (writeScope.allow/deny, skills' outputPaths merged at run time), `Evaluate(ctx, input) Decision{Allow bool, Reasons []string}` for inputs `{kind: wr",
+        "impacts": [
+          "internal capability; no customer-visible change"
+        ],
+        "audience": "internal",
+        "visibility": "silent"
+      },
+      "userInterface": null,
+      "logging": {
+        "events": [],
+        "requiredFieldsEveryLine": [
+          "service",
+          "module",
+          "req_id",
+          "tenant_id",
+          "project_id"
+        ],
+        "neverLog": [
+          "Bearer tokens",
+          "secret values",
+          "PAN",
+          "prompt or completion bodies",
+          "artifact bytes",
+          "production PII"
+        ],
+        "retention": "30d app logs; audit rows 400d"
+      },
+      "metrics": {
+        "metrics": [],
+        "dashboard": "",
+        "alerts": [],
+        "sloTouched": "none"
+      },
+      "analyticsEvents": [],
+      "environment": {
+        "name": "local-compose",
+        "testData": "fixtures/data/tokens.json, fixtures/data/seed-projects.json and fixtures/qa/* systems under test. Synthetic only. No production PII, no live Jira/Bitbucket/vendor calls in unit tests."
+      },
+      "dependenciesRisks": {
+        "dependsOn": [
+          "P-004",
+          "P-018"
+        ],
+        "vendorsInTest": [],
+        "risks": "none beyond scope creep — implement only the listed ACs",
+        "rollback": "Revert the PR; no data migration to undo unless a migration file is listed in dataMigration."
+      },
+      "notes": "Repo https://bitbucket.org/ttec-digital-ip/hos-forgeqa (FORGE-QA's own repository). Work from the repo root. FORGEQA/ is the read-only spec pack (design of record: specs, screens, plan, tickets) — never edit it in an implementation PR. Code and the live contracts (api/openapi, db/migrations, schemas, fixtures/data, docs/technical/contracts, examples, install), docs/technical, docs/user and tasks/ live at the repo root. Paths such as cmd/*, tests/**, src/ inside fixtures describe the target repo under test. WORK + DOCS (part of the definition of done): keep your plan, progress and RESULT.json in `tasks/P-016/` (PLAN.md from tasks/_TEMPLATE/PLAN.md); write the technical page `docs/technical/platform/policy-engine.md` (how it works). Use the templates in docs/_templates/, add a Mermaid diagram for any flow, never edit another ticket's page (link it in `related:`).",
+      "links": [
+        {
+          "title": "CURSOR_PREAMBLE (long-form rules; auto-loaded in Cursor via .cursor/rules/forge-qa + AGENTS.md)",
+          "url": "FORGEQA/spec/CURSOR_PREAMBLE.md"
+        },
+        {
+          "title": "example qa.rego",
+          "url": "examples/qa.rego"
+        },
+        {
+          "title": "PIPELINE",
+          "url": "FORGEQA/spec/PIPELINE.md"
+        },
+        {
+          "title": "BUILD_PLAN (step-by-step agent runbook)",
+          "url": "FORGEQA/plan/BUILD_PLAN.md"
+        },
+        {
+          "title": "DOCS (living documentation: technical + user)",
+          "url": "FORGEQA/spec/DOCS.md"
+        }
+      ],
+      "docs": {
+        "tasks": "tasks/P-016/",
+        "technical": [
+          "docs/technical/platform/policy-engine.md"
+        ],
+        "user": [],
+        "screenshots": []
+      }
+    },
+    {
+      "tempId": "P-017",
+      "summary": "Sandbox adapter: interface, docker impl, host dev mode, egress and write scope",
+      "issueType": "Story",
+      "priority": "Highest",
+      "labels": [
+        "forge-qa-expanded",
+        "from-spec",
+        "layer:backend",
+        "wave:3"
+      ],
+      "layer": "backend",
+      "systems": [
+        {
+          "system": "forge-qa",
+          "component": "platform"
+        }
+      ],
+      "areasProposed": [
+        "platform"
+      ],
+      "forgeRepo": "https://bitbucket.org/ttec-digital-ip/hos-forgeqa",
+      "forgeMode": "feature",
+      "parentTempId": null,
+      "blockedByTempIds": [
+        "P-004",
+        "P-018"
+      ],
+      "why": "Authoring (S08), execution (S09), code brief (S03b) and skill self-tests run untrusted, model-written code against target repos. They need an isolated workspace with the repo at a ref, mounted skills, resource limits, an egress allow-list, a tool boundary that consults the policy engine, and artifact collection. Forge supplies its own sandbox; standalone needs docker today and k8s-job later, behind the same interface.",
+      "what": "Create `pkg/lib/sandbox`: interface `Sandbox{Start(ctx, Spec) (Session, error)}`; `Spec{Image, RepoURL, Ref, Mounts[] (skills ro, workspace rw), Env (no secrets in env — inject via files with 0600 and unset after), CPU, MemMiB, TimeoutMin, EgressAllow []host, WriteScope, ReadOnly bool}`; `Session{Exec(ctx, argv, opts) (Result{ExitCode, Stdout, Stderr, DurationMs})`, `WriteFile`, `ReadFile`, `Diff() (patch, changedPaths)`, `Collect(globs) []Artifact`, `Close()}`. Every Exec/WriteFile/delete passes through `policy.Evaluate` first (kind exec/write/delete) — denial returns ErrPolicyDenied and is logged with reasons; every network request is constrained by an egress proxy sidecar (tiny Go HTTP CONNECT proxy `cmd/qa-egress` allowing only EgressAllow hosts; container has no direct network). Implementations: `docker` (docker SDK: create container from Image with `--network qa-sandbox` attached only to the egress proxy, non-root uid, read-only rootfs except /workspace and /tmp, ulimits, pids limit, seccomp default, memory/cpu from Spec; clone via `git` inside container using a short-lived read token from the SCM connector), `host` (dev-only, QA_SANDBOX_KIND=host, refuses when QA_ENV=prod, runs in a temp dir with the same policy checks). k8s-job and forge implementations are separate tickets (I-004, F-001) but the interface and a `Fake` sandbox live here. Ledger: every session records wall_ms as kind sandbox. `Diff()` uses `git diff --name-status -M` inside the workspace and returns rename-aware changed paths with realpaths.",
+      "outOfScope": [],
+      "acceptanceCriteria": [
+        {
+          "id": "AC-1",
+          "kind": "happy",
+          "text": "Given docker available and Spec{Image: ghcr.io/forge-qa/skill-go:1, RepoURL: fixtures/qa/go-service (file://), Ref: main}, when Start then Exec(['go','test','./...']), then ExitCode 0, stdout contains 'ok', and Close removes the container."
+        },
+        {
+          "id": "AC-2",
+          "kind": "negative",
+          "text": "Given WriteScope allow ['tests/**'], when Exec(['sh','-c','echo x > src/main.go']) runs, then the write is denied by policy (ErrPolicyDenied with reason outside_write_scope) and Diff() reports no change to src/main.go."
+        },
+        {
+          "id": "AC-3",
+          "kind": "negative",
+          "text": "Given EgressAllow ['proxy.golang.org'], when Exec(['curl','-s','https://example.com']) runs, then it fails (proxy 403) while `go mod download` to proxy.golang.org succeeds; the egress proxy logs the denied host."
+        },
+        {
+          "id": "AC-4",
+          "kind": "edge",
+          "text": "Given a command that runs longer than TimeoutMin, when Exec is called, then it is killed, Result.ExitCode = -1 with error ErrTimeout, and the container is removed (no leak: `docker ps -a` filtered by label qa-run has zero entries after Close)."
+        },
+        {
+          "id": "AC-5",
+          "kind": "edge",
+          "text": "Given a rename tests/a_test.go → tests/b_test.go inside the workspace, when Diff() is called, then changedPaths contains both with status R and the realpath of each."
+        },
+        {
+          "id": "AC-6",
+          "kind": "happy",
+          "text": "Given `go test -tags integration ./pkg/lib/sandbox/... ./cmd/qa-egress/...`, when run with docker, then start/exec/policy-deny/egress/timeout/diff/collect and host-mode-refused-in-prod tests pass; the Fake sandbox is covered by unit tests."
+        }
+      ],
+      "nfrs": [
+        {
+          "id": "NFR-1",
+          "text": "Container start to first Exec ≤ 5 s with a cached image."
+        }
+      ],
+      "technicalDetails": {
+        "services": [
+          "pkg/lib/sandbox",
+          "cmd/qa-egress",
+          "images/qa-egress",
+          "tasks/P-017",
+          "docs/technical/platform/sandbox-adapter.md"
+        ],
+        "apiContract": "none",
+        "dataMigration": "none",
+        "idempotency": "n/a",
+        "configKeys": [
+          "QA_SANDBOX_KIND",
+          "QA_SANDBOX_IMAGE_PULL_POLICY",
+          "QA_SANDBOX_EGRESS_ALLOW",
+          "QA_ENV"
+        ],
+        "vendors": [
+          "Docker Engine API"
+        ],
+        "implementerNotes": "github.com/docker/docker/client. Label containers `forge-qa.run=<runId>` for cleanup. Secrets (git token, model key) are written to /run/secrets/* files 0600 owned by the sandbox uid and removed after use; never in `docker inspect` env. Egress proxy: allow-list by exact host or `*.suffix`; log denied hosts at warn with run id. Provide `sandbox.Fake` that records Exec calls and returns scripted results for stage unit tests."
+      },
+      "featureFlag": null,
+      "releaseNotes": {
+        "title": "Sandbox adapter: interface, docker impl, host dev mode, egress and write scope",
+        "description": "Create `pkg/lib/sandbox`: interface `Sandbox{Start(ctx, Spec) (Session, error)}`; `Spec{Image, RepoURL, Ref, Mounts[] (skills ro, workspace rw), Env (no secrets in env — inject via files with 0600 and unset after), CPU, MemMiB, TimeoutMin, EgressAllow []host, WriteScope, ReadOnly",
+        "impacts": [
+          "internal capability; no customer-visible change"
+        ],
+        "audience": "internal",
+        "visibility": "silent"
+      },
+      "userInterface": null,
+      "logging": {
+        "events": [],
+        "requiredFieldsEveryLine": [
+          "service",
+          "module",
+          "req_id",
+          "tenant_id",
+          "project_id"
+        ],
+        "neverLog": [
+          "Bearer tokens",
+          "secret values",
+          "PAN",
+          "prompt or completion bodies",
+          "artifact bytes",
+          "production PII"
+        ],
+        "retention": "30d app logs; audit rows 400d"
+      },
+      "metrics": {
+        "metrics": [],
+        "dashboard": "",
+        "alerts": [],
+        "sloTouched": "none"
+      },
+      "analyticsEvents": [],
+      "environment": {
+        "name": "local-compose",
+        "testData": "fixtures/data/tokens.json, fixtures/data/seed-projects.json and fixtures/qa/* systems under test. Synthetic only. No production PII, no live Jira/Bitbucket/vendor calls in unit tests."
+      },
+      "dependenciesRisks": {
+        "dependsOn": [
+          "P-004",
+          "P-018"
+        ],
+        "vendorsInTest": [],
+        "risks": "none beyond scope creep — implement only the listed ACs",
+        "rollback": "Revert the PR; no data migration to undo unless a migration file is listed in dataMigration."
+      },
+      "notes": "Repo https://bitbucket.org/ttec-digital-ip/hos-forgeqa (FORGE-QA's own repository). Work from the repo root. FORGEQA/ is the read-only spec pack (design of record: specs, screens, plan, tickets) — never edit it in an implementation PR. Code and the live contracts (api/openapi, db/migrations, schemas, fixtures/data, docs/technical/contracts, examples, install), docs/technical, docs/user and tasks/ live at the repo root. Paths such as cmd/*, tests/**, src/ inside fixtures describe the target repo under test. WORK + DOCS (part of the definition of done): keep your plan, progress and RESULT.json in `tasks/P-017/` (PLAN.md from tasks/_TEMPLATE/PLAN.md); write the technical page `docs/technical/platform/sandbox-adapter.md` (how it works). Use the templates in docs/_templates/, add a Mermaid diagram for any flow, never edit another ticket's page (link it in `related:`).",
+      "links": [
+        {
+          "title": "CURSOR_PREAMBLE (long-form rules; auto-loaded in Cursor via .cursor/rules/forge-qa + AGENTS.md)",
+          "url": "FORGEQA/spec/CURSOR_PREAMBLE.md"
+        },
+        {
+          "title": "PIPELINE",
+          "url": "FORGEQA/spec/PIPELINE.md"
+        },
+        {
+          "title": "FORGE-MOUNT",
+          "url": "FORGEQA/spec/FORGE-MOUNT.md"
+        },
+        {
+          "title": "BUILD_PLAN (step-by-step agent runbook)",
+          "url": "FORGEQA/plan/BUILD_PLAN.md"
+        },
+        {
+          "title": "DOCS (living documentation: technical + user)",
+          "url": "FORGEQA/spec/DOCS.md"
+        }
+      ],
+      "docs": {
+        "tasks": "tasks/P-017/",
+        "technical": [
+          "docs/technical/platform/sandbox-adapter.md"
+        ],
+        "user": [],
+        "screenshots": []
+      }
+    },
+    {
+      "tempId": "P-019",
+      "summary": "Living docs toolchain: technical and user MkDocs sites, Mermaid, docs check",
+      "issueType": "Story",
+      "priority": "High",
+      "labels": [
+        "forge-qa-expanded",
+        "from-spec",
+        "layer:backend",
+        "wave:1"
+      ],
+      "layer": "backend",
+      "systems": [
+        {
+          "system": "forge-qa",
+          "component": "platform"
+        }
+      ],
+      "areasProposed": [
+        "platform"
+      ],
+      "forgeRepo": "https://bitbucket.org/ttec-digital-ip/hos-forgeqa",
+      "forgeMode": "feature",
+      "parentTempId": null,
+      "blockedByTempIds": [
+        "P-001"
+      ],
+      "why": "Documentation is written by up to eighteen agents in parallel, one page per ticket, as each feature lands. Without one build for each source, a page check inside `make check` and diagrams that render, the docs drift from the code within days and nobody notices a missing page until the end. The toolchain must exist early so that every later ticket's documentation is verified in the same PR as its code.",
+      "what": "Create the two documentation sources and their checks exactly as FORGEQA/spec/DOCS.md (page templates are already seeded by FORGEQA/bootstrap.sh in `docs/_templates/`). `docs/mkdocs.technical.yml` (docs_dir `technical`) and `docs/mkdocs.user.yml` (docs_dir `user`): mkdocs-material pinned in `versions.yaml` and run in the `squidfunk/mkdocs-material` image (no host Python), navigation generated from the folder tree and page titles (no hand-maintained nav, so parallel tickets never edit a shared file), search, Mermaid through pymdownx.superfences, admonitions, strict mode, output to `bin/docs/technical` and `bin/docs/user`. `docs/technical/index.md` (architecture overview with a Mermaid container diagram, how the technical source is organised, link to `docs/technical/contracts/`) and `docs/user/index.md` (what FORGE-QA does for a QA lead and for a developer, how the user source is organised). `cmd/docs-check` (Go): validates every page's frontmatter (title, ticket, audience, updated, related, screens); that `ticket` and `related` ids exist in FORGEQA/tickets/forge-qa-tickets.json; that every ticket merged on the branch (Forge-Ticket trailers in git log) has every page listed in its ticket `docs` field; that every image reference resolves and console user pages embed their screenshots; that every mermaid block is non-empty and starts with a diagram type. `mk/docs.mk`: targets `docs` (build both sites), `docs-serve`, `docs-check` (cmd/docs-check plus lychee offline link check over both built sites), and it appends docs-check to `CHECK_TARGETS` so `make check` runs it.",
+      "outOfScope": [],
+      "acceptanceCriteria": [
+        {
+          "id": "AC-1",
+          "kind": "happy",
+          "text": "Given the seeded templates and the two index pages, when `make docs` runs, then both sites build in strict mode with zero warnings and the Mermaid diagram in docs/technical/index.md is present as a rendered diagram in bin/docs/technical."
+        },
+        {
+          "id": "AC-2",
+          "kind": "negative",
+          "text": "Given a page under docs/technical/platform/ without `ticket` in its frontmatter, when `make docs-check` runs, then it exits non-zero naming the file and the missing field."
+        },
+        {
+          "id": "AC-3",
+          "kind": "negative",
+          "text": "Given a branch whose git log has a commit with trailer `Forge-Ticket: P-010` and no page listed in P-010's `docs` field, when `make docs-check` runs, then it fails naming P-010 and the missing page path."
+        },
+        {
+          "id": "AC-4",
+          "kind": "edge",
+          "text": "Given a user page that references an image which does not exist, when `make docs-check` runs, then it fails naming the page and the image; given an empty mermaid block, it fails naming the file and line."
+        },
+        {
+          "id": "AC-5",
+          "kind": "happy",
+          "text": "Given `go test ./cmd/docs-check/...` and `make check`, when run, then the frontmatter, ownership, image and Mermaid unit tests pass and `make check` includes docs-check."
+        }
+      ],
+      "nfrs": [],
+      "technicalDetails": {
+        "services": [
+          "docs/mkdocs.technical.yml",
+          "docs/mkdocs.user.yml",
+          "docs/technical/index.md",
+          "docs/user/index.md",
+          "cmd/docs-check",
+          "mk/docs.mk",
+          "tasks/P-019",
+          "docs/technical/platform/living-docs-toolchain.md"
+        ],
+        "apiContract": "none",
+        "dataMigration": "none",
+        "idempotency": "n/a",
+        "configKeys": [],
+        "vendors": [
+          "mkdocs-material",
+          "lychee"
+        ],
+        "implementerNotes": "The `docs` field of each ticket in FORGEQA/tickets/forge-qa-tickets.json is the ownership map; read it, never copy it. A page whose `ticket` is not yet merged is allowed (work in flight). Keep cmd/docs-check dependency-free apart from a YAML parser."
+      },
+      "featureFlag": null,
+      "releaseNotes": {
+        "title": "Living docs toolchain: technical and user MkDocs sites, Mermaid, docs check",
+        "description": "Create the two documentation sources and their checks exactly as spec/DOCS.md (page templates are already seeded by FORGEQA/bootstrap.sh in `docs/_templates/`).",
+        "impacts": [
+          "internal capability; no customer-visible change"
+        ],
+        "audience": "internal",
+        "visibility": "silent"
+      },
+      "userInterface": null,
+      "logging": {
+        "events": [],
+        "requiredFieldsEveryLine": [
+          "service",
+          "module",
+          "req_id",
+          "tenant_id",
+          "project_id"
+        ],
+        "neverLog": [
+          "Bearer tokens",
+          "secret values",
+          "PAN",
+          "prompt or completion bodies",
+          "artifact bytes",
+          "production PII"
+        ],
+        "retention": "30d app logs; audit rows 400d"
+      },
+      "metrics": {
+        "metrics": [],
+        "dashboard": "",
+        "alerts": [],
+        "sloTouched": "none"
+      },
+      "analyticsEvents": [],
+      "environment": {
+        "name": "local-compose",
+        "testData": "fixtures/data/tokens.json, fixtures/data/seed-projects.json and fixtures/qa/* systems under test. Synthetic only. No production PII, no live Jira/Bitbucket/vendor calls in unit tests."
+      },
+      "dependenciesRisks": {
+        "dependsOn": [
+          "P-001"
+        ],
+        "vendorsInTest": [],
+        "risks": "none beyond scope creep — implement only the listed ACs",
+        "rollback": "Revert the PR; no data migration to undo unless a migration file is listed in dataMigration."
+      },
+      "notes": "Repo https://bitbucket.org/ttec-digital-ip/hos-forgeqa (FORGE-QA's own repository). Work from the repo root. FORGEQA/ is the read-only spec pack (design of record: specs, screens, plan, tickets) — never edit it in an implementation PR. Code and the live contracts (api/openapi, db/migrations, schemas, fixtures/data, docs/technical/contracts, examples, install), docs/technical, docs/user and tasks/ live at the repo root. Paths such as cmd/*, tests/**, src/ inside fixtures describe the target repo under test. WORK + DOCS (part of the definition of done): keep your plan, progress and RESULT.json in `tasks/P-019/` (PLAN.md from tasks/_TEMPLATE/PLAN.md); write the technical page `docs/technical/platform/living-docs-toolchain.md` (how it works). Use the templates in docs/_templates/, add a Mermaid diagram for any flow, never edit another ticket's page (link it in `related:`).",
+      "links": [
+        {
+          "title": "CURSOR_PREAMBLE (long-form rules; auto-loaded in Cursor via .cursor/rules/forge-qa + AGENTS.md)",
+          "url": "FORGEQA/spec/CURSOR_PREAMBLE.md"
+        },
+        {
+          "title": "DOCS (living documentation)",
+          "url": "FORGEQA/spec/DOCS.md"
+        },
+        {
+          "title": "MONOREPO",
+          "url": "FORGEQA/spec/MONOREPO.md"
+        },
+        {
+          "title": "BUILD_PLAN (step-by-step agent runbook)",
+          "url": "FORGEQA/plan/BUILD_PLAN.md"
+        },
+        {
+          "title": "DOCS (living documentation: technical + user)",
+          "url": "FORGEQA/spec/DOCS.md"
+        }
+      ],
+      "docs": {
+        "tasks": "tasks/P-019/",
+        "technical": [
+          "docs/technical/platform/living-docs-toolchain.md"
+        ],
+        "user": [],
+        "screenshots": []
+      }
+    },
+    {
+      "tempId": "P-018",
+      "summary": "Ports: every engine/adapter interface + in-memory fakes + conformance suites",
+      "issueType": "Story",
+      "priority": "Highest",
+      "labels": [
+        "forge-qa-expanded",
+        "from-spec",
+        "layer:backend",
+        "wave:2"
+      ],
+      "layer": "backend",
+      "systems": [
+        {
+          "system": "forge-qa",
+          "component": "platform"
+        }
+      ],
+      "areasProposed": [
+        "platform"
+      ],
+      "forgeRepo": "https://bitbucket.org/ttec-digital-ip/hos-forgeqa",
+      "forgeMode": "feature",
+      "parentTempId": null,
+      "blockedByTempIds": [
+        "P-003"
+      ],
+      "why": "Without frozen interfaces every stage, handler and engine ticket must wait for the concrete implementation it calls, which turns the build into one long chain and keeps most Cloud Agents idle. Freezing the ports once — with fakes and conformance suites — lets ~90 tickets start the moment the platform core lands, and E2E tickets prove the real wiring later.",
+      "what": "Create `pkg/lib/ports` (interfaces only, no implementations) exactly as listed in docs/technical/contracts/PORTS.md, one file per port with godoc: Tracker, Scm, Git, Sandbox+Session, Policy, ObjectStore, Evidence, SecretResolver, Models (Complete/Embed), Budget, LedgerSink, ConfigReader, TicketParser, Gate, Memory, Library, Skills (ForProject/Enabled/Author/Execute/SelfTest), Selector, Applicability, Steps, Clarify, Approvals, ManualQueue, Runs (Start/Resume/History), Notifier, Harness, Integrity, Observe, Recording, Datasets, Verifiers, Renderer, BundleWriter, CodeIndex, Reentry, and the voice ports Synthesizer, Mixer, TwowayCompiler, TwowayDriver, VoiceAsserter, Replay. Types come from pkg/common (P-003); add any missing request/result structs to pkg/common in this PR. Create `pkg/lib/ports/fakes` with one in-memory fake per port (deterministic, scriptable, records calls; e.g. `fakes.NewTracker().OnGetIssue(key, raw)`, `fakes.NewModels().Reply(promptHash, json)`), and `pkg/lib/ports/portstest` with a conformance suite per port (`portstest.TrackerSuite(t, func() ports.Tracker)`) that every implementation ticket must run against its real implementation. Create the three composition roots `cmd/qa-api/wire.go`, `cmd/qa-worker/wire.go`, `cmd/qa-poller/wire.go` that build a `ports.Deps` struct from registered constructors (`ports.Register(\"tracker\", \"jira_cloud\", ctor)`), defaulting to fakes when QA_ENV=dev and no implementation is registered; implementation tickets add exactly one registration line (append-only shared file). Document every port, its owner ticket and its conformance suite in docs/technical/contracts/PORTS.md.",
+      "outOfScope": [],
+      "acceptanceCriteria": [
+        {
+          "id": "AC-1",
+          "kind": "happy",
+          "text": "Given the ports package, when `go vet ./pkg/lib/ports/...` and `go doc ./pkg/lib/ports` run, then every port listed in docs/technical/contracts/PORTS.md exists with godoc on the interface and every method, and a test parses docs/technical/contracts/PORTS.md and fails if a listed port is missing or an extra one is undocumented."
+        },
+        {
+          "id": "AC-2",
+          "kind": "happy",
+          "text": "Given each fake, when its own conformance suite from portstest runs against it, then it passes (fakes are the reference behaviour implementation tickets must match)."
+        },
+        {
+          "id": "AC-3",
+          "kind": "negative",
+          "text": "Given a scratch implementation of ports.Tracker whose UpsertComment creates a second comment for the same marker, when portstest.TrackerSuite runs against it, then the suite fails naming the idempotency case."
+        },
+        {
+          "id": "AC-4",
+          "kind": "edge",
+          "text": "Given QA_ENV=dev and no registered Tracker implementation, when cmd/qa-worker wire.go builds Deps, then Deps.Tracker is the fake and a warn log `port_using_fake` names it; with QA_ENV=prod the same situation is a startup error."
+        },
+        {
+          "id": "AC-5",
+          "kind": "happy",
+          "text": "Given `go test ./pkg/lib/ports/...` (fakes + suites) and `make check`, when run, then all pass and the forbidden check confirms pkg/lib/ports imports nothing from pkg/lib/* implementations (ports depend only on pkg/common and stdlib)."
+        }
+      ],
+      "nfrs": [],
+      "technicalDetails": {
+        "services": [
+          "pkg/lib/ports",
+          "cmd/qa-api/wire.go",
+          "cmd/qa-worker/wire.go",
+          "cmd/qa-poller/wire.go",
+          "docs/technical/contracts/PORTS.md",
+          "tasks/P-018",
+          "docs/technical/platform/ports.md"
+        ],
+        "apiContract": "none (internal Go interfaces)",
+        "dataMigration": "none",
+        "idempotency": "n/a",
+        "configKeys": [],
+        "vendors": [],
+        "implementerNotes": "Keep interfaces small and context-first (`ctx context.Context` as first arg). No generics gymnastics. Fakes must be safe for concurrent use. When an implementation ticket needs a method the port lacks, it adds it additively in its own PR and updates the fake + suite + PORTS.md in the same PR (shared append-only rule). This ticket unblocks most of the graph — keep it to interfaces, fakes, suites and wiring; no business logic."
+      },
+      "featureFlag": null,
+      "releaseNotes": {
+        "title": "Ports: every engine/adapter interface + in-memory fakes + conformance suites",
+        "description": "Create `pkg/lib/ports` (interfaces only, no implementations) exactly as listed in spec/PORTS.md, one file per port with godoc: Tracker, Scm, Git, Sandbox+Session, Policy, ObjectStore, Evidence, SecretResolver, Models (Complete/Embed), Budget, LedgerSink, ConfigReader, TicketParse",
+        "impacts": [
+          "internal capability; no customer-visible change"
+        ],
+        "audience": "internal",
+        "visibility": "silent"
+      },
+      "userInterface": null,
+      "logging": {
+        "events": [],
+        "requiredFieldsEveryLine": [
+          "service",
+          "module",
+          "req_id",
+          "tenant_id",
+          "project_id"
+        ],
+        "neverLog": [
+          "Bearer tokens",
+          "secret values",
+          "PAN",
+          "prompt or completion bodies",
+          "artifact bytes",
+          "production PII"
+        ],
+        "retention": "30d app logs; audit rows 400d"
+      },
+      "metrics": {
+        "metrics": [],
+        "dashboard": "",
+        "alerts": [],
+        "sloTouched": "none"
+      },
+      "analyticsEvents": [],
+      "environment": {
+        "name": "local-compose",
+        "testData": "fixtures/data/tokens.json, fixtures/data/seed-projects.json and fixtures/qa/* systems under test. Synthetic only. No production PII, no live Jira/Bitbucket/vendor calls in unit tests."
+      },
+      "dependenciesRisks": {
+        "dependsOn": [
+          "P-003"
+        ],
+        "vendorsInTest": [],
+        "risks": "none beyond scope creep — implement only the listed ACs",
+        "rollback": "Revert the PR; no data migration to undo unless a migration file is listed in dataMigration."
+      },
+      "notes": "Repo https://bitbucket.org/ttec-digital-ip/hos-forgeqa (FORGE-QA's own repository). Work from the repo root. FORGEQA/ is the read-only spec pack (design of record: specs, screens, plan, tickets) — never edit it in an implementation PR. Code and the live contracts (api/openapi, db/migrations, schemas, fixtures/data, docs/technical/contracts, examples, install), docs/technical, docs/user and tasks/ live at the repo root. Paths such as cmd/*, tests/**, src/ inside fixtures describe the target repo under test. WORK + DOCS (part of the definition of done): keep your plan, progress and RESULT.json in `tasks/P-018/` (PLAN.md from tasks/_TEMPLATE/PLAN.md); write the technical page `docs/technical/platform/ports.md` (how it works). Use the templates in docs/_templates/, add a Mermaid diagram for any flow, never edit another ticket's page (link it in `related:`).",
+      "links": [
+        {
+          "title": "CURSOR_PREAMBLE (long-form rules; auto-loaded in Cursor via .cursor/rules/forge-qa + AGENTS.md)",
+          "url": "FORGEQA/spec/CURSOR_PREAMBLE.md"
+        },
+        {
+          "title": "PORTS (interfaces + fakes)",
+          "url": "docs/technical/contracts/PORTS.md"
+        },
+        {
+          "title": "PIPELINE",
+          "url": "FORGEQA/spec/PIPELINE.md"
+        },
+        {
+          "title": "FORGE-MOUNT",
+          "url": "FORGEQA/spec/FORGE-MOUNT.md"
+        },
+        {
+          "title": "BUILD_PLAN (step-by-step agent runbook)",
+          "url": "FORGEQA/plan/BUILD_PLAN.md"
+        },
+        {
+          "title": "DOCS (living documentation: technical + user)",
+          "url": "FORGEQA/spec/DOCS.md"
+        }
+      ],
+      "docs": {
+        "tasks": "tasks/P-018/",
+        "technical": [
+          "docs/technical/platform/ports.md"
+        ],
+        "user": [],
+        "screenshots": []
+      }
+    }
+  ]
+}

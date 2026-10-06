@@ -1,0 +1,1635 @@
+{
+  "projectKey": "FQA",
+  "defaultIssueType": "Story",
+  "defaultLabels": [
+    "forge-qa-expanded",
+    "from-spec"
+  ],
+  "source": {
+    "prdTitle": "FORGE-QA vFINAL-3 — Forge mount, parity, E2E, security, docs, performance",
+    "prdVersion": "vFINAL-3",
+    "generatedAt": "2026-10-01"
+  },
+  "tickets": [
+    {
+      "tempId": "F-001",
+      "summary": "Forge adapters: sandbox-agent, evidence service, OPA, Bifrost, Rovo tracker",
+      "issueType": "Story",
+      "priority": "High",
+      "labels": [
+        "forge-qa-expanded",
+        "from-spec",
+        "layer:backend",
+        "wave:7"
+      ],
+      "layer": "backend",
+      "systems": [
+        {
+          "system": "forge-qa",
+          "component": "forge"
+        }
+      ],
+      "areasProposed": [
+        "forge"
+      ],
+      "forgeRepo": "https://bitbucket.org/ttec-digital-ip/hos-forgeqa",
+      "forgeMode": "feature",
+      "parentTempId": null,
+      "blockedByTempIds": [
+        "P-017",
+        "C-009",
+        "P-012",
+        "W-017",
+        "P-016"
+      ],
+      "why": "Mounted in Forge, the QA agent must use the platform's own sandboxes, evidence service, policy engine, model router and Jira path so that permissions, audit and cost accounting stay in one place — while every stage keeps running the same code as standalone. The adapters are the only Forge-specific code.",
+      "what": "Create Forge implementations behind the existing interfaces (build tag `forge` and runtime selection by QA_FORGE_MODE=true): `pkg/lib/sandbox/forge` (sandbox-agent HTTP API: create session with tier from the ticket policy (gVisor/Firecracker/VM), exec, file put/get, diff, artifact collection, close; policy hooks call Forge OPA (F-181) with qa.rego appended as a bundle; egress per Forge policy), `pkg/lib/evidence/forge` (F-165 evidence service: put/get objects under the same key scheme, marker-upserted comments parity, signed URLs), `pkg/lib/policy/forge` (remote OPA endpoint QA_FORGE_OPA_URL with local fallback deny), `pkg/lib/models/bifrost` (already a provider in P-013; add Forge logical-name passthrough and cost attribution headers), `pkg/lib/connectors/jira_rovo` (C-009) selected by default in Forge, `pkg/lib/harness/forge` (OpenCode harness through sandbox-agent). Configuration from `QA_FORGE_*` keys; `forge-qa doctor` gains Forge checks. Contract docs in FORGEQA/spec/FORGE-MOUNT.md updated with exact endpoints used. Fakes for every Forge service ship in `pkg/lib/forgetest` for CI.",
+      "outOfScope": [],
+      "acceptanceCriteria": [
+        {
+          "id": "AC-1",
+          "kind": "happy",
+          "text": "Given QA_FORGE_MODE=true and the forgetest fakes, when the pipeline runs the go-service fixture through S08/S09, then sessions are created via the sandbox-agent fake with the tier from the policy, writes outside scope are denied by the OPA fake with qa.rego loaded, artifacts land in the evidence fake under qa/{tenant}/… and the run completes with the same verdict as standalone."
+        },
+        {
+          "id": "AC-2",
+          "kind": "negative",
+          "text": "Given the Forge OPA endpoint is unreachable, when a write is evaluated, then the decision is deny (fail closed) with reason policy_unreachable and the stage records it."
+        },
+        {
+          "id": "AC-3",
+          "kind": "edge",
+          "text": "Given a model call in Forge mode, when routed, then the Bifrost provider receives the logical name (qa-planner) and cost attribution headers (tenant, project, run) and the ledger row has provider bifrost."
+        },
+        {
+          "id": "AC-4",
+          "kind": "happy",
+          "text": "Given the evidence fake, when S11 upserts the Jira comment via Rovo and the evidence service stores 10-verdict.json, then the marker parity test (same marker string as F-165) passes."
+        },
+        {
+          "id": "AC-5",
+          "kind": "happy",
+          "text": "Given `go test -tags forge ./pkg/lib/sandbox/forge/... ./pkg/lib/evidence/forge/... ./pkg/lib/policy/forge/... ./pkg/lib/harness/forge/... ./pkg/lib/forgetest/...`, when run, then adapter conformance suites (same as docker/s3/embedded) pass against the fakes."
+        }
+      ],
+      "nfrs": [],
+      "technicalDetails": {
+        "services": [
+          "pkg/lib/sandbox/forge",
+          "pkg/lib/evidence/forge",
+          "pkg/lib/policy/forge",
+          "pkg/lib/harness/forge",
+          "pkg/lib/forgetest",
+          "tasks/F-001",
+          "docs/technical/forge/forge-adapters.md"
+        ],
+        "apiContract": "none",
+        "dataMigration": "none",
+        "idempotency": "n/a",
+        "configKeys": [
+          "QA_FORGE_MODE",
+          "QA_FORGE_EVIDENCE_URL",
+          "QA_FORGE_SANDBOX_AGENT_URL",
+          "QA_FORGE_OPA_URL"
+        ],
+        "vendors": [
+          "Forge sandbox-agent",
+          "Forge evidence service (F-165)",
+          "Forge OPA (F-181)",
+          "Bifrost"
+        ],
+        "implementerNotes": ""
+      },
+      "featureFlag": null,
+      "releaseNotes": {
+        "title": "Forge adapters: sandbox-agent, evidence service, OPA, Bifrost, Rovo tracker",
+        "description": "Create Forge implementations behind the existing interfaces (build tag `forge` and runtime selection by QA_FORGE_MODE=true): `pkg/lib/sandbox/forge` (sandbox-agent HTTP API: create session with tier from the ticket policy (gVisor/Firecracker/VM), exec, file put/get, diff, artifac",
+        "impacts": [
+          "internal capability; no customer-visible change"
+        ],
+        "audience": "internal",
+        "visibility": "silent"
+      },
+      "userInterface": null,
+      "logging": {
+        "events": [],
+        "requiredFieldsEveryLine": [
+          "service",
+          "module",
+          "req_id",
+          "tenant_id",
+          "project_id"
+        ],
+        "neverLog": [
+          "Bearer tokens",
+          "secret values",
+          "PAN",
+          "prompt or completion bodies",
+          "artifact bytes",
+          "production PII"
+        ],
+        "retention": "30d app logs; audit rows 400d"
+      },
+      "metrics": {
+        "metrics": [],
+        "dashboard": "",
+        "alerts": [],
+        "sloTouched": "none"
+      },
+      "analyticsEvents": [],
+      "environment": {
+        "name": "local-compose",
+        "testData": "fixtures/data/tokens.json, fixtures/data/seed-projects.json and fixtures/qa/* systems under test. Synthetic only. No production PII, no live Jira/Bitbucket/vendor calls in unit tests."
+      },
+      "dependenciesRisks": {
+        "dependsOn": [
+          "P-017",
+          "C-009",
+          "P-012",
+          "W-017",
+          "P-016"
+        ],
+        "vendorsInTest": [],
+        "risks": "none beyond scope creep — implement only the listed ACs",
+        "rollback": "Revert the PR; no data migration to undo unless a migration file is listed in dataMigration."
+      },
+      "notes": "Repo https://bitbucket.org/ttec-digital-ip/hos-forgeqa (FORGE-QA's own repository). Work from the repo root. FORGEQA/ is the read-only spec pack (design of record: specs, screens, plan, tickets) — never edit it in an implementation PR. Code and the live contracts (api/openapi, db/migrations, schemas, fixtures/data, docs/technical/contracts, examples, install), docs/technical, docs/user and tasks/ live at the repo root. Paths such as cmd/*, tests/**, src/ inside fixtures describe the target repo under test. WORK + DOCS (part of the definition of done): keep your plan, progress and RESULT.json in `tasks/F-001/` (PLAN.md from tasks/_TEMPLATE/PLAN.md); write the technical page `docs/technical/forge/forge-adapters.md` (how it works). Use the templates in docs/_templates/, add a Mermaid diagram for any flow, never edit another ticket's page (link it in `related:`).",
+      "links": [
+        {
+          "title": "CURSOR_PREAMBLE (long-form rules; auto-loaded in Cursor via .cursor/rules/forge-qa + AGENTS.md)",
+          "url": "FORGEQA/spec/CURSOR_PREAMBLE.md"
+        },
+        {
+          "title": "FORGE-MOUNT",
+          "url": "FORGEQA/spec/FORGE-MOUNT.md"
+        },
+        {
+          "title": "BUILD_PLAN (step-by-step agent runbook)",
+          "url": "FORGEQA/plan/BUILD_PLAN.md"
+        },
+        {
+          "title": "DOCS (living documentation: technical + user)",
+          "url": "FORGEQA/spec/DOCS.md"
+        }
+      ],
+      "docs": {
+        "tasks": "tasks/F-001/",
+        "technical": [
+          "docs/technical/forge/forge-adapters.md"
+        ],
+        "user": [],
+        "screenshots": []
+      }
+    },
+    {
+      "tempId": "F-002",
+      "summary": "Forge executor: Temporal activity per stage, console mount, F-160 supersession",
+      "issueType": "Story",
+      "priority": "High",
+      "labels": [
+        "forge-qa-expanded",
+        "from-spec",
+        "layer:backend",
+        "wave:8"
+      ],
+      "layer": "backend",
+      "systems": [
+        {
+          "system": "forge-qa",
+          "component": "forge"
+        }
+      ],
+      "areasProposed": [
+        "forge"
+      ],
+      "forgeRepo": "https://bitbucket.org/ttec-digital-ip/hos-forgeqa",
+      "forgeMode": "feature",
+      "parentTempId": null,
+      "blockedByTempIds": [
+        "F-001",
+        "U-001",
+        "W-001"
+      ],
+      "why": "Forge dispatches work through Symphony/Temporal; the QA role must expose each stage as an idempotent activity with heartbeats and retries, keep run state in FORGE-QA's own store, mount the same console pages inside the Forge Console, and replace the old F-160 verdict with the new bundle so nothing in Forge reads two truths.",
+      "what": "Create `cmd/qa-forge-worker` (Temporal worker registering `ForgeQaStageActivity(runId, stage)` and `ForgeQaRunWorkflow` (optional, for standalone-in-Forge tests) using the same pkg/lib/pipeline Runner with an `ActivityExecutor` that runs exactly one stage per activity, idempotent on (runId, stage) (existing ok row → return stored output), heartbeat every 30 s, retry policy from Forge, cancellation → run cancelled, awaiting → activity completes with `awaiting` and Forge's workflow waits on a signal (`forgeqa.resume`) that A-002 resume publishes); contract package `pkg/forge` with the activity input/output types and the RunRequest mapping (`caller=forge`, forge{runId, sandboxAgentUrl, policy, contextPack}); F-160 supersession: `10-verdict.json` published as the Forge QA verdict artifact, F-165 comment marker parity, `forge-qa` check name; Console mount: `apps/web/console` exports a `mountForgeQa(container, {apiBase, token, project})` bundle (Vite library build) that renders the same pages under `/forge/qa/*` inside the Forge Console using packages/ui; docs for Forge integration (`FORGEQA/spec/FORGE-MOUNT.md` finalized with sequence diagrams).",
+      "outOfScope": [],
+      "acceptanceCriteria": [
+        {
+          "id": "AC-1",
+          "kind": "happy",
+          "text": "Given a Temporal test server (temporalite) and the forgetest fakes, when ForgeQaRunWorkflow executes for the go-service fixture, then 13 activities run in order, each writes exactly one qa_stage_results row, heartbeats are recorded, and the verdict equals the standalone verdict for the same fixture."
+        },
+        {
+          "id": "AC-2",
+          "kind": "edge",
+          "text": "Given the S06 activity returns awaiting (plan approval), when the workflow waits and the `forgeqa.resume` signal arrives after approval, then execution continues at S07 without re-running S06 (idempotent output reuse)."
+        },
+        {
+          "id": "AC-3",
+          "kind": "negative",
+          "text": "Given an activity retried by Temporal after a simulated crash mid-stage, when it re-executes, then the stage runs to completion once (the partial row is replaced, not duplicated) and the bundle has one file for that stage."
+        },
+        {
+          "id": "AC-4",
+          "kind": "happy",
+          "text": "Given the console library build, when mounted into a test host page with a token and project, then the Dashboard and Run detail render against the API fake with the same components and zero console errors."
+        },
+        {
+          "id": "AC-5",
+          "kind": "happy",
+          "text": "Given `go test -tags forge ./cmd/qa-forge-worker/... ./pkg/forge/...` and `pnpm --filter @forge-qa/console test -- mount`, when run, then workflow/activity idempotency, heartbeat, retry, cancel, signal resume and the mount smoke pass."
+        }
+      ],
+      "nfrs": [],
+      "technicalDetails": {
+        "services": [
+          "cmd/qa-forge-worker",
+          "pkg/forge",
+          "apps/web/console/src/mount",
+          "tasks/F-002",
+          "docs/technical/forge/forge-executor.md",
+          "docs/user/integrations/forge-executor.md"
+        ],
+        "apiContract": "Temporal activity contract in pkg/forge; console mount export",
+        "dataMigration": "none",
+        "idempotency": "n/a",
+        "configKeys": [],
+        "vendors": [
+          "Temporal",
+          "Symphony (Forge dispatcher)"
+        ],
+        "implementerNotes": ""
+      },
+      "featureFlag": null,
+      "releaseNotes": {
+        "title": "Forge executor: Temporal activity per stage, console mount, F-160 supersession",
+        "description": "Create `cmd/qa-forge-worker` (Temporal worker registering `ForgeQaStageActivity(runId, stage)` and `ForgeQaRunWorkflow` (optional, for standalone-in-Forge tests) using the same pkg/lib/pipeline Runner with an `ActivityExecutor` that runs exactly one stage per activity, idempotent",
+        "impacts": [
+          "internal capability; no customer-visible change"
+        ],
+        "audience": "internal",
+        "visibility": "silent"
+      },
+      "userInterface": null,
+      "logging": {
+        "events": [],
+        "requiredFieldsEveryLine": [
+          "service",
+          "module",
+          "req_id",
+          "tenant_id",
+          "project_id"
+        ],
+        "neverLog": [
+          "Bearer tokens",
+          "secret values",
+          "PAN",
+          "prompt or completion bodies",
+          "artifact bytes",
+          "production PII"
+        ],
+        "retention": "30d app logs; audit rows 400d"
+      },
+      "metrics": {
+        "metrics": [],
+        "dashboard": "",
+        "alerts": [],
+        "sloTouched": "none"
+      },
+      "analyticsEvents": [],
+      "environment": {
+        "name": "local-compose",
+        "testData": "fixtures/data/tokens.json, fixtures/data/seed-projects.json and fixtures/qa/* systems under test. Synthetic only. No production PII, no live Jira/Bitbucket/vendor calls in unit tests."
+      },
+      "dependenciesRisks": {
+        "dependsOn": [
+          "F-001",
+          "U-001",
+          "W-001"
+        ],
+        "vendorsInTest": [],
+        "risks": "none beyond scope creep — implement only the listed ACs",
+        "rollback": "Revert the PR; no data migration to undo unless a migration file is listed in dataMigration."
+      },
+      "notes": "Repo https://bitbucket.org/ttec-digital-ip/hos-forgeqa (FORGE-QA's own repository). Work from the repo root. FORGEQA/ is the read-only spec pack (design of record: specs, screens, plan, tickets) — never edit it in an implementation PR. Code and the live contracts (api/openapi, db/migrations, schemas, fixtures/data, docs/technical/contracts, examples, install), docs/technical, docs/user and tasks/ live at the repo root. Paths such as cmd/*, tests/**, src/ inside fixtures describe the target repo under test. WORK + DOCS (part of the definition of done): keep your plan, progress and RESULT.json in `tasks/F-002/` (PLAN.md from tasks/_TEMPLATE/PLAN.md); write the technical page `docs/technical/forge/forge-executor.md` (how it works) and the user page `docs/user/integrations/forge-executor.md` (how to use it). Use the templates in docs/_templates/, add a Mermaid diagram for any flow, never edit another ticket's page (link it in `related:`).",
+      "links": [
+        {
+          "title": "CURSOR_PREAMBLE (long-form rules; auto-loaded in Cursor via .cursor/rules/forge-qa + AGENTS.md)",
+          "url": "FORGEQA/spec/CURSOR_PREAMBLE.md"
+        },
+        {
+          "title": "FORGE-MOUNT",
+          "url": "FORGEQA/spec/FORGE-MOUNT.md"
+        },
+        {
+          "title": "BUILD_PLAN (step-by-step agent runbook)",
+          "url": "FORGEQA/plan/BUILD_PLAN.md"
+        },
+        {
+          "title": "DOCS (living documentation: technical + user)",
+          "url": "FORGEQA/spec/DOCS.md"
+        }
+      ],
+      "docs": {
+        "tasks": "tasks/F-002/",
+        "technical": [
+          "docs/technical/forge/forge-executor.md"
+        ],
+        "user": [
+          "docs/user/integrations/forge-executor.md"
+        ],
+        "screenshots": []
+      }
+    },
+    {
+      "tempId": "F-003",
+      "summary": "Parity suite: identical outputs across standalone worker and Forge activities",
+      "issueType": "Story",
+      "priority": "High",
+      "labels": [
+        "forge-qa-expanded",
+        "from-spec",
+        "layer:backend",
+        "wave:9"
+      ],
+      "layer": "backend",
+      "systems": [
+        {
+          "system": "forge-qa",
+          "component": "forge"
+        }
+      ],
+      "areasProposed": [
+        "forge"
+      ],
+      "forgeRepo": "https://bitbucket.org/ttec-digital-ip/hos-forgeqa",
+      "forgeMode": "feature",
+      "parentTempId": null,
+      "blockedByTempIds": [
+        "F-002",
+        "E-005",
+        "V-008"
+      ],
+      "why": "Same code, every caller is a promise that must be tested: the fixture tickets run through the standalone worker and through the Forge activities with fake platform services must produce byte-identical stage outputs after normalization, identical verdicts and identical bundle file lists. This is acceptance query Q9.",
+      "what": "Create `tests/parity` (Go, build tag e2e): harness that runs each fixture ticket (hos-77 logger, hos-42 voice with voice-mock, web-app ui ticket, api-service contract ticket, python-service ticket, a kicked-back ticket, a FAIL ticket, a RISK ticket) twice — executor standalone (docker sandbox, s3 evidence, embedded OPA, mock models with fixed fixtures) and executor forge (forgetest fakes, Temporal test server) — then normalizes ids, timestamps, durations, costs and signed URLs in every bundle file and asserts: stage output JSON equality per stage, verdict equality (perAc, gates, classification, overall), bundle file list equality, Jira render equality (after marker/time normalization), qa_run_cases equality; differences produce a readable diff report artifact. Runs in CI nightly and on changes under pkg/lib/pipeline, pkg/lib/stages, pkg/forge, pkg/lib/sandbox, pkg/lib/evidence. Add to system-works.sh as the parity row.",
+      "outOfScope": [],
+      "acceptanceCriteria": [
+        {
+          "id": "AC-1",
+          "kind": "happy",
+          "text": "Given the eight fixture tickets, when the parity suite runs both executors, then all normalized comparisons pass and the report lists 8/8 identical."
+        },
+        {
+          "id": "AC-2",
+          "kind": "negative",
+          "text": "Given a scratch change that makes S04 include the executor name in its output, when the suite runs, then it fails naming S04 and showing the diff (proves the harness detects divergence)."
+        },
+        {
+          "id": "AC-3",
+          "kind": "edge",
+          "text": "Given the voice fixture, when both executors run, then twoway artifacts, replay.json and voice gates are identical after normalization (voice path is covered by parity, not only Go unit paths)."
+        },
+        {
+          "id": "AC-4",
+          "kind": "edge",
+          "text": "Given a stage that parks (awaiting) in both executors, when resumed via the respective mechanism, then the resulting outputs remain identical."
+        },
+        {
+          "id": "AC-5",
+          "kind": "happy",
+          "text": "Given `go test -tags e2e ./tests/parity/...`, when run in the nightly job, then it passes and uploads the normalized bundles as CI artifacts."
+        }
+      ],
+      "nfrs": [],
+      "technicalDetails": {
+        "services": [
+          "tests/parity",
+          "tasks/F-003",
+          "docs/technical/forge/parity-suite.md"
+        ],
+        "apiContract": "none",
+        "dataMigration": "none",
+        "idempotency": "n/a",
+        "configKeys": [],
+        "vendors": [],
+        "implementerNotes": ""
+      },
+      "featureFlag": null,
+      "releaseNotes": {
+        "title": "Parity suite: identical outputs across standalone worker and Forge activities",
+        "description": "Create `tests/parity` (Go, build tag e2e): harness that runs each fixture ticket (hos-77 logger, hos-42 voice with voice-mock, web-app ui ticket, api-service contract ticket, python-service ticket, a kicked-back ticket, a FAIL ticket, a RISK ticket) twice — executor standalone (d",
+        "impacts": [
+          "internal capability; no customer-visible change"
+        ],
+        "audience": "internal",
+        "visibility": "silent"
+      },
+      "userInterface": null,
+      "logging": {
+        "events": [],
+        "requiredFieldsEveryLine": [
+          "service",
+          "module",
+          "req_id",
+          "tenant_id",
+          "project_id"
+        ],
+        "neverLog": [
+          "Bearer tokens",
+          "secret values",
+          "PAN",
+          "prompt or completion bodies",
+          "artifact bytes",
+          "production PII"
+        ],
+        "retention": "30d app logs; audit rows 400d"
+      },
+      "metrics": {
+        "metrics": [],
+        "dashboard": "",
+        "alerts": [],
+        "sloTouched": "none"
+      },
+      "analyticsEvents": [],
+      "environment": {
+        "name": "local-compose",
+        "testData": "fixtures/data/tokens.json, fixtures/data/seed-projects.json and fixtures/qa/* systems under test. Synthetic only. No production PII, no live Jira/Bitbucket/vendor calls in unit tests."
+      },
+      "dependenciesRisks": {
+        "dependsOn": [
+          "F-002",
+          "E-005",
+          "V-008"
+        ],
+        "vendorsInTest": [],
+        "risks": "none beyond scope creep — implement only the listed ACs",
+        "rollback": "Revert the PR; no data migration to undo unless a migration file is listed in dataMigration."
+      },
+      "notes": "Repo https://bitbucket.org/ttec-digital-ip/hos-forgeqa (FORGE-QA's own repository). Work from the repo root. FORGEQA/ is the read-only spec pack (design of record: specs, screens, plan, tickets) — never edit it in an implementation PR. Code and the live contracts (api/openapi, db/migrations, schemas, fixtures/data, docs/technical/contracts, examples, install), docs/technical, docs/user and tasks/ live at the repo root. Paths such as cmd/*, tests/**, src/ inside fixtures describe the target repo under test. WORK + DOCS (part of the definition of done): keep your plan, progress and RESULT.json in `tasks/F-003/` (PLAN.md from tasks/_TEMPLATE/PLAN.md); write the technical page `docs/technical/forge/parity-suite.md` (how it works). Use the templates in docs/_templates/, add a Mermaid diagram for any flow, never edit another ticket's page (link it in `related:`).",
+      "links": [
+        {
+          "title": "CURSOR_PREAMBLE (long-form rules; auto-loaded in Cursor via .cursor/rules/forge-qa + AGENTS.md)",
+          "url": "FORGEQA/spec/CURSOR_PREAMBLE.md"
+        },
+        {
+          "title": "FORGE-MOUNT",
+          "url": "FORGEQA/spec/FORGE-MOUNT.md"
+        },
+        {
+          "title": "FIXTURES",
+          "url": "FORGEQA/spec/FIXTURES.md"
+        },
+        {
+          "title": "BUILD_PLAN (step-by-step agent runbook)",
+          "url": "FORGEQA/plan/BUILD_PLAN.md"
+        },
+        {
+          "title": "DOCS (living documentation: technical + user)",
+          "url": "FORGEQA/spec/DOCS.md"
+        }
+      ],
+      "docs": {
+        "tasks": "tasks/F-003/",
+        "technical": [
+          "docs/technical/forge/parity-suite.md"
+        ],
+        "user": [],
+        "screenshots": []
+      }
+    },
+    {
+      "tempId": "E-002",
+      "summary": "Security hardening: redaction proofs, secret scans, upload limits, IDOR fuzz",
+      "issueType": "Story",
+      "priority": "Highest",
+      "labels": [
+        "forge-qa-expanded",
+        "from-spec",
+        "layer:backend",
+        "wave:8"
+      ],
+      "layer": "backend",
+      "systems": [
+        {
+          "system": "forge-qa",
+          "component": "quality"
+        }
+      ],
+      "areasProposed": [
+        "quality"
+      ],
+      "forgeRepo": "https://bitbucket.org/ttec-digital-ip/hos-forgeqa",
+      "forgeMode": "feature",
+      "parentTempId": null,
+      "blockedByTempIds": [
+        "E-005"
+      ],
+      "why": "The product handles credentials, source code, evidence and model prompts across tenants; a single leak or IDOR is disqualifying. Before release, redaction must be proven across every sink, secrets scanned everywhere, uploads and paths fuzzed, cross-project access fuzzed, and every policy failure shown to fail closed.",
+      "what": "Create `tests/security` (build tag security) and fixes it uncovers: (1) redaction proofs — inject sentinel secrets/tokens/PAN/prompt text into a run (vault value, model prompt, connector token, ticket text) and assert none appear in: zerolog output of all three processes, OTel spans (in-memory exporter), bus events (FakeBus), renders, bundle files except where the ticket text legitimately belongs, notifications, CSV exports, error bodies; (2) IDOR fuzz — for every /v1 route in the OpenAPI, call with tok-t2-qa, tok-t1-loom and tok-t1-viewer against p-hos resources and assert 404/403 per rules with no resource fields in bodies; (3) upload/path fuzz — evidence upload types/sizes, bundle file names, repo paths, skill import zips (zip-slip), config YAML (billion laughs), JSON depth; (4) policy fail-closed — break rego, unreachable OPA, sandbox egress, symlink escapes; (5) secret scanning — gitleaks + trufflehog on repo and images, `docker inspect` env of every image has no secrets, compose .env not committed; (6) dependency audit — govulncheck, pnpm audit, trivy image (fail on High for app images); (7) headers — CSP on console/replay, HSTS behind TLS, no stack traces in 500s; (8) rate limits and request size caps; findings tracked in `docs/technical/security/threat-model.md` with STRIDE table and mitigations. CI job `security` on PRs to main and nightly.",
+      "outOfScope": [],
+      "acceptanceCriteria": [
+        {
+          "id": "AC-1",
+          "kind": "negative",
+          "text": "Given sentinel values planted in vault, prompt, connector token and PAN in ticket text, when a full fixture run executes, then the sentinel search over logs, spans, bus events, renders, notifications, exports and error bodies finds zero occurrences (PAN masked, prompt absent everywhere)."
+        },
+        {
+          "id": "AC-2",
+          "kind": "negative",
+          "text": "Given the IDOR fuzz over every route with three foreign tokens, when run, then every response is 401/403/404 as specified and no body contains any field value of the p-hos resource (diff against the owner response)."
+        },
+        {
+          "id": "AC-3",
+          "kind": "negative",
+          "text": "Given a zip with `../../etc/passwd` entries uploaded to /v1/skills/import, when processed, then it is rejected (zip_slip) and nothing is written outside the temp dir; a 200-level nested JSON body returns 413/422 without OOM."
+        },
+        {
+          "id": "AC-4",
+          "kind": "edge",
+          "text": "Given the rego file corrupted at runtime, when any sandbox write is attempted, then it is denied and the run marked RISK with policy_error; the security suite asserts no write occurred."
+        },
+        {
+          "id": "AC-5",
+          "kind": "happy",
+          "text": "Given `make security` (govulncheck, pnpm audit, trivy, gitleaks, header checks, `go test -tags security ./tests/security/...`), when run on the release branch, then it passes with zero High findings and the threat-model doc lists every mitigation with the test that proves it."
+        }
+      ],
+      "nfrs": [],
+      "technicalDetails": {
+        "services": [
+          "tests/security",
+          "docs/technical/security",
+          "tasks/E-002",
+          "docs/technical/quality/security-hardening.md"
+        ],
+        "apiContract": "none",
+        "dataMigration": "none",
+        "idempotency": "n/a",
+        "configKeys": [],
+        "vendors": [
+          "govulncheck",
+          "trufflehog",
+          "gitleaks",
+          "Trivy"
+        ],
+        "implementerNotes": ""
+      },
+      "featureFlag": null,
+      "releaseNotes": {
+        "title": "Security hardening: redaction proofs, secret scans, upload limits, IDOR fuzz",
+        "description": "Create `tests/security` (build tag security) and fixes it uncovers: (1) redaction proofs — inject sentinel secrets/tokens/PAN/prompt text into a run (vault value, model prompt, connector token, ticket text) and assert none appear in: zerolog output of all three processes, OTel sp",
+        "impacts": [
+          "internal capability; no customer-visible change"
+        ],
+        "audience": "internal",
+        "visibility": "silent"
+      },
+      "userInterface": null,
+      "logging": {
+        "events": [],
+        "requiredFieldsEveryLine": [
+          "service",
+          "module",
+          "req_id",
+          "tenant_id",
+          "project_id"
+        ],
+        "neverLog": [
+          "Bearer tokens",
+          "secret values",
+          "PAN",
+          "prompt or completion bodies",
+          "artifact bytes",
+          "production PII"
+        ],
+        "retention": "30d app logs; audit rows 400d"
+      },
+      "metrics": {
+        "metrics": [],
+        "dashboard": "",
+        "alerts": [],
+        "sloTouched": "none"
+      },
+      "analyticsEvents": [],
+      "environment": {
+        "name": "local-compose",
+        "testData": "fixtures/data/tokens.json, fixtures/data/seed-projects.json and fixtures/qa/* systems under test. Synthetic only. No production PII, no live Jira/Bitbucket/vendor calls in unit tests."
+      },
+      "dependenciesRisks": {
+        "dependsOn": [
+          "E-005"
+        ],
+        "vendorsInTest": [],
+        "risks": "none beyond scope creep — implement only the listed ACs",
+        "rollback": "Revert the PR; no data migration to undo unless a migration file is listed in dataMigration."
+      },
+      "notes": "Repo https://bitbucket.org/ttec-digital-ip/hos-forgeqa (FORGE-QA's own repository). Work from the repo root. FORGEQA/ is the read-only spec pack (design of record: specs, screens, plan, tickets) — never edit it in an implementation PR. Code and the live contracts (api/openapi, db/migrations, schemas, fixtures/data, docs/technical/contracts, examples, install), docs/technical, docs/user and tasks/ live at the repo root. Paths such as cmd/*, tests/**, src/ inside fixtures describe the target repo under test. WORK + DOCS (part of the definition of done): keep your plan, progress and RESULT.json in `tasks/E-002/` (PLAN.md from tasks/_TEMPLATE/PLAN.md); write the technical page `docs/technical/quality/security-hardening.md` (how it works). Use the templates in docs/_templates/, add a Mermaid diagram for any flow, never edit another ticket's page (link it in `related:`).",
+      "links": [
+        {
+          "title": "CURSOR_PREAMBLE (long-form rules; auto-loaded in Cursor via .cursor/rules/forge-qa + AGENTS.md)",
+          "url": "FORGEQA/spec/CURSOR_PREAMBLE.md"
+        },
+        {
+          "title": "FIXTURES",
+          "url": "FORGEQA/spec/FIXTURES.md"
+        },
+        {
+          "title": "BUILD_PLAN (step-by-step agent runbook)",
+          "url": "FORGEQA/plan/BUILD_PLAN.md"
+        },
+        {
+          "title": "DOCS (living documentation: technical + user)",
+          "url": "FORGEQA/spec/DOCS.md"
+        }
+      ],
+      "docs": {
+        "tasks": "tasks/E-002/",
+        "technical": [
+          "docs/technical/quality/security-hardening.md"
+        ],
+        "user": [],
+        "screenshots": []
+      }
+    },
+    {
+      "tempId": "E-003",
+      "summary": "Docs and runbooks: getting started, concepts, guides, reference, ADRs, help",
+      "issueType": "Story",
+      "priority": "Medium",
+      "labels": [
+        "forge-qa-expanded",
+        "from-spec",
+        "layer:backend",
+        "wave:8"
+      ],
+      "layer": "backend",
+      "systems": [
+        {
+          "system": "forge-qa",
+          "component": "quality"
+        }
+      ],
+      "areasProposed": [
+        "quality"
+      ],
+      "forgeRepo": "https://bitbucket.org/ttec-digital-ip/hos-forgeqa",
+      "forgeMode": "feature",
+      "parentTempId": null,
+      "blockedByTempIds": [
+        "I-003",
+        "U-013",
+        "I-001"
+      ],
+      "why": "Feature pages are written by each ticket as it lands, but a product built by agents and operated by humans also needs the documentation no single ticket owns: how to get started and onboard a project in ten minutes, the concepts behind a verdict, task guides, the operator runbook, the reference and why the architecture is what it is. The console Help must show the same user documentation.",
+      "what": "Write the cross-cutting documentation inside the two sources P-019 set up (FORGEQA/spec/DOCS.md). Every ticket already wrote its own technical page under docs/technical/<area>/ and, when user-facing, its user page under docs/user/<area>/ — link to them, never edit them. User source (`docs/user/`): `getting-started/` (what FORGE-QA is, 5-command quick start, 10-minute project onboarding: wizard → scan → Jira setup → first ticket → first verdict, with screenshots already captured by the console tickets; Jira pre-work 2-pager and template docs from FORGEQA/jira/), `concepts/` (phases, stages, skills vs strategies, memory, applicability, integrity, verdict rules, manual QA, outputs — a Mermaid diagram for every flow), `guides/` (writing testable tickets, reviewing steps and AI rework, reading a run, handling RISK, approving proposals, voice scenarios and twoway, custom verifiers, regression plans, CI zero-inbound mode, Forge mount), `release-notes.md` generated from merged tickets' releaseNotes by `scripts/docs-release-notes.sh`. Technical source (`docs/technical/`): `architecture/` (system context, containers, pipeline sequence and run state machine in Mermaid; data model overview linking docs/technical/contracts/), `reference/` (CLI commands generated from cobra, API from api/openapi rendered with Redoc, metrics), `operations/` runbook (alerts → actions, dead letters, budget stops, SLA breaches, evidence TTL, key rotation, scaling workers, common errors table), `adr/` (≥ 12 ADRs: Go+Chi, UnpackToken, bus-not-invoke, skills as data, RunBundle as source, FAIL-never-queued, test-path-only writes, Postgres RLS, OTel span budget, strategies vs skills, expansion pre-Forge-QA, voice as opt-in skill); `security/` is owned and written by E-002 — link to it, never edit it. In-console help: `/qa/help` renders the built user site inside the shell with search, and each screen's help icon deep-links to its user page. Drift tests in `tests/docs` (Go): CLI reference matches `forge-qa --help`, every CONFIG-KEYS entry is documented, every screen in SCREENS.md has a user page with a current screenshot.",
+      "outOfScope": [],
+      "acceptanceCriteria": [
+        {
+          "id": "AC-1",
+          "kind": "happy",
+          "text": "Given `make docs`, when run, then both sites build with zero broken links (lychee) and the CLI reference matches `forge-qa --help` output for every command (drift test)."
+        },
+        {
+          "id": "AC-2",
+          "kind": "happy",
+          "text": "Given the getting-started onboarding guide, when a new engineer follows it against a fresh all-in-one install (CI job replays the commands), then they reach a first verdict on the fixture ticket within the documented steps."
+        },
+        {
+          "id": "AC-3",
+          "kind": "edge",
+          "text": "Given a config key added to CONFIG-KEYS.md without a docs entry, when the docs test runs, then it fails naming the key; likewise for a screen without a user page or screenshot."
+        },
+        {
+          "id": "AC-4",
+          "kind": "happy",
+          "text": "Given the console at /qa/help, when opened, then the user docs render inside the shell with search and deep links from screens (each screen's help icon opens its user page)."
+        },
+        {
+          "id": "AC-5",
+          "kind": "happy",
+          "text": "Given `go test ./tests/docs/...` (drift tests) and `make docs-check` in CI, when run, then they pass."
+        }
+      ],
+      "nfrs": [],
+      "technicalDetails": {
+        "services": [
+          "docs/user/getting-started",
+          "docs/user/concepts",
+          "docs/user/guides",
+          "docs/user/release-notes.md",
+          "scripts/docs-release-notes.sh",
+          "docs/technical/architecture",
+          "docs/technical/reference",
+          "docs/technical/operations",
+          "docs/technical/adr",
+          "tests/docs",
+          "apps/web/console/src/modules/help",
+          "apps/web/console/src/routes/qa.help.tsx",
+          "tasks/E-003",
+          "docs/technical/quality/docs-runbooks.md"
+        ],
+        "apiContract": "console serves /qa/help",
+        "dataMigration": "none",
+        "idempotency": "n/a",
+        "configKeys": [],
+        "vendors": [
+          "mkdocs-material",
+          "lychee",
+          "redoc"
+        ],
+        "implementerNotes": ""
+      },
+      "featureFlag": null,
+      "releaseNotes": {
+        "title": "Docs and runbooks: getting started, concepts, guides, reference, ADRs, help",
+        "description": "Write the cross-cutting documentation inside the two sources P-019 set up (spec/DOCS.md).",
+        "impacts": [
+          "internal capability; no customer-visible change"
+        ],
+        "audience": "internal",
+        "visibility": "silent"
+      },
+      "userInterface": null,
+      "logging": {
+        "events": [],
+        "requiredFieldsEveryLine": [
+          "service",
+          "module",
+          "req_id",
+          "tenant_id",
+          "project_id"
+        ],
+        "neverLog": [
+          "Bearer tokens",
+          "secret values",
+          "PAN",
+          "prompt or completion bodies",
+          "artifact bytes",
+          "production PII"
+        ],
+        "retention": "30d app logs; audit rows 400d"
+      },
+      "metrics": {
+        "metrics": [],
+        "dashboard": "",
+        "alerts": [],
+        "sloTouched": "none"
+      },
+      "analyticsEvents": [],
+      "environment": {
+        "name": "local-compose",
+        "testData": "fixtures/data/tokens.json, fixtures/data/seed-projects.json and fixtures/qa/* systems under test. Synthetic only. No production PII, no live Jira/Bitbucket/vendor calls in unit tests."
+      },
+      "dependenciesRisks": {
+        "dependsOn": [
+          "I-003",
+          "U-013",
+          "I-001"
+        ],
+        "vendorsInTest": [],
+        "risks": "none beyond scope creep — implement only the listed ACs",
+        "rollback": "Revert the PR; no data migration to undo unless a migration file is listed in dataMigration."
+      },
+      "notes": "Repo https://bitbucket.org/ttec-digital-ip/hos-forgeqa (FORGE-QA's own repository). Work from the repo root. FORGEQA/ is the read-only spec pack (design of record: specs, screens, plan, tickets) — never edit it in an implementation PR. Code and the live contracts (api/openapi, db/migrations, schemas, fixtures/data, docs/technical/contracts, examples, install), docs/technical, docs/user and tasks/ live at the repo root. Paths such as cmd/*, tests/**, src/ inside fixtures describe the target repo under test. WORK + DOCS (part of the definition of done): keep your plan, progress and RESULT.json in `tasks/E-003/` (PLAN.md from tasks/_TEMPLATE/PLAN.md); write the technical page `docs/technical/quality/docs-runbooks.md` (how it works). Use the templates in docs/_templates/, add a Mermaid diagram for any flow, never edit another ticket's page (link it in `related:`).",
+      "links": [
+        {
+          "title": "CURSOR_PREAMBLE (long-form rules; auto-loaded in Cursor via .cursor/rules/forge-qa + AGENTS.md)",
+          "url": "FORGEQA/spec/CURSOR_PREAMBLE.md"
+        },
+        {
+          "title": "SCREENS",
+          "url": "FORGEQA/spec/SCREENS.md"
+        },
+        {
+          "title": "CONFIG-KEYS",
+          "url": "docs/technical/contracts/CONFIG-KEYS.md"
+        },
+        {
+          "title": "INSTALL",
+          "url": "FORGEQA/spec/INSTALL.md"
+        },
+        {
+          "title": "Jira docs",
+          "url": "FORGEQA/jira/JIRA-TICKET-TEMPLATE.md"
+        },
+        {
+          "title": "DOCS (living documentation)",
+          "url": "FORGEQA/spec/DOCS.md"
+        },
+        {
+          "title": "BUILD_PLAN (step-by-step agent runbook)",
+          "url": "FORGEQA/plan/BUILD_PLAN.md"
+        },
+        {
+          "title": "DOCS (living documentation: technical + user)",
+          "url": "FORGEQA/spec/DOCS.md"
+        }
+      ],
+      "docs": {
+        "tasks": "tasks/E-003/",
+        "technical": [
+          "docs/technical/quality/docs-runbooks.md"
+        ],
+        "user": [],
+        "screenshots": []
+      }
+    },
+    {
+      "tempId": "E-004",
+      "summary": "Performance and limits: API load test, worker concurrency, indexes, sweepers",
+      "issueType": "Story",
+      "priority": "Medium",
+      "labels": [
+        "forge-qa-expanded",
+        "from-spec",
+        "layer:backend",
+        "wave:8"
+      ],
+      "layer": "backend",
+      "systems": [
+        {
+          "system": "forge-qa",
+          "component": "quality"
+        }
+      ],
+      "areasProposed": [
+        "quality"
+      ],
+      "forgeRepo": "https://bitbucket.org/ttec-digital-ip/hos-forgeqa",
+      "forgeMode": "feature",
+      "parentTempId": null,
+      "blockedByTempIds": [
+        "E-005"
+      ],
+      "why": "The product must stay responsive with many projects and long histories: list endpoints paginated and indexed, dashboards O(days), evidence and dedupe tables swept, workers scaled by concurrency without starving projects, and the bus kept within lag budgets. Numbers must be measured, not assumed, before the first real tenant.",
+      "what": "Create `tests/perf` (k6 scripts against the API: list endpoints with 100k runs seeded, dashboard, SSE fan-out with 200 clients, upload of 50 MiB evidence, webhook bursts of 500 deliveries; thresholds p95 < 300 ms for lists, < 100 ms dashboard, SSE first event < 1 s) and `tests/load-worker` (50 concurrent fixture runs across 5 projects with QA_WORKER_CONCURRENCY 8: fairness — no project waits > 2× median; sandbox cleanup leaves zero containers; memory stable), fixes: missing indexes found by `EXPLAIN` in tests (added as 011_perf.sql), query plans asserted for the ten hottest queries, `qa_bus_dedupe`/`qa_idempotency_keys`/webhook payload sweeps, evidence TTL sweeper throughput, pagination enforced everywhere (a test fails any list endpoint returning > limit), connection pool sizing, SSE backpressure (slow client dropped without affecting others), bus lag metric alert thresholds documented, Go pprof endpoints on health ports (auth-protected), a capacity note in docs (runs/day per worker size). CI: perf smoke (10 % of load) on PRs to Main; full nightly with trend charts stored as artifacts.",
+      "outOfScope": [],
+      "acceptanceCriteria": [
+        {
+          "id": "AC-1",
+          "kind": "happy",
+          "text": "Given 100k seeded runs, when the k6 list scenario runs, then p95 for GET /v1/runs?limit=50 with cursor is < 300 ms and every page returns exactly ≤ limit items with a working nextCursor."
+        },
+        {
+          "id": "AC-2",
+          "kind": "happy",
+          "text": "Given 200 SSE clients on one run, when 13 stage events are published, then every client receives all 13 in order within 1 s and a deliberately slow client is dropped after the backpressure limit without delaying others."
+        },
+        {
+          "id": "AC-3",
+          "kind": "edge",
+          "text": "Given 50 concurrent runs across 5 projects and concurrency 8, when the load test completes, then per-project median wait times are within 2× of each other, zero sandbox containers remain, and RSS of the worker returns within 10 % of baseline."
+        },
+        {
+          "id": "AC-4",
+          "kind": "negative",
+          "text": "Given a query in the hot list whose plan shows a sequential scan on qa_runs, when the plan test runs, then it fails naming the query (all ten must use indexes)."
+        },
+        {
+          "id": "AC-5",
+          "kind": "happy",
+          "text": "Given `make perf-smoke` on CI and `go test -tags perf ./tests/...`, when run, then thresholds pass and the sweepers reduce the dedupe/idempotency/webhook tables to within retention windows."
+        }
+      ],
+      "nfrs": [
+        {
+          "id": "NFR-1",
+          "text": "p95 list < 300 ms at 100k runs; dashboard < 100 ms; SSE first event < 1 s; worker fairness ≤ 2× median."
+        }
+      ],
+      "technicalDetails": {
+        "services": [
+          "tests/perf",
+          "tests/load-worker",
+          "db/migrations/011_perf.sql",
+          "tasks/E-004",
+          "docs/technical/quality/performance-limits.md"
+        ],
+        "apiContract": "none; adds pprof on health ports (auth-protected)",
+        "dataMigration": "011_perf.sql: indexes discovered by plan tests",
+        "idempotency": "n/a",
+        "configKeys": [],
+        "vendors": [
+          "k6",
+          "pprof"
+        ],
+        "implementerNotes": ""
+      },
+      "featureFlag": null,
+      "releaseNotes": {
+        "title": "Performance and limits: API load test, worker concurrency, indexes, sweepers",
+        "description": "Create `tests/perf` (k6 scripts against the API: list endpoints with 100k runs seeded, dashboard, SSE fan-out with 200 clients, upload of 50 MiB evidence, webhook bursts of 500 deliveries; thresholds p95 < 300 ms for lists, < 100 ms dashboard, SSE first event < 1 s) and `tests/lo",
+        "impacts": [
+          "internal capability; no customer-visible change"
+        ],
+        "audience": "internal",
+        "visibility": "silent"
+      },
+      "userInterface": null,
+      "logging": {
+        "events": [],
+        "requiredFieldsEveryLine": [
+          "service",
+          "module",
+          "req_id",
+          "tenant_id",
+          "project_id"
+        ],
+        "neverLog": [
+          "Bearer tokens",
+          "secret values",
+          "PAN",
+          "prompt or completion bodies",
+          "artifact bytes",
+          "production PII"
+        ],
+        "retention": "30d app logs; audit rows 400d"
+      },
+      "metrics": {
+        "metrics": [],
+        "dashboard": "",
+        "alerts": [],
+        "sloTouched": "none"
+      },
+      "analyticsEvents": [],
+      "environment": {
+        "name": "local-compose",
+        "testData": "fixtures/data/tokens.json, fixtures/data/seed-projects.json and fixtures/qa/* systems under test. Synthetic only. No production PII, no live Jira/Bitbucket/vendor calls in unit tests."
+      },
+      "dependenciesRisks": {
+        "dependsOn": [
+          "E-005"
+        ],
+        "vendorsInTest": [],
+        "risks": "none beyond scope creep — implement only the listed ACs",
+        "rollback": "Revert the PR; no data migration to undo unless a migration file is listed in dataMigration."
+      },
+      "notes": "Repo https://bitbucket.org/ttec-digital-ip/hos-forgeqa (FORGE-QA's own repository). Work from the repo root. FORGEQA/ is the read-only spec pack (design of record: specs, screens, plan, tickets) — never edit it in an implementation PR. Code and the live contracts (api/openapi, db/migrations, schemas, fixtures/data, docs/technical/contracts, examples, install), docs/technical, docs/user and tasks/ live at the repo root. Paths such as cmd/*, tests/**, src/ inside fixtures describe the target repo under test. WORK + DOCS (part of the definition of done): keep your plan, progress and RESULT.json in `tasks/E-004/` (PLAN.md from tasks/_TEMPLATE/PLAN.md); write the technical page `docs/technical/quality/performance-limits.md` (how it works). Use the templates in docs/_templates/, add a Mermaid diagram for any flow, never edit another ticket's page (link it in `related:`).",
+      "links": [
+        {
+          "title": "CURSOR_PREAMBLE (long-form rules; auto-loaded in Cursor via .cursor/rules/forge-qa + AGENTS.md)",
+          "url": "FORGEQA/spec/CURSOR_PREAMBLE.md"
+        },
+        {
+          "title": "OTEL",
+          "url": "docs/technical/contracts/OTEL.md"
+        },
+        {
+          "title": "BUILD_PLAN (step-by-step agent runbook)",
+          "url": "FORGEQA/plan/BUILD_PLAN.md"
+        },
+        {
+          "title": "DOCS (living documentation: technical + user)",
+          "url": "FORGEQA/spec/DOCS.md"
+        }
+      ],
+      "docs": {
+        "tasks": "tasks/E-004/",
+        "technical": [
+          "docs/technical/quality/performance-limits.md"
+        ],
+        "user": [],
+        "screenshots": []
+      }
+    },
+    {
+      "tempId": "E-001",
+      "summary": "E2E harness + Phase A/B: gate, judge, plan, steps rework, clarifications",
+      "issueType": "Story",
+      "priority": "Highest",
+      "labels": [
+        "forge-qa-expanded",
+        "from-spec",
+        "layer:backend",
+        "wave:6"
+      ],
+      "layer": "backend",
+      "systems": [
+        {
+          "system": "forge-qa",
+          "component": "quality"
+        }
+      ],
+      "areasProposed": [
+        "quality"
+      ],
+      "forgeRepo": "https://bitbucket.org/ttec-digital-ip/hos-forgeqa",
+      "forgeMode": "feature",
+      "parentTempId": null,
+      "blockedByTempIds": [
+        "P-012",
+        "P-016",
+        "P-017",
+        "W-003",
+        "W-004",
+        "W-005",
+        "W-006",
+        "W-007",
+        "W-008",
+        "W-010",
+        "W-012",
+        "W-014",
+        "W-015",
+        "W-016",
+        "W-024",
+        "W-025",
+        "W-027",
+        "A-002",
+        "A-004",
+        "A-012",
+        "A-013",
+        "C-002",
+        "P-014",
+        "K-001"
+      ],
+      "why": "Contract-first tickets are proven against fakes; only an end-to-end run proves the real engines are wired together. Phase A/B is the first slice that can run fully for real — ticket in, gate, impact, plan, English steps, rework, clarification — and catching wiring bugs here keeps Phase C work from building on a broken base.",
+      "what": "Create `tests/e2e/harness` (Go, build tag e2e; `make e2e`): boots compose + fixtures (P-014), seeds, provides helpers (API client with fixture tokens, Jira mock recorder via ports fakes switched to recorder mode, bundle reader, DB asserts, SSE waiter) and a scenario runner with per-scenario isolation (fresh project per scenario). Create `tests/e2e/phaseab` scenarios on the real stack: (1) failing gate fixture → kicked_back, one comment naming every missing item, exactly one qa:needs-clarification label, no manual-queue row; (2) hos-77 logger ticket Phase A+B → S00–S07 stage rows, impact set, applicability shows voice/ui not applicable, plan with RTM covering all ACs, steps revision 1 in_review; (3) steps rework via API with an English instruction scoped to AC-2 → revision 2 differs only in AC-2 steps, comments resolved; (4) accept steps → Jira mock shows the `## QA Test Steps (rev 2)` section; (5) clarification path: brief cannot determine how to run → question raised, answered via API, memory qa_answers entry exists, run resumes; (6) ticketless pasted ticket → 'would write' records in bundle, no tracker calls; (7) Q7 cross-project reads 404 on runs, steps, clarifications. Each scenario asserts via API + DB + recorder; failure uploads the bundle and logs as CI artifacts. Nightly + on PRs touching pkg/lib/stages/s0[0-7]*, pkg/lib/steps, pkg/lib/clarify.",
+      "outOfScope": [],
+      "acceptanceCriteria": [
+        {
+          "id": "AC-1",
+          "kind": "happy",
+          "text": "Given `make e2e SUITE=phaseab` on CI, when the suite runs, then all 7 scenarios pass within 20 minutes and the report JSON lists each with duration."
+        },
+        {
+          "id": "AC-2",
+          "kind": "negative",
+          "text": "Given scenario 1, when the failing fixture runs, then status kicked_back, the Jira recorder shows one comment containing every golden missing field and exactly one qa:needs-clarification label, and qa_manual_queue has no row for the run."
+        },
+        {
+          "id": "AC-3",
+          "kind": "edge",
+          "text": "Given scenario 3, when revision 2 is produced, then the diff lists only AC-2 step ids and every other step is byte-identical to revision 1."
+        },
+        {
+          "id": "AC-4",
+          "kind": "negative",
+          "text": "Given scenario 7, when tok-t1-loom reads the p-hos run, its steps and its clarifications, then all three return 404 with bodies free of HOS fields."
+        },
+        {
+          "id": "AC-5",
+          "kind": "happy",
+          "text": "Given `go test -tags e2e ./tests/e2e/harness/... ./tests/e2e/phaseab/...` locally with the stack up, when run, then it passes and produces the same report structure as CI."
+        }
+      ],
+      "nfrs": [
+        {
+          "id": "NFR-1",
+          "text": "Phase A/B suite ≤ 20 minutes on CI; scenarios independently runnable."
+        }
+      ],
+      "technicalDetails": {
+        "services": [
+          "tests/e2e/harness",
+          "tests/e2e/phaseab",
+          "Makefile.e2e",
+          "tasks/E-001",
+          "docs/technical/quality/e2e-harness-phase-b.md"
+        ],
+        "apiContract": "none",
+        "dataMigration": "none",
+        "idempotency": "n/a",
+        "configKeys": [],
+        "vendors": [],
+        "implementerNotes": "The harness is reused by E-005 and E-006 (they add their own folders). Recorder mode: fakes from pkg/lib/ports/fakes wrapped to persist calls to a JSON file the test reads."
+      },
+      "featureFlag": null,
+      "releaseNotes": {
+        "title": "E2E harness + Phase A/B: gate, judge, plan, steps rework, clarifications",
+        "description": "Create `tests/e2e/harness` (Go, build tag e2e; `make e2e`): boots compose + fixtures (P-014), seeds, provides helpers (API client with fixture tokens, Jira mock recorder via ports fakes switched to recorder mode, bundle reader, DB asserts, SSE waiter) and a scenario runner with p",
+        "impacts": [
+          "internal capability; no customer-visible change"
+        ],
+        "audience": "internal",
+        "visibility": "silent"
+      },
+      "userInterface": null,
+      "logging": {
+        "events": [],
+        "requiredFieldsEveryLine": [
+          "service",
+          "module",
+          "req_id",
+          "tenant_id",
+          "project_id"
+        ],
+        "neverLog": [
+          "Bearer tokens",
+          "secret values",
+          "PAN",
+          "prompt or completion bodies",
+          "artifact bytes",
+          "production PII"
+        ],
+        "retention": "30d app logs; audit rows 400d"
+      },
+      "metrics": {
+        "metrics": [],
+        "dashboard": "",
+        "alerts": [],
+        "sloTouched": "none"
+      },
+      "analyticsEvents": [],
+      "environment": {
+        "name": "local-compose",
+        "testData": "fixtures/data/tokens.json, fixtures/data/seed-projects.json and fixtures/qa/* systems under test. Synthetic only. No production PII, no live Jira/Bitbucket/vendor calls in unit tests."
+      },
+      "dependenciesRisks": {
+        "dependsOn": [
+          "P-012",
+          "P-016",
+          "P-017",
+          "W-003",
+          "W-004",
+          "W-005",
+          "W-006",
+          "W-007",
+          "W-008",
+          "W-010",
+          "W-012",
+          "W-014",
+          "W-015",
+          "W-016",
+          "W-024",
+          "W-025",
+          "W-027",
+          "A-002",
+          "A-004",
+          "A-012",
+          "A-013",
+          "C-002",
+          "P-014",
+          "K-001"
+        ],
+        "vendorsInTest": [],
+        "risks": "none beyond scope creep — implement only the listed ACs",
+        "rollback": "Revert the PR; no data migration to undo unless a migration file is listed in dataMigration."
+      },
+      "notes": "Repo https://bitbucket.org/ttec-digital-ip/hos-forgeqa (FORGE-QA's own repository). Work from the repo root. FORGEQA/ is the read-only spec pack (design of record: specs, screens, plan, tickets) — never edit it in an implementation PR. Code and the live contracts (api/openapi, db/migrations, schemas, fixtures/data, docs/technical/contracts, examples, install), docs/technical, docs/user and tasks/ live at the repo root. Paths such as cmd/*, tests/**, src/ inside fixtures describe the target repo under test. WORK + DOCS (part of the definition of done): keep your plan, progress and RESULT.json in `tasks/E-001/` (PLAN.md from tasks/_TEMPLATE/PLAN.md); write the technical page `docs/technical/quality/e2e-harness-phase-b.md` (how it works). Use the templates in docs/_templates/, add a Mermaid diagram for any flow, never edit another ticket's page (link it in `related:`).",
+      "links": [
+        {
+          "title": "CURSOR_PREAMBLE (long-form rules; auto-loaded in Cursor via .cursor/rules/forge-qa + AGENTS.md)",
+          "url": "FORGEQA/spec/CURSOR_PREAMBLE.md"
+        },
+        {
+          "title": "FIXTURES",
+          "url": "FORGEQA/spec/FIXTURES.md"
+        },
+        {
+          "title": "system-works gate",
+          "url": "FORGEQA/plan/CURSOR_PLAN.md"
+        },
+        {
+          "title": "BUILD_PLAN (step-by-step agent runbook)",
+          "url": "FORGEQA/plan/BUILD_PLAN.md"
+        },
+        {
+          "title": "DOCS (living documentation: technical + user)",
+          "url": "FORGEQA/spec/DOCS.md"
+        }
+      ],
+      "docs": {
+        "tasks": "tasks/E-001/",
+        "technical": [
+          "docs/technical/quality/e2e-harness-phase-b.md"
+        ],
+        "user": [],
+        "screenshots": []
+      }
+    },
+    {
+      "tempId": "E-005",
+      "summary": "E2E Phase C: PASS/FAIL/RISK, Q6/Q8/Q10–Q12, re-entry, manual QA, webhooks",
+      "issueType": "Story",
+      "priority": "Highest",
+      "labels": [
+        "forge-qa-expanded",
+        "from-spec",
+        "layer:backend",
+        "wave:7"
+      ],
+      "layer": "backend",
+      "systems": [
+        {
+          "system": "forge-qa",
+          "component": "quality"
+        }
+      ],
+      "areasProposed": [
+        "quality"
+      ],
+      "forgeRepo": "https://bitbucket.org/ttec-digital-ip/hos-forgeqa",
+      "forgeMode": "feature",
+      "parentTempId": null,
+      "blockedByTempIds": [
+        "E-001",
+        "W-017",
+        "W-019",
+        "W-020",
+        "W-021",
+        "W-022",
+        "W-023",
+        "W-026",
+        "W-030",
+        "W-031",
+        "K-002",
+        "K-010",
+        "K-011",
+        "K-012",
+        "C-003",
+        "C-004",
+        "C-005",
+        "C-007",
+        "A-007",
+        "A-009",
+        "A-010",
+        "A-017",
+        "A-023",
+        "W-002",
+        "C-011",
+        "A-020"
+      ],
+      "why": "Phase C is where tests are written, executed, judged and disposed — the part most likely to hide wiring bugs and the part the golden record is about. It must prove FAIL never reaches the human inbox, logger tickets never load a browser, writes outside test paths fail closed and weakened tests never pass, on the real stack.",
+      "what": "Create `tests/e2e/phasec` on the E-001 harness with scenarios: (1) hos-77 on the go-service good branch → Phase C PASS: junit + observations evidence, one qa:pass label, PR status success, manual queue pending row, ledger rows, complete bundle (Q1, Q3, Q4, Q5); (2) bug branch → FAIL product classification, kicked-back, no manual row (Q6), PR status failure, label qa:fail only; (3) flaky fixture → RISK with flaky classification; (4) logger ticket → zero playwright-ui/twoway cases and no such images pulled (Q8); (5) fake harness edits src/ → OPA deny + post-hoc diff violation, change absent from branch, AC not PASS (Q10); (6) branch deleting a test → integrity test_removed, not PASS (Q11); (7) exclusive label after every disposition (Q12); (8) PR push retest from S09 with pass history 2; (9) `/forge-qa fix` test_fix only amends the named test; (10) manual review: marks, evidence upload, submit pass/fail/accept_risk/request_test_fix (starts test_fix run); (11) Bitbucket/GitHub/GitLab signed webhook fixtures start runs, bad signatures rejected, duplicates ignored; (12) regression plan scheduled run updates library stats; (13) budget stop → RISK.",
+      "outOfScope": [],
+      "acceptanceCriteria": [
+        {
+          "id": "AC-1",
+          "kind": "happy",
+          "text": "Given `make e2e SUITE=phasec` on CI, when the suite runs, then all 13 scenarios pass within 35 minutes."
+        },
+        {
+          "id": "AC-2",
+          "kind": "negative",
+          "text": "Given scenario 2, when the bug branch runs, then verdict FAIL with AC-2 product classification, no qa_manual_queue row, Jira recorder labels exactly [qa:fail], PR status failure."
+        },
+        {
+          "id": "AC-3",
+          "kind": "negative",
+          "text": "Given scenario 5, when the fake harness writes src/consumer.go, then the sandbox log shows the OPA denial, integrity reports post_hoc_diff violation, the pushed branch lacks the change and the AC is not PASS."
+        },
+        {
+          "id": "AC-4",
+          "kind": "edge",
+          "text": "Given scenario 8, when a PR push arrives with a diff inside the previous impact set, then pass 2 runs only S00 and S09–S11 and the Jira comment shows a two-row pass history."
+        },
+        {
+          "id": "AC-5",
+          "kind": "happy",
+          "text": "Given `go test -tags e2e ./tests/e2e/phasec/...` locally with the stack up, when run, then it passes."
+        }
+      ],
+      "nfrs": [
+        {
+          "id": "NFR-1",
+          "text": "Phase C suite ≤ 35 minutes on CI."
+        }
+      ],
+      "technicalDetails": {
+        "services": [
+          "tests/e2e/phasec",
+          "tasks/E-005",
+          "docs/technical/quality/e2e-phase-c.md"
+        ],
+        "apiContract": "none",
+        "dataMigration": "none",
+        "idempotency": "n/a",
+        "configKeys": [],
+        "vendors": [],
+        "implementerNotes": "Use the fake harness (pkg/lib/harness fake) for deterministic authoring; real skills execute in docker sandboxes against fixtures/qa/*."
+      },
+      "featureFlag": null,
+      "releaseNotes": {
+        "title": "E2E Phase C: PASS/FAIL/RISK, Q6/Q8/Q10–Q12, re-entry, manual QA, webhooks",
+        "description": "Create `tests/e2e/phasec` on the E-001 harness with scenarios: (1) hos-77 on the go-service good branch → Phase C PASS: junit + observations evidence, one qa:pass label, PR status success, manual queue pending row, ledger rows, complete bundle (Q1, Q3, Q4, Q5); (2) bug branch → F",
+        "impacts": [
+          "internal capability; no customer-visible change"
+        ],
+        "audience": "internal",
+        "visibility": "silent"
+      },
+      "userInterface": null,
+      "logging": {
+        "events": [],
+        "requiredFieldsEveryLine": [
+          "service",
+          "module",
+          "req_id",
+          "tenant_id",
+          "project_id"
+        ],
+        "neverLog": [
+          "Bearer tokens",
+          "secret values",
+          "PAN",
+          "prompt or completion bodies",
+          "artifact bytes",
+          "production PII"
+        ],
+        "retention": "30d app logs; audit rows 400d"
+      },
+      "metrics": {
+        "metrics": [],
+        "dashboard": "",
+        "alerts": [],
+        "sloTouched": "none"
+      },
+      "analyticsEvents": [],
+      "environment": {
+        "name": "local-compose",
+        "testData": "fixtures/data/tokens.json, fixtures/data/seed-projects.json and fixtures/qa/* systems under test. Synthetic only. No production PII, no live Jira/Bitbucket/vendor calls in unit tests."
+      },
+      "dependenciesRisks": {
+        "dependsOn": [
+          "E-001",
+          "W-017",
+          "W-019",
+          "W-020",
+          "W-021",
+          "W-022",
+          "W-023",
+          "W-026",
+          "W-030",
+          "W-031",
+          "K-002",
+          "K-010",
+          "K-011",
+          "K-012",
+          "C-003",
+          "C-004",
+          "C-005",
+          "C-007",
+          "A-007",
+          "A-009",
+          "A-010",
+          "A-017",
+          "A-023",
+          "W-002",
+          "C-011",
+          "A-020"
+        ],
+        "vendorsInTest": [],
+        "risks": "none beyond scope creep — implement only the listed ACs",
+        "rollback": "Revert the PR; no data migration to undo unless a migration file is listed in dataMigration."
+      },
+      "notes": "Repo https://bitbucket.org/ttec-digital-ip/hos-forgeqa (FORGE-QA's own repository). Work from the repo root. FORGEQA/ is the read-only spec pack (design of record: specs, screens, plan, tickets) — never edit it in an implementation PR. Code and the live contracts (api/openapi, db/migrations, schemas, fixtures/data, docs/technical/contracts, examples, install), docs/technical, docs/user and tasks/ live at the repo root. Paths such as cmd/*, tests/**, src/ inside fixtures describe the target repo under test. WORK + DOCS (part of the definition of done): keep your plan, progress and RESULT.json in `tasks/E-005/` (PLAN.md from tasks/_TEMPLATE/PLAN.md); write the technical page `docs/technical/quality/e2e-phase-c.md` (how it works). Use the templates in docs/_templates/, add a Mermaid diagram for any flow, never edit another ticket's page (link it in `related:`).",
+      "links": [
+        {
+          "title": "CURSOR_PREAMBLE (long-form rules; auto-loaded in Cursor via .cursor/rules/forge-qa + AGENTS.md)",
+          "url": "FORGEQA/spec/CURSOR_PREAMBLE.md"
+        },
+        {
+          "title": "FIXTURES",
+          "url": "FORGEQA/spec/FIXTURES.md"
+        },
+        {
+          "title": "BUILD_PLAN (step-by-step agent runbook)",
+          "url": "FORGEQA/plan/BUILD_PLAN.md"
+        },
+        {
+          "title": "DOCS (living documentation: technical + user)",
+          "url": "FORGEQA/spec/DOCS.md"
+        }
+      ],
+      "docs": {
+        "tasks": "tasks/E-005/",
+        "technical": [
+          "docs/technical/quality/e2e-phase-c.md"
+        ],
+        "user": [],
+        "screenshots": []
+      }
+    },
+    {
+      "tempId": "E-006",
+      "summary": "E2E surfaces: web UI, API contract, voice, console smoke, all-in-one mode",
+      "issueType": "Story",
+      "priority": "High",
+      "labels": [
+        "forge-qa-expanded",
+        "from-spec",
+        "layer:backend",
+        "wave:8"
+      ],
+      "layer": "backend",
+      "systems": [
+        {
+          "system": "forge-qa",
+          "component": "quality"
+        }
+      ],
+      "areasProposed": [
+        "quality"
+      ],
+      "forgeRepo": "https://bitbucket.org/ttec-digital-ip/hos-forgeqa",
+      "forgeMode": "feature",
+      "parentTempId": null,
+      "blockedByTempIds": [
+        "E-001",
+        "K-003",
+        "K-004",
+        "K-005",
+        "K-006",
+        "K-007",
+        "K-008",
+        "K-009",
+        "V-008",
+        "U-002",
+        "U-003",
+        "U-004",
+        "U-005",
+        "U-006",
+        "U-007",
+        "U-008",
+        "U-009",
+        "U-010",
+        "U-011",
+        "U-012",
+        "U-013",
+        "U-014",
+        "U-015",
+        "I-002",
+        "A-001",
+        "A-005",
+        "A-006",
+        "A-008",
+        "A-015",
+        "A-016",
+        "A-018",
+        "A-019",
+        "A-021",
+        "A-022",
+        "C-010",
+        "C-012"
+      ],
+      "why": "Browser, contract and voice paths use the heaviest skills and the console is what humans touch; each can pass unit tests and still fail together. This suite proves the UI skill records video with chapters, the contract skills block a breaking change, the voice path runs end to end on the mock, every console route renders against the real API, and the all-in-one binary works.",
+      "what": "Create `tests/e2e/surfaces` on the E-001 harness: (1) web-app ui ticket → playwright video + trace + a11y + recording chapters, a11y gate fails on the bug branch; (2) api-service contract ticket → schemathesis + oasdiff breaking → apiBreaking gate blocks without label, passes with api:breaking-approved; (3) hos-42 voice ticket with twoway enabled on voice-mock → scenario, WAV, template, native + agent assertions, replay.html, voice gates; (4) console Playwright smoke: log in with tok-t1-qa, visit every route in FORGEQA/spec/SCREENS.md against the real API with seeded data, zero console errors, screenshot per route compared loosely to FORGEQA/ui/screens/<id>.png layout landmarks (header, nav, main heading); (5) all-in-one: `forge-qa serve --all` container passes the system-works gate; (6) CLI: `forge-qa run HOS-1 --wait` exit codes for pass/fail/risk fixtures.",
+      "outOfScope": [],
+      "acceptanceCriteria": [
+        {
+          "id": "AC-1",
+          "kind": "happy",
+          "text": "Given `make e2e SUITE=surfaces` on CI, when the suite runs, then all 6 scenarios pass within 40 minutes."
+        },
+        {
+          "id": "AC-2",
+          "kind": "negative",
+          "text": "Given scenario 2 without the approval label, when the verdict is computed, then gate apiBreaking fails and overall is FAIL; with the label, the gate passes."
+        },
+        {
+          "id": "AC-3",
+          "kind": "edge",
+          "text": "Given scenario 4, when any route logs a console error or renders the 401 state with a valid token, then the scenario fails naming the route."
+        },
+        {
+          "id": "AC-4",
+          "kind": "happy",
+          "text": "Given scenario 3, when the voice path completes, then replay.html exists in the bundle, native and agent results are merged per AC, and WER is recorded."
+        },
+        {
+          "id": "AC-5",
+          "kind": "happy",
+          "text": "Given `go test -tags e2e ./tests/e2e/surfaces/...` locally with the stack up, when run, then it passes."
+        }
+      ],
+      "nfrs": [
+        {
+          "id": "NFR-1",
+          "text": "Surfaces suite ≤ 40 minutes on CI."
+        }
+      ],
+      "technicalDetails": {
+        "services": [
+          "tests/e2e/surfaces",
+          "tasks/E-006",
+          "docs/technical/quality/e2e-surfaces.md"
+        ],
+        "apiContract": "none",
+        "dataMigration": "none",
+        "idempotency": "n/a",
+        "configKeys": [],
+        "vendors": [],
+        "implementerNotes": ""
+      },
+      "featureFlag": null,
+      "releaseNotes": {
+        "title": "E2E surfaces: web UI, API contract, voice, console smoke, all-in-one mode",
+        "description": "Create `tests/e2e/surfaces` on the E-001 harness: (1) web-app ui ticket → playwright video + trace + a11y + recording chapters, a11y gate fails on the bug branch; (2) api-service contract ticket → schemathesis + oasdiff breaking → apiBreaking gate blocks without label, passes wit",
+        "impacts": [
+          "internal capability; no customer-visible change"
+        ],
+        "audience": "internal",
+        "visibility": "silent"
+      },
+      "userInterface": null,
+      "logging": {
+        "events": [],
+        "requiredFieldsEveryLine": [
+          "service",
+          "module",
+          "req_id",
+          "tenant_id",
+          "project_id"
+        ],
+        "neverLog": [
+          "Bearer tokens",
+          "secret values",
+          "PAN",
+          "prompt or completion bodies",
+          "artifact bytes",
+          "production PII"
+        ],
+        "retention": "30d app logs; audit rows 400d"
+      },
+      "metrics": {
+        "metrics": [],
+        "dashboard": "",
+        "alerts": [],
+        "sloTouched": "none"
+      },
+      "analyticsEvents": [],
+      "environment": {
+        "name": "local-compose",
+        "testData": "fixtures/data/tokens.json, fixtures/data/seed-projects.json and fixtures/qa/* systems under test. Synthetic only. No production PII, no live Jira/Bitbucket/vendor calls in unit tests."
+      },
+      "dependenciesRisks": {
+        "dependsOn": [
+          "E-001",
+          "K-003",
+          "K-004",
+          "K-005",
+          "K-006",
+          "K-007",
+          "K-008",
+          "K-009",
+          "V-008",
+          "U-002",
+          "U-003",
+          "U-004",
+          "U-005",
+          "U-006",
+          "U-007",
+          "U-008",
+          "U-009",
+          "U-010",
+          "U-011",
+          "U-012",
+          "U-013",
+          "U-014",
+          "U-015",
+          "I-002",
+          "A-001",
+          "A-005",
+          "A-006",
+          "A-008",
+          "A-015",
+          "A-016",
+          "A-018",
+          "A-019",
+          "A-021",
+          "A-022",
+          "C-010",
+          "C-012"
+        ],
+        "vendorsInTest": [],
+        "risks": "none beyond scope creep — implement only the listed ACs",
+        "rollback": "Revert the PR; no data migration to undo unless a migration file is listed in dataMigration."
+      },
+      "notes": "Repo https://bitbucket.org/ttec-digital-ip/hos-forgeqa (FORGE-QA's own repository). Work from the repo root. FORGEQA/ is the read-only spec pack (design of record: specs, screens, plan, tickets) — never edit it in an implementation PR. Code and the live contracts (api/openapi, db/migrations, schemas, fixtures/data, docs/technical/contracts, examples, install), docs/technical, docs/user and tasks/ live at the repo root. Paths such as cmd/*, tests/**, src/ inside fixtures describe the target repo under test. WORK + DOCS (part of the definition of done): keep your plan, progress and RESULT.json in `tasks/E-006/` (PLAN.md from tasks/_TEMPLATE/PLAN.md); write the technical page `docs/technical/quality/e2e-surfaces.md` (how it works). Use the templates in docs/_templates/, add a Mermaid diagram for any flow, never edit another ticket's page (link it in `related:`).",
+      "links": [
+        {
+          "title": "CURSOR_PREAMBLE (long-form rules; auto-loaded in Cursor via .cursor/rules/forge-qa + AGENTS.md)",
+          "url": "FORGEQA/spec/CURSOR_PREAMBLE.md"
+        },
+        {
+          "title": "FIXTURES",
+          "url": "FORGEQA/spec/FIXTURES.md"
+        },
+        {
+          "title": "SCREENS",
+          "url": "FORGEQA/spec/SCREENS.md"
+        },
+        {
+          "title": "Screens gallery",
+          "url": "FORGEQA/ui/screens/index.html"
+        },
+        {
+          "title": "BUILD_PLAN (step-by-step agent runbook)",
+          "url": "FORGEQA/plan/BUILD_PLAN.md"
+        },
+        {
+          "title": "DOCS (living documentation: technical + user)",
+          "url": "FORGEQA/spec/DOCS.md"
+        }
+      ],
+      "docs": {
+        "tasks": "tasks/E-006/",
+        "technical": [
+          "docs/technical/quality/e2e-surfaces.md"
+        ],
+        "user": [],
+        "screenshots": []
+      }
+    }
+  ]
+}

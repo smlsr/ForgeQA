@@ -1,0 +1,16 @@
+{
+  "name": "sip-header-diff", "version": "0.1.0",
+  "description": "Compares SIP INVITE headers captured by E2E against the expected header set for a routing AC.",
+  "acIds": ["AC-3"],
+  "runtime": "bun",
+  "command": ["bun", "run", "index.ts"],
+  "inputs": [
+    { "name": "observations", "kind": "observation", "required": true },
+    { "name": "expected", "kind": "file", "required": true }
+  ],
+  "outputSchema": "TestResult[]",
+  "outputPath": "out/results.json",
+  "timeoutMs": 60000,
+  "selfTests": "bun test",
+  "authoredBy": { "runId": "01J8ZQ7Y9K2M3N4P5Q6R7S8T9V", "ticketKey": "HOS-42", "at": "2026-09-17T14:00:00Z" }
+}
