@@ -1,0 +1,121 @@
+/*
+ * FORGE-QA design tokens. Import once from the app stylesheet, after the Tailwind
+ * preset (@forge-qa/tailwind-config/preset.css):
+ *
+ *   @import "@forge-qa/tailwind-config/preset.css";
+ *   @import "@forge-qa/ui/tokens.css";
+ *
+ * Light is the default. Add the `dark` class to any ancestor (or to the shadow host)
+ * for the dark theme. src/tokens/tokens.ts holds the same values; a test keeps the
+ * two in step.
+ */
+@source "../";
+
+:root,
+:host {
+  color-scheme: light;
+  --fqa-background: #F7FAFA;
+  --fqa-foreground: #182A2E;
+  --fqa-card: #FFFFFF;
+  --fqa-muted: #EAF1F1;
+  --fqa-muted-foreground: #52666A;
+  --fqa-border: #D5DEDE;
+  --fqa-control: #6F8589;
+  --fqa-primary: #0B6E6E;
+  --fqa-primary-foreground: #FFFFFF;
+  --fqa-accent: #43B3AD;
+  --fqa-ground: #0E1719;
+  --fqa-ground-foreground: #C9D4D4;
+  --fqa-ground-muted: #9DB0B3;
+  --fqa-ring: #0B6E6E;
+  --fqa-pass: #0B6E6E;
+  --fqa-fail: #8B2E2E;
+  --fqa-risk: #9A6212;
+  --fqa-info: #245E9A;
+  --fqa-awaiting: #3F5B7A;
+  --fqa-kicked-back: #A03A1C;
+  --fqa-untested: #52666A;
+  --fqa-fail-soft: #F8ECEA;
+}
+
+.dark,
+:host(.dark) {
+  color-scheme: dark;
+  --fqa-background: #0E1719;
+  --fqa-foreground: #E8F0F0;
+  --fqa-card: #152225;
+  --fqa-muted: #1C2D30;
+  --fqa-muted-foreground: #9DB2B4;
+  --fqa-border: #2B3F43;
+  --fqa-control: #7F9699;
+  --fqa-primary: #43B3AD;
+  --fqa-primary-foreground: #0E1719;
+  --fqa-accent: #43B3AD;
+  --fqa-ground: #0A1113;
+  --fqa-ground-foreground: #C9D4D4;
+  --fqa-ground-muted: #9DB0B3;
+  --fqa-ring: #43B3AD;
+  --fqa-pass: #5BC8C1;
+  --fqa-fail: #EC9A9A;
+  --fqa-risk: #E3AE55;
+  --fqa-info: #86B9EC;
+  --fqa-awaiting: #A3B9D8;
+  --fqa-kicked-back: #F29A7C;
+  --fqa-untested: #9DB2B4;
+  --fqa-fail-soft: #2D1B1D;
+}
+
+@theme inline {
+  --font-sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+
+  --color-background: var(--fqa-background);
+  --color-foreground: var(--fqa-foreground);
+  --color-card: var(--fqa-card);
+  --color-muted: var(--fqa-muted);
+  --color-muted-foreground: var(--fqa-muted-foreground);
+  --color-border: var(--fqa-border);
+  --color-control: var(--fqa-control);
+  --color-primary: var(--fqa-primary);
+  --color-primary-foreground: var(--fqa-primary-foreground);
+  --color-accent: var(--fqa-accent);
+  --color-ground: var(--fqa-ground);
+  --color-ground-foreground: var(--fqa-ground-foreground);
+  --color-ground-muted: var(--fqa-ground-muted);
+  --color-ring: var(--fqa-ring);
+  --color-pass: var(--fqa-pass);
+  --color-fail: var(--fqa-fail);
+  --color-risk: var(--fqa-risk);
+  --color-info: var(--fqa-info);
+  --color-awaiting: var(--fqa-awaiting);
+  --color-kicked-back: var(--fqa-kicked-back);
+  --color-untested: var(--fqa-untested);
+  --color-fail-soft: var(--fqa-fail-soft);
+
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+}
+
+@layer base {
+  body {
+    background-color: var(--fqa-background);
+    color: var(--fqa-foreground);
+    font-family: var(--font-sans);
+    font-size: 14px;
+    line-height: 1.45;
+  }
+  :where(*):focus-visible {
+    outline: 2px solid var(--fqa-ring);
+    outline-offset: 2px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

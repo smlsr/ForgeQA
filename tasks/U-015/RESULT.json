@@ -1,0 +1,81 @@
+{
+  "tempId": "U-015",
+  "summary": "packages/ui (@forge-qa/ui) ships brand tokens (CSS variables + TS, light and dark, IBM Plex via @fontsource), 20 primitives vendored from shadcn on Base UI behind a PortalContainerProvider, 20 patterns (AppShell, SideNav, ProjectSwitcher, PageHeader, DataTable with CSV callback, StatusChip, StageTimeline, AcMatrix, EvidenceViewer, JsonView, sanitized Markdown, lazy Monaco CodeEditor/DiffEditor, Recharts Chart, CostBar, Countdown and the page states), five TanStack Form + Zod field bindings, a Vite gallery rendering every component from fixtures, and Vitest + Playwright suites. AC-1: axe over every fixture in light and dark, in jsdom (structure) and Chromium (colour contrast), closed and popup-open. AC-2: Dialog inside a shadow root mounts in the supplied container and traps focus there, in jsdom and in Chromium with real Tab. AC-3: a changed StatusChip colour fails the Playwright screenshot comparison with a pixel diff until `test:visual:update` is run. AC-4: EvidenceViewer junit tree with a failure disclosure and WebVTT chapters that seek the video, in jsdom and Chromium. AC-5: `pnpm --filter @forge-qa/ui test lint typecheck` passes and a test plus the boundary lint prove ui imports nothing internal except @forge-qa/platform.",
+  "acs": [
+    {
+      "id": "AC-1",
+      "status": "pass",
+      "test": "tests/a11y/a11y.test.tsx (AC-1 <Component> ... light|dark, popup open), tests/visual/a11y.spec.ts (AC-1 the whole gallery ..., AC-1 every section on its own ...)",
+      "evidence": "pnpm --filter @forge-qa/ui test lint typecheck: vitest 203 passed, playwright 36 passed (/opt/cursor/artifacts/u015-ac5-test-lint-typecheck.log)"
+    },
+    {
+      "id": "AC-2",
+      "status": "pass",
+      "test": "tests/portal/portal.test.tsx (AC-2 opened dialog content mounts inside the shadow root, not in document.body; AC-2 focus moves into the dialog and Tab keeps cycling inside the shadow root), tests/visual/shadow-root.spec.ts",
+      "evidence": "4 jsdom tests and 2 Chromium tests pass; modal={false} negative control fails at Tab 4"
+    },
+    {
+      "id": "AC-3",
+      "status": "pass",
+      "test": "tests/visual/status-chip.spec.ts (AC-3 changing a StatusChip colour fails the screenshot comparison until the baseline is updated)",
+      "evidence": "live colour change failed with '1137 pixels (ratio 0.02 of all image pixels) are different' (/opt/cursor/artifacts/u015-ac3-colour-change-fails.log, u015-ac3-statuschip-diff.png); baseline command: pnpm --filter @forge-qa/ui test:visual:update"
+    },
+    {
+      "id": "AC-4",
+      "status": "pass",
+      "test": "tests/components/evidence-viewer.test.tsx (AC-4 the tree shows nested suites and a status for every case; AC-4 the failure is expandable; AC-4 selecting a chapter seeks the video to its start time), tests/visual/evidence.spec.ts",
+      "evidence": "11 jsdom tests and 1 Chromium test with a real WebM pass"
+    },
+    {
+      "id": "AC-5",
+      "status": "pass",
+      "test": "tests/components/package.test.ts (AC-5 src imports only declared third-party packages, relative files and @forge-qa/platform; AC-5 the manifest depends on no internal package other than @forge-qa/platform)",
+      "evidence": "pnpm --filter @forge-qa/ui test lint typecheck exit 0; make frontend exit 0 (/opt/cursor/artifacts/u015-make-frontend.log)"
+    }
+  ],
+  "filesChanged": [
+    "pnpm-workspace.yaml",
+    "pnpm-lock.yaml"
+  ],
+  "filesAdded": [
+    "packages/ui/** (package.json, tsconfig.json, eslint.config.mjs, vite.config.ts, vitest.config.ts, playwright.config.ts, scripts/run.mjs, src/{tokens,primitives,patterns,forms,internal,lib,fixtures}, gallery/, tests/{components,a11y,portal,visual}, 27 screenshot baselines)",
+    "docs/technical/console/packages-ui.md",
+    "tasks/U-015/PLAN.md",
+    "tasks/U-015/RESULT.json",
+    "tasks/lessons/console--U-015--base-ui-and-gallery-test-setup.md"
+  ],
+  "docs": {
+    "technical": [
+      "docs/technical/console/packages-ui.md"
+    ],
+    "user": [],
+    "screenshots": []
+  },
+  "migrations": [],
+  "openapiChanged": false,
+  "busEventsChanged": false,
+  "configKeysAdded": [],
+  "assumptions": [
+    "@forge-qa/platform has no class-name helper, so ui keeps its own cn and imports nothing internal.",
+    "The Tailwind preset in tooling is outside this ticket's locks and already points at @forge-qa/ui tokens; ui ships tokens.css and does not edit the preset.",
+    "Awaiting status uses a slate blue (#3F5B7A) instead of the purple in the screen designs, because the brand rules forbid purple; icon and text carry the meaning too.",
+    "Drawer is a Dialog docked to an edge because Base UI rc.0 has no Drawer part.",
+    "The ticket command 'test lint typecheck' is satisfied by scripts/run.mjs, which treats extra words as step names.",
+    "Base UI focus-guard spans are the only axe exclusion."
+  ],
+  "openQuestions": [
+    "Should CI install Chromium (playwright install --with-deps chromium) before make check? The visual tests need it and mk/frontend.mk is outside this ticket's locks."
+  ],
+  "blockers": [],
+  "lessons": [
+    "tasks/lessons/console--U-015--base-ui-and-gallery-test-setup.md"
+  ],
+  "commands": [
+    "pnpm --filter @forge-qa/ui exec playwright install --with-deps chromium",
+    "pnpm --filter @forge-qa/ui test lint typecheck",
+    "pnpm --filter @forge-qa/ui test:visual:update",
+    "pnpm --filter @forge-qa/ui gallery",
+    "make frontend",
+    "go run ./cmd/docs-check"
+  ]
+}
