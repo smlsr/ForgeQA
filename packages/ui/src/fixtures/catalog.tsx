@@ -128,18 +128,18 @@ function ToastFixture({ open }: { open: boolean }) {
   );
 }
 
+const formSchema = z.object({
+    name: requiredText("Name is required"),
+    env: z.string().min(1, "Choose an environment"),
+    scopes: oneOfMany(["runs", "evidence", "audit"], "Pick at least one scope"),
+    config: yamlText(({ reason, line }) => `Invalid YAML at line ${line ?? "?"}: ${reason}`),
+    token: z.string(),
+  });
+
 function FormFixture() {
   const form = useForm({
     defaultValues: { name: "", env: "", scopes: [] as string[], config: yamlSample, token: "" },
-    validators: {
-      onChange: z.object({
-        name: requiredText("Name is required"),
-        env: z.string().min(1, "Choose an environment"),
-        scopes: oneOfMany(["runs", "evidence", "audit"], "Pick at least one scope"),
-        config: yamlText(({ reason, line }) => `Invalid YAML at line ${line ?? "?"}: ${reason}`),
-        token: z.string(),
-      }),
-    },
+    validators: { onChange: formSchema, onBlur: formSchema },
     onSubmit: () => undefined,
   });
   return (

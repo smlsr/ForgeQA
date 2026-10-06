@@ -57,7 +57,7 @@ export function SideNav({ ariaLabel, brand, groups, currentId, renderLink, class
             const current = item.id === currentId;
             const content = (
               <>
-                <span>{item.label}</span>
+                <span>{item.label}</span>{" "}
                 {item.badge !== undefined && item.badge > 0 ? (
                   <span className="rounded-full bg-fail px-1.5 text-[11px] font-semibold text-white dark:text-ground">
                     <span aria-hidden="true">{item.badge}</span>

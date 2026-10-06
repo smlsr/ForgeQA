@@ -19,6 +19,8 @@ export interface ToastProviderProps {
   limit?: number;
 }
 
+// Base UI hides the close button from assistive technology until the viewport is hovered, yet leaves it in
+// the tab order. The prop is overridden so a keyboard or screen reader user can always dismiss a toast.
 function ToastList({ closeLabel }: { closeLabel: string }) {
   const { toasts } = BaseToast.useToastManager();
   return toasts.map((toast) => (
@@ -36,6 +38,7 @@ function ToastList({ closeLabel }: { closeLabel: string }) {
       </div>
       <BaseToast.Close
         aria-label={closeLabel}
+        aria-hidden={false}
         className="inline-flex size-6 items-center justify-center rounded-md text-muted-foreground hover:bg-muted"
       >
         <svg aria-hidden="true" viewBox="0 0 12 12" className="size-3" fill="none" stroke="currentColor" strokeWidth="1.5">

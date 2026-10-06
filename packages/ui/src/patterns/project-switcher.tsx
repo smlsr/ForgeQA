@@ -34,8 +34,7 @@ export function ProjectSwitcher({ label, projects, currentId, onSelect, menuLabe
           className,
         )}
       >
-        <span>{label}</span>
-        <b>{current?.key ?? "—"}</b>
+        <span>{label}</span> <b>{current?.key ?? "—"}</b>{" "}
         {current?.detail ? <small className="text-muted-foreground">{current.name} · {current.detail}</small> : null}
         <svg aria-hidden="true" viewBox="0 0 12 12" className="size-3" fill="none" stroke="currentColor" strokeWidth="1.5">
           <path d="M3 4.5l3 3 3-3" strokeLinecap="round" strokeLinejoin="round" />

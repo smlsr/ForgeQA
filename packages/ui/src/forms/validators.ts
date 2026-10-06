@@ -16,11 +16,11 @@ export interface YamlErrorDetail {
 export function yamlText(message: (detail: YamlErrorDetail) => string) {
   return z.string().superRefine((value, ctx) => {
     try {
-      parse(value, { prettyErrors: false });
+      parse(value);
     } catch (error) {
       const detail: YamlErrorDetail =
         error instanceof YAMLParseError
-          ? { reason: error.message.split("\n")[0] ?? error.message, line: error.linePos?.[0].line, column: error.linePos?.[0].col }
+          ? { reason: (error.message.split("\n")[0] ?? error.message).replace(/ at line \d+, column \d+:?$/, ""), line: error.linePos?.[0].line, column: error.linePos?.[0].col }
           : { reason: error instanceof Error ? error.message : String(error), line: undefined, column: undefined };
       ctx.addIssue({ code: "custom", message: message(detail) });
     }

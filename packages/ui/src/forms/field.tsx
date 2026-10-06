@@ -16,9 +16,10 @@ export function fieldErrors(field: AnyFieldApi): string[] {
   const meta = field.state.meta;
   const submitted = field.form.state.submissionAttempts > 0;
   if (!meta.isTouched && !submitted) return [];
-  return meta.errors
+  const messages = meta.errors
     .map((error: unknown) => (typeof error === "string" ? error : ((error as { message?: string } | null)?.message ?? "")))
     .filter((message: string) => message.length > 0);
+  return [...new Set(messages)];
 }
 
 export interface FieldShellProps extends FieldChrome {

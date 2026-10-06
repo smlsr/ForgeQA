@@ -79,6 +79,7 @@ export function DataTable<T extends RowData>({
           header: column.header,
           enableSorting: column.sortable ?? false,
           sortFn: "alphanumeric",
+          sortDescFirst: false,
           sortUndefined: "last",
         }),
       ),

@@ -3,15 +3,15 @@ import { cn } from "../lib/cn";
 import type { Status } from "../tokens/tokens";
 
 const tones: Record<Status, { outline: string; solid: string }> = {
-  pass: { outline: "border-pass bg-pass/10 text-pass", solid: "border-pass bg-pass text-white dark:text-ground" },
-  fail: { outline: "border-fail bg-fail/10 text-fail", solid: "border-fail bg-fail text-white dark:text-ground" },
-  risk: { outline: "border-risk bg-risk/10 text-risk", solid: "border-risk bg-risk text-white dark:text-ground" },
+  pass: { outline: "border-pass bg-pass/5 text-pass", solid: "border-pass bg-pass text-white dark:text-ground" },
+  fail: { outline: "border-fail bg-fail/5 text-fail", solid: "border-fail bg-fail text-white dark:text-ground" },
+  risk: { outline: "border-risk bg-risk/5 text-risk", solid: "border-risk bg-risk text-white dark:text-ground" },
   kicked_back: {
-    outline: "border-kicked-back bg-kicked-back/10 text-kicked-back",
+    outline: "border-kicked-back bg-kicked-back/5 text-kicked-back",
     solid: "border-kicked-back bg-kicked-back text-white dark:text-ground",
   },
   awaiting: {
-    outline: "border-awaiting bg-awaiting/10 text-awaiting",
+    outline: "border-awaiting bg-awaiting/5 text-awaiting",
     solid: "border-awaiting bg-awaiting text-white dark:text-ground",
   },
   untested: {
