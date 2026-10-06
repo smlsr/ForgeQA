@@ -1,0 +1,29 @@
+{
+  "$schema": "https://turbo.build/schema.json",
+  "extends": [
+    "//"
+  ],
+  "tasks": {
+    "gen": {
+      "inputs": [
+        "scripts/**",
+        "package.json",
+        "$TURBO_ROOT$/api/openapi/*.yaml",
+        "$TURBO_ROOT$/FORGEQA/spec/openapi/*.yaml",
+        "$TURBO_ROOT$/pnpm-workspace.yaml"
+      ],
+      "outputs": [
+        "src/generated/**"
+      ]
+    },
+    "test": {
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/api/openapi/*.yaml",
+        "$TURBO_ROOT$/FORGEQA/spec/openapi/*.yaml",
+        "$TURBO_ROOT$/fixtures/data/*.json",
+        "$TURBO_ROOT$/FORGEQA/spec/fixtures/*.json"
+      ]
+    }
+  }
+}
