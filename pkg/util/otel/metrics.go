@@ -141,7 +141,9 @@ func (h CounterHandle) Add(ctx context.Context, n int64, labels Labels) {
 type HistogramHandle struct{ spec Instrument }
 
 // Histogram returns the handle of a catalog histogram.
-func Histogram(name string) HistogramHandle { return HistogramHandle{spec: lookup(name, KindHistogram)} }
+func Histogram(name string) HistogramHandle {
+	return HistogramHandle{spec: lookup(name, KindHistogram)}
+}
 
 // Record adds one observation.
 func (h HistogramHandle) Record(ctx context.Context, v float64, labels Labels) {

@@ -1,0 +1,46 @@
+# Collector pipeline: OTLP in, Datadog out. Used by every deployed environment.
+# The Datadog API key exists only on the collector (env DD_API_KEY); application
+# containers never see it and never import a Datadog SDK (make forbidden).
+# collector.local.yaml is the same pipeline without the Datadog exporter for compose.
+receivers:
+  otlp:
+    protocols:
+      grpc:
+        endpoint: 0.0.0.0:4317
+      http:
+        endpoint: 0.0.0.0:4318
+
+processors:
+  memory_limiter:
+    check_interval: 1s
+    limit_percentage: 80
+    spike_limit_percentage: 25
+  # Defence in depth: the SDK helper already drops these keys.
+  attributes/sanitize:
+    actions:
+      - {key: body, action: delete}
+      - {key: authorization, action: delete}
+      - {key: http.request.body, action: delete}
+      - {key: http.response.body, action: delete}
+  batch:
+    send_batch_size: 8192
+    timeout: 5s
+
+exporters:
+  datadog:
+    api:
+      key: ${env:DD_API_KEY}
+      site: ${env:DD_SITE:-datadoghq.com}
+  debug:
+    verbosity: detailed
+
+service:
+  pipelines:
+    traces:
+      receivers: [otlp]
+      processors: [memory_limiter, attributes/sanitize, batch]
+      exporters: [datadog, debug]
+    metrics:
+      receivers: [otlp]
+      processors: [memory_limiter, batch]
+      exporters: [datadog, debug]
