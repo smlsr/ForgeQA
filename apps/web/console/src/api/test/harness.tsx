@@ -84,7 +84,7 @@ export interface MutationRun<R> {
 /** Runs a mutation hook once and records the keys it invalidated (a spy on the QueryClient). */
 export async function runMutation<V, R>(
   use: () => UseMutationResult<R, Failure, V>,
-  vars: V,
+  vars: NoInfer<V>,
   options: RenderOptions = {},
 ): Promise<MutationRun<R>> {
   const client = options.client ?? createQueryClient();
