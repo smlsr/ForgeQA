@@ -67,7 +67,7 @@ import { Table, TableBody, TableCaption, TableCell, TableHead, TableHeader, Tabl
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "../primitives/tabs";
 import { ToastProvider, useToast } from "../primitives/toast";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "../primitives/tooltip";
-import { statuses, type Status } from "../tokens/tokens";
+import { statuses, type Status, type ThemeName } from "../tokens/tokens";
 import { chaptersVtt, junitXml, logLines, transcriptTurns } from "./evidence";
 import { chartData, jsonSample, markdownSample, runColumns, runRows, yamlSample } from "./misc";
 import { navGroups, projects } from "./shell";
@@ -95,6 +95,8 @@ export interface CatalogOptions {
   /** URL of the fixture video. */
   videoSrc?: string;
   captionsSrc?: string;
+  /** Theme the Monaco editors use; the rest follows the `dark` class. */
+  editorTheme?: ThemeName;
 }
 
 const statusLabels: Record<Status, string> = {
@@ -225,6 +227,7 @@ function InteractiveTabs() {
 
 export function createCatalog(options: CatalogOptions = {}): CatalogEntry[] {
   const loader = options.monacoLoader;
+  const editorTheme = options.editorTheme ?? "light";
   const now = options.now ?? (() => Date.parse("2026-10-06T10:00:00Z"));
   const videoSrc = options.videoSrc ?? "/evidence.webm";
   const captionsSrc = options.captionsSrc ?? "/evidence.captions.vtt";
@@ -700,7 +703,7 @@ export function createCatalog(options: CatalogOptions = {}): CatalogEntry[] {
       kind: "pattern",
       title: "AppShell",
       render: () => (
-        <div className="h-[520px] overflow-hidden rounded-lg border border-border">
+        <div className="h-[600px] overflow-hidden rounded-lg border border-border">
           <AppShell
             skipLinkLabel="Skip to content"
             sidebar={
@@ -844,6 +847,7 @@ export function createCatalog(options: CatalogOptions = {}): CatalogEntry[] {
           loadingLabel="Loading editor"
           errorLabel="The editor could not load."
           height={160}
+          theme={editorTheme}
           {...(loader ? { loader } : {})}
         />
       ),
@@ -861,6 +865,7 @@ export function createCatalog(options: CatalogOptions = {}): CatalogEntry[] {
           loadingLabel="Loading diff"
           errorLabel="The diff could not load."
           height={160}
+          theme={editorTheme}
           {...(loader ? { loader } : {})}
         />
       ),

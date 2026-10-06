@@ -21,7 +21,7 @@ const tone: Record<StageState, string> = {
   running: "border-t-info bg-info/10",
   awaiting: "border-t-awaiting bg-awaiting/10",
   kicked_back: "border-t-kicked-back bg-kicked-back/10",
-  skipped: "border-t-border border-dashed bg-muted opacity-70",
+  skipped: "border-t-border border-dashed bg-muted",
   pending: "border-t-border bg-transparent",
 };
 

@@ -26,7 +26,7 @@ function Primitive({ value }: { value: unknown }) {
   if (value === null) return <span className="text-muted-foreground">null</span>;
   if (typeof value === "string") return <span className="text-pass">&quot;{value}&quot;</span>;
   if (typeof value === "number") return <span className="text-info">{String(value)}</span>;
-  if (typeof value === "boolean") return <span className="text-risk">{String(value)}</span>;
+  if (typeof value === "boolean") return <span className="text-awaiting">{String(value)}</span>;
   return <span className="text-muted-foreground">{String(value)}</span>;
 }
 

@@ -42,7 +42,7 @@ export function SideNav({ ariaLabel, brand, groups, currentId, renderLink, class
   return (
     <nav
       aria-label={ariaLabel}
-      className={cn("flex w-56 shrink-0 flex-col gap-0.5 overflow-y-auto bg-ground px-2.5 py-3.5 text-ground-foreground", className)}
+      className={cn("flex h-full min-h-0 w-56 shrink-0 flex-col gap-0.5 overflow-y-auto bg-ground px-2.5 py-3.5 text-ground-foreground", className)}
     >
       <div className="flex items-center gap-2.5 px-2.5 pb-3.5 pt-1.5 text-[13px] font-semibold tracking-[.06em] text-white">{brand}</div>
       {groups.map((group) => (
