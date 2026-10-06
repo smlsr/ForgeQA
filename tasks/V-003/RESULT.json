@@ -1,0 +1,83 @@
+{
+  "tempId": "V-003",
+  "summary": "pkg/lib/voice/mixer: Build authors the stereo 16-bit 8 kHz WAV of a voice scenario (party-to-channel mapping, turns placed with gapMs, startMs and overlap, starts on 20 ms packet boundaries, lead-in, G.711 mu-law round trip for pcmu, in-band DTMF at -6 dBFS, -20 dBFS RMS per channel, clipping guard) and returns the timeline, audioLength and audioPackets; Analyze reports channel RMS and peak, the silence map and Goertzel-detected DTMF; FileName and Store write test_files/<name>.wav as run evidence; Port adapts Build to ports.Mixer and passes portstest.MixerSuite.",
+  "acs": [
+    {
+      "id": "AC-1",
+      "status": "pass",
+      "test": "TestMixer_AC1_fourTurnESENStereoLayout",
+      "evidence": "go test ./pkg/lib/voice/mixer/... -run AC1 -v: 2 channels, 16 bit, 8000 Hz; caller turns only on L, agent turns only on R; every start a multiple of 20 ms; packets = ceil(samples/160) with a 90 ms hangup so the ceiling matters"
+    },
+    {
+      "id": "AC-2",
+      "status": "pass",
+      "test": "TestMixer_AC2_dtmfDetectedInOrderOnCallerChannelOnly",
+      "evidence": "go test ./pkg/lib/voice/mixer/... -run AC2 -v: digits 1,2,# in order on L inside the turn window, none elsewhere and none on R"
+    },
+    {
+      "id": "AC-3",
+      "status": "pass",
+      "test": "TestMixer_AC3_pcmuQuantizesAndPcm16DoesNot",
+      "evidence": "go test ./pkg/lib/voice/mixer/... -run AC3 -v: pcmu has at most 255 distinct values, all in the mu-law decode table and fixed points of encode/decode; pcm16 does not; timelines equal"
+    },
+    {
+      "id": "AC-4",
+      "status": "pass",
+      "test": "TestMixer_AC4_leadInAndOverlapWithoutClipping",
+      "evidence": "go test ./pkg/lib/voice/mixer/... -run AC4 -v: first sound at >= 3000 ms, overlap turn at 12000 ms with energy on both channels, peaks below 0 dBFS"
+    },
+    {
+      "id": "AC-5",
+      "status": "pass",
+      "test": "TestMixer_AC5_* (channel mapping, alignment, default gap, overlap, clipping guard, lead-in, hangup, normalization, DTMF level and round trip, DTMF rejection, mu-law G.711 reference, golden WAV header, determinism, clip conversion, invalid input, analysis, file name and evidence store, port conformance)",
+      "evidence": "go test -count=1 -race -cover ./pkg/lib/voice/mixer/...: ok, 98.0 % of statements"
+    }
+  ],
+  "filesChanged": [],
+  "filesAdded": [
+    "pkg/lib/voice/mixer/doc.go",
+    "pkg/lib/voice/mixer/build.go",
+    "pkg/lib/voice/mixer/analyze.go",
+    "pkg/lib/voice/mixer/dtmf.go",
+    "pkg/lib/voice/mixer/mulaw.go",
+    "pkg/lib/voice/mixer/wav.go",
+    "pkg/lib/voice/mixer/store.go",
+    "pkg/lib/voice/mixer/port.go",
+    "pkg/lib/voice/mixer/helpers_test.go",
+    "pkg/lib/voice/mixer/mixer_test.go",
+    "docs/technical/voice/wav-authoring-twoway.md",
+    "tasks/V-003/PLAN.md",
+    "tasks/V-003/RESULT.json"
+  ],
+  "docs": {
+    "technical": ["docs/technical/voice/wav-authoring-twoway.md"],
+    "user": [],
+    "screenshots": []
+  },
+  "migrations": [],
+  "openapiChanged": false,
+  "busEventsChanged": false,
+  "configKeysAdded": [],
+  "assumptions": [
+    "Codec unset means pcmu; channels unset mean caller L, agent R (project setting, to be confirmed in MEMORY voice).",
+    "Every turn, not only the first caller turn, starts at or after the lead-in.",
+    "gapMs 0 means unset (600 ms); overlap:true without startMs starts at the midpoint of the previous turn.",
+    "A turn is its clip then its DTMF digits; a turn with no clip is valid only when it has DTMF.",
+    "Normalization is one gain per channel over that channel's clips; DTMF is added afterwards at -6 dBFS peak.",
+    "Evidence kind for the WAV is wav."
+  ],
+  "openQuestions": [
+    "WAV channel to leg mapping and whether both channels play (VOICE-TWOWAY open question 1).",
+    "DTMF inband versus RFC 2833 in reference WAVs (open question 2); only inband is produced."
+  ],
+  "blockers": [],
+  "lessons": [],
+  "commands": [
+    "go test ./pkg/lib/voice/mixer/... -run AC1 (and AC2, AC3, AC4)",
+    "go test -count=1 -race -cover ./pkg/lib/voice/mixer/...",
+    "go test -count=1 ./...",
+    "make fmt-check vet lint forbidden",
+    "go run ./cmd/docs-check",
+    "make check: stops at make frontend (VM Node 22.14.0 below jsdom's required 22.22.2)"
+  ]
+}
