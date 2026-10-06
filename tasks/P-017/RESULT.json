@@ -1,0 +1,92 @@
+{
+  "tempId": "P-017",
+  "summary": "pkg/lib/sandbox implements ports.Sandbox with a docker backend (own internal network per session, non-root, read-only rootfs, tmpfs workspace, limits, egress proxy sidecar cmd/qa-egress, Engine API client without a new Go module), a host dev backend that refuses QA_ENV=prod, a shared session core (policy gate on exec/write/delete, post-exec write-scope enforcement with revert, git-based rename-aware Diff with realpaths, Collect, wall_ms ledger entry) and a Fake; cmd/qa-egress is the allow-list CONNECT proxy with its image.",
+  "acs": [
+    {
+      "id": "AC-1",
+      "status": "pass",
+      "test": "TestSandbox_AC1_dockerStartExecClose (integration), TestHost_AC1_startExecClose, TestDocker_AC1_startBuildsAHardenedIsolatedSandbox, TestSandbox_NFR1_firstExecWithinFiveSeconds",
+      "evidence": "go test -tags integration ./pkg/lib/sandbox/... ./cmd/qa-egress/...: ok; go test ./... in the container exit 0 with 'ok'; zero containers with label qa-run after Close; first Exec 0.4-1.1 s"
+    },
+    {
+      "id": "AC-2",
+      "status": "pass",
+      "test": "TestSandbox_AC2_writeOutsideScopeDenied (integration), TestHost_AC2_writeOutsideScopeDenied, TestHost_symlinkCannotWidenTheScope, TestHost_gitInfoExcludeCannotHideChanges, TestHost_deleteOutsideScopeIsRevertedAndDenied",
+      "evidence": "ErrPolicyDenied with reason outside_write_scope: src/main.go, file reverted, Diff has no src/main.go entry, denial logged with reasons and run id"
+    },
+    {
+      "id": "AC-3",
+      "status": "pass",
+      "test": "TestSandbox_AC3_egressAllowListOnly (integration), TestSandbox_AC3_emptyAllowListDeniesEverything (integration), TestEgress_AC3_deniesUnlistedHostAndLogsIt, TestEgress_AC3_connectAllowedHostTunnels, TestEgress_AC3_plainHTTPForwardsOnlyAllowedHosts, TestEgress_AC3_allowListMatching",
+      "evidence": "curl -s https://example.com exits 56 (proxy 403); go mod download golang.org/x/text@v0.14.0 exits 0 through proxy.golang.org; proxy log has warn egress_denied host=example.com run_id=<run>"
+    },
+    {
+      "id": "AC-4",
+      "status": "pass",
+      "test": "TestSandbox_AC4_timeoutKillsAndRemoves (integration), TestHost_AC4_timeoutKillsCommand, TestHost_AC4_execTimeoutSecIsTheShorterLimit, TestDocker_AC4_timeoutKillsAndRemovesTheContainers, TestDocker_cancelledExecKillsTheSession",
+      "evidence": "ExitCode -1 and ErrTimeout; containers and networks for label qa-run=<run> are zero after the timeout and after Close"
+    },
+    {
+      "id": "AC-5",
+      "status": "pass",
+      "test": "TestSandbox_AC5_renameReportsBothPaths (integration), TestHost_AC5_renameReportsBothPaths, TestHost_diffCoversAddModifyDeleteAndCommittedChanges",
+      "evidence": "ChangedPaths returns one R entry with Path, OldPath, RealPath and OldRealPath; Diff reports renamed with OldPath and the rename in the patch"
+    },
+    {
+      "id": "AC-6",
+      "status": "pass",
+      "test": "go test -tags integration ./pkg/lib/sandbox/... ./cmd/qa-egress/... (TestSandbox_AC6_startExecPolicyCollectLedger, TestSandbox_AC6_conformanceSuiteAgainstDocker, TestSandbox_AC6_hostModeRefusedInProd, TestFake_AC6_recordsExecAndReturnsScriptedResults, TestFake_AC6_conformance, TestHost_AC6_conformance)",
+      "evidence": "ok pkg/lib/sandbox 33-36s, ok cmd/qa-egress; 8 consecutive runs passed; no containers, networks or temp dirs left behind"
+    }
+  ],
+  "filesChanged": [],
+  "filesAdded": [
+    "pkg/lib/sandbox/ (doc, errors, options, spec, scope, glob, backend, session, gitops, limitbuf, host, host_unix, host_other, dockerapi, docker, fake and tests, testdata/go-service)",
+    "cmd/qa-egress/ (main, allow, proxy and tests)",
+    "images/qa-egress/Dockerfile",
+    "images/qa-egress/Dockerfile.dockerignore",
+    "docs/technical/platform/sandbox-adapter.md",
+    "tasks/P-017/PLAN.md",
+    "tasks/P-017/RESULT.json",
+    "tasks/lessons/platform--P-017--conformance-suites-leave-sessions-open.md",
+    "tasks/lessons/platform--P-017--dont-add-go-modules-outside-the-lock.md"
+  ],
+  "docs": {
+    "technical": [
+      "docs/technical/platform/sandbox-adapter.md"
+    ],
+    "user": [],
+    "screenshots": []
+  },
+  "migrations": [],
+  "openapiChanged": false,
+  "busEventsChanged": false,
+  "configKeysAdded": [],
+  "assumptions": [
+    "No Docker SDK module: go.mod and go.sum are outside the lock units, so the docker backend speaks the Docker Engine HTTP API over the socket with net/http (same vendor).",
+    "One internal docker network per session (qa-sandbox-<id>) instead of one shared qa-sandbox, so a sandbox can reach only its own proxy.",
+    "Diff() reports a rename as one common.ChangedFile (Path, OldPath, status renamed) because that is the shared contract; AC-5's 'status R' and realpaths are returned by Session.ChangedPaths().",
+    "A timeout or a cancelled context ends the whole session (container or process group killed and removed), because Docker cannot signal a single exec.",
+    "Both labels qa-run=<runId> (AC-4 text) and forge-qa.run=<runId> (implementer note) are set on every container and network.",
+    "Integration tests use QA_SANDBOX_TEST_IMAGE (default golang:1.23) and pkg/lib/sandbox/testdata/go-service because ghcr.io/forge-qa/skill-go:1 and fixtures/qa/go-service are not on main.",
+    "Files git ignores are neither diffed nor scope-checked; .git/info/exclude is emptied before each check.",
+    "Host mode scrubs the environment to PATH plus the Spec's env and does not enforce mounts or egress (it logs when asked to).",
+    "Fake is an alias of ports/fakes.Sandbox.",
+    "The live docs/technical/contracts/CONFIG-KEYS.md is not on main; the four keys already exist in FORGEQA/spec/CONFIG-KEYS.md, so nothing is edited and the page documents them."
+  ],
+  "openQuestions": [
+    "Registry wiring: ports.Constructor gets only getenv, so a sandbox registered in cmd/*/wire.go could not receive the Policy or LedgerSink it must use. sandbox.NewPort exists; the stage wiring ticket should call sandbox.New(Options{Policy, Ledger, GitToken}) or the registry should pass Deps."
+  ],
+  "blockers": [],
+  "lessons": [
+    "tasks/lessons/platform--P-017--conformance-suites-leave-sessions-open.md",
+    "tasks/lessons/platform--P-017--dont-add-go-modules-outside-the-lock.md"
+  ],
+  "commands": [
+    "go test -tags integration ./pkg/lib/sandbox/... ./cmd/qa-egress/...",
+    "go test -race -count=1 -cover ./pkg/lib/sandbox/ ./cmd/qa-egress/",
+    "make check (node 22.22 on PATH)",
+    "make ci-gitleaks",
+    "go run ./cmd/docs-check"
+  ]
+}

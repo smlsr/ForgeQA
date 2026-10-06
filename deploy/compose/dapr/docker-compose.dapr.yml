@@ -1,0 +1,116 @@
+# Dapr sidecars for the local stack. docker-compose.yml includes this file, so
+# `make compose-up` starts it with everything else.
+#
+# Every sidecar shares the network namespace of its app (network_mode), so the
+# app reaches daprd on localhost:3500 (HTTP) and localhost:50001 (gRPC) and
+# daprd reaches the app on localhost:<app-port>. redis and dapr-placement come
+# from docker-compose.yml.
+#
+# Bus backend: Redis Streams by default. For GCP Pub/Sub set
+#   QA_BUS_COMPONENT_FILE=../../dapr/components/qa-bus.gcp.yaml
+# in the environment before `make compose-up`; the file is mounted over
+# /components/qa-bus.yaml, so the component name stays qa-bus.
+#
+# qa-worker and qa-poller are placeholders: qa-worker is the bus probe
+# (pkg/lib/bus/busprobe) and qa-poller an empty HTTP server, each with the
+# sidecar its real process will have. W-001 and C-007 replace the apps and keep
+# the app-ids and app-ports. Two ports are published on the loopback for the
+# integration test (go test -tags busintegration ./pkg/lib/bus): the probe's
+# /received list (18081) and the qa-poller sidecar's gRPC port (15001).
+
+x-daprd: &daprd
+  image: ${DAPRD_IMAGE:?run scripts/versions-env.sh > deploy/compose/.env}
+  volumes:
+    - ${QA_BUS_COMPONENT_FILE:-../../dapr/components/qa-bus.yaml}:/components/qa-bus.yaml:ro
+    - ../../dapr/components/qa-statestore.yaml:/components/qa-statestore.yaml:ro
+
+services:
+  qa-api-dapr:
+    <<: *daprd
+    command:
+      - ./daprd
+      - --app-id=qa-api
+      - --app-port=8080
+      - --app-protocol=http
+      - --dapr-http-port=3500
+      - --dapr-grpc-port=50001
+      - --resources-path=/components
+      - --placement-host-address=dapr-placement:50005
+      - --log-level=info
+    network_mode: "service:qa-api"
+    depends_on:
+      qa-api:
+        condition: service_started
+      redis:
+        condition: service_healthy
+      dapr-placement:
+        condition: service_started
+
+  qa-worker:
+    build:
+      context: ../../..
+      dockerfile: deploy/compose/dapr/Dockerfile.probe
+      args:
+        GOLANG_IMAGE: ${GOLANG_IMAGE:?run scripts/versions-env.sh > deploy/compose/.env}
+        DISTROLESS_IMAGE: ${DISTROLESS_IMAGE:?run scripts/versions-env.sh > deploy/compose/.env}
+    environment:
+      QA_HEALTH_ADDR: ":8081"
+      QA_PROBE_TYPES: com.forgeqa.run.started
+    ports:
+      - "127.0.0.1:18081:8081"
+    networks: [forge-qa]
+    depends_on:
+      redis:
+        condition: service_healthy
+
+  qa-worker-dapr:
+    <<: *daprd
+    command:
+      - ./daprd
+      - --app-id=qa-worker
+      - --app-port=8081
+      - --app-protocol=http
+      - --dapr-http-port=3500
+      - --dapr-grpc-port=50001
+      - --resources-path=/components
+      - --placement-host-address=dapr-placement:50005
+      - --log-level=info
+    network_mode: "service:qa-worker"
+    depends_on:
+      qa-worker:
+        condition: service_started
+      redis:
+        condition: service_healthy
+      dapr-placement:
+        condition: service_started
+
+  qa-poller:
+    image: ${BUSYBOX_IMAGE:?run scripts/versions-env.sh > deploy/compose/.env}
+    command:
+      - sh
+      - -c
+      - mkdir -p /www && echo '{"status":"placeholder"}' > /www/healthz && exec httpd -f -p 8082 -h /www
+    ports:
+      - "127.0.0.1:15001:50001"
+    networks: [forge-qa]
+
+  qa-poller-dapr:
+    <<: *daprd
+    command:
+      - ./daprd
+      - --app-id=qa-poller
+      - --app-port=8082
+      - --app-protocol=http
+      - --dapr-http-port=3500
+      - --dapr-grpc-port=50001
+      - --resources-path=/components
+      - --placement-host-address=dapr-placement:50005
+      - --log-level=info
+    network_mode: "service:qa-poller"
+    depends_on:
+      qa-poller:
+        condition: service_started
+      redis:
+        condition: service_healthy
+      dapr-placement:
+        condition: service_started
