@@ -62,3 +62,71 @@ jobs:
             reports/
             coverage/
           if-no-files-found: ignore
+
+  skill-images:
+    name: skill image (${{ matrix.image }})
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        image: [skill-go, skill-node, skill-ui, skill-python, skill-java, skill-k6, skill-zap, skill-sast, skill-voice, qa-worker]
+    env:
+      IMAGE: ${{ matrix.image }}
+      BASE_REF: ${{ github.base_ref }}
+      TRIVY_IMAGE: aquasec/trivy:0.57.1@sha256:5c59e08f980b5d4d503329773480fcea2c9bdad7e381d846fbf9f2ecb8050f6b
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache-dependency-path: go.sum
+      - uses: docker/setup-buildx-action@v3
+      - name: Is this image changed
+        id: changed
+        run: |
+          changed="$(make -s images-changed IMAGES_BASE="origin/${BASE_REF}")"
+          if printf '%s\n' $changed | grep -qx "$IMAGE"; then echo "build=true" >> "$GITHUB_OUTPUT"; fi
+      - name: Install trivy from the pinned image
+        if: steps.changed.outputs.build == 'true'
+        run: |
+          id="$(docker create "$TRIVY_IMAGE")"
+          mkdir -p "$HOME/bin"
+          docker cp "$id:/usr/local/bin/trivy" "$HOME/bin/trivy"
+          docker rm "$id"
+          echo "$HOME/bin" >> "$GITHUB_PATH"
+      - name: Build
+        if: steps.changed.outputs.build == 'true'
+        run: make images IMAGES="$IMAGE"
+      - name: Trivy scan (fails on a Critical CVE)
+        if: steps.changed.outputs.build == 'true'
+        run: make images-scan IMAGES="$IMAGE"
+      - name: Smoke test
+        if: steps.changed.outputs.build == 'true'
+        run: make images-smoke IMAGES="$IMAGE"
+
+  skill-images-scan-gate:
+    name: trivy rejects a known-vulnerable image
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      TRIVY_IMAGE: aquasec/trivy:0.57.1@sha256:5c59e08f980b5d4d503329773480fcea2c9bdad7e381d846fbf9f2ecb8050f6b
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache-dependency-path: go.sum
+      - name: Install trivy from the pinned image
+        run: |
+          id="$(docker create "$TRIVY_IMAGE")"
+          mkdir -p "$HOME/bin"
+          docker cp "$id:/usr/local/bin/trivy" "$HOME/bin/trivy"
+          docker rm "$id"
+          echo "$HOME/bin" >> "$GITHUB_PATH"
+      - name: make images-scan fails on alpine:3.7 and names the CVE
+        run: QA_IMAGES_DOCKER=1 go test ./images/ -run 'AC4' -count=1 -v

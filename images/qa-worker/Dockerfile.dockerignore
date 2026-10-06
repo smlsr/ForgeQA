@@ -1,0 +1,12 @@
+.git
+.warp
+.cursor
+FORGEQA
+bin
+node_modules
+.turbo
+coverage
+reports
+docs
+tasks
+deploy/compose/.env

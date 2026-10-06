@@ -1,0 +1,12 @@
+#!/bin/sh
+# voice-mock twoway: a stand-in for the ADDI twoway binary. It reports its version
+# and refuses real calls, so a skill that needs SIP fails loudly instead of silently passing.
+case "${1:-}" in
+  --version | version)
+    echo "twoway @TWOWAY_VERSION@"
+    ;;
+  *)
+    echo "twoway (voice-mock): only --version is implemented; build the image with the ADDI twoway binary for real calls" >&2
+    exit 2
+    ;;
+esac
