@@ -1,0 +1,15 @@
+{
+  "$comment": "Single source for the import rules of FORGEQA/spec/FRONTEND.md section 4. Read by src/boundaries.ts (ESLint) and scripts/check-boundaries.mjs (package.json graph). `allow` lists the element types a type may depend on. `package: true` types are imported by package name (@forge-qa/<type>). `lint: false` types are not import-checked by ESLint.",
+  "elements": {
+    "app": { "pattern": "apps/web/*", "allow": ["features", "api", "ui", "contracts", "platform"] },
+    "features": { "pattern": "packages/features", "package": true, "allow": ["api", "ui", "contracts", "platform"] },
+    "api": { "pattern": "packages/api", "package": true, "allow": ["contracts", "platform"] },
+    "ui": { "pattern": "packages/ui", "package": true, "allow": ["platform"] },
+    "contracts": { "pattern": "packages/contracts", "package": true, "allow": ["platform"] },
+    "platform": { "pattern": "packages/platform", "package": true, "allow": [] },
+    "testing": { "pattern": "packages/testing", "package": true, "allow": ["contracts", "platform"] },
+    "service": { "pattern": "services/*", "allow": ["contracts", "platform", "testing"] },
+    "tooling": { "pattern": "tooling/*", "lint": false, "allow": ["tooling", "ui"] }
+  },
+  "devDependencyTypes": ["testing", "tooling"]
+}

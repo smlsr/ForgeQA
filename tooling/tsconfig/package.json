@@ -1,0 +1,29 @@
+{
+  "name": "@forge-qa/tsconfig",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Shared TypeScript presets: base (strict), react-library, vite-app.",
+  "exports": {
+    "./base.json": "./base.json",
+    "./react-library.json": "./react-library.json",
+    "./vite-app.json": "./vite-app.json"
+  },
+  "files": [
+    "base.json",
+    "react-library.json",
+    "vite-app.json"
+  ],
+  "scripts": {
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@forge-qa/eslint-config": "workspace:*",
+    "@types/node": "catalog:",
+    "eslint": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  }
+}
