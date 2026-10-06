@@ -1,0 +1,42 @@
+{
+  "tempId": "P-006",
+  "summary": "scripts/install-schema.sh applies db/migrations 001-004 in order, one transaction per file, records versions in qa_schema_migrations, supports --dry-run, --to NNN and --verify against the SCHEMA documents. Go integration test, scripts/README.md and the CI step are outside the lock units and not done.",
+  "acs": [
+    {"id": "AC-1", "status": "pass", "test": "ac1_empty_database_gets_every_documented_table", "evidence": "tasks/P-006/acceptance.sh: all checks passed; --verify ok (53 tables); exit 3 naming qa_projects.archived when a column is dropped"},
+    {"id": "AC-2", "status": "pass", "test": "ac2_second_run_is_a_noop", "evidence": "tasks/P-006/acceptance.sh: 'nothing to apply' for 001..004, exit 0, qa_projects count unchanged"},
+    {"id": "AC-3", "status": "pass", "test": "ac3_to_stops_at_the_requested_version", "evidence": "tasks/P-006/acceptance.sh: --to 002 leaves qa_manual_reviews absent, plain run applies 003 and 004"},
+    {"id": "AC-4", "status": "pass", "test": "ac4_no_automigrate_in_go_sources", "evidence": "ticket grep returns no lines; scripts/forbidden.sh exit 0; make check green"},
+    {"id": "AC-5", "status": "partial", "test": "ac5_tenant_function_and_constraints (shell equivalent)", "evidence": "double apply, unique (tenant_id,key), qa_set_tenant sets app.tenant_id and app.subtenant_id in a transaction and both are empty after commit, no table outside the spec: pass. The Go test pkg/lib/db/schema_test.go is outside the lock units and not written."}
+  ],
+  "filesChanged": [],
+  "filesAdded": [
+    "scripts/install-schema.sh",
+    "db/migrations/README.md",
+    "docs/technical/platform/schema-install-script-applying-sql.md",
+    "tasks/P-006/PLAN.md",
+    "tasks/P-006/RESULT.json",
+    "tasks/P-006/acceptance.sh"
+  ],
+  "docs": {"technical": ["docs/technical/platform/schema-install-script-applying-sql.md"], "user": [], "screenshots": []},
+  "migrations": [],
+  "openapiChanged": false,
+  "busEventsChanged": false,
+  "configKeysAdded": ["DATABASE_URL (read), MIGRATIONS_DIR, SCHEMA_DOCS_DIR, COMPOSE_FILE, COMPOSE_ENV (script overrides)"],
+  "assumptions": [
+    "Version key in qa_schema_migrations is the three digit file prefix.",
+    "The version row is inserted first in each file's transaction so concurrent runs cannot replay a file.",
+    "--verify skips the doc shorthand words tokens and prices."
+  ],
+  "openQuestions": [],
+  "blockers": [
+    "lock-escape: pkg/lib/db/schema_test.go (AC-5 Go command), scripts/README.md and a CI step running install-schema.sh --verify are named by the ticket but are not in the lock units.",
+    "db/migrations/*.sql and docs/technical/contracts/SCHEMA*.md are untracked on origin/main; CI on a clean checkout has nothing to apply until they are committed."
+  ],
+  "lessons": [],
+  "commands": [
+    "DATABASE_URL=postgres://forgeqa:forgeqa@localhost:5433/forgeqa?sslmode=disable tasks/P-006/acceptance.sh",
+    "scripts/install-schema.sh --verify",
+    "make schema",
+    "make check"
+  ]
+}
