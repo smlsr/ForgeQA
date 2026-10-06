@@ -107,6 +107,22 @@ describe("runs api", () => {
     expect(applyStageCompleted(undefined, { runId: "run-1", stage: "S05", status: "ok" })).toBeUndefined();
   });
 
+  it("AC-1 an event for a stage list that is still loading, or was never loaded, refetches it once", () => {
+    const client = createQueryClient();
+    const spy = vi.spyOn(client, "invalidateQueries");
+    applyRunEvent(client, PROJECT, "run-1", "com.forgeqa.stage.completed", { runId: "run-1", stage: "S04", status: "ok" });
+    expect(spy).toHaveBeenCalledWith({ queryKey: runsKeys.stages(PROJECT, "run-1") });
+    expect(client.getQueryData(runsKeys.stages(PROJECT, "run-1"))).toBeUndefined();
+  });
+
+  it("AC-1 an event that breaks its contract is reported once and changes nothing", () => {
+    const client = createQueryClient();
+    client.setQueryData(runsKeys.stages(PROJECT, "run-1"), { items: [], nextCursor: null });
+    applyRunEvent(client, PROJECT, "run-1", "com.forgeqa.stage.completed", { runId: "run-1", stage: 4 });
+    expect(client.getQueryData(runsKeys.stages(PROJECT, "run-1"))).toEqual({ items: [], nextCursor: null });
+    expect(reportError).toHaveBeenCalledTimes(1);
+  });
+
   it("AC-3 a response that breaks its contract ends in a ContractError and reports telemetry once", async () => {
     msw.server.use(http.get("*/v1/runs/run-1", () => HttpResponse.json({ id: 7, status: "running" })));
     const view = await renderApi(() => useRun("run-1"));
