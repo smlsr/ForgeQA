@@ -41,12 +41,9 @@ export function boundaries(options: BoundariesOptions = {}): Linter.Config[] {
   const rootPath = resolve(options.rootPath ?? findWorkspaceRoot(process.cwd()));
 
   const policies = LINTED.flatMap((from) => {
-    const forbidden = PACKAGE_TYPES.filter(
-      (to) => to !== from && !ELEMENTS[from].allow.includes(to),
-    );
-    const forbiddenElements = LINTED.filter(
-      (to) => to !== from && !ELEMENTS[from].allow.includes(to),
-    );
+    const notAllowed = (to: ElementType) => to !== from && !ELEMENTS[from].allow.includes(to);
+    const forbidden = PACKAGE_TYPES.filter(notAllowed);
+    const forbiddenElements = LINTED.filter(notAllowed);
     if (forbiddenElements.length === 0) return [];
     return [
       {
@@ -96,7 +93,10 @@ export function boundaries(options: BoundariesOptions = {}): Linter.Config[] {
         "boundaries/flag-as-external": { customSourcePatterns: ["@forge-qa/**"] },
       },
       rules: {
-        "boundaries/dependencies": ["error", { default: "allow", checkAllOrigins: true, policies: [...policies, testsMayImportTesting] }],
+        "boundaries/dependencies": [
+          "error",
+          { default: "allow", checkAllOrigins: true, policies: [...policies, testsMayImportTesting] },
+        ],
       },
     } as Linter.Config,
   ];
