@@ -1,0 +1,100 @@
+{
+  "tempId": "U-001",
+  "summary": "Console app shell in apps/web/console: TanStack Router file-based SPA with React Compiler, providers (theme, portal container, HTTP client, auth session, QueryClient), bearer / API-key / fixture-token sign-in, per-session project switcher that scopes every request and resets caches, Work / Proof / System nav with skill gating and counters, 401 / 403 / cross-project 404 / loading / no-project / Coming soon states, Playwright smoke against mock-api, and the docs:shots harness with screen 00.",
+  "acs": [
+    {
+      "id": "AC-1",
+      "status": "pass",
+      "test": "it(\"AC-1 switching to LOOM sends X-Forge-Project=p-loom, invalidates every query and survives a reload\") in src/app/switcher.test.tsx; Playwright \"AC-1 switching to LOOM scopes later requests to p-loom and survives a reload\"",
+      "evidence": "pnpm --filter @forge-qa/console test: 7 files, 40 tests passed; e2e: 11 passed"
+    },
+    {
+      "id": "AC-2",
+      "status": "pass",
+      "test": "it(\"AC-2 a 401 renders the login route with no uncaught exception\"), it(\"AC-2 a 403 renders the Forbidden state inside the console\"), it(\"AC-2 a cross-project 404 renders the not-found-in-project state\") in src/app/states.test.tsx; three Playwright \"AC-2 …\" tests",
+      "evidence": "pnpm --filter @forge-qa/console test and e2e passed"
+    },
+    {
+      "id": "AC-3",
+      "status": "pass",
+      "test": "it(\"AC-3 hides Voice while twoway-voice-e2e is off and shows it after the skill query is invalidated\") in src/app/nav.test.tsx; Playwright \"AC-3 Voice is absent while twoway-voice-e2e is off and present once it is enabled\"",
+      "evidence": "pnpm --filter @forge-qa/console test and e2e passed"
+    },
+    {
+      "id": "AC-4",
+      "status": "pass",
+      "test": "it(\"AC-4 clicking Voice shows 'Coming soon · /qa/voice' inside the shell\") in src/app/coming-soon.test.tsx; Playwright \"AC-4 a route no ticket has built shows 'Coming soon' inside the shell\"",
+      "evidence": "pnpm --filter @forge-qa/console test and e2e passed"
+    },
+    {
+      "id": "AC-5",
+      "status": "pass",
+      "test": "pnpm --filter @forge-qa/console test lint typecheck, and Playwright \"AC-5 every route in the nav renders inside the shell with zero console errors\" in e2e/smoke.spec.ts",
+      "evidence": "test 40 passed, eslint clean, tsc clean (src and e2e); pnpm --filter @forge-qa/console e2e: 11 passed on a cold Vite cache; make frontend schemas-check exit 0"
+    }
+  ],
+  "filesChanged": [
+    "apps/web/console/package.json",
+    "apps/web/console/vite.config.ts",
+    "apps/web/console/src/main.tsx",
+    "pnpm-workspace.yaml",
+    "pnpm-lock.yaml"
+  ],
+  "filesAdded": [
+    "apps/web/console/src/app/**",
+    "apps/web/console/src/lib/**",
+    "apps/web/console/src/api/projects.ts",
+    "apps/web/console/src/api/skills.ts",
+    "apps/web/console/src/routes/__root.tsx",
+    "apps/web/console/src/routes/qa.tsx",
+    "apps/web/console/src/routes/qa_.login.tsx",
+    "apps/web/console/e2e/**",
+    "docs/technical/console/console-app-shell.md",
+    "docs/user/console/console-app-shell.md",
+    "docs/user/img/00-shell-and-states.png",
+    "tasks/U-001/PLAN.md",
+    "tasks/U-001/RESULT.json",
+    "tasks/lessons/console--U-001--navigate-component-loops-on-fresh-props.md",
+    "tasks/lessons/console--U-001--query-removal-kills-started-queries.md",
+    "tasks/lessons/console--U-001--base-ui-rc0-sets-data-active-on-tabs.md"
+  ],
+  "docs": {
+    "technical": ["docs/technical/console/console-app-shell.md"],
+    "user": ["docs/user/console/console-app-shell.md"],
+    "screenshots": ["docs/user/img/00-shell-and-states.png"]
+  },
+  "migrations": [],
+  "openapiChanged": false,
+  "busEventsChanged": false,
+  "configKeysAdded": ["VITE_API_BASE_URL", "VITE_OTLP_URL", "VITE_FIXTURE_TOKENS"],
+  "assumptions": [
+    "The OpenAPI files define no API-key exchange endpoint, so an API key is verified with GET /v1/projects and then used as the bearer credential.",
+    "There is no identity endpoint, so the user menu shows the selected project key and Sign out, not a name or email.",
+    "GET /v1/dashboard is untyped in OpenAPI; the shell reads optional approvalsPending and manualPending only, and shows no badge when they are absent.",
+    "The generated route tree is written to src/app/routeTree.gen.ts (gitignored by src/app/.gitignore) instead of src/routeTree.gen.ts, because the root .gitignore is outside the ticket locks.",
+    "Screen 00 is captured at /qa/login (signed out); a signed-in shell shot would drift when the dashboard lands.",
+    "The selected project is stored in the platform web session (sessionStorage), which is per user and per tab.",
+    "fixtures/data/tokens.json is not on main; the fixture token list in src/lib/dev-tokens.ts repeats the seven documented tokens of FORGEQA/spec/fixtures/tokens.json.",
+    "apps/web/console/vitest.config.ts (package root) is outside the written lock list. CI (mk/ci.mk) runs a flagless `pnpm exec vitest run --passWithNoTests` from the package, which only finds a config at the package root, so the single Vitest config moved there from e2e/vitest.config.ts and `node e2e/tasks.mjs test` uses it too. tsconfig.json lists it for typecheck."
+  ],
+  "openQuestions": [],
+  "blockers": [
+    "make docs-check needs Docker for the MkDocs build; not available on this runner. go run ./cmd/docs-check passes.",
+    "pnpm install needs Node >= 22.22 since jsdom 30; verified on 22.22.2.",
+    "GET /v1/dashboard has no mock handler; tests and Playwright stub it until the dashboard ticket adds one."
+  ],
+  "lessons": [
+    "tasks/lessons/console--U-001--navigate-component-loops-on-fresh-props.md",
+    "tasks/lessons/console--U-001--query-removal-kills-started-queries.md",
+    "tasks/lessons/console--U-001--base-ui-rc0-sets-data-active-on-tabs.md"
+  ],
+  "commands": [
+    "pnpm --filter @forge-qa/console test lint typecheck",
+    "pnpm --filter @forge-qa/console e2e",
+    "pnpm --filter @forge-qa/console docs:shots -- --only 00",
+    "pnpm --filter @forge-qa/console docs:shots -- --check --only 00",
+    "make frontend schemas-check",
+    "go run ./cmd/docs-check",
+    "cd apps/web/console && pnpm exec vitest run --passWithNoTests"
+  ]
+}
