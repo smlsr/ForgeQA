@@ -2,7 +2,7 @@
 ticket: U-016
 prompt: Implement U-016
 branch: warp/U-016-FQA-241
-status: building
+status: pr-open
 updated: 2026-10-06T19:30
 ---
 # U-016 — packages/contracts: Zod schemas generated from spec/openapi, drift check
@@ -13,10 +13,10 @@ updated: 2026-10-06T19:30
 ## Acceptance criteria → tests
 | AC | Test | Command | Status |
 |---|---|---|---|
-| AC-1 | `AC-1 parses the run-pass fixture ...` (test/runs.test.ts) | `pnpm --filter @forge-qa/contracts test` | todo |
-| AC-2 | `AC-2 a response missing overall ...` (test/runs.test.ts, test/parse.test.ts) | same | todo |
-| AC-3 | `AC-3 drift ...` (test/drift.test.ts) | same | todo |
-| AC-4 | `AC-4 ...` (test/coverage.test.ts, test/imports.test.ts) + `pnpm --filter @forge-qa/contracts lint` | same | todo |
+| AC-1 | `AC-1 parses the run-pass fixture ...` (test/runs.test.ts) | `pnpm --filter @forge-qa/contracts test` | pass |
+| AC-2 | `AC-2 a response missing overall ...` (test/runs.test.ts, test/parse.test.ts) | same | pass |
+| AC-3 | `AC-3 drift ...` (test/drift.test.ts) | same | pass |
+| AC-4 | `AC-4 ...` (test/coverage.test.ts, test/imports.test.ts) + `pnpm --filter @forge-qa/contracts lint` | same | pass |
 
 ## Files (all inside my lock units or the append-only list)
 - `packages/contracts/` — package, generator scripts, generated output, hand-written refine/parse/errors/pagination, tests
@@ -27,13 +27,13 @@ updated: 2026-10-06T19:30
 
 ## Steps
 - [x] 1. Read ticket, specs, platform package, tooling presets
-- [ ] 2. Package skeleton, catalog entries, `pnpm install` on the runner's default Node
-- [ ] 3. Generator: load + merge + normalise the four specs, orval zod, per-resource files, manifest, drift check
-- [ ] 4. Hand-written layer: parse/ContractError, errors, pagination, refine/, per-resource modules
-- [ ] 5. Tests for AC-1..AC-4 plus mutation checks
-- [ ] 6. Docs: technical page
-- [ ] 7. Verify: ticket command, `pnpm turbo run build lint typecheck test`, `make check`, self-review
-- [ ] 8. RESULT.json, PR
+- [x] 2. Package skeleton, catalog entries, `pnpm install` on the runner's default Node
+- [x] 3. Generator: load + merge + normalise the four specs, orval zod, per-resource files, manifest, drift check
+- [x] 4. Hand-written layer: parse/ContractError, errors, pagination, refine/, per-resource modules
+- [x] 5. Tests for AC-1..AC-4 plus mutation checks
+- [x] 6. Docs: technical page
+- [x] 7. Verify: ticket command, `pnpm turbo run build lint typecheck test`, `make check`, self-review
+- [x] 8. RESULT.json, PR
 
 ## Decisions
 - Spec files: `api/openapi/<name>` when present, else the frozen pack copy `FORGEQA/spec/openapi/<name>`. origin/main carries only `api/openapi/forge-qa.yaml`; the other three are seeded by bootstrap but not committed. Reading the pack is allowed, writing is not. A live file added later wins automatically and shows as drift until `gen` runs.
@@ -49,5 +49,13 @@ None.
 ## Re-plans
 
 ## Verification
+- `pnpm install --frozen-lockfile` on Node 22.14: exit 0.
+- `pnpm --filter @forge-qa/contracts test`: 7 files, 41 tests pass (log: u016-ac-test.log, names: u016-test-names.log).
+- `pnpm turbo run build lint typecheck test`: 25 tasks successful. `node scripts/check-boundaries.mjs`: clean.
+- `pnpm turbo run gen --filter=@forge-qa/contracts` then `git status`: clean, so the checked-in output is what the generator writes.
+- Mutation checks: `overall` made optional in `src/refine/run-detail.ts` fails the AC-2 test; editing `src/generated/runs.ts` fails three drift tests naming `runs.ts`.
+- `make check`: Go fmt/vet/lint/test, forbidden, schemas-check and the frontend gate pass; `docs-check` runs `go run ./cmd/docs-check` (ok) and then needs Docker for the MkDocs build, which this runner does not have.
+- Behaviour on main: package did not exist, so there is no before/after fixture diff.
 
 ## Review
+Changed: new package `packages/contracts` (generator, generated output, hand-written parse/errors/pagination/refine, tests), technical page, two catalog lines. Risks: the normaliser papers over spec defects (any-JSON responses are `zod.any()` until the spec declares schemas); a live `api/openapi/forge-qa-*.yaml` that differs from the pack copy shows up as drift until `gen` runs. Follow-ups: A-024 owner to add `stages` and required `overall` to RunDetail; U-017 consumes `@forge-qa/contracts/*`; U-019 validates MSW fixtures with the same schemas. Lessons: `console--U-016--generators-must-be-process-isolated`, `console--U-016--pin-tools-to-the-runner-node`.
