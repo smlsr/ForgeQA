@@ -62,3 +62,24 @@ export function MenuGroupLabel({ className, ...props }: BaseMenu.GroupLabel.Prop
 export function MenuSeparator({ className, ...props }: BaseMenu.Separator.Props) {
   return <BaseMenu.Separator className={withClass("-mx-1 my-1 h-px bg-border", className)} {...props} />;
 }
+
+export const MenuRadioGroup = BaseMenu.RadioGroup;
+
+export function MenuRadioItem({ className, children, ...props }: BaseMenu.RadioItem.Props) {
+  return (
+    <BaseMenu.RadioItem
+      className={withClass(
+        "flex cursor-default items-center justify-between gap-2 rounded-sm px-2 py-1.5 outline-none data-[highlighted]:bg-muted data-[disabled]:opacity-50",
+        className,
+      )}
+      {...props}
+    >
+      {children}
+      <BaseMenu.RadioItemIndicator aria-hidden="true">
+        <svg viewBox="0 0 12 12" className="size-3" fill="none" stroke="currentColor" strokeWidth="2">
+          <path d="M2.5 6.5l2.5 2.5 4.5-5.5" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      </BaseMenu.RadioItemIndicator>
+    </BaseMenu.RadioItem>
+  );
+}
