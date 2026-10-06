@@ -67,6 +67,7 @@ func (r ExecRunner) Run(ctx context.Context, req MutationRequest) (MutationResul
 		"FORGE_QA_MUTATION_MAX=" + strconv.Itoa(req.MaxMutants),
 		"FORGE_QA_MUTATION_TOOL=" + req.Tool,
 	}
+	killTree(cmd)
 	cmd.WaitDelay = 5 * time.Second
 	var stdout bytes.Buffer
 	cmd.Stdout = &stdout

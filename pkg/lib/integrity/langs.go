@@ -223,7 +223,7 @@ func (s scan) goTests() []testCase {
 var (
 	jsHead         = regexp.MustCompile(`(?:^|[^\w$.])(describe|context|suite|it|test|specify|xit|xtest|xdescribe|xcontext|fit|fdescribe)((?:\s*\.\s*[A-Za-z]+)*)\s*\(`)
 	jsCallbackOpen = regexp.MustCompile(`^\s*(?:async\s+)?(?:function\b[^({]*\([^)]*\)|\([^)]*\)|[\w$]+)\s*(?:=>\s*)?\{`)
-	jsAssert       = regexp.MustCompile(`\bexpect\s*(?:\.\s*(?:soft|poll))?\s*\(|\bassert(?:\.\w+)?\s*\(|\.should\b`)
+	jsAssert       = regexp.MustCompile(`\bexpect\s*(?:\.\s*(?:soft|poll))?\s*\(|\bassert(?:\.\w+)?\s*\(|\b(?:expect|assert)[A-Z]\w*\s*\(|\.should\b`)
 	jsBodySkip     = regexp.MustCompile(`\bthis\s*\.\s*skip\s*\(|\b(?:test|it)\s*\.\s*(?:skip|fixme)\s*\(\s*\)?`)
 	jsKnownMods    = map[string]bool{
 		"skip": true, "only": true, "todo": true, "each": true, "concurrent": true, "sequential": true,
