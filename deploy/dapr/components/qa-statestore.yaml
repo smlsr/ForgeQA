@@ -1,0 +1,20 @@
+# qa-statestore: Redis state for locks when the SQL lock misses. SQL qa_locks is
+# the source of truth (FORGEQA/spec/DAPR.md).
+apiVersion: dapr.io/v1alpha1
+kind: Component
+metadata:
+  name: qa-statestore
+spec:
+  type: state.redis
+  version: v1
+  metadata:
+    - name: redisHost
+      value: redis:6379
+    - name: redisPassword
+      value: ""
+    - name: enableTLS
+      value: "false"
+scopes:
+  - qa-api
+  - qa-worker
+  - qa-poller
