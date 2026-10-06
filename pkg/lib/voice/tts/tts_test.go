@@ -662,7 +662,7 @@ func TestTTS_AC5_costAndCharacters(t *testing.T) {
 
 func TestTTS_AC5_logsLeakNeitherTextNorKey(t *testing.T) {
 	const (
-		key  = "sk-live-9f8e7d6c5b4a"
+		key  = "fake-key-one-for-leak-test"
 		text = "mi tarjeta es 4111 1111 1111 1111 y quiero cancelar el reembolso de Lucía"
 	)
 	for _, level := range []zerolog.Level{zerolog.InfoLevel, zerolog.DebugLevel} {
@@ -700,7 +700,7 @@ func TestTTS_AC5_logsLeakNeitherTextNorKey(t *testing.T) {
 }
 
 func TestTTS_AC5_errorsLeakNeitherTextNorKey(t *testing.T) {
-	const key = "sk-live-1a2b3c4d5e6f"
+	const key = "fake-key-two-for-leak-test"
 	text := "quiero cancelar mi plan secreto"
 	fail := func(w *vendorFake) error {
 		b, _ := NewBackend(VendorAzure, BackendOptions{Secrets: secretsWith(t, "env:A", key), KeyRef: "env:A", BaseURL: w.URL})
