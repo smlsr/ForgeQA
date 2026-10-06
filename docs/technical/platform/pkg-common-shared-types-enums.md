@@ -107,7 +107,7 @@ None. The package reads no environment variable and the validator has no setting
 
 | What fails | What the system does | What the operator sees |
 |---|---|---|
-| An enum field holds an undeclared value | JSON decode returns `*json.UnmarshalTypeError` naming the struct field | HTTP layers map it to 422; the message lists the allowed values |
+| An enum field holds an undeclared value | JSON decode returns `*json.UnmarshalTypeError` naming the struct field | The caller picks the HTTP status; the message lists the allowed values |
 | A document breaks a schema | `jsonschema.Validate` returns `*ValidationError` | One line per violation: schema, JSON pointer, rule |
 | Unknown schema name | error wrapping `ErrUnknownSchema` | `unknown schema: <file>` |
 | Document is not JSON | error wrapping `ErrInvalidJSON` | `document is not valid JSON: ...` |

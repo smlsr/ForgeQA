@@ -2,7 +2,7 @@
 ticket: P-003
 prompt: Implement P-003
 branch: warp/P-003-FQA-229
-status: building            # planning | building | verifying | pr-open | partial (see Blockers)
+status: verifying           # planning | building | verifying | pr-open | partial (see Blockers)
 updated: 2026-10-06T18:40
 ---
 # P-003 — pkg/common shared types, enums, IDs and spec/schemas JSON Schemas
@@ -33,15 +33,15 @@ updated: 2026-10-06T18:40
 - [x] 2. Ticket, AcceptanceCriterion parser, run/stage/verdict/bundle/ledger/skill/strategy/voice/config structs with `desc` on every field.
 - [x] 3. schemagen: reflection generator, drift check, fixture sampler; 32 schemas generated and checked in.
 - [x] 4. `pkg/util/jsonschema` wrapper with cache and JSON-pointer violations.
-- [ ] 5. Tests for AC-1..AC-6.
-- [ ] 6. `mk/schemas.mk`: `make gen-schemas` and the drift gate in `CHECK_TARGETS`.
-- [ ] Docs: technical page `docs/technical/platform/pkg-common-shared-types-enums.md`.
+- [x] 5. Tests for AC-1..AC-6.
+- [x] 6. `mk/schemas.mk`: `make gen-schemas` and the drift gate in `CHECK_TARGETS`.
+- [x] Docs: technical page `docs/technical/platform/pkg-common-shared-types-enums.md`.
 - [ ] Verify: every AC command, `make check`, self-review of the full diff.
 - [ ] RESULT.json filled, PR opened.
 
 ## Decisions
 - The workspace clone is shared by parallel Shuttles and the checked-out branch changes under me, so all work happens in the git worktree `/tmp/wt-P-003` on `warp/P-003-FQA-229`.
-- JSON names are camelCase (OpenAPI and `fixtures/data/tokens.json` use `tenantId`, `projectIds`). Money fields are `int64`, Go name `...USDMicros` style `CostUsdMicros`, JSON `costUsdMicros` (camelCase wins over the `_usd_micros` DB column name).
+- JSON names are camelCase (OpenAPI and `fixtures/data/tokens.json` use `tenantId`, `projectIds`). Money fields are `int64`, Go name `CostUsdMicros`, JSON `costUsdMicros` (camelCase wins over the `_usd_micros` DB column name).
 - `UNPACK_TOKEN.md` shows `Claims` only as a Go struct, so the AC-1 example is a JSON literal built from that struct and the `tokens.json` shape. `Claims.Roles` is `[]Role`, so an unknown role fails to decode.
 - Enum decode errors are `*json.UnmarshalTypeError`: `encoding/json` fills in the struct and field path, so the message reads `... into Go struct field Run.status of type common.RunStatus` (AC-2 "naming the field"). A bare enum names its type.
 - Enum lists not spelled out in the ticket come from the spec: `WorkState` (PIPELINE work queue states, `kicked-back` and `waiting-author` keep their hyphens), `Maturity` (SKILLS), `ApprovalKind`/`ApprovalState` (004 migration comments), `TicketSource`, `Caller`, `Trigger` (forge-qa.yaml OpenAPI: manual, webhook, poll, schedule), `SandboxKind` (PREAMBLE), `ScmKind`/`TrackerKind` (004 comments), `ConnectorKind` (FUNCTION-CATALOG B1, without `mock`).
