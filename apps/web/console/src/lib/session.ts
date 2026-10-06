@@ -57,7 +57,7 @@ export function createConsoleSession(options: ConsoleSessionOptions): ConsoleSes
       queryClient.clear();
     },
     onProjectChange: (projectId) => {
-      void resetForProjectSwitch(queryClient);
+      void resetForProjectSwitch(queryClient, projectId);
       options.onProjectSwitched?.(projectId);
     },
   });

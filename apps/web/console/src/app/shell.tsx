@@ -6,8 +6,8 @@ import { AppShell, ShellHeader } from "@forge-qa/ui/patterns/app-shell";
 import { ProjectSwitcher } from "@forge-qa/ui/patterns/project-switcher";
 import { NavBrandMark, SideNav, type NavLinkRenderProps } from "@forge-qa/ui/patterns/side-nav";
 import { Menu, MenuContent, MenuGroup, MenuGroupLabel, MenuItem, MenuTrigger } from "@forge-qa/ui/primitives/menu";
-import { Navigate, Outlet, useChildMatches, useLocation, useRouter } from "@tanstack/react-router";
-import { useEffect, type ReactNode } from "react";
+import { Outlet, useChildMatches, useLocation, useRouter } from "@tanstack/react-router";
+import { useEffect, useState, type ReactNode } from "react";
 import { useProjects, type Project } from "../api/projects";
 import { isSkillEnabled, useSkills } from "../api/skills";
 import { ErrorView } from "./error-view";
@@ -20,11 +20,17 @@ const FULL_PAGE = "flex h-full items-start justify-center p-8";
 /** Authenticated layout of /qa: nothing renders until the session, the project list and a project are settled. */
 export function ConsoleLayout() {
   const session = useSession();
-  const href = useLocation({ select: (location) => location.href });
-  if (session.status === "signed-out") {
-    return <Navigate to="/qa/login" search={{ redirect: href }} replace />;
+  const router = useRouter();
+  // The target is read once: while the router is moving to the login route this layout renders again with
+  // the login URL, and a fresh target would nest one redirect inside the next.
+  const [returnTo] = useState(() => router.state.location.href);
+  const signedOut = session.status === "signed-out";
+  useEffect(() => {
+    if (signedOut) void router.navigate({ to: "/qa/login", search: { redirect: returnTo }, replace: true });
+  }, [signedOut, router, returnTo]);
+  if (signedOut || session.status === "loading") {
+    return <FullPage><Loading label="Loading session" rows={3} /></FullPage>;
   }
-  if (session.status === "loading") return <FullPage><Loading label="Loading session" rows={3} /></FullPage>;
   return <SignedInShell />;
 }
 
@@ -40,9 +46,10 @@ function SignedInShell() {
   const known = projectId !== null && (list?.some((project) => project.id === projectId) ?? false);
 
   const first = list?.[0];
+  const { selectProject } = session;
   useEffect(() => {
-    if (first !== undefined && !known) void session.selectProject(first.id);
-  }, [first, known, session]);
+    if (first !== undefined && !known) void selectProject(first.id);
+  }, [first, known, selectProject]);
 
   if (projects.isPending) return <FullPage><Loading label="Loading projects" rows={3} /></FullPage>;
   if (projects.isError) {
@@ -59,7 +66,7 @@ function SignedInShell() {
       </FullPage>
     );
   }
-  if (!known) return <FullPage><Loading label="Selecting project" rows={3} /></FullPage>;
+  if (!known || projectId === null) return <FullPage><Loading label="Selecting project" rows={3} /></FullPage>;
   return <ProjectShell projects={list} projectId={projectId} />;
 }
 
@@ -79,6 +86,7 @@ function ProjectShell({ projects, projectId }: { projects: Project[]; projectId:
   const approvals = counts.data?.approvalsPending ?? 0;
   const current = projects.find((project) => project.id === projectId);
 
+  const currentId = currentNavId(pathname);
   const navigate = (href: string) => router.history.push(href);
 
   return (
@@ -94,7 +102,7 @@ function ProjectShell({ projects, projectId }: { projects: Project[]; projectId:
             </>
           }
           groups={groups}
-          {...(currentNavId(pathname) === undefined ? {} : { currentId: currentNavId(pathname) as string })}
+          {...(currentId === undefined ? {} : { currentId })}
           renderLink={(props) => <NavAnchor {...props} onNavigate={navigate} />}
         />
       }

@@ -16,10 +16,13 @@ export function createQueryClient(): QueryClient {
 }
 
 /**
- * A project switch drops every project-scoped cache entry and marks what is left stale, so no page can
- * show a row that belongs to the project the user just left.
+ * A project switch drops every cache entry of another project and marks what is left stale, so no page can
+ * show a row that belongs to the project the user just left. Entries of the new project are kept: the page
+ * may already have started them.
  */
-export async function resetForProjectSwitch(queryClient: QueryClient): Promise<void> {
-  queryClient.removeQueries({ predicate: (query) => query.queryKey[0] !== TENANT_SCOPE });
+export async function resetForProjectSwitch(queryClient: QueryClient, projectId: string | null): Promise<void> {
+  queryClient.removeQueries({
+    predicate: (query) => query.queryKey[0] !== TENANT_SCOPE && query.queryKey[0] !== projectId,
+  });
   await queryClient.invalidateQueries();
 }
