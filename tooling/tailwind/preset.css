@@ -1,0 +1,12 @@
+/*
+ * FORGE-QA Tailwind v4 entry. An app imports it once from its root stylesheet:
+ *
+ *   @import "@forge-qa/tailwind-config/preset.css";
+ *
+ * Design tokens (colors, spacing, radii, fonts) live in @forge-qa/ui/tokens
+ * (U-015). The app imports them right after this file so utilities resolve to
+ * token values; this preset declares none of its own.
+ */
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));

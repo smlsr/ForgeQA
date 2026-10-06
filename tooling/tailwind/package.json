@@ -1,0 +1,40 @@
+{
+  "name": "@forge-qa/tailwind-config",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Tailwind v4 preset: the CSS entry that apps import, and the Vite plugin that compiles it. Design tokens come from @forge-qa/ui/tokens (U-015).",
+  "exports": {
+    "./preset.css": "./preset.css",
+    "./vite": {
+      "types": "./dist/vite.d.ts",
+      "default": "./dist/vite.js"
+    }
+  },
+  "files": [
+    "dist",
+    "preset.css"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@tailwindcss/vite": "catalog:",
+    "tailwindcss": "catalog:"
+  },
+  "devDependencies": {
+    "@forge-qa/eslint-config": "workspace:*",
+    "@forge-qa/tsconfig": "workspace:*",
+    "@types/node": "catalog:",
+    "eslint": "catalog:",
+    "typescript": "catalog:",
+    "vite": "catalog:",
+    "vitest": "catalog:"
+  },
+  "peerDependencies": {
+    "vite": "catalog:"
+  }
+}
