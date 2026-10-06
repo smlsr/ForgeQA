@@ -1,0 +1,14 @@
+@import "@forge-qa/tailwind-config/preset.css";
+@import "@forge-qa/ui/fonts.css";
+@import "@forge-qa/ui/tokens.css";
+@source "../";
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+}
