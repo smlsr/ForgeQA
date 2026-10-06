@@ -1,0 +1,54 @@
+{
+  "tempId": "P-001",
+  "summary": "Monorepo skeleton: Go module, qa-api with /healthz and /readyz (readiness registry), Makefile gates with a mk/*.mk extension point, forbidden-import script, versions.yaml, qa-api Dockerfile and local compose stack.",
+  "acs": [
+    {"id": "AC-1", "status": "pass", "test": "TestHealth_AC1_healthzExactBody, TestCompose_AC1_stackDeclaresEveryService, TestCompose_AC1_qaAPIWaitsForHealthyDependencies, TestCompose_AC1_imagesComeFromVersionsYAML", "evidence": "go test ./cmd/qa-api/... pass. Live run: `make compose-down && make compose-up` exit 0, all 7 services Up (postgres, minio, redis, unpack-stub, qa-api healthy); `curl -i localhost:8080/healthz` -> 200 {\"status\":\"ok\"}; `curl localhost:8080/readyz` -> 200; `curl localhost:9000/minio/health/ready` -> 200. Fix attempt 1: minio/minio:RELEASE.2024-10-02T17-50-41Z no longer pulls; versions.yaml now pins bitnamilegacy/minio:2024.10.2 (same upstream build, commit ded0b19d), healthcheck `mc ready local` replaced by curl on /minio/health/ready."},
+    {"id": "AC-2", "status": "pass", "test": "TestReady_AC2_okWithNoChecks, TestReady_AC2_passingCheckListedAsOK, TestReady_AC2_failingCheckIs503, TestReady_AC2_registerRejectsBadChecks", "evidence": "go test ./cmd/qa-api/... -run AC2: ok"},
+    {"id": "AC-3", "status": "pass", "test": "TestForbidden_AC3_ginImport, TestForbidden_AC3_autoMigrate, TestForbidden_AC3_cleanTreePasses, TestForbidden_AC3_redisClientOnlyInBus, TestForbidden_AC3_repoIsClean", "evidence": "go test ./cmd/qa-api/... -run AC3: ok; scripts/forbidden.sh on a bad tree exits 1 naming file:line and token"},
+    {"id": "AC-4", "status": "pass", "test": "TestRouting_AC4_v1WithoutAuthIs404HealthzStays200, TestRouting_AC4_wrongMethodIs405JSON", "evidence": "go test ./cmd/qa-api/... -run AC4: ok"},
+    {"id": "AC-5", "status": "pass", "test": "TestMake_AC5_checkRunsEveryGateAndMkFragments", "evidence": "make check exit 0 (fmt-check, vet, golangci-lint v1.62.2, go test, forbidden)"},
+    {"id": "AC-6", "status": "pass", "test": "TestMake_AC6_helpListsEveryTarget, TestMake_AC6_buildStampsVersionFile, TestVersion_AC6_flagPrintsVersion, TestVersionFiles_AC6_versionIsSemver", "evidence": "make help lists 16 targets with descriptions; make build && ./bin/qa-api --version prints 0.1.0"}
+  ],
+  "filesChanged": [".gitignore", "README.md", "api/openapi/forge-qa.yaml"],
+  "filesAdded": [
+    "go.mod", "go.sum", "VERSION", "versions.yaml", "Makefile", ".golangci.yml", ".editorconfig",
+    "cmd/qa-api/main.go", "cmd/qa-api/server.go", "cmd/qa-api/ready.go",
+    "cmd/qa-api/server_test.go", "cmd/qa-api/forbidden_test.go", "cmd/qa-api/make_test.go", "cmd/qa-api/compose_test.go", "cmd/qa-api/repo_test.go",
+    "cmd/qa-api/testdata/forbidden/",
+    "scripts/forbidden.sh", "scripts/versions-env.sh",
+    "images/qa-api/Dockerfile", "images/qa-api/Dockerfile.dockerignore",
+    "deploy/compose/docker-compose.yml", "deploy/compose/otel-collector.placeholder.yaml",
+    "docs/technical/platform/monorepo-skeleton.md", "tasks/P-001/PLAN.md", "tasks/P-001/RESULT.json"
+  ],
+  "docs": {"technical": ["docs/technical/platform/monorepo-skeleton.md"], "user": [], "screenshots": []},
+  "migrations": [],
+  "openapiChanged": true,
+  "busEventsChanged": false,
+  "configKeysAdded": [],
+  "assumptions": [
+    "go.mod uses `go 1.23.0` because a bare `1.23` is not a downloadable toolchain name for the Go 1.22 binary.",
+    "Failing readiness checks report the value `failed`; error text is logged, not returned.",
+    "deploy/otel/ is owned by P-005, so compose mounts deploy/compose/otel-collector.placeholder.yaml instead.",
+    "go.mod, go.sum, .golangci.yml, .editorconfig and scripts/versions-env.sh are named by the ticket's What/notes and owned by no other ticket.",
+    "qa-api logs with zerolog directly until pkg/util/log (P-004) exists.",
+    "forgeqa_http_requests_total is not exported yet; no AC covers it and the OTel SDK wiring belongs to the observability tickets.",
+    "Dapr placement and otel-collector images are distroless, so they have no container healthcheck.",
+    "MinIO image: docker.io/minio/minio, quay.io/minio/minio and dl.min.io no longer serve the pinned release. bitnamilegacy/minio:2024.10.2 still pulls and is the same upstream build (2024-10-02T17-50-41Z); chainguard only serves an unpinned :latest and has no mc/curl for a healthcheck. It runs `minio server` on /bitnami/minio/data (uid 1001) and is health-checked with curl because the image has no preconfigured `mc` alias `local`."
+  ],
+  "openQuestions": [
+    "The What text says /readyz returns checks:{db:'skipped'}; AC-2 says checks:{}. Built to AC-2 (empty checks until a ticket registers one).",
+    "api/openapi/forge-qa-ext.yaml already declares /readyz; the ticket asks for it in forge-qa.yaml. Both now declare it; A-024 should reconcile when it merges the files."
+  ],
+  "blockers": [],
+  "lessons": [],
+  "commands": [
+    "make check",
+    "make ci",
+    "go test -v ./cmd/qa-api/...",
+    "make build && ./bin/qa-api --version",
+    "make help",
+    "scripts/forbidden.sh <scratch tree with forbidden tokens>",
+    "make compose-down && make compose-up",
+    "curl -i localhost:8080/healthz"
+  ]
+}

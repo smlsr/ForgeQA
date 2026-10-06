@@ -1,0 +1,149 @@
+# Changelog
+
+## 1.4.0
+
+- This marks 1.4.0.
+
+## 1.3.26
+
+- A Shuttle and the one `warp-listen` listener write a heartbeat on the beam (`lastSeenAt` and the agent id) at claim, at each status change, and while the turn is alive. `beam.py heartbeat` and `inbound.py heartbeat` do that. There is no process table. A dead turn does not notify Warp, and Cursor does not restart it. Plugin hooks do not run on cloud runners.
+- `beam.py watchdog` runs on every Warp tick and on `/warp-start` and `/warp-resume`. `staleMinutes` (default 15) marks a worker dead when the heartbeat is older than that, or it never heartbeated and the claim or listener start is older than that. Pause and stop do not replace anyone. A fresh heartbeat is left alone. `/warp-init` backfills the key.
+- A dead listener is cleared and exactly one replacement is reserved. Herald posts `Listener died. A new one started.` A dead Shuttle stays on the same branch, pull request, `jira.startedAt`, and locks, with status `recovering`, and exactly one new Shuttle is dispatched. Herald posts `<id> worker died. A new Shuttle started.` A second tick does not start a second worker. Past `maxRecoveries` (default 3) the ticket is `alarm` / `worker-died` and no new Shuttle starts.
+- User docs match 1.3.20 through 1.3.25: a README Dead workers section, autoMergeSizes including L and XL, one listener, agreed jiraProject with no project --set, and tests that keep those sentences.
+
+## 1.3.25
+
+- Customize does not install a pasted GitHub URL. `.cursor-plugin/marketplace.json` lists the root plugin so a team marketplace import of https://github.com/smlsr/Warp can find Warp. `plugin.json` adds publisher, repository, and homepage. The logo remains `assets/logo.svg`. The README install section says where to paste the URL, then install from Customize and reload.
+
+## 1.3.24
+
+- A size in autoMergeSizes auto-merges after Bugbot and CI, including L and XL. Scan reads that list from config.yaml. Labels L, size:L, and L — … match the same token. A size not in the list stays on the manual path.
+
+## 1.3.23
+
+- One `warp-listen` sub-agent reads Slack and Teams for the whole run. It is one listener for the beam (`listener.state`, `listener.agentId`, optional `listener.pid`), not one per awaiting_approval ticket, Shuttle, or Reed. `/warp-start` and `/warp-resume` run `inbound.py claim` and launch it only when the reply is `listener: started`. `listener: already running` does not launch a second. `/warp-pause` and `/warp-stop` run `inbound.py release`. The listener must not keep reading while paused or stopped.
+- Recognized `warp:` commands are acknowledged in the channel before they run. `warp:proceed XV-01` on an awaiting_approval ticket acks `Received warp:proceed XV-01. Merging and moving Jira to Done.` and merges only that ticket. A plan id or a Jira key both match. A bad id acks and merges nothing else. Pause, resume, stop, start, retry, and status get the same ack-then-act path. Unknown commands ack the accepted forms.
+- Cursor cannot start the listener from a Slack message. There is no webhook, and plugin hooks do not run on cloud runners. If the listener's turn has ended, the flag can still say running. Release it, then `/warp-resume`. Until this build is on the live run, approve from the agent chat with `/warp-proceed XV-01`.
+
+## 1.3.22
+
+- Scan writes jiraProject when every stored issue key is in one project, even if getVisibleJiraProjects is missing. Mixed keys are named and left empty. A different existing value is not overwritten. The same value is left in place, with no project --set instruction.
+
+## 1.3.21
+
+- The first claimed ticket of a run that cannot be resolved to a live Jira issue is released and the run stops. First ticket means no ticket has `jira.startedAt` yet: no earlier ticket was linked and moved to In Progress. `record --result not-found` (or a failed claim whose error says the issue was not found) and a lookup that cannot resolve a real issue key both take this path. The ticket returns to `queued`. `agent`, `branch`, `jira.startedAt`, and `jira.previousStatus` are cleared. Implementation does not start and no pull request is opened. The run ends the same way as `/warp-stop`, with reason `tickets are not linked to Jira (WV-01 / WAR-1)`.
+- Herald posts one message: `Run stopped because Jira issues are not linked (WV-01 / WAR-1). Fix jiraProject, /warp-jira-match, or /warp-jira-external-id, then /warp-resume.` It does not also post that the claim still stands.
+- A later miss, after one ticket has `jira.startedAt`, stays a per-ticket alarm and does not stop the run. `jiraTransition: false` does not stop the run.
+
+## 1.3.20
+
+- Plugin hooks do not run on cloud runners. Resume, stop notes, and the MCP allow check now run from scripts the Warp commands already call: `resume_hint.py`, `session_note.py`, and `mcp_allow.py`. Local IDE hooks only repeat those scripts.
+- `sessionStart` prints the beam hint from `resume_hint.py` on `/warp-start`, `/warp-resume`, and `/warp-status`. It does not dispatch.
+- `stop` and `subagentStop` append `session-stop` and `subagent-stop` through `session_note.py`. `/warp-stop` and `/warp-pause` write `session-stop`. A Shuttle writes `subagent-stop` when it finishes. A repeat is skipped while that line is still last.
+- `beforeMCPExecution` stays a local IDE duplicate. Cloud agents run `mcp_allow.py` and call a tool only when it prints `allow`. The list is the same Slack, Teams, Jira, and optional GitHub pairs. It is not every MCP tool, and it does not approve shell commands.
+- The README install section lists the `mcpAllowlist` globs for Slack, Jira, Teams, and GitHub. `/warp-init` and `/warp-allow-notify` write them. Run Mode must be Auto-review, Allowlist, or Run Everything.
+
+## 1.3.19
+
+- Write `.warp/warp-complete.html` when every ticket is merged, done, skipped, blocked, or alarmed, and when the run is stopped. `/warp-report` writes it on demand. `--partial` writes a snapshot while work is in progress. `reportOnComplete: false` skips the automatic write. Herald posts the totals and the local path. The file stays gitignored with `.warp`.
+- The report groups tickets into concurrency-run segments: the same set of active tickets is one wave, an empty gap is not a wave, and a handoff that keeps the count the same but changes who is running is two waves.
+- `beam.py set` appends status, Bugbot, CI, and alarm events on the ticket and in `.warp/events.jsonl`. `beam.py usage` (and the same flags on `set`) records tokens in, out, cached, and cost. Missing numbers stay n/a. `spend` stays a separate additive total.
+- Docs cover 1.3.11 through 1.3.18 again, including the version check that passes when the tree already matches `main`, plus the completion report.
+
+## 1.3.18
+
+- A manual merge (`warp:proceed` or a provider approval) moves Jira to Done, posts the merged comments, records sha, mergedAt, via, merge method, and who approved, releases locks, and unblocks dependents. The set prints one post-merge MUST DO, including the Slack reply with the merge sha and the Jira status. `jiraDoneOnManualMerge: false` leaves the issue at QA Ready.
+- `proceed.py` accepts a plan id (`WV-01`), a Jira key (`WAR-1`), or a `#` number (`#01`). A ticket that is not awaiting approval is refused and nothing is merged.
+- `/warp-jira-check` shows `merged-but-not-done` when the beam is merged and `jira.doneAt` is empty, and `catchup` prints the Done transition, the merged comment, and the exact command. If QA Ready has no path to Done, the transition picker uses the name and then one done-category transition; a miss is recorded in the outbox and Herald.
+
+## 1.3.17
+
+- Manual tickets run Bugbot and the fix loop before QA Ready. awaiting_approval and merge wait for a Bugbot pass and green CI. bugbotManual false skips Bugbot on the manual path only. New commits after QA Ready re-run Bugbot and leave the Jira status in place.
+
+## 1.3.16
+
+- The version check passes when the working tree already matches main, so a pull request that was just merged is not marked failed. Script annotations use Optional instead of X | None so the scripts parse on Python 3.9.
+
+## 1.3.15
+
+- Skipped. No separate change; rolled into 1.3.16.
+
+## 1.3.14
+
+- 1.3.14 version bump, no functional changes.
+
+## 1.3.13
+
+- /warp-init writes the project MCP allowlist for Slack, Teams, and Jira. Entries include user-, plugin-, and *name* variants because the Run dialog often does not use the mcp.json key. server:* stays behind --allow-server-tools. --check and --list diagnose a prompt. autoAllowTools defaults to true. --no-allow skips one init. User-level files still need --user --yes.
+
+## 1.3.12
+
+- /warp-jira-external-id remembers a missing External ID field and, by default, adds label warp:<id> with editJiraIssue update.labels add. Field creation stays off unless jiraCreateExternalIdField or --create-field --yes. The Rovo MCP catalog has no create-field tool; a missing tool or a denial is not a failure. getJiraScreen and updateJiraScreen only add a field that already exists. --recheck looks again. jira.externalIdWritten.method is field, label, or remote-link. No comment is added.
+
+## 1.3.11
+
+- /warp-jira-external-id and scan/catchup write existing plan-id mappings into Jira External ID when jiraWriteExternalId is true. The config flag is the consent, so scan does not need --yes. Keys found by the external-id search are already equal and are skipped. record-external-id records each edit. A missing or read-only field is skipped. A different non-empty value needs --force-external-id. No comment is added.
+
+## 1.3.10
+
+- Docs now cover 1.3.3 through 1.3.9: plan id versus Jira key, external-id lookup, jiraProject detection, /warp-jira-check, /warp-jira-view, and /warp-jira-match. The README has a command table, upgrade steps, and a troubleshooting tree. GUIDE.md walks Jira from import to merge.
+
+## 1.3.9
+
+- /warp-jira-match links unmapped tickets to Jira by summary. Exact and a 60-character prefix are stored with --apply. A fuzzy score at or above 0.9 is a proposal until --yes. Ambiguous matches are not stored. --write-external-id writes the plan id into the External ID field with editJiraIssue after --yes, skips a missing or read-only field, and does not add a comment. jiraWriteExternalId defaults to false, so scan and claim do not write that field.
+
+## 1.3.8
+
+- /warp-jira-view prints every field on a Jira issue. An issue key such as WAR-1 is fetched with getJiraIssue. An external id such as WV-01 is resolved from the beam and the map, then from the external-id field, and from each visible project when jiraProject is empty. Two matches are listed and neither issue is printed. --comments, --links, --all, --full, --verbose, and --json control the report.
+
+## 1.3.7
+
+- A claim that finds a Jira issue by external id now has to record it before any transition: resolve --ticket WV-01 --key WAR-1 --issue-id ID --cloud-id CLOUD writes the beam and the map together, and the transition todo uses only that key. A plan id is refused. Jira import JSON uses externalId as the plan id (h2. Size, Locks, Blocked by, Acceptance, and size/auto-merge/area labels) and never as jiraKey. When several Jira projects are visible, project --probe and project --record pick the one that contains the plan id. verify prints key stored or key missing, jira.id, and jira.lastAttempt from record --result failed --error.
+
+## 1.3.6
+
+- /warp-jira-check prints why each ticket is unmapped and the one command that fixes it. verify with no flags only reads the beam and does not call Jira. verify --link copies a key already in the map file and writes the same JQL as map --from-jira. verify --apply stores one exact match. A needs mapping line on this report does not mean the lookup already ran.
+
+## 1.3.5
+
+- jiraProject is detected instead of hand-edited. Init and scan write it when one prefix is clear from the plan, branches, or recent commits, and ignore plan-id prefixes such as WV that have no Jira key. Several prefixes are not guessed. When Jira is connected, one visible project or one match is stored, and a single site is stored in jiraSite. An empty jiraKeyPrefixes becomes that project. A value already set is left alone. The warning is: jiraProject not set: Jira moves are disabled until you set it (candidates: WAR, ABC).
+
+## 1.3.4
+
+- Jira auto-match checks the external-id field first (configured name or customfield id, then External ID, External Id, ExternalId, External Key, Plan ID, and Ticket ID), then a warp:<id> label and a remote link. One exact hit is stored with its source and confidence. A summary match waits for --yes. Two matches are reported and neither is stored. A manual key is never overwritten. map --from-jira and --auto apply a saved search; --dry-run writes nothing.
+
+## 1.3.3
+
+- A plan id such as `WV-01` is not sent to Jira. A key is kept when its prefix matches `jiraProject` or `jiraKeyPrefixes`, or it was set on the plan, in a Jira export, in the map file, or by hand.
+- `/warp-scan` stores `schedule.json` `jiraKey`, a markdown `Jira:` line, a `Jira Key` column, `[WAR-1]` in the heading, `.warp/jira-map.json`, and `jiraKeyMap`. A rescan keeps a key set with `beam.py set --jira`.
+- Scan and the first claim look up Jira's external id field. One exact match is stored. The summary line is `N tickets: K keyed, U need mapping`. `/warp-jira-map` is only for a ticket that stays unmapped or ambiguous, or for an override.
+- A claim with no key searches before it flags. A miss or an ambiguous result goes to `.warp/outbox.md` and Herald and does not call Jira. `catchup` then asks for the transition the current status still owes.
+- Config keys `jiraKeyPrefixes`, `jiraKeyMap`, and `jiraExternalIdField`. `/warp-init` adds them to an existing file.
+
+## 1.3.2
+
+- README covers `/warp-allow-notify` (project and `--user --yes`, dry run, revoke, Jira and GitHub tools, `notifyAllow`, backups, idempotency, and which Cursor surface each file changes). `docs/COMMANDS.md` is the command reference. `docs/CONFIG.md` lists every config key and its default.
+- Quick start, upgrade (`/warp-uninstall` then `/warp-init`, or init alone to backfill keys), and troubleshooting (Run prompts, Jira not moving, no Slack message, channel name).
+- Scripts people run directly accept `?`, `help`, `-h`, and `--help`. `?` is always help. A bare `help` after an option that takes a value stays that value.
+- `beam.py` no longer defaults `jiraProject` to `HOS` when a config file is absent. The default is empty, matching `assets/config.example.yaml`.
+
+## 1.3.1
+
+- `/warp-allow-notify` writes a specific MCP allowlist so Slack and Teams posts, and optionally the Jira and GitHub tools Warp calls, can run without a Cursor Run prompt.
+- `/warp-version` prints the installed plugin version and, when it differs, the source copy. `/warp-init` and `/warp-status` print it too. Herald init and scan messages end with `Warp v1.3.1`.
+- Init records the installed version in `.warp/version`. When the project copy is older than the source copy, it says to run `/warp-uninstall` then `/warp-init`.
+- Every pull request must bump the patch version and add a changelog entry. `scripts/bump_version.py` does both. CI rejects a pull request whose version is not newer than main.
+
+## 1.3.0
+
+The manifest stayed at 1.3.0 from `/warp-init` through the Jira comment work. Those changes shipped without a later bump:
+
+- `/warp-init`, `/warp-uninstall`, and `/warp-scan` with an optional folder.
+- One Herald formatter, header `Warp | <repo> / <project>`, and a shared lowercase `warp` channel. Warp does not invite anyone to the channel.
+- Jira moves to In Progress on claim, to QA Ready or Done on the merge path, and comments on the issue and the pull request. `/warp-jira-check` shows what is missing. Re-running init adds config keys that an old file lacks.
+- Git provider `auto`, GitHub, or Bitbucket, and local-only merges when there is nothing to push.
+- Default coding model `claude-sonnet-5-5-high`.
+
+## 1.2.0
+
+- Initial plugin: scan a plan, dispatch workers, post status to Slack and Teams, and keep the beam out of git.
