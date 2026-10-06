@@ -16,11 +16,15 @@ git config --global --add safe.directory "$root"
 node_major() { node -p 'process.versions.node.split(".")[0]' 2>/dev/null || echo 0; }
 
 if [ "$(node_major)" -lt 22 ]; then
-  echo "setup-image: installing Node 22"
-  $sudo_cmd apt-get update -qq
-  $sudo_cmd apt-get install -y -qq --no-install-recommends ca-certificates curl gnupg make
-  curl -fsSL https://deb.nodesource.com/setup_22.x | $sudo_cmd bash -
-  $sudo_cmd apt-get install -y -qq --no-install-recommends nodejs
+  echo "setup-image: installing Node 22 from nodejs.org"
+  case "$(uname -m)" in
+    x86_64) node_arch="x64" ;;
+    aarch64 | arm64) node_arch="arm64" ;;
+    *) echo "setup-image: unsupported architecture $(uname -m)" >&2; exit 1 ;;
+  esac
+  dist="https://nodejs.org/dist/latest-v22.x"
+  tarball="$(curl -fsSL "$dist/SHASUMS256.txt" | awk -v arch="linux-$node_arch.tar.gz" '$2 ~ arch"$" { print $2 }')"
+  curl -fsSL "$dist/$tarball" | $sudo_cmd tar -xz -C /usr/local --strip-components=1
 fi
 
 if ! command -v make >/dev/null 2>&1; then
