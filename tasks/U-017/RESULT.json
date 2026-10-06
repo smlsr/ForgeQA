@@ -1,0 +1,144 @@
+{
+  "tempId": "U-017",
+  "summary": "One api file per console resource (32 files) under apps/web/console/src/api: project-scoped key factories, queryOptions builders, query hooks and mutation hooks with explicit invalidation lists, contract parsing with ContractError + telemetry, Idempotency-Key on creates, and the run events SSE hook that patches stage results in place. 32 test files (192 tests) run the hooks against @forge-qa/testing handlers.",
+  "acs": [
+    {
+      "id": "AC-1",
+      "status": "pass",
+      "test": "src/api/runs.test.tsx: AC-1 stage.completed S04 updates runsKeys.stages in place without a refetch",
+      "evidence": "pnpm --filter @forge-qa/console test -- api: 32 files, 192 tests passed"
+    },
+    {
+      "id": "AC-2",
+      "status": "pass",
+      "test": "src/api/manual.test.tsx: AC-2 submit-review invalidates the inbox, the review and the dashboard summary",
+      "evidence": "spy on QueryClient.invalidateQueries asserts manualKeys.inbox, manualKeys.review(id), dashboardKeys.summary"
+    },
+    {
+      "id": "AC-3",
+      "status": "pass",
+      "test": "src/api/runs.test.tsx and src/api/dashboard.test.tsx: AC-3 a response that breaks its contract ends in a ContractError and reports telemetry once",
+      "evidence": "query error kind Contract with issues[].path, telemetry.error called once, no retry, data undefined"
+    },
+    {
+      "id": "AC-4",
+      "status": "pass",
+      "test": "every src/api/<resource>.test.tsx: AC-4 every <resource> key starts with the project id and the resource name; dashboard.test.tsx and runs.test.tsx: two projects never share a cache entry",
+      "evidence": "expectProjectScoped over every key factory of all 32 files"
+    },
+    {
+      "id": "AC-5",
+      "status": "pass",
+      "test": "32 test files, one per api file: queries, mutations, invalidation lists, SSE (runs)",
+      "evidence": "pnpm --filter @forge-qa/console test -- api: Test Files 32 passed, Tests 192 passed"
+    }
+  ],
+  "filesChanged": [
+    "apps/web/console/package.json",
+    "pnpm-lock.yaml"
+  ],
+  "filesAdded": [
+    "apps/web/console/src/api/api-keys.test.tsx",
+    "apps/web/console/src/api/api-keys.ts",
+    "apps/web/console/src/api/approvals.test.tsx",
+    "apps/web/console/src/api/approvals.ts",
+    "apps/web/console/src/api/areas.test.tsx",
+    "apps/web/console/src/api/areas.ts",
+    "apps/web/console/src/api/artifacts.test.tsx",
+    "apps/web/console/src/api/artifacts.ts",
+    "apps/web/console/src/api/audit.test.tsx",
+    "apps/web/console/src/api/audit.ts",
+    "apps/web/console/src/api/clarifications.test.tsx",
+    "apps/web/console/src/api/clarifications.ts",
+    "apps/web/console/src/api/config.test.tsx",
+    "apps/web/console/src/api/config.ts",
+    "apps/web/console/src/api/connectors.test.tsx",
+    "apps/web/console/src/api/connectors.ts",
+    "apps/web/console/src/api/dashboard.test.tsx",
+    "apps/web/console/src/api/dashboard.ts",
+    "apps/web/console/src/api/datasets.test.tsx",
+    "apps/web/console/src/api/datasets.ts",
+    "apps/web/console/src/api/environments.test.tsx",
+    "apps/web/console/src/api/environments.ts",
+    "apps/web/console/src/api/inventory.test.tsx",
+    "apps/web/console/src/api/inventory.ts",
+    "apps/web/console/src/api/library.test.tsx",
+    "apps/web/console/src/api/library.ts",
+    "apps/web/console/src/api/manual.test.tsx",
+    "apps/web/console/src/api/manual.ts",
+    "apps/web/console/src/api/memory.test.tsx",
+    "apps/web/console/src/api/memory.ts",
+    "apps/web/console/src/api/models.test.tsx",
+    "apps/web/console/src/api/models.ts",
+    "apps/web/console/src/api/notifications.test.tsx",
+    "apps/web/console/src/api/notifications.ts",
+    "apps/web/console/src/api/outputs.test.tsx",
+    "apps/web/console/src/api/outputs.ts",
+    "apps/web/console/src/api/queue.test.tsx",
+    "apps/web/console/src/api/queue.ts",
+    "apps/web/console/src/api/regression.test.tsx",
+    "apps/web/console/src/api/regression.ts",
+    "apps/web/console/src/api/repo.test.tsx",
+    "apps/web/console/src/api/repo.ts",
+    "apps/web/console/src/api/reports.test.tsx",
+    "apps/web/console/src/api/reports.ts",
+    "apps/web/console/src/api/runs.test.tsx",
+    "apps/web/console/src/api/runs.ts",
+    "apps/web/console/src/api/schedules.test.tsx",
+    "apps/web/console/src/api/schedules.ts",
+    "apps/web/console/src/api/scout.test.tsx",
+    "apps/web/console/src/api/scout.ts",
+    "apps/web/console/src/api/secrets.test.tsx",
+    "apps/web/console/src/api/secrets.ts",
+    "apps/web/console/src/api/setup.test.tsx",
+    "apps/web/console/src/api/setup.ts",
+    "apps/web/console/src/api/steps.test.tsx",
+    "apps/web/console/src/api/steps.ts",
+    "apps/web/console/src/api/strategies.test.tsx",
+    "apps/web/console/src/api/strategies.ts",
+    "apps/web/console/src/api/tenants.test.tsx",
+    "apps/web/console/src/api/tenants.ts",
+    "apps/web/console/src/api/test/harness.tsx",
+    "apps/web/console/src/api/tickets.test.tsx",
+    "apps/web/console/src/api/tickets.ts",
+    "apps/web/console/src/api/voice.test.tsx",
+    "apps/web/console/src/api/voice.ts",
+    "tasks/U-017/PLAN.md"
+  ],
+  "docs": {
+    "technical": [
+      "docs/technical/console/console-api-layer.md"
+    ],
+    "user": [],
+    "screenshots": []
+  },
+  "migrations": [],
+  "openapiChanged": false,
+  "busEventsChanged": false,
+  "configKeysAdded": [],
+  "assumptions": [
+    "Key factories take the project id as their first argument (runsKeys.stages(project, id)); the ticket text omits it. A pure factory cannot know the project and a module singleton is forbidden.",
+    "The shared plumbing (Scope, decode, getQuery, pagedQuery, useApiMutation, withCursor) lives in dashboard.ts because the lock list has no shared file. Every other api file imports it; it imports none.",
+    "Test files (src/api/<resource>.test.tsx) and the harness (src/api/test/harness.tsx) are new files beside the locked api files; the ticket requires a test per file and the existing tsconfig and eslint globs cover them there.",
+    "Every create POST sends Idempotency-Key: the OpenAPI files do not mark operations, so CURSOR_PREAMBLE section on idempotency applies.",
+    "Operations typed zod.any() in the contracts are parsed as any; the parse then only proves the JSON envelope. Operations without a shared MSW handler are stubbed in their test with msw.server.use.",
+    "Verifiers (/v1/verifiers) live in library.ts, strategy selections of a run in runs.ts, run artifact index in artifacts.ts."
+  ],
+  "openQuestions": [
+    "Evidence upload is multipart/form-data and @forge-qa/platform/http sends JSON only: no upload hook yet. U-003 needs a multipart method on the platform client (U-018 owns it).",
+    "Repo file, blame, pull request and search endpoints, and a reports trends endpoint, are named in the ticket but absent from api/openapi: no hooks. Trends come from useReportLedger.",
+    "Binary or redirect routes (bundle file, run export, artifact, dataset download, report export) have path helpers only: the platform client has no raw-body GET.",
+    "jsdom 30 needs Node >= 22.22.2; this was run with 22.22.2 as the runner default 22.14 cannot run pnpm install (engineStrict)."
+  ],
+  "blockers": [],
+  "lessons": [
+    "tasks/lessons/console--U-017--generated-list-schemas-drop-nextcursor.md"
+  ],
+  "commands": [
+    "pnpm install --frozen-lockfile: ok",
+    "pnpm --filter @forge-qa/console test -- api: 32 files, 192 tests passed",
+    "pnpm turbo run lint typecheck test: 33 tasks successful",
+    "node scripts/check-boundaries.mjs: 10 packages, no boundary violations",
+    "go run ./cmd/docs-check: ok"
+  ]
+}

@@ -74,7 +74,8 @@
     "The generated route tree is written to src/app/routeTree.gen.ts (gitignored by src/app/.gitignore) instead of src/routeTree.gen.ts, because the root .gitignore is outside the ticket locks.",
     "Screen 00 is captured at /qa/login (signed out); a signed-in shell shot would drift when the dashboard lands.",
     "The selected project is stored in the platform web session (sessionStorage), which is per user and per tab.",
-    "fixtures/data/tokens.json is not on main; the fixture token list in src/lib/dev-tokens.ts repeats the seven documented tokens of FORGEQA/spec/fixtures/tokens.json."
+    "fixtures/data/tokens.json is not on main; the fixture token list in src/lib/dev-tokens.ts repeats the seven documented tokens of FORGEQA/spec/fixtures/tokens.json.",
+    "apps/web/console/vitest.config.ts (package root) is outside the written lock list. CI (mk/ci.mk) runs a flagless `pnpm exec vitest run --passWithNoTests` from the package, which only finds a config at the package root, so the single Vitest config moved there from e2e/vitest.config.ts and `node e2e/tasks.mjs test` uses it too. tsconfig.json lists it for typecheck."
   ],
   "openQuestions": [],
   "blockers": [
@@ -93,6 +94,7 @@
     "pnpm --filter @forge-qa/console docs:shots -- --only 00",
     "pnpm --filter @forge-qa/console docs:shots -- --check --only 00",
     "make frontend schemas-check",
-    "go run ./cmd/docs-check"
+    "go run ./cmd/docs-check",
+    "cd apps/web/console && pnpm exec vitest run --passWithNoTests"
   ]
 }
