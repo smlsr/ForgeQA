@@ -29,7 +29,7 @@
     {
       "id": "AC-5",
       "status": "pass",
-      "test": "TestApplicability_AC5_tableSuite (67 fixtures), TestApplicability_AC5_everyKindHasARuleAndAReason, TestApplicability_AC5_portConformance, TestApplicability_AC5_decideReturnsSharedContract",
+      "test": "TestApplicability_AC5_tableSuite (66 fixtures), TestApplicability_AC5_everyKindHasARuleAndAReason, TestApplicability_AC5_portConformance, TestApplicability_AC5_decideReturnsSharedContract",
       "evidence": "go test ./pkg/lib/applicability/...: ok, 95.8% coverage; the table covers every kind's rules, precedence and Q8; portstest.ApplicabilitySuite passes against the engine"
     }
   ],

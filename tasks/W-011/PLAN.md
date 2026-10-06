@@ -46,7 +46,7 @@ updated: 2026-10-06T22:30
 - Fixtures for the logger ticket (hos-77) and the voice ticket (hos-42) are Go literals in the tests; `fixtures/data/` is outside this ticket's locks.
 
 ## Verification
-- `go test -count=1 -race -cover ./pkg/lib/applicability/...`: ok, 95.8% statements, 15 top-level tests, 84 passing tests and subtests (the table holds 67 fixtures, every kind covered).
+- `go test -count=1 -race -cover ./pkg/lib/applicability/...`: ok, 95.8% statements, 15 top-level tests, 84 passing tests and subtests (the table holds 66 fixtures, every kind covered).
 - Mutation check: making the voice rule answer yes for everything fails AC-1, the table, the port suite and the output test; restored.
 - `make fmt-check vet forbidden schemas-check`: ok. `golangci-lint run ./...`: exit 0. `go test` over every package outside `FORGEQA/`: ok. `go run ./cmd/docs-check`: ok. `gitleaks git` over this branch's commits: no leaks.
 - `make docs-check` stops at the MkDocs build (no Docker on this runner); `docs-check` itself passes. No UI, so no screenshots.
