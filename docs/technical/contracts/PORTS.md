@@ -51,7 +51,7 @@ All methods take `ctx context.Context` first and return `error` last. Signatures
 ## Using a port
 
 - **Consume.** Take the interface from `pkg/lib/ports` and test with the fake from `pkg/lib/ports/fakes` (`fakes.NewTracker().OnGetIssue(key, raw)`, `fakes.NewModels().Reply(promptHash, json)`). Do not import the implementation.
-- **Implement.** Run the suite from `pkg/lib/ports/portstest` against the real code (`portstest.TrackerSuite(t, func() ports.Tracker { return newReal(t) })`), then add one line to the `wire.go` of each process that links it: `ports.Register(ports.KindTracker, "jira_cloud", ctor)`.
+- **Implement.** Run the suite from `pkg/lib/ports/portstest` against the real code (`portstest.TrackerSuite(t, func() ports.Tracker { return newReal(t) })`), then add one line to `registerPorts` in the `wire.go` of each process that links it: `r.Register(ports.KindTracker, "jira_cloud", ctor)`.
 - **Select.** `QA_PORT_<KIND>` (for example `QA_PORT_TRACKER=jira_cloud`) names the registered implementation. Unset with exactly one registered uses it; unset with several is a startup error.
-- **Fallback.** With `QA_ENV=dev` (or `test`) a port with no registered implementation is filled with its fake and a `port_using_fake` warning names it. Any other `QA_ENV`, including unset, fails startup for every port the process declares required.
+- **Fallback.** With `QA_ENV=dev` a port with no registered implementation is filled with its fake and a `port_using_fake` warning names it. Any other `QA_ENV`, including unset, fails startup for every port the process declares required.
 - **Extend.** A method a port lacks is added additively in the implementing ticket's PR together with the fake, the suite and this table.
