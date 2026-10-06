@@ -12,18 +12,13 @@ import (
 )
 
 // gitEnv is the environment every git call in a sandbox gets: no prompts, no
-// user or system config, no hooks, an identity for the baseline commit and a
-// blanket safe.directory because the workspace is owned by the sandbox user.
-func gitEnv() map[string]string {
+// system config, a private global config (see initGitConfig) and an identity
+// for the baseline commit.
+func (s *Session) gitEnv() map[string]string {
 	return map[string]string{
 		"GIT_TERMINAL_PROMPT": "0",
 		"GIT_CONFIG_NOSYSTEM": "1",
-		"GIT_CONFIG_GLOBAL":   "/dev/null",
-		"GIT_CONFIG_COUNT":    "2",
-		"GIT_CONFIG_KEY_0":    "safe.directory",
-		"GIT_CONFIG_VALUE_0":  "*",
-		"GIT_CONFIG_KEY_1":    "core.hooksPath",
-		"GIT_CONFIG_VALUE_1":  "/dev/null",
+		"GIT_CONFIG_GLOBAL":   path.Join(s.b.scratchDir(), "gitconfig"),
 		"GIT_AUTHOR_NAME":     "qa-sandbox",
 		"GIT_AUTHOR_EMAIL":    "qa-sandbox@forge-qa.invalid",
 		"GIT_COMMITTER_NAME":  "qa-sandbox",
@@ -31,9 +26,14 @@ func gitEnv() map[string]string {
 	}
 }
 
+// initGitConfig writes the global config git reads: the workspace is owned by
+// another user than the one that cloned it, so safe.directory is a wildcard
+// (only the global scope is honoured for it), and hooks are off.
+const initGitConfig = `printf '[safe]\n\tdirectory = *\n[core]\n\thooksPath = /dev/null\n' > "$GIT_CONFIG_GLOBAL"`
+
 // sh runs a shell script with positional arguments and the git environment.
 func (s *Session) sh(ctx context.Context, env map[string]string, script string, args ...string) (rawResult, error) {
-	e := gitEnv()
+	e := s.gitEnv()
 	for k, v := range env {
 		e[k] = v
 	}
@@ -65,6 +65,9 @@ git rev-parse HEAD`
 // every later Diff is measured against. repoURL is the URL as the sandbox
 // sees it (docker maps a local path to its mount).
 func (s *Session) prepare(ctx context.Context, repoURL string) error {
+	if _, err := s.shOK(ctx, nil, initGitConfig); err != nil {
+		return fmt.Errorf("sandbox: git config: %w", err)
+	}
 	if repoURL == "" {
 		out, err := s.shOK(ctx, nil, baselineScript)
 		if err != nil {

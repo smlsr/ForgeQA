@@ -6,6 +6,7 @@ import (
 	"encoding/hex"
 	"errors"
 	"os"
+	"os/exec"
 	"strings"
 	"testing"
 	"time"
@@ -31,7 +32,7 @@ func hasReason(err error, want string) bool {
 func TestHost_AC1_startExecClose(t *testing.T) {
 	repo := fixtureRepo(t)
 	s := startHost(t, context.Background(), Options{}, common.SandboxSpec{RepoURL: "file://" + repo, Ref: "main", WriteScope: testsOnly()})
-	out, err := s.Exec(context.Background(), []string{"go", "test", "./..."}, common.ExecOptions{Env: map[string]string{"GOFLAGS": "-mod=mod", "GOTOOLCHAIN": "local", "GOCACHE": s.b.scratchDir() + "/gocache"}})
+	out, err := s.Exec(context.Background(), []string{"go", "test", "./..."}, common.ExecOptions{Env: map[string]string{"GOTOOLCHAIN": "local", "GOCACHE": hostGoCache(t)}})
 	if err != nil {
 		t.Fatalf("Exec: %v", err)
 	}
@@ -376,9 +377,12 @@ func TestHost_specValidation(t *testing.T) {
 
 func TestHost_cloneFailureIsReportedWithoutLeakingURLCredentials(t *testing.T) {
 	sb, _ := NewHost(Options{})
-	_, err := sb.Start(context.Background(), common.SandboxSpec{RepoURL: "file:///definitely/not/here"})
+	_, err := sb.Start(context.Background(), common.SandboxSpec{RepoURL: t.TempDir()})
 	if err == nil || !strings.Contains(err.Error(), "clone") {
-		t.Errorf("Start with a missing repo = %v", err)
+		t.Errorf("Start with a directory that is not a repo = %v", err)
+	}
+	if _, err := sb.Start(context.Background(), common.SandboxSpec{RepoURL: "file:///definitely/not/here"}); !errors.Is(err, ports.ErrInvalid) {
+		t.Errorf("Start with a missing local repo = %v, want ErrInvalid", err)
 	}
 	if got := redactURL("https://user@example.com/r.git"); got != "https://***@example.com/r.git" {
 		t.Errorf("redactURL = %q", got)
@@ -418,4 +422,13 @@ func TestHost_resolveLinksFollowsDanglingLinks(t *testing.T) {
 	if _, err := resolveLinks(dir+"/loop1", 0); err == nil {
 		t.Error("symlink loop must fail")
 	}
+}
+
+func hostGoCache(t *testing.T) string {
+	t.Helper()
+	out, err := exec.Command("go", "env", "GOCACHE").Output()
+	if err != nil {
+		t.Skipf("go env GOCACHE: %v", err)
+	}
+	return strings.TrimSpace(string(out))
 }

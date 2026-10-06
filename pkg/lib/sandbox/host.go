@@ -43,6 +43,9 @@ func (h *hostSandbox) Start(ctx context.Context, spec common.SandboxSpec) (ports
 	if err != nil {
 		return nil, err
 	}
+	if spec.RepoURL, err = absoluteRepoURL(spec.RepoURL); err != nil {
+		return nil, err
+	}
 	id := ids.New()
 	dir, err := os.MkdirTemp("", "qa-sandbox-")
 	if err != nil {
@@ -60,16 +63,7 @@ func (h *hostSandbox) Start(ctx context.Context, spec common.SandboxSpec) (ports
 	}
 	s := newSession(ctx, b, spec, h.opts, id)
 	warnHostLimits(s.log, spec)
-	repo := spec.RepoURL
-	if p, ok := localRepoPath(repo); ok {
-		abs, aerr := filepath.Abs(p)
-		if aerr != nil {
-			_ = s.finish(ctx)
-			return nil, invalid("repoUrl %q: %v", repo, aerr)
-		}
-		repo = "file://" + abs
-	}
-	if err := s.prepare(ctx, repo); err != nil {
+	if err := s.prepare(ctx, spec.RepoURL); err != nil {
 		_ = s.finish(ctx)
 		return nil, err
 	}

@@ -5,6 +5,7 @@ import (
 	"net/url"
 	"os"
 	"path"
+	"path/filepath"
 	"regexp"
 	"strings"
 
@@ -180,4 +181,21 @@ func workspaceMounted(spec common.SandboxSpec) bool {
 		}
 	}
 	return false
+}
+
+// absoluteRepoURL turns a local path or file:// URL into file://<absolute
+// path>, and leaves every other URL alone.
+func absoluteRepoURL(raw string) (string, error) {
+	p, ok := localRepoPath(raw)
+	if !ok {
+		return raw, nil
+	}
+	abs, err := filepath.Abs(p)
+	if err != nil {
+		return "", invalid("repoUrl %q: %v", raw, err)
+	}
+	if _, err := os.Stat(abs); err != nil {
+		return "", invalid("repoUrl %q: %v", raw, err)
+	}
+	return "file://" + abs, nil
 }

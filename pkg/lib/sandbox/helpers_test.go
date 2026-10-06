@@ -103,3 +103,8 @@ func TestMain(m *testing.M) {
 	_ = os.Setenv("LOG_LEVEL", "fatal")
 	os.Exit(m.Run())
 }
+
+func (l *logCapture) ctxFrom(t *testing.T, parent context.Context) context.Context {
+	t.Helper()
+	return log.WithCtx(parent, log.New("test", "sandbox", log.WithOutput(&l.buf), log.WithLevel(zerolog.DebugLevel)))
+}
