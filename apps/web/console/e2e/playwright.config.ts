@@ -8,7 +8,7 @@ export default defineConfig({
   testDir: ".",
   testMatch: "**/*.spec.ts",
   globalSetup: "./global-setup.ts",
-  outputDir: "../test-results",
+  outputDir: "./.results",
   fullyParallel: false,
   workers: 1,
   reporter: [["list"]],

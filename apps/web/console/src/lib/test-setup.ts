@@ -4,7 +4,7 @@ import { afterEach } from "vitest";
 
 afterEach(() => {
   cleanup();
-  window.sessionStorage.clear();
+  globalThis.sessionStorage?.clear();
 });
 
 class ResizeObserverStub {
@@ -16,6 +16,7 @@ class ResizeObserverStub {
 globalThis.ResizeObserver ??= ResizeObserverStub;
 
 // jsdom lacks the Web Animations API that Base UI reads while closing popups and measuring scroll areas.
-if (!("getAnimations" in Element.prototype)) {
+// Files that opt into the node environment have no Element at all.
+if (typeof Element !== "undefined" && !("getAnimations" in Element.prototype)) {
   Object.defineProperty(Element.prototype, "getAnimations", { value: () => [], configurable: true });
 }
