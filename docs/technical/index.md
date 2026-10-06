@@ -71,15 +71,15 @@ Every page starts with frontmatter that `make docs-check` verifies. See [Living 
 
 ## Contracts
 
-The contracts are owned by the code and change in the same pull request as the behaviour they describe:
+The contracts are owned by the code and change in the same pull request as the behaviour they describe. They live in `docs/technical/contracts/` and appear under **Contracts** in the navigation:
 
-- [Ports](contracts/PORTS.md) — interfaces between areas, with their fakes.
-- [Bus events](contracts/BUS_EVENTS.md) — event types on `qa-bus`.
-- [Config keys](contracts/CONFIG-KEYS.md) — every configuration key and its scope.
-- [Schema](contracts/SCHEMA.md) — tables, with [addendum 1](contracts/SCHEMA-ADDENDUM.md) and [addendum 2](contracts/SCHEMA-ADDENDUM-2.md).
-- [Telemetry](contracts/OTEL.md) — spans, attributes and log fields.
-
-The files live in `docs/technical/contracts/`.
+| Contract | Defines |
+|---|---|
+| `PORTS.md` | Interfaces between areas, with their fakes. |
+| `BUS_EVENTS.md` | Event types on `qa-bus`. |
+| `CONFIG-KEYS.md` | Every configuration key and its scope. |
+| `SCHEMA.md`, `SCHEMA-ADDENDUM.md`, `SCHEMA-ADDENDUM-2.md` | Tables and columns. |
+| `OTEL.md` | Spans, attributes and log fields. |
 
 ## Build and check
 
