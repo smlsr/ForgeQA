@@ -166,7 +166,7 @@ type Thresholds struct {
 	Retries               int                     `json:"retries" minimum:"0" desc:"Retries of a failing test, in isolation."`
 	A11ySerious           int                     `json:"a11ySerious" minimum:"0" desc:"Allowed serious accessibility violations."`
 	SpectralErrors        int                     `json:"spectralErrors" minimum:"0" desc:"Allowed OpenAPI lint errors."`
-	APIBreaking           ApiBreakingPolicy       `json:"apiBreaking" desc:"block or risk."`
+	APIBreaking           APIBreakingPolicy       `json:"apiBreaking" desc:"block or risk."`
 	ZapHigh               int                     `json:"zapHigh" minimum:"0" desc:"Allowed high-severity ZAP findings."`
 	SecurityHigh          int                     `json:"securityHigh" minimum:"0" desc:"Allowed high-severity security findings."`
 	Voice                 VoiceThresholds         `json:"voice" desc:"Voice gates."`

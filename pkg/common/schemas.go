@@ -1,6 +1,9 @@
 package common
 
-import "reflect"
+import (
+	"reflect"
+	"sort"
+)
 
 // SchemaSpec binds a JSON Schema file under schemas/ to the Go type it is generated from.
 type SchemaSpec struct {
@@ -14,10 +17,10 @@ func spec[T any](file, title, description string) SchemaSpec {
 	return SchemaSpec{File: file, Title: title, Description: description, Type: reflect.TypeFor[T]()}
 }
 
-// Schemas returns every schema under schemas/ in file-name order. A JSONB write
+// Schemas returns every schema under schemas/ sorted by file name. A JSONB write
 // path names one of these files and validates the payload with pkg/util/jsonschema.
 func Schemas() []SchemaSpec {
-	return []SchemaSpec{
+	specs := []SchemaSpec{
 		spec[ApplicabilityDecision]("applicability.json", "ApplicabilityDecision", "Whether one test kind applies to a run (S05a)."),
 		spec[Bundle]("bundle.json", "Bundle", "RunBundle index: every evidence file of a run with its hash."),
 		spec[ClarificationRequest]("clarification.json", "ClarificationRequest", "Numbered questions the agent needs answered (qa_clarifications)."),
@@ -51,4 +54,6 @@ func Schemas() []SchemaSpec {
 		spec[Verdict]("verdict.json", "Verdict", "Run verdict (qa_verdicts.payload, 10-verdict.json)."),
 		spec[VoiceScenario]("voice-scenario.json", "VoiceScenario", "Voice test scenario (qa_voice_scenarios.timeline)."),
 	}
+	sort.Slice(specs, func(i, j int) bool { return specs[i].File < specs[j].File })
+	return specs
 }

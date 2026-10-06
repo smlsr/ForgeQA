@@ -130,7 +130,8 @@ func invalidate(schema map[string]any, valid any) (any, error) {
 			return out, nil
 		}
 	}
-	for _, n := range names {
+	if len(names) > 0 {
+		n := names[0]
 		if props[n].(map[string]any)["type"] == "string" {
 			out[n] = 12345
 		} else {

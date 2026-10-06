@@ -1264,30 +1264,30 @@ func (v *StepsTarget) UnmarshalJSON(data []byte) error {
 	return unmarshalEnum(data, v, stepsTargetValues)
 }
 
-// ApiBreakingPolicy says what a breaking API change does to the verdict.
-type ApiBreakingPolicy string
+// APIBreakingPolicy says what a breaking API change does to the verdict.
+type APIBreakingPolicy string
 
-// Declared ApiBreakingPolicy values.
+// Declared APIBreakingPolicy values.
 const (
-	ApiBreakingPolicyBlock ApiBreakingPolicy = "block"
-	ApiBreakingPolicyRisk  ApiBreakingPolicy = "risk"
+	APIBreakingPolicyBlock APIBreakingPolicy = "block"
+	APIBreakingPolicyRisk  APIBreakingPolicy = "risk"
 )
 
-var apiBreakingPolicyValues = []ApiBreakingPolicy{ApiBreakingPolicyBlock, ApiBreakingPolicyRisk}
+var apiBreakingPolicyValues = []APIBreakingPolicy{APIBreakingPolicyBlock, APIBreakingPolicyRisk}
 
-// Values returns every valid ApiBreakingPolicy in declaration order.
-func (ApiBreakingPolicy) Values() []ApiBreakingPolicy { return slices.Clone(apiBreakingPolicyValues) }
+// Values returns every valid APIBreakingPolicy in declaration order.
+func (APIBreakingPolicy) Values() []APIBreakingPolicy { return slices.Clone(apiBreakingPolicyValues) }
 
-// Valid reports whether the value is a declared ApiBreakingPolicy.
-func (v ApiBreakingPolicy) Valid() bool { return slices.Contains(apiBreakingPolicyValues, v) }
+// Valid reports whether the value is a declared APIBreakingPolicy.
+func (v APIBreakingPolicy) Valid() bool { return slices.Contains(apiBreakingPolicyValues, v) }
 
-// ParseApiBreakingPolicy converts s to a ApiBreakingPolicy or returns an error listing the allowed values.
-func ParseApiBreakingPolicy(s string) (ApiBreakingPolicy, error) {
+// ParseAPIBreakingPolicy converts s to a APIBreakingPolicy or returns an error listing the allowed values.
+func ParseAPIBreakingPolicy(s string) (APIBreakingPolicy, error) {
 	return parseEnum(s, apiBreakingPolicyValues)
 }
 
-// UnmarshalJSON rejects any value that is not a declared ApiBreakingPolicy.
-func (v *ApiBreakingPolicy) UnmarshalJSON(data []byte) error {
+// UnmarshalJSON rejects any value that is not a declared APIBreakingPolicy.
+func (v *APIBreakingPolicy) UnmarshalJSON(data []byte) error {
 	return unmarshalEnum(data, v, apiBreakingPolicyValues)
 }
 

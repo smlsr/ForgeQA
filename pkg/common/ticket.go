@@ -176,7 +176,7 @@ type AcceptanceCriterion struct {
 	Raw    string   `json:"raw,omitempty" desc:"The full source line the criterion was parsed from."`
 }
 
-var acLine = regexp.MustCompile(`(?is)^\s*AC-(\d+)\b\s*((?:\([^)]*\)\s*)*)(?:\[\s*(happy|negative|edge|flag_on|flag_off|nfr)\s*\]\s*)?[:.]?\s*(.+?)\s*$`)
+var acLine = regexp.MustCompile(`(?is)^\s*AC-(\d+)\b((?:\s*\([^)]*\))*)(?:\s*\[\s*(happy|negative|edge|flag_on|flag_off|nfr)\s*\])?(?:\s*[:.]\s*|\s+)(.+?)\s*$`)
 
 // ParseAcceptanceCriterion parses one "AC-n (tag): text" line. Tags in
 // parentheses are lower-cased and split on commas, a "[kind]" annotation sets

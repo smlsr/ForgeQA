@@ -14,6 +14,8 @@ import (
 	"sync"
 
 	jsv "github.com/santhosh-tekuri/jsonschema/v6"
+	"golang.org/x/text/language"
+	"golang.org/x/text/message"
 
 	"bitbucket.org/ttec-digital-ip/hos-forgeqa/schemas"
 )
@@ -158,19 +160,38 @@ func (v *Validator) compiled(file string) (*jsv.Schema, error) {
 	return s, nil
 }
 
+var printer = message.NewPrinter(language.English)
+
+// violations flattens the cause tree of a validation error into its leaves, one per failed keyword.
 func violations(ve *jsv.ValidationError) []Violation {
 	seen := map[Violation]bool{}
 	var out []Violation
-	for _, unit := range ve.BasicOutput().Errors {
-		if unit.Error == nil {
-			continue
+	var walk func(e *jsv.ValidationError)
+	walk = func(e *jsv.ValidationError) {
+		if len(e.Causes) == 0 {
+			viol := Violation{Pointer: pointer(e.InstanceLocation), Message: e.ErrorKind.LocalizedString(printer)}
+			if !seen[viol] {
+				seen[viol] = true
+				out = append(out, viol)
+			}
+			return
 		}
-		viol := Violation{Pointer: unit.InstanceLocation, Message: unit.Error.String()}
-		if !seen[viol] {
-			seen[viol] = true
-			out = append(out, viol)
+		for _, c := range e.Causes {
+			walk(c)
 		}
 	}
+	walk(ve)
 	sort.SliceStable(out, func(i, j int) bool { return out[i].Pointer < out[j].Pointer })
 	return out
+}
+
+var pointerEscaper = strings.NewReplacer("~", "~0", "/", "~1")
+
+func pointer(tokens []string) string {
+	var sb strings.Builder
+	for _, t := range tokens {
+		sb.WriteByte('/')
+		sb.WriteString(pointerEscaper.Replace(t))
+	}
+	return sb.String()
 }
