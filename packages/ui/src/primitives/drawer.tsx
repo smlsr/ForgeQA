@@ -7,7 +7,7 @@ import { cva, type VariantProps } from "class-variance-authority";
 import type { ComponentProps } from "react";
 import { cn, withClass } from "../lib/cn";
 import { DialogCloseButton } from "./dialog";
-import { usePortalContainer } from "./portal-container";
+import { usePortalProps } from "./portal-container";
 
 /** Base UI ships no Drawer part: a Drawer is a Dialog docked to one edge. */
 export const Drawer = BaseDialog.Root;
@@ -36,9 +36,9 @@ export type DrawerContentProps = BaseDialog.Popup.Props &
   };
 
 export function DrawerContent({ className, children, side, closeLabel, ...props }: DrawerContentProps) {
-  const container = usePortalContainer();
+  const portalProps = usePortalProps();
   return (
-    <BaseDialog.Portal container={container}>
+    <BaseDialog.Portal {...portalProps}>
       <BaseDialog.Backdrop className="fixed inset-0 z-40 bg-ground/60" />
       <BaseDialog.Popup className={withClass(drawerVariants({ side }), className)} {...props}>
         {children}

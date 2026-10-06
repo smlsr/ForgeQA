@@ -5,7 +5,7 @@
 import { Select as BaseSelect } from "@base-ui-components/react/select";
 import type { ReactNode } from "react";
 import { withClass } from "../lib/cn";
-import { usePortalContainer } from "./portal-container";
+import { usePortalProps } from "./portal-container";
 
 export const Select = BaseSelect.Root;
 
@@ -51,9 +51,9 @@ export function SelectTrigger({ className, placeholder, renderValue, children, .
 export type SelectContentProps = BaseSelect.Popup.Props;
 
 export function SelectContent({ className, children, ...props }: SelectContentProps) {
-  const container = usePortalContainer();
+  const portalProps = usePortalProps();
   return (
-    <BaseSelect.Portal container={container}>
+    <BaseSelect.Portal {...portalProps}>
       <BaseSelect.Positioner sideOffset={4} className="z-50 outline-none">
         <BaseSelect.Popup
           className={withClass(

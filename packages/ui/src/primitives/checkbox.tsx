@@ -7,7 +7,7 @@ import { withClass } from "../lib/cn";
 
 export type CheckboxProps = BaseCheckbox.Root.Props;
 
-/** Needs an accessible name: wrap it in a label, set aria-label or aria-labelledby. */
+/** Needs an accessible name: wrap it in a ControlLabel, or set aria-label or aria-labelledby. */
 export function Checkbox({ className, ...props }: CheckboxProps) {
   return (
     <BaseCheckbox.Root

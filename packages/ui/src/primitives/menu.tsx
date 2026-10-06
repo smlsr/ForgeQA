@@ -4,7 +4,7 @@
  */
 import { Menu as BaseMenu } from "@base-ui-components/react/menu";
 import { withClass } from "../lib/cn";
-import { usePortalContainer } from "./portal-container";
+import { usePortalProps } from "./portal-container";
 
 export const Menu = BaseMenu.Root;
 export const MenuTrigger = BaseMenu.Trigger;
@@ -17,9 +17,9 @@ export type MenuContentProps = BaseMenu.Popup.Props & {
 };
 
 export function MenuContent({ className, side, align, sideOffset = 4, ...props }: MenuContentProps) {
-  const container = usePortalContainer();
+  const portalProps = usePortalProps();
   return (
-    <BaseMenu.Portal container={container}>
+    <BaseMenu.Portal {...portalProps}>
       <BaseMenu.Positioner
         {...(side ? { side } : {})}
         {...(align ? { align } : {})}

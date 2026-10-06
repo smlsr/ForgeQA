@@ -1,5 +1,6 @@
 import type { AnyFieldApi } from "@tanstack/react-form";
 import { Checkbox } from "../primitives/checkbox";
+import { ControlLabel } from "../primitives/label";
 import { FieldShell, type FieldChrome } from "./field";
 import type { FieldOption } from "./select-field";
 
@@ -22,7 +23,7 @@ export function MultiField({ field, options, ...chrome }: MultiFieldProps) {
       {() => (
         <div className="flex flex-col gap-1.5">
           {options.map((option) => (
-            <label key={option.value} className="flex items-center gap-2 text-[13px]">
+            <ControlLabel key={option.value}>
               <Checkbox
                 checked={selected.has(option.value)}
                 onCheckedChange={(checked) => toggle(option.value, checked)}
@@ -31,7 +32,7 @@ export function MultiField({ field, options, ...chrome }: MultiFieldProps) {
                 {...(option.disabled ? { disabled: true } : {})}
               />
               {option.label}
-            </label>
+            </ControlLabel>
           ))}
         </div>
       )}

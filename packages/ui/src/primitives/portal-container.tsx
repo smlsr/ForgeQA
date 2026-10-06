@@ -21,3 +21,9 @@ export function PortalContainerProvider({ container, children }: PortalContainer
 export function usePortalContainer(): PortalContainer {
   return useContext(PortalContainerContext);
 }
+
+/** Props for a Base UI Portal part: the supplied container, or nothing so the part falls back to document.body. */
+export function usePortalProps(): { container?: HTMLElement | ShadowRoot } {
+  const container = useContext(PortalContainerContext);
+  return container ? { container } : {};
+}

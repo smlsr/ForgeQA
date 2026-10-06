@@ -4,7 +4,7 @@
  */
 import { Popover as BasePopover } from "@base-ui-components/react/popover";
 import { withClass } from "../lib/cn";
-import { usePortalContainer } from "./portal-container";
+import { usePortalProps } from "./portal-container";
 
 export const Popover = BasePopover.Root;
 export const PopoverTrigger = BasePopover.Trigger;
@@ -17,9 +17,9 @@ export type PopoverContentProps = BasePopover.Popup.Props & {
 };
 
 export function PopoverContent({ className, side, align, sideOffset = 6, ...props }: PopoverContentProps) {
-  const container = usePortalContainer();
+  const portalProps = usePortalProps();
   return (
-    <BasePopover.Portal container={container}>
+    <BasePopover.Portal {...portalProps}>
       <BasePopover.Positioner
         {...(side ? { side } : {})}
         {...(align ? { align } : {})}

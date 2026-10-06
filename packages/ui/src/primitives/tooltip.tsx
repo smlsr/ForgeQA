@@ -5,7 +5,7 @@
 import { Tooltip as BaseTooltip } from "@base-ui-components/react/tooltip";
 import type { ReactNode } from "react";
 import { withClass } from "../lib/cn";
-import { usePortalContainer } from "./portal-container";
+import { usePortalProps } from "./portal-container";
 
 export const TooltipProvider = BaseTooltip.Provider;
 export const Tooltip = BaseTooltip.Root;
@@ -18,9 +18,9 @@ export type TooltipContentProps = BaseTooltip.Popup.Props & {
 };
 
 export function TooltipContent({ className, side, sideOffset = 6, ...props }: TooltipContentProps) {
-  const container = usePortalContainer();
+  const portalProps = usePortalProps();
   return (
-    <BaseTooltip.Portal container={container}>
+    <BaseTooltip.Portal {...portalProps}>
       <BaseTooltip.Positioner {...(side ? { side } : {})} sideOffset={sideOffset} className="z-50">
         <BaseTooltip.Popup
           className={withClass(

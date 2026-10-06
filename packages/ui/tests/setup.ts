@@ -13,3 +13,8 @@ class ResizeObserverStub {
 }
 
 globalThis.ResizeObserver ??= ResizeObserverStub;
+
+// jsdom lacks the Web Animations API that Base UI reads while closing popups and measuring scroll areas.
+if (!("getAnimations" in Element.prototype)) {
+  Object.defineProperty(Element.prototype, "getAnimations", { value: () => [], configurable: true });
+}

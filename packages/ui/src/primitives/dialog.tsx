@@ -5,7 +5,7 @@
 import { Dialog as BaseDialog } from "@base-ui-components/react/dialog";
 import type { ComponentProps } from "react";
 import { cn, withClass } from "../lib/cn";
-import { usePortalContainer } from "./portal-container";
+import { usePortalProps } from "./portal-container";
 
 export const Dialog = BaseDialog.Root;
 export const DialogTrigger = BaseDialog.Trigger;
@@ -17,9 +17,9 @@ export type DialogContentProps = BaseDialog.Popup.Props & {
 };
 
 export function DialogContent({ className, children, closeLabel, ...props }: DialogContentProps) {
-  const container = usePortalContainer();
+  const portalProps = usePortalProps();
   return (
-    <BaseDialog.Portal container={container}>
+    <BaseDialog.Portal {...portalProps}>
       <BaseDialog.Backdrop className="fixed inset-0 z-40 bg-ground/60" />
       <BaseDialog.Popup
         className={withClass(

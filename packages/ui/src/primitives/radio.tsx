@@ -14,7 +14,7 @@ export function RadioGroup({ className, ...props }: RadioGroupProps) {
 
 export type RadioProps = BaseRadio.Root.Props;
 
-/** Needs an accessible name: wrap it in a label, set aria-label or aria-labelledby. */
+/** Needs an accessible name: wrap it in a ControlLabel, or set aria-label or aria-labelledby. */
 export function Radio({ className, ...props }: RadioProps) {
   return (
     <BaseRadio.Root

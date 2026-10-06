@@ -18,14 +18,16 @@ export interface ProjectSwitcherProps {
   onSelect: (projectId: string) => void;
   /** Accessible name of the list of projects. */
   menuLabel: string;
+  /** Open on first render. For stories and tests. */
+  defaultOpen?: boolean;
   className?: string;
 }
 
 /** Props only: the app owns where projects come from and what selecting one does. */
-export function ProjectSwitcher({ label, projects, currentId, onSelect, menuLabel, className }: ProjectSwitcherProps) {
+export function ProjectSwitcher({ label, projects, currentId, onSelect, menuLabel, defaultOpen, className }: ProjectSwitcherProps) {
   const current = projects.find((project) => project.id === currentId);
   return (
-    <Menu>
+    <Menu {...(defaultOpen ? { defaultOpen } : {})}>
       <MenuTrigger
         className={cn(
           "flex items-center gap-2 rounded-md border border-border bg-background px-2.5 py-1 text-[13px] text-foreground",

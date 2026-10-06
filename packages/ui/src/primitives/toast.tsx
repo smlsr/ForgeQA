@@ -5,7 +5,7 @@
 import { Toast as BaseToast } from "@base-ui-components/react/toast";
 import type { ReactNode } from "react";
 import { withClass } from "../lib/cn";
-import { usePortalContainer } from "./portal-container";
+import { usePortalProps } from "./portal-container";
 
 export const useToast = BaseToast.useToastManager;
 export const createToastManager = BaseToast.createToastManager;
@@ -48,11 +48,11 @@ function ToastList({ closeLabel }: { closeLabel: string }) {
 
 /** Mount once near the app root. Call useToast().add({ title, description, type }) to show a toast. */
 export function ToastProvider({ children, closeLabel, timeout, limit }: ToastProviderProps) {
-  const container = usePortalContainer();
+  const portalProps = usePortalProps();
   return (
     <BaseToast.Provider {...(timeout === undefined ? {} : { timeout })} {...(limit === undefined ? {} : { limit })}>
       {children}
-      <BaseToast.Portal container={container}>
+      <BaseToast.Portal {...portalProps}>
         <BaseToast.Viewport className="fixed bottom-4 right-4 z-[60] flex flex-col gap-2 outline-none">
           <ToastList closeLabel={closeLabel} />
         </BaseToast.Viewport>

@@ -1,6 +1,6 @@
 import type { ThemeName } from "../tokens/tokens";
-import { MonacoHost, type MonacoAdapter } from "./monaco-host";
-import { editorFont, monacoThemeName, type EditorLanguage, type MonacoLoader } from "./monaco-runtime";
+import { MonacoHost, type MonacoAdapter } from "../internal/monaco-host";
+import { editorFont, monacoThemeName, type EditorLanguage, type MonacoLoader } from "../internal/monaco-runtime";
 
 export interface DiffEditorProps {
   original: string;
