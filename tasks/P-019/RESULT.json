@@ -1,0 +1,42 @@
+{
+  "tempId": "P-019",
+  "summary": "Living docs toolchain: two MkDocs Material sites (technical, user) built strict in the squidfunk/mkdocs-material image with Mermaid and generated navigation, cmd/docs-check (frontmatter, ticket ownership from Forge-Ticket trailers, images, Mermaid), and mk/docs.mk with docs, docs-serve and docs-check wired into make check with an offline lychee link check.",
+  "acs": [
+    {"id": "AC-1", "status": "pass", "test": "TestDocs_AC1_buildsBothSitesStrictWithRenderedMermaid, TestDocsConfig_AC1_strictNoHandMaintainedNav", "evidence": "make docs: both sites build with --strict and no warnings; bin/docs/technical/index.html contains <pre class=\"mermaid\"><code>flowchart"},
+    {"id": "AC-2", "status": "pass", "test": "TestFrontmatter_AC2_missingTicketNamesFileAndField, TestFrontmatter_AC2_cliExitsNonZeroNamingFileAndField", "evidence": "go test ./cmd/docs-check/... -run AC2: ok; make docs-check exit 2 with `docs/technical/platform/no-ticket.md: frontmatter: missing field \"ticket\"`"},
+    {"id": "AC-3", "status": "pass", "test": "TestOwnership_AC3_trailerWithoutPageNamesTicketAndPath, TestOwnership_AC3_cliFailsNamingTicketAndPath", "evidence": "go test ./cmd/docs-check/... -run AC3: ok; make docs-check exit 2 naming P-010 and docs/technical/platform/dapr-qa-bus-pub-sub.md"},
+    {"id": "AC-4", "status": "pass", "test": "TestImages_AC4_missingImageNamesPageAndImage, TestImages_AC4_cliFailsNamingPageAndImage, TestMermaid_AC4_emptyBlockNamesFileAndLine, TestMermaid_AC4_cliFailsNamingFileAndLine", "evidence": "go test ./cmd/docs-check/... -run AC4: ok; make docs-check names docs/user/review.md:11 and the image, and docs/user/review.md:11 for the empty mermaid block"},
+    {"id": "AC-5", "status": "pass", "test": "TestMake_AC5_checkIncludesDocsCheck, TestRepo_AC5_checkedInPagesAreValid, TestFrontmatter_AC5_*, TestOwnership_AC5_*, TestImages_AC5_*, TestMermaid_AC5_*", "evidence": "go test ./cmd/docs-check/...: ok; make check exit 0 including `go run ./cmd/docs-check`, strict builds and lychee 0 errors"}
+  ],
+  "filesChanged": [],
+  "filesAdded": [
+    "cmd/docs-check/main.go", "cmd/docs-check/check.go", "cmd/docs-check/frontmatter.go", "cmd/docs-check/markdown.go", "cmd/docs-check/ownership.go",
+    "cmd/docs-check/helpers_test.go", "cmd/docs-check/frontmatter_test.go", "cmd/docs-check/markdown_test.go", "cmd/docs-check/ownership_test.go", "cmd/docs-check/make_test.go",
+    "mk/docs.mk", "docs/mkdocs.technical.yml", "docs/mkdocs.user.yml", "docs/technical/index.md", "docs/user/index.md",
+    "docs/technical/platform/living-docs-toolchain.md", "tasks/P-019/PLAN.md", "tasks/P-019/RESULT.json"
+  ],
+  "docs": {"technical": ["docs/technical/platform/living-docs-toolchain.md", "docs/technical/index.md"], "user": ["docs/user/index.md"], "screenshots": []},
+  "migrations": [],
+  "openapiChanged": false,
+  "busEventsChanged": false,
+  "configKeysAdded": [],
+  "assumptions": [
+    "mkdocs-material 9.5.44 and lychee 0.24.2 are pinned as defaults in mk/docs.mk because versions.yaml is outside this ticket's lock units; scripts/versions-env.sh --get overrides them once versions.yaml lists mkdocs-material and lychee.",
+    "docs/technical/contracts/ pages are exempt from the frontmatter and ownership checks (live contracts, no owning ticket); their images, Mermaid blocks and fences are still checked.",
+    "The ownership check requires the pages in docs.technical and docs.user; docs.screenshots are covered by the image and embed checks.",
+    "docs/technical/index.md lists the contract files in a table instead of linking to them, so a strict build stays green on a checkout where the seeded contracts are not tracked.",
+    "make targets accept DOCKER=\"sudo docker\" for hosts where the user is not in the docker group."
+  ],
+  "openQuestions": [
+    "Ticket What says to pin mkdocs-material in versions.yaml; the file is not in the lock units. Who adds the two entries?",
+    "docs/technical/contracts/, docs/_templates/, docs/README.md and tasks/_TEMPLATE/ are untracked on main. The Contracts navigation section only exists once they are committed."
+  ],
+  "blockers": ["versions.yaml pin for mkdocs-material and lychee not added (outside lock units); defaults live in mk/docs.mk."],
+  "lessons": [],
+  "commands": [
+    "go test ./cmd/docs-check/... -v",
+    "DOCKER=\"sudo docker\" make docs",
+    "DOCKER=\"sudo docker\" make docs-check",
+    "DOCKER=\"sudo docker\" make check"
+  ]
+}
