@@ -214,6 +214,7 @@ export function openSse<T>(options: SseOptions<T>): SseConnection {
     }
   }
 
+  options.onStatus?.(status);
   void run();
 
   return {

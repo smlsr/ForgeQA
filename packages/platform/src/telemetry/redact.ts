@@ -25,11 +25,15 @@ export function sanitizeAttributes(attributes: Attributes | undefined): Record<s
   return clean;
 }
 
+const VERSION_SEGMENT = /^v\d+$/;
+// Ids are numbers, UUIDs, hashes or short-prefix slugs such as `p-hos`; collection names are words.
+const ID_SEGMENT = /\d|^[a-z]{1,2}-[\w-]+$/i;
+
 /** Turns a concrete path into a route template so span attributes stay low-cardinality. */
 export function routeTemplate(path: string): string {
   const [pathname = ""] = path.split("?");
   return pathname
     .split("/")
-    .map((segment) => (segment !== "" && /\d/.test(segment) ? ":id" : segment))
+    .map((segment) => (ID_SEGMENT.test(segment) && !VERSION_SEGMENT.test(segment) ? ":id" : segment))
     .join("/");
 }

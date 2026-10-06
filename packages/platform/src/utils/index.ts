@@ -54,11 +54,13 @@ export function formatDate(input: DateInput, options: FormatDateOptions = {}): s
   const date = input instanceof Date ? input : new Date(input);
   if (Number.isNaN(date.getTime())) return "—";
   const style = options.style ?? "datetime";
-  return new Intl.DateTimeFormat(options.locale ?? "en-US", {
+  const text = new Intl.DateTimeFormat(options.locale ?? "en-US", {
     timeZone: options.timeZone ?? "UTC",
     year: "numeric",
     month: "short",
     day: "numeric",
     ...(style === "datetime" ? { hour: "numeric", minute: "2-digit" } : {}),
   }).format(date);
+  // ICU versions disagree on a narrow no-break space before AM/PM.
+  return text.replace(/[\u202f\u00a0]/g, " ");
 }

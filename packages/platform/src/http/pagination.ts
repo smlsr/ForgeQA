@@ -4,7 +4,7 @@ import type { ApiError, HttpClient, Parser, QueryValue, RequestOptions } from ".
 /** List envelope of every paginated endpoint: `{items[], nextCursor}`. */
 export interface Page<T> {
   items: T[];
-  nextCursor?: string | null;
+  nextCursor?: string | null | undefined;
 }
 
 export interface PageOptions extends Omit<RequestOptions, "query"> {
