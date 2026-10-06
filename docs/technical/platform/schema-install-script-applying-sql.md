@@ -86,3 +86,11 @@ export DATABASE_URL='postgres://forgeqa:forgeqa@localhost:5432/forgeqa?sslmode=d
 make schema
 scripts/install-schema.sh --verify
 ```
+
+Integration test (installs twice into a throwaway schema, asserts the no-op, the `(tenant_id, key)` unique constraint on `qa_projects` and that `qa_set_tenant` is transaction-local):
+
+```bash
+go test -tags integration ./pkg/lib/db -run Schema
+```
+
+It reads `DATABASE_URL` (default: the compose postgres) and uses host `psql`, or the one in the compose container. See `scripts/README.md`.
