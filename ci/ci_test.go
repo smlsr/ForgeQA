@@ -77,14 +77,20 @@ func scratchModule(t *testing.T, testBody string) string {
 	return dir
 }
 
+// narrowPkgs is the one package the nested `make ci` runs. It must be fast,
+// deterministic and must not start other suites: pkg/util/ids runs
+// `go test ./pkg/util/...` itself, which pulls in the redact timing test and
+// makes this test flaky while the outer `go test ./...` loads the same CPUs.
+const narrowPkgs = "./pkg/util/retry/..."
+
 // AC-1: the default recipe writes reports/junit.xml and coverage/coverage.out,
-// and a full `make ci` run (with the gate set and package list narrowed so the
-// test does not recurse into itself) exits 0 and writes both files.
+// and a full `make ci` run (with the gate set and package list narrowed to
+// narrowPkgs so the test does not recurse into itself) exits 0 and writes both files.
 func TestCI_AC1_MakeCIWritesReports(t *testing.T) {
 	root := repoRoot(t)
 	env := toolEnv(t)
 
-	dry, err := run(t, root, env, "make", "-n", "ci-test", "CI_GO_PKGS=./pkg/util/ids/...")
+	dry, err := run(t, root, env, "make", "-n", "ci-test", "CI_GO_PKGS="+narrowPkgs)
 	if err != nil {
 		t.Fatalf("make -n ci-test: %v\n%s", err, dry)
 	}
@@ -99,7 +105,7 @@ func TestCI_AC1_MakeCIWritesReports(t *testing.T) {
 	coverage := filepath.Join(out, "coverage")
 	got, err := run(t, root, env, "make", "ci",
 		"CHECK_TARGETS=forbidden",
-		"CI_GO_PKGS=./pkg/util/ids/...",
+		"CI_GO_PKGS="+narrowPkgs,
 		"CI_FRONTEND=0",
 		"CI_GITLEAKS_RANGE=HEAD..HEAD",
 		"CI_REPORTS_DIR="+reports,
@@ -238,7 +244,7 @@ func TestCI_AC5_LocalScriptStepsMatchGolden(t *testing.T) {
 		t.Errorf("make ci-steps differs from the golden file\n got: %q\nwant: %q", steps, want)
 	}
 
-	plan, err := run(t, root, env, "make", "-n", "ci", "CHECK_TARGETS=forbidden", "CI_GO_PKGS=./pkg/util/ids/...")
+	plan, err := run(t, root, env, "make", "-n", "ci", "CHECK_TARGETS=forbidden", "CI_GO_PKGS="+narrowPkgs)
 	if err != nil {
 		t.Fatalf("make -n ci: %v\n%s", err, plan)
 	}

@@ -58,6 +58,7 @@ Outside the lock units and required by the ticket text (see Blockers):
 - `go test ./ci/... -v`: AC1-AC5 pass (all five).
 - `DOCKER="sudo -n docker" make ci` on the branch: exit 0 in 73 s on the tree merged with origin/main c7fcf2f (U-015 included), Node 22.22.2; check (fmt, vet, lint, test, forbidden, docs-check with Docker, schemas-check, frontend), `go mod verify`, gotestsum, gitleaks, `ci-frontend` all ran; log in the PR artifacts. `docker` needs `sudo` on this runner, hence `DOCKER=`.
 - The runner user cannot reach the Docker socket, so plain `make check` fails in `docs-check` and `TestDocs_AC1_buildsBothSitesStrictWithRenderedMermaid` (P-019 gates that need Docker); with `DOCKER="sudo -n docker"` they pass. The front-end gate needs the latest Node 22 (U-015 deps); the runner default 22.14 fails `pnpm install`, which `ci/setup-image.sh` avoids by installing the current 22.x.
+- Fix (CI run 37522304006): AC-1's nested `make ci` ran `./pkg/util/ids/...`, whose AC-5 test runs `go test ./pkg/util/...` and so the redact timing test under CPU load. `ci/ci_test.go` now narrows to `./pkg/util/retry/...` (`narrowPkgs`); `pkg/util/*` untouched. `go test ./... -count=1` passes.
 
 ## Review
 Self-review of the diff: only lock paths changed (`mk/ci.mk`, `README.md`, `ci/`, `bitbucket-pipelines.yml`, `.github/workflows/ci.yml`, `scripts/ci-local.sh`, `tasks/P-002/`, `docs/technical/platform/ci-pipeline.md`). No credentials in the pipeline files. The one cross-ticket effect is the `-covermode=count` choice, recorded above.
