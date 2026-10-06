@@ -3,7 +3,6 @@ import { Badge } from "@forge-qa/ui/primitives/badge";
 import { EmptyState } from "@forge-qa/ui/patterns/empty-state";
 import { Loading } from "@forge-qa/ui/patterns/loading";
 import { AppShell, ShellHeader } from "@forge-qa/ui/patterns/app-shell";
-import { ProjectSwitcher } from "@forge-qa/ui/patterns/project-switcher";
 import { NavBrandMark, SideNav, type NavLinkRenderProps } from "@forge-qa/ui/patterns/side-nav";
 import { Menu, MenuContent, MenuGroup, MenuGroupLabel, MenuItem, MenuTrigger } from "@forge-qa/ui/primitives/menu";
 import { Outlet, useChildMatches, useLocation, useRouter } from "@tanstack/react-router";
@@ -11,6 +10,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { useProjects, type Project } from "../api/projects";
 import { isSkillEnabled, useSkills } from "../api/skills";
 import { ErrorView } from "./error-view";
+import { ShellProjectSwitcher } from "./project-switcher";
 import { ComingSoon } from "./coming-soon";
 import { buildNavGroups, currentNavId, VOICE_SKILL_KEY } from "./nav";
 import { useShellCounts } from "./shell-counts";
@@ -108,9 +108,7 @@ function ProjectShell({ projects, projectId }: { projects: Project[]; projectId:
       }
       header={
         <ShellHeader>
-          <ProjectSwitcher
-            label="Project"
-            menuLabel="Projects"
+          <ShellProjectSwitcher
             currentId={projectId}
             projects={projects.map((project) => ({
               id: project.id,

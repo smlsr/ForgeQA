@@ -22,6 +22,7 @@ describe("project switcher", () => {
     await view.user.click(await screen.findByRole("menuitemradio", { name: /Loom/ }));
 
     await screen.findByRole("button", { name: /Project\s+LOOM/ });
+    await waitFor(() => expect(screen.queryByRole("menu")).toBeNull());
     await waitFor(() =>
       expect(view.requests.slice(mark).some((r) => r.path === "/v1/skills" && r.project === "p-loom")).toBe(true),
     );
