@@ -78,7 +78,7 @@ type Connector struct {
 	Name        string         `gorm:"column:name"`
 	SecretRef   string         `gorm:"column:secret_ref"`
 	Config      datatypes.JSON `gorm:"column:config;type:jsonb;default:'{}'"`
-	LastProbeOk *bool          `gorm:"column:last_probe_ok"`
+	LastProbeOK *bool          `gorm:"column:last_probe_ok"`
 	LastProbeAt *time.Time     `gorm:"column:last_probe_at"`
 	Enabled     bool           `gorm:"column:enabled"`
 	Mode        string         `gorm:"column:mode;default:webhook"`
