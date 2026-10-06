@@ -26,6 +26,9 @@ import { z, type ZodType } from "zod";
 export type Key = readonly unknown[];
 export type Query = Record<string, QueryValue>;
 
+/** A JSON object body for operations whose contract leaves the body open. */
+export type Json = Record<string, unknown>;
+
 /** A contract mismatch plus the request that produced it. `kind` is always `"Contract"`. */
 export interface ContractFailure extends ContractError {
   method: string;
