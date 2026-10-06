@@ -26,7 +26,7 @@ export async function generateRouteTree() {
 
 const COMMANDS = {
   lint: [["eslint", "."]],
-  typecheck: [["tsc", "--noEmit"]],
+  typecheck: [["tsc", "--noEmit"], ["tsc", "--noEmit", "-p", "e2e/tsconfig.json"]],
   test: [["vitest", "run", "--config", "e2e/vitest.config.ts"]],
   e2e: [["playwright", "test", "--config", "e2e/playwright.config.ts"]],
 };

@@ -17,6 +17,10 @@ import { useConsoleEnvironment } from "./session-context";
 
 const route = getRouteApi("/qa_/login");
 
+/** The vendored tab styles key off `data-selected`, which this Base UI release does not set; aria-selected is always there. */
+const SELECTED_TAB =
+  "aria-selected:font-semibold aria-selected:text-foreground aria-selected:shadow-[inset_0_-2px_0_var(--fqa-primary)]";
+
 const credentialSchema = z.object({ credential: z.string().trim().min(1, "Enter a value to continue.") });
 const fixtureSchema = z.object({ credential: z.string().min(1, "Choose a token to continue.") });
 
@@ -66,8 +70,8 @@ export function LoginPage() {
           <CardContent>
             <Tabs defaultValue="bearer">
               <TabsList aria-label="Credential type">
-                <TabsTrigger value="bearer">Bearer token</TabsTrigger>
-                <TabsTrigger value="api-key">API key</TabsTrigger>
+                <TabsTrigger value="bearer" className={SELECTED_TAB}>Bearer token</TabsTrigger>
+                <TabsTrigger value="api-key" className={SELECTED_TAB}>API key</TabsTrigger>
               </TabsList>
               <TabsContent value="bearer" className="pt-3">
                 <CredentialForm label="Bearer token" submitLabel="Sign in" onSubmit={finish} />
