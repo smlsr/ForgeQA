@@ -1,0 +1,138 @@
+openapi: 3.1.0
+info: { title: FORGE-QA console extensions, version: 1.0.0 }
+security: [{ bearerAuth: [] }]
+paths:
+  /v1/queue/work:
+    get:
+      parameters: [{ $ref: "#/components/parameters/ProjectHeader" }]
+      responses:
+        "200": { description: agent queue items }
+        "401": { description: unauthorized }
+  /v1/tickets/{ref}:
+    get:
+      parameters:
+        - { name: ref, in: path, required: true, schema: { type: string } }
+        - { $ref: "#/components/parameters/ProjectHeader" }
+      responses:
+        "200": { description: workbench ticket }
+        "401": { description: unauthorized }
+        "404": { description: not found }
+    put:
+      parameters:
+        - { name: ref, in: path, required: true, schema: { type: string } }
+        - { $ref: "#/components/parameters/ProjectHeader" }
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties: { why: {type: string}, what: {type: string}, acceptanceCriteria: {type: array} }
+      responses:
+        "200": { description: saved }
+        "401": { description: unauthorized }
+        "422": { description: gate fail }
+  /v1/runs/{id}/plan:
+    get:
+      parameters: [{ name: id, in: path, required: true, schema: { type: string } }]
+      responses: { "200": { description: RTM plan }, "401": {}, "404": {} }
+    post:
+      summary: approve or rework
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [decision]
+              properties:
+                decision: { enum: [approve, rework] }
+                reason: { type: string }
+      responses: { "200": {}, "401": {}, "403": {}, "409": {} }
+  /v1/inventory:
+    get:
+      parameters: [{ $ref: "#/components/parameters/ProjectHeader" }]
+      responses: { "200": { description: files + flake } }
+  /v1/strategies:
+    get:
+      parameters: [{ $ref: "#/components/parameters/ProjectHeader" }]
+      responses: { "200": {} }
+    post:
+      responses: { "201": {}, "401": {}, "403": {}, "422": {} }
+  /v1/memory:
+    get:
+      parameters: [{ $ref: "#/components/parameters/ProjectHeader" }]
+      responses: { "200": {} }
+    post:
+      summary: confirm or reject proposal
+      responses: { "200": {}, "401": {}, "403": {} }
+  /v1/scout:
+    post:
+      parameters: [{ $ref: "#/components/parameters/ProjectHeader" }]
+      responses: { "202": { description: scout started }, "401": {}, "403": {} }
+  /v1/areas:
+    get:
+      parameters: [{ $ref: "#/components/parameters/ProjectHeader" }]
+      responses: { "200": {} }
+  /v1/regression/plans:
+    get:
+      parameters: [{ $ref: "#/components/parameters/ProjectHeader" }]
+      responses: { "200": {} }
+    post:
+      responses: { "201": {}, "401": {}, "403": {}, "422": {} }
+  /v1/regression/plans/{id}/run:
+    post:
+      responses: { "202": {}, "401": {}, "404": {} }
+  /v1/voice/scenarios:
+    get:
+      parameters: [{ $ref: "#/components/parameters/ProjectHeader" }]
+      responses: { "200": {}, "403": { description: skill disabled } }
+  /v1/voice/scenarios/{id}/run:
+    post:
+      responses: { "202": {}, "403": {}, "404": {} }
+  /v1/repo/tree:
+    get:
+      parameters: [{ $ref: "#/components/parameters/ProjectHeader" }]
+      responses: { "200": {} }
+  /v1/repo/propose:
+    post:
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [paths, message]
+              properties:
+                paths: { type: array, items: { type: string } }
+                message: { type: string }
+      responses: { "201": { description: PR created }, "401": {}, "403": {}, "422": { description: path outside tests } }
+  /v1/reports/ledger:
+    get:
+      parameters: [{ $ref: "#/components/parameters/ProjectHeader" }]
+      responses: { "200": {} }
+  /v1/reports/monthly:
+    get:
+      parameters:
+        - { $ref: "#/components/parameters/ProjectHeader" }
+        - { name: month, in: query, schema: { type: string } }
+      responses: { "200": {} }
+  /v1/setup/scan:
+    post:
+      responses: { "200": { description: proposals }, "401": {} }
+  /v1/config/revisions:
+    get:
+      parameters: [{ $ref: "#/components/parameters/ProjectHeader" }]
+      responses: { "200": {} }
+  /v1/outputs/{runId}/{kind}:
+    get:
+      parameters:
+        - { name: runId, in: path, required: true, schema: { type: string } }
+        - { name: kind, in: path, required: true, schema: { enum: [jira_comment, pr_comment, verdict_json, monthly_report] } }
+      responses: { "200": {}, "401": {}, "404": {} }
+components:
+  securitySchemes:
+    bearerAuth: { type: http, scheme: bearer }
+  parameters:
+    ProjectHeader:
+      name: X-Forge-Project
+      in: header
+      required: true
+      schema: { type: string }

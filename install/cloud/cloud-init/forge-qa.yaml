@@ -1,0 +1,23 @@
+#cloud-config
+# Provider-agnostic user-data (GCP, AWS, Azure, Hetzner, Proxmox). Values are substituted by Terraform or by hand.
+package_update: true
+packages: [curl, git, jq, sqlite3]
+write_files:
+  - path: /root/forge-qa-install.env
+    permissions: "0600"
+    content: |
+      JIRA_BASE_URL=${jira_base_url}
+      JIRA_USER=${jira_user}
+      JIRA_TOKEN=${jira_token}
+      GITHUB_TOKEN=${github_token}
+      MODEL_ENDPOINT=${model_endpoint}
+      MODEL_KEY=${model_key}
+      MODEL_DEFAULT=${model_default}
+      PROJECT_KEY=${project_key}
+      REPO_URL=${repo_url}
+      ADMIN_EMAIL=${admin_email}
+runcmd:
+  - set -a; . /root/forge-qa-install.env; set +a
+  - git clone --depth 1 ${installer_repo} /root/forge-qa-src || true
+  - cd /root/forge-qa-src/install && ./install.sh --mode ${mode} --version ${version} --non-interactive ${domain_flag} ${tls_flag} --with "${with_profiles}"
+final_message: "forge-qa installed in $UPTIME seconds"

@@ -1,0 +1,18 @@
+---
+description: "FORGE-QA Go services: Chi, UnpackToken, tenancy, GORM, Dapr bus, OpenTelemetry, zerolog, ports"
+globs: cmd/**,pkg/**,deploy/**,policies/**,go.mod,go.sum,Makefile
+alwaysApply: false
+---
+# FORGE-QA Go services (locked stack — never swap, never add a second)
+
+- Go 1.23, chi/v5 ONLY (no Gin/Echo/Fiber/ServeMux for public routes), GORM + pgx on Postgres 16, Dapr pub/sub `qa-bus` (CloudEvents 1.0), OpenTelemetry → OTLP collector → Datadog, zerolog via `pkg/util/log` ONLY, OPA via `pkg/lib/policy`, S3-API object store via `pkg/lib/objstore`, cobra/viper CLI `forge-qa`.
+- Middleware order: RequestID → RealIP → zerolog request logger → Recoverer → OTel span → Bearer/UnpackToken → project membership → router. `/healthz` `/readyz` outside auth; all `/v1` inside.
+- Auth: call the provided `UnpackToken` in middleware only; never parse a JWT; Claims on context. Tenant from Claims; body `tenant_id`/`project_id` are ignored. Project from path or `X-Forge-Project` after membership check. Roles only in `pkg/lib/auth/routes.go`.
+- Cross-tenant/cross-project reads → 404 `not_found` with no foreign fields (acceptance Q7). Error body `{"code","message"}`. Idempotency-Key on creating POSTs (same key+body → same 2xx; different body → 409). Lists: `limit` (≤500) + `cursor` → `{items,nextCursor}`.
+- Data: schema only from `db/migrations/NNN_*.sql` via `scripts/install-schema.sh`; `AutoMigrate` forbidden. Every query through `pkg/lib/db.WithTenant(ctx)` (`qa_set_tenant`). Child tables never copy `tenant_id`. Money `cost_usd_micros BIGINT`. ULIDs from `pkg/util/ids`. JSONB has a struct in `pkg/common` + schema in `schemas/`.
+- Bus: types only from `pkg/lib/bus/types.go` (= `docs/technical/contracts/BUS_EVENTS.md`); consumers idempotent on event id; payloads never carry tokens, secrets, PAN, prompts, completions, artifact bytes or PII.
+- Telemetry: max 3 spans per request/stage, ≤5 low-cardinality attributes, no dd-trace-go, no DogStatsD, no span per SQL. Every log/trace/bus/render path goes through `pkg/util/redact`.
+- Shared types only in `pkg/common`; domain logic in `pkg/lib/*`; generic helpers in `pkg/util/*`. Interfaces in `pkg/lib/ports` (fakes + `portstest` suites); implementations register one line in `cmd/*/wire.go`.
+- Models only through `pkg/lib/models` logical names, every call ledgered with a per-run USD budget. Never a vendor SDK in a stage.
+
+Reference: @docs/technical/contracts/PORTS.md @docs/technical/contracts/OTEL.md @FORGEQA/spec/UNPACK_TOKEN.md

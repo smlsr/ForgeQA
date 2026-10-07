@@ -1,0 +1,38 @@
+# .forge/qa/environments.yaml
+staging:
+  baseUrl: https://staging.hos.ttec.internal
+  openapiUrl: https://staging.hos.ttec.internal/openapi.json
+  authRef: vault:kv/forge/qa/staging-api
+  healthcheck: /healthz
+  allowLoad: false              # k6 / ZAP / Schemathesis stateful fuzz off on shared staging
+  sip:
+    registrar: sip.staging.hos.ttec.internal
+    from: "+14235550100"
+    to: "+14235550199"
+    transport: tls
+    codec: pcmu
+    authRef: vault:kv/forge/qa/sip-staging
+preview:
+  baseUrl: https://pr-{pr}.preview.hos.ttec.internal   # {pr} substituted from the PR number
+  healthcheck: /healthz
+  allowLoad: true
+local-compose:
+  baseUrl: http://localhost:8080
+  healthcheck: /healthz
+  composeFile: docker-compose.test.yml
+  seeds: ["scripts/seed-test-data.sh"]
+  allowLoad: true
+
+# v1.1 — observability sources used by ObservabilityAssertions (design §12.2)
+observability:
+  staging:
+    logs:
+      app:   { kind: loki, config: { url: https://loki.staging:3100, query: '{app="hos-api"}' }, correlationField: runId }
+      audit: { kind: gcp_logging, config: { project: hos-staging, filter: 'logName:"audit"' }, correlationField: conversationId }
+    metrics:
+      prom:  { kind: prometheus, config: { url: https://prom.staging:9090 } }
+  local-compose:
+    logs:
+      app:   { kind: docker, config: { container: hos-api }, correlationField: runId }
+    metrics:
+      prom:  { kind: prometheus, config: { url: http://localhost:9090 } }

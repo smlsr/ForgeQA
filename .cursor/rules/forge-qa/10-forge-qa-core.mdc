@@ -1,0 +1,45 @@
+---
+description: "FORGE-QA core: repo layout, find the ticket, read-only spec pack, lock units, append-only files, definition of done"
+globs:
+alwaysApply: true
+---
+# FORGE-QA — how every ticket is worked
+
+## Repo layout
+- **FORGE-QA** = this repository and its Jira project. Bitbucket: workspace `ttec-digital-ip`, project `ADDI`, repo `HOS-FORGEQA` (https://bitbucket.org/ttec-digital-ip/hos-forgeqa), default branch **`Main`** (capital M; branch names are case-sensitive). Jira: project FORGE-QA, key `FQA`. FORGE (the platform) is a different repository: never read from or write to it unless a ticket says so.
+- `FORGEQA/` = the spec pack: specs, screens, plan, tickets, Jira import. **Read-only.** Never create, edit or delete anything under `FORGEQA/` in an implementation PR.
+- Everything you build lives at the repo root, outside `FORGEQA/`: `go.mod`, `cmd/`, `pkg/`, `apps/`, `packages/`, `services/`, `tooling/`, `skills/`, `deploy/`, `images/`, `policies/`, `templates/`, `tests/`, `scripts/`, `docs/`.
+- Documentation has two sources only: `docs/technical/` (how it works) and `docs/user/` (how to use it). Agent working state lives in `tasks/<TEMP_ID>/` (your plan, checklist and RESULT.json) and `tasks/lessons/`.
+- Live contracts (seeded once from the pack by `FORGEQA/bootstrap.sh`, now owned by code): `api/openapi/`, `db/migrations/`, `fixtures/data/`, `docs/technical/contracts/`, `examples/`, `install/`; JSON Schemas are created in `schemas/`. Edit these, not their frozen copies in `FORGEQA/spec/`.
+- Run every command from the repo root.
+
+## Find your spec (nothing needs pasting)
+1. The task gives a temp id (e.g. `U-005`), a Jira key (`FQA-…`, labelled `temp:U-005`) or says "FORGE-QA ticket …". A Jira key: read the issue with the Atlassian plugin and take the temp id from its `temp:` label.
+2. Open `FORGEQA/tickets/forge-qa-tickets.json` and find that `tempId`. Read `why`, `what`, every `acceptanceCriteria[]`, `technicalDetails` (lock folders = `services`), `implementerNotes`, `userInterface`, and every file in `links[]` before writing code.
+3. Ticket vs spec conflict: the ticket wins for its scope; record it in `RESULT.json.openQuestions`. Spec silent: simplest behaviour that satisfies the ACs; record it in `RESULT.json.assumptions`. Never ask; never widen scope.
+4. Also read the ticket's `docs` field: the task folder, technical page, user page and screenshots you own.
+5. A `blockedByTempIds` ticket not on `Main` (should not happen — the plan starts only ready tickets): rebase on `origin/Main`; still missing → build against its port and fake, log it in `tasks/<TEMP_ID>/PLAN.md` § Blockers, finish everything else. Never stop with nothing pushed.
+
+How to work (autonomy, planning, verification, lessons, bug fixing): `15-forge-qa-workflow.mdc` — always on.
+
+## Scope and locks
+- One ticket = one agent = one branch `feature/<TEMP_ID>-<slug>` from `Main` = one PR. Never push `Main`. Do not start the next ticket. Do not refactor neighbouring code.
+- Edit ONLY your lock units (`technicalDetails.services` — they include your `tasks/<TEMP_ID>/` folder and your docs pages) plus new files in `tasks/lessons/` and these append-only shared files (add your own lines, never edit another ticket's): `cmd/qa-api/routes.go` · `cmd/qa-api/wire.go`, `cmd/qa-worker/wire.go`, `cmd/qa-poller/wire.go` · `cmd/qa-api/ready.go` · `pkg/lib/bus/types.go` · `pkg/lib/auth/routes.go` · `deploy/compose/docker-compose.yml` include list · `api/openapi/*.yaml` and `docs/technical/contracts/*.md` (your entries) · `db/migrations/` (one new numbered file) · `pnpm-workspace.yaml` catalog · `apps/web/console/package.json` deps (`"catalog:"` only).
+- `pnpm-lock.yaml`: run `pnpm install` after rebase, never hand-merge. `routeTree.gen.ts` is generated and gitignored.
+- Consume other areas only through `pkg/lib/ports` (Go) or `@forge-qa/*` package subpaths (TS); test with the fakes / MSW handlers.
+
+## Definition of done (a miss bounces the PR)
+- One test per AC: `Test<Area>_AC<n>_<slug>` (Go) or `it("AC-n …")` (Vitest). An AC without a test is not done.
+- `make check` green (Go lint/vet/test + `pnpm turbo run lint typecheck test` + forbidden-import grep + gitleaks).
+- Live contracts updated in the SAME PR when touched: `api/openapi`, `db/migrations` + `docs/technical/contracts/SCHEMA-ADDENDUM*.md`, `schemas/`, `docs/technical/contracts/BUS_EVENTS.md`, `docs/technical/contracts/CONFIG-KEYS.md`, regenerated `packages/contracts`.
+- Docs in the SAME PR: your technical page, your user page and screenshots when the ticket has them (`docs` field; format `45-forge-qa-docs.mdc`).
+- `tasks/<TEMP_ID>/PLAN.md` complete (all steps ticked, Decisions, Verification, Review) and `tasks/<TEMP_ID>/RESULT.json`: `tempId, summary, acs[{id,status,test,evidence}], filesChanged, filesAdded, docs, migrations, openapiChanged, busEventsChanged, configKeysAdded, assumptions, openQuestions, blockers, lessons, commands`. Nothing at the repo root (every PR would conflict).
+- Commit trailer `Forge-Ticket: <TEMP_ID>`; PR title `<TEMP_ID> <summary>`; PR body = RESULT summary + AC table + docs pages + how to run. Open it ready for review (not draft); a person merges it at the next merge window.
+- No secrets in git, no production PII anywhere, no TODO without a temp id, no commented-out code.
+
+## Jira through the Atlassian plugin (Cursor's Atlassian MCP; skip silently if it is not connected)
+- People refer to this project as **FORGE-QA** in Jira and in prompts. Read the issue with the plugin (e.g. `FQA-123`, or JQL `project = FQA AND labels = "temp:<TEMP_ID>"`); its `temp:<TEMP_ID>` label maps it to the pack ticket. The pack JSON stays the source of truth for the spec; the Jira description is the same content rendered.
+- Write back only to the issue you are working: on start, transition to *In Progress* (if that transition exists) and comment `Agent started on branch feature/<TEMP_ID>-<slug>`; when the PR is open, comment the PR link + AC table and transition to *In Review* (if it exists). Blockers and decisions go in the same comment.
+- Never edit another issue, the description, the acceptance criteria, labels other than adding `agent-pr-open`, or transition to Done (merging does that). Plugin errors never stop the ticket: log them in PLAN.md and continue.
+
+Long form (for reference): @FORGEQA/spec/CURSOR_PREAMBLE.md
