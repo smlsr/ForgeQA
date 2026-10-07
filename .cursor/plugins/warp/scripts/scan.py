@@ -28,6 +28,7 @@ from beam import (  # noqa: E402
     TERMINAL,
     atomic_write,
     auto_merge,
+    configured_cap,
     default_config,
     ingest,
     journal,
@@ -160,7 +161,10 @@ def from_schedule(path: Path) -> Optional[dict]:
                 "jiraKeyForced": bool(t.get("jiraKeyForced")),
                 "summary": t.get("summary") or t.get("title") or "",
                 "deps": t.get("deps") or t.get("blockedBy") or t.get("blockedByTempIds") or [],
+                "after": t.get("after") or [],
                 "locks": t.get("locks") or [],
+                "starred": bool(t.get("starred") or t.get("star")),
+                "rank": t.get("rank"),
                 "size": _size_from_label(str(t.get("size") or "M")),
                 "hours": t.get("hours"),
                 "critical": bool(t.get("critical")),
@@ -552,6 +556,9 @@ def to_schedule(graph: dict, auto_sizes=None) -> dict:
                 "size": (size := _size_from_label(str(t.get("size") or "M"))),
                 "hours": t.get("hours") or {"S": 4, "M": 7, "L": 11, "XL": 16}.get(size, 7),
                 "critical": bool(t.get("critical")),
+                "starred": bool(t.get("starred") or t.get("star")),
+                "rank": t.get("rank"),
+                "after": list(t.get("after") or []),
                 "rankDays": t.get("rankDays") or 0,
                 "gate": t.get("gate"),
                 "module": t.get("module"),
@@ -570,10 +577,35 @@ def to_schedule(graph: dict, auto_sizes=None) -> dict:
             graph["tickets"],
             graph.get("gates") or [],
             graph.get("criticalPath") or [],
-            int(graph.get("maxAgents") or 18),
+            configured_cap({"maxAgents": graph.get("maxAgents")} if graph.get("maxAgents") not in (None, "") else {}),
             auto_sizes,
         ),
     }
+
+
+def _effective_status(beam: dict, root: Path) -> str:
+    """Effective runner values, after a local runner overrides cloud-only settings."""
+    try:
+        import orchestrator
+        import prompt_gate
+
+        cfg = prompt_gate.effective_config(beam if isinstance(beam, dict) else {}, root)
+        note = orchestrator.override_note(cfg)
+        line = orchestrator.effective_text(cfg)
+        return "%s\n%s" % (note, line) if note else line
+    except Exception as exc:
+        return "effective: unavailable (%s)" % exc
+
+
+def print_open_work(beam_path: Path) -> None:
+    """Store open work on the beam and print it. Does not start a fix."""
+    import watch
+
+    beam = load_json(beam_path)
+    lines = watch.snapshot(beam)
+    atomic_write(beam_path, json.dumps(beam, indent=2) + "\n")
+    for line in lines:
+        print(line)
 
 
 def write_status(beam_path: Path) -> None:
@@ -628,6 +660,8 @@ def write_status(beam_path: Path) -> None:
         "",
         ver,
         "",
+        _effective_status(beam, beam_path.parent.parent if beam_path.parent.name == ".warp" else beam_path.parent),
+        "",
         f"Updated {payload['updatedAt']} · runState={payload['runState']}",
         "",
         f"Done {len(done)} · working {len(working)} · left {len(left)}",
@@ -652,6 +686,14 @@ def write_status(beam_path: Path) -> None:
     lines += [f"- **{t['id']}** {t['status']} {t['size']} — {t['summary']}" for t in left[:40]] or ["None."]
     if len(left) > 40:
         lines.append(f"- … {len(left) - 40} more in status.json")
+    import watch
+
+    open_lines = watch.snapshot(beam)
+    lines += ["", "## Open work", ""]
+    lines += open_lines or ["None."]
+    atomic_write(beam_path, json.dumps(beam, indent=2) + "\n")
+    for line in open_lines:
+        print(line)
     if (beam_path.parent / "warp-complete.html").is_file():
         lines += ["", f"Report: warp-complete.html generated {beam.get('reportGeneratedAt') or 'unknown'}"]
     lines.append("")
@@ -667,13 +709,18 @@ def write_status(beam_path: Path) -> None:
 
 def export_plan(beam_path: Path, dest: Path) -> None:
     beam = load_json(beam_path)
-    nxt = ready({**beam, "runState": "running", "paused": False}, limit=25)
+    preview = json.loads(json.dumps(beam))
+    preview["runState"] = "running"
+    preview["paused"] = False
+    preview.setdefault("config", {})["maxInProgress"] = 10_000
+    nxt = ready(preview, limit=25)
     batches = []
     # suggest parallel waves by peeling a ready set with no cap
     shadow = json.loads(json.dumps(beam))
     shadow["runState"] = "running"
     shadow["paused"] = False
     shadow["config"]["maxAgents"] = 10_000
+    shadow["config"]["maxInProgress"] = 10_000
     for n in range(1, 40):
         wave = ready(shadow, limit=10_000)
         if not wave:
@@ -685,7 +732,7 @@ def export_plan(beam_path: Path, dest: Path) -> None:
         list(beam["tickets"].values()),
         beam.get("gates") or [],
         beam.get("program", {}).get("criticalPath") or [],
-        int((beam.get("config") or {}).get("maxAgents") or 18),
+        configured_cap(beam.get("config") or {}),
         (beam.get("config") or {}).get("autoMergeSizes"),
     )
     plan = {
@@ -790,8 +837,15 @@ def set_run(beam_path: Path, state: str, reason: Optional[str], announce_report:
             print(inbound.release(beam_path))
         except Exception as e:
             print("listener: not stopped (%s)" % e)
+        try:
+            import update_state
+
+            update_state.update_state(beam_path)
+        except Exception as e:
+            print("state: not synced (%s)" % e)
     print(state)
     if state == "running":
+        print("orchestrator: rebuild from the base branch, open branches, and open pull requests, then dispatch")
         for line in watchdog(beam_path):
             print(line)
     if state == "stopped":
@@ -813,6 +867,7 @@ examples:
   python3 scripts/scan.py export --beam .warp/beam.json
   python3 scripts/scan.py import --plan path/to/WARP_PLAN.json
   python3 scripts/scan.py start --beam .warp/beam.json
+  python3 scripts/scan.py start --beam .warp/beam.json --force
   python3 scripts/scan.py pause --beam .warp/beam.json --reason "hold"
 
 scan looks for WARP_PLAN.json, schedule.json, CURSOR_PLAN.md, a Jira ticket
@@ -821,6 +876,8 @@ Several matches and no single folder with plan files exits 3 and scans
 nothing. No plan exits 2. --max-agents defaults to 18 and --model to
 claude-sonnet-5-5-high; the live cap and slug are maxAgents and model in
 config. start, stop, pause, and resume take --beam and --reason.
+start --force starts a cloud run even when the MCP allow list is missing
+the Jira or Slack tools. Without --force, that start does not claim.
 import --keep-status keeps status for ids that still exist (the default).
 
 ?, help, -h, and --help print this text. Quote ? if the shell expands it.
@@ -856,6 +913,8 @@ def main() -> None:
         sp = sub.add_parser(name)
         sp.add_argument("--beam", default=".warp/beam.json")
         sp.add_argument("--reason")
+        if name == "start":
+            sp.add_argument("--force", action="store_true", help="start even if a cloud run would prompt for MCP tools")
     import usage
 
     args = p.parse_args(usage.normalize_argv(None))
@@ -896,6 +955,12 @@ def main() -> None:
         cfg["maxAgents"] = args.max_agents
         cfg["model"] = args.model
         cfg["autoMergeSizes"] = resolve_auto_merge_sizes(cfg, warp / "config.yaml")
+        if (warp / "config.yaml").is_file():
+            import orchestrator
+
+            cmd = orchestrator.check_command_text((warp / "config.yaml").read_text())
+            if cmd:
+                cfg["checkCommand"] = cmd
         sched_path = warp / "_ingested_schedule.json"
         atomic_write(sched_path, json.dumps(to_schedule(graph, cfg["autoMergeSizes"]), indent=2) + "\n")
         try:
@@ -1015,15 +1080,35 @@ def main() -> None:
     elif args.cmd == "bundle":
         bundle(Path(args.beam), Path(args.out))
     elif args.cmd == "start":
+        import prompt_gate
         import resume_hint
+        import state_commit
 
+        for line in state_commit.load_main_beam(Path(args.beam)):
+            print(line)
+        gate = prompt_gate.gate_start(Path(args.beam), force=bool(getattr(args, "force", False)))
+        if gate != 0:
+            sys.exit(gate)
         resume_hint.print_hint(Path(args.beam))
         set_run(Path(args.beam), "running", args.reason)
+        import pipeline
+
+        for line in pipeline.cold_start(Path(args.beam)):
+            print(line)
+        print_open_work(Path(args.beam))
     elif args.cmd == "resume":
         import resume_hint
+        import state_commit
 
+        for line in state_commit.load_main_beam(Path(args.beam)):
+            print(line)
         resume_hint.print_hint(Path(args.beam))
         set_run(Path(args.beam), "running", args.reason)
+        import pipeline
+
+        for line in pipeline.cold_start(Path(args.beam)):
+            print(line)
+        print_open_work(Path(args.beam))
     elif args.cmd == "pause":
         set_run(Path(args.beam), "paused", args.reason)
     elif args.cmd == "stop":

@@ -10,6 +10,32 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 SCRIPTS = ROOT / "scripts"
+
+
+def _frontmatter_block(text: str) -> str:
+    if not text.startswith("---\n"):
+        raise AssertionError("missing frontmatter")
+    end = text.find("\n---\n", 3)
+    if end < 0:
+        raise AssertionError("unclosed frontmatter")
+    return text[4:end]
+
+
+def _frontmatter_keys(text: str) -> list:
+    keys = []
+    for line in _frontmatter_block(text).splitlines():
+        if not line or line.startswith(" "):
+            continue
+        keys.append(line.split(":", 1)[0])
+    return keys
+
+
+def _frontmatter_value(text: str, key: str) -> str:
+    for line in _frontmatter_block(text).splitlines():
+        name, sep, value = line.partition(":")
+        if sep and name == key:
+            return value.strip().strip("\"'")
+    raise AssertionError(key)
 sys.path.insert(0, str(SCRIPTS))
 import check_version  # noqa: E402
 import version  # noqa: E402
@@ -74,6 +100,44 @@ class PluginManifestTests(unittest.TestCase):
         self.assertEqual(plugin_dir, ROOT.resolve())
         self.assertTrue((plugin_dir / ".cursor-plugin" / "plugin.json").is_file())
 
+    def test_warp_upgrade_command_is_registered_with_the_others(self):
+        command = (ROOT / "commands" / "warp-upgrade.md").read_text()
+        version_cmd = (ROOT / "commands" / "warp-version.md").read_text()
+        self.assertEqual(_frontmatter_keys(command), _frontmatter_keys(version_cmd))
+        self.assertEqual(_frontmatter_keys(command), ["name", "description"])
+        self.assertEqual(_frontmatter_value(command, "name"), "warp-upgrade")
+        self.assertEqual(_frontmatter_value(version_cmd, "name"), "warp-version")
+        self.assertEqual(_frontmatter_value(command, "name"), (ROOT / "commands" / "warp-upgrade.md").stem)
+        self.assertEqual(_frontmatter_value(version_cmd, "name"), (ROOT / "commands" / "warp-version.md").stem)
+        self.assertTrue(_frontmatter_value(command, "description"))
+        self.assertTrue(_frontmatter_value(version_cmd, "description"))
+        upgrade_skill = (ROOT / "skills" / "warp-upgrade" / "SKILL.md").read_text()
+        version_skill = (ROOT / "skills" / "warp-version" / "SKILL.md").read_text()
+        self.assertEqual(_frontmatter_keys(upgrade_skill), _frontmatter_keys(version_skill))
+        self.assertEqual(_frontmatter_keys(upgrade_skill), ["name", "description"])
+        self.assertEqual(_frontmatter_value(upgrade_skill, "name"), "warp-upgrade")
+        self.assertEqual(_frontmatter_value(version_skill, "name"), "warp-version")
+        self.assertEqual(
+            _frontmatter_value(upgrade_skill, "name"),
+            (ROOT / "skills" / "warp-upgrade" / "SKILL.md").parent.name,
+        )
+        manifest = json.loads((ROOT / ".cursor-plugin" / "plugin.json").read_text())
+        listed = manifest["commands"]
+        self.assertIsInstance(listed, list)
+        on_disk = sorted("./commands/" + path.name for path in (ROOT / "commands").glob("*.md"))
+        self.assertEqual(listed, on_disk)
+        self.assertIn("./commands/warp-upgrade.md", listed)
+        self.assertIn("./commands/warp-version.md", listed)
+        skills = manifest["skills"]
+        self.assertIsInstance(skills, list)
+        on_disk_skills = sorted(
+            "./skills/" + path.parent.name for path in (ROOT / "skills").glob("*/SKILL.md")
+        )
+        self.assertEqual(skills, on_disk_skills)
+        self.assertIn("./skills/warp-upgrade", skills)
+        self.assertIn("./skills/warp-version", skills)
+        self.assertTrue((ROOT / "scripts" / "upgrade.py").is_file())
+
 
 class RepoVersionTests(unittest.TestCase):
     def test_version_files_and_changelog_agree(self):
@@ -127,6 +191,13 @@ class CommandTests(unittest.TestCase):
         self.assertIn(f"Warp v{VER}", proc.stdout)
         self.assertIn("installed: none", proc.stdout)
         self.assertIn(f"source: {VER}", proc.stdout)
+        self.assertIn("python3 .cursor/plugins/warp/scripts/upgrade.py\n", proc.stdout)
+        self.assertIn("python3 .cursor/plugins/warp/scripts/upgrade.py ?\n", proc.stdout)
+        self.assertIn(
+            "python3 .cursor/plugins/warp/scripts/update_state.py --beam .warp/beam.json\n",
+            proc.stdout,
+        )
+        self.assertIn("python3 .cursor/plugins/warp/scripts/update_state.py ?\n", proc.stdout)
 
     def test_init_records_version_and_messages_include_it(self):
         subprocess.run(["git", "init", "-q", "-b", "main"], cwd=self.repo, check=True)
@@ -165,10 +236,10 @@ class CommandTests(unittest.TestCase):
         data["version"] = "1.3.0"
         manifest.write_text(json.dumps(data, indent=2) + "\n")
         again = run(INSTALL, "init", "--root", str(self.repo), cwd=self.repo)
-        self.assertIn(f"plugin is v1.3.0, repo copy is v{VER}: run /warp-uninstall then /warp-init", again.stdout)
+        self.assertIn(f"plugin is v1.3.0, repo copy is v{VER}: run /warp-upgrade", again.stdout)
         self.assertEqual((self.repo / ".warp" / "version").read_text().strip(), "1.3.0")
         shown = run(VERSION_PY, "--root", str(self.repo), cwd=self.repo)
-        self.assertIn(f"plugin is v1.3.0, repo copy is v{VER}: run /warp-uninstall then /warp-init", shown.stdout)
+        self.assertIn(f"plugin is v1.3.0, repo copy is v{VER}: run /warp-upgrade", shown.stdout)
         self.assertEqual(data["version"], "1.3.0")
 
 
