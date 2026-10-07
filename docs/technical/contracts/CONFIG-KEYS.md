@@ -58,6 +58,8 @@ Secrets are never values here: a key marked **secret** holds a `secret_ref` name
 | QA_TWOWAY_BIN | /opt/twoway/twoway | worker (voice) | |
 | QA_TWOWAY_BUCKET | disk | worker (voice) | |
 | QA_ALLOW_COSTLY_SKILLS | false | worker | |
+| QA_SKILLS_DIR | /opt/forge-qa/skills | api, worker | |  (bundled skills folder; the images COPY skills/ there)
+| QA_SKILLS_IMPORTED_DIR | /var/lib/forge-qa/skills-imported | api, worker | |  (persistent volume of imported and learned skills)
 | QA_FORGE_MODE | false | all | |  (true when mounted in Forge)
 | QA_FORGE_EVIDENCE_URL / QA_FORGE_SANDBOX_AGENT_URL / QA_FORGE_OPA_URL | — | forge mount | |
 
