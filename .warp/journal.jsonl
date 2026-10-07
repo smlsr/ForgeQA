@@ -1629,3 +1629,4 @@
 {"actions": ["done", "merged"], "id": "C-004", "ts": "2026-10-07T15:25:45Z", "type": "jira-intent"}
 {"detail": null, "event": "done", "from": "In Progress", "id": "C-004", "result": "moved", "to": "Done", "ts": "2026-10-07T15:25:58Z", "type": "jira"}
 {"commentId": "10468", "event": "merged", "id": "C-004", "ts": "2026-10-07T15:25:58Z", "type": "jira-comment", "where": "jira"}
+{"ts": "2026-10-07T15:30:03Z", "type": "subagent-stop"}
