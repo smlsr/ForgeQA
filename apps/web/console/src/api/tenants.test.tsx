@@ -23,15 +23,16 @@ describe("tenants api", () => {
 
   it("AC-5 useCreateTenant calls POST /v1/tenants with an Idempotency-Key and invalidates its keys", async () => {
     let seen: { key: string | null; body: unknown } | undefined;
+    const created = { id: "t-acme", name: "Acme", createdAt: "2026-10-06T09:00:00Z" };
     msw.server.use(
       http.post("*/v1/tenants", async ({ request }) => {
         const text = await request.text();
         seen = { key: request.headers.get("Idempotency-Key"), body: text === "" ? undefined : (JSON.parse(text) as unknown) };
-        return HttpResponse.json({name: "Acme"}, { status: 201 });
+        return HttpResponse.json(created, { status: 201 });
       }),
     );
     const done = await runMutation(() => useCreateTenant(), {name: "Acme"});
-    expect(done.result).toEqual({name: "Acme"});
+    expect(done.result).toEqual(created);
     expect(seen?.body).toEqual({name: "Acme"});
     expect(seen?.key).toMatch(/^[0-9a-f-]{36}$/);
     expect(done.invalidated).toEqual([

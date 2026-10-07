@@ -30,6 +30,7 @@
     "nonJson": false,
     "exports": [
       "listProjectsHeader",
+      "listProjectsQueryParams",
       "listProjectsResponse"
     ]
   },
@@ -41,6 +42,7 @@
     "successStatus": "201",
     "nonJson": false,
     "exports": [
+      "createProjectHeader",
       "createProjectBody",
       "createProjectResponse"
     ]
@@ -55,6 +57,104 @@
     "exports": [
       "getProjectsByIdParams",
       "getProjectsByIdResponse"
+    ]
+  },
+  {
+    "operationId": "putProjectsById",
+    "method": "PUT",
+    "path": "/v1/projects/{id}",
+    "resource": "projects",
+    "successStatus": "200",
+    "nonJson": false,
+    "exports": [
+      "putProjectsByIdParams",
+      "putProjectsByIdBody",
+      "putProjectsByIdResponse"
+    ]
+  },
+  {
+    "operationId": "postProjectsByIdArchive",
+    "method": "POST",
+    "path": "/v1/projects/{id}/archive",
+    "resource": "projects",
+    "successStatus": "200",
+    "nonJson": false,
+    "exports": [
+      "postProjectsByIdArchiveParams",
+      "postProjectsByIdArchiveResponse"
+    ]
+  },
+  {
+    "operationId": "getProjectsByIdMembers",
+    "method": "GET",
+    "path": "/v1/projects/{id}/members",
+    "resource": "projects",
+    "successStatus": "200",
+    "nonJson": false,
+    "exports": [
+      "getProjectsByIdMembersParams",
+      "getProjectsByIdMembersResponse"
+    ]
+  },
+  {
+    "operationId": "postProjectsByIdMembers",
+    "method": "POST",
+    "path": "/v1/projects/{id}/members",
+    "resource": "projects",
+    "successStatus": "201",
+    "nonJson": false,
+    "exports": [
+      "postProjectsByIdMembersParams",
+      "postProjectsByIdMembersBody",
+      "postProjectsByIdMembersResponse"
+    ]
+  },
+  {
+    "operationId": "deleteProjectsByIdMembersBySubject",
+    "method": "DELETE",
+    "path": "/v1/projects/{id}/members/{subject}",
+    "resource": "projects",
+    "successStatus": null,
+    "nonJson": false,
+    "exports": [
+      "deleteProjectsByIdMembersBySubjectParams"
+    ]
+  },
+  {
+    "operationId": "getTenants",
+    "method": "GET",
+    "path": "/v1/tenants",
+    "resource": "tenants",
+    "successStatus": "200",
+    "nonJson": false,
+    "exports": [
+      "getTenantsQueryParams",
+      "getTenantsResponse"
+    ]
+  },
+  {
+    "operationId": "postTenants",
+    "method": "POST",
+    "path": "/v1/tenants",
+    "resource": "tenants",
+    "successStatus": "201",
+    "nonJson": false,
+    "exports": [
+      "postTenantsBody",
+      "postTenantsResponse"
+    ]
+  },
+  {
+    "operationId": "getAudit",
+    "method": "GET",
+    "path": "/v1/audit",
+    "resource": "audit",
+    "successStatus": "200",
+    "nonJson": false,
+    "exports": [
+      "getAuditHeader",
+      "getAuditQueryParams",
+      "getAuditResponse"
     ]
   },
   {
@@ -1905,54 +2005,6 @@
     ]
   },
   {
-    "operationId": "getProjectsByIdMembers",
-    "method": "GET",
-    "path": "/v1/projects/{id}/members",
-    "resource": "projects",
-    "successStatus": "200",
-    "nonJson": false,
-    "exports": [
-      "getProjectsByIdMembersParams",
-      "getProjectsByIdMembersResponse"
-    ]
-  },
-  {
-    "operationId": "postProjectsByIdMembers",
-    "method": "POST",
-    "path": "/v1/projects/{id}/members",
-    "resource": "projects",
-    "successStatus": "201",
-    "nonJson": false,
-    "exports": [
-      "postProjectsByIdMembersParams",
-      "postProjectsByIdMembersBody",
-      "postProjectsByIdMembersResponse"
-    ]
-  },
-  {
-    "operationId": "deleteProjectsByIdMembersBySubject",
-    "method": "DELETE",
-    "path": "/v1/projects/{id}/members/{subject}",
-    "resource": "projects",
-    "successStatus": null,
-    "nonJson": false,
-    "exports": [
-      "deleteProjectsByIdMembersBySubjectParams"
-    ]
-  },
-  {
-    "operationId": "postProjectsByIdArchive",
-    "method": "POST",
-    "path": "/v1/projects/{id}/archive",
-    "resource": "projects",
-    "successStatus": "200",
-    "nonJson": false,
-    "exports": [
-      "postProjectsByIdArchiveParams",
-      "postProjectsByIdArchiveResponse"
-    ]
-  },
-  {
     "operationId": "getApiKeys",
     "method": "GET",
     "path": "/v1/api-keys",
@@ -1983,39 +2035,6 @@
     "nonJson": false,
     "exports": [
       "deleteApiKeysByIdParams"
-    ]
-  },
-  {
-    "operationId": "getAudit",
-    "method": "GET",
-    "path": "/v1/audit",
-    "resource": "audit",
-    "successStatus": "200",
-    "nonJson": false,
-    "exports": [
-      "getAuditResponse"
-    ]
-  },
-  {
-    "operationId": "getTenants",
-    "method": "GET",
-    "path": "/v1/tenants",
-    "resource": "tenants",
-    "successStatus": "200",
-    "nonJson": false,
-    "exports": [
-      "getTenantsResponse"
-    ]
-  },
-  {
-    "operationId": "postTenants",
-    "method": "POST",
-    "path": "/v1/tenants",
-    "resource": "tenants",
-    "successStatus": "201",
-    "nonJson": false,
-    "exports": [
-      "postTenantsResponse"
     ]
   },
   {

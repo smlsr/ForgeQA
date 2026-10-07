@@ -8,12 +8,14 @@ import (
 	"bitbucket.org/ttec-digital-ip/hos-forgeqa/cmd/qa-api/handlers/debug"
 	libraryapi "bitbucket.org/ttec-digital-ip/hos-forgeqa/cmd/qa-api/handlers/library"
 	modelsapi "bitbucket.org/ttec-digital-ip/hos-forgeqa/cmd/qa-api/handlers/models"
+	projectsapi "bitbucket.org/ttec-digital-ip/hos-forgeqa/cmd/qa-api/handlers/projects"
 	"bitbucket.org/ttec-digital-ip/hos-forgeqa/cmd/qa-api/handlers/skills"
 	"bitbucket.org/ttec-digital-ip/hos-forgeqa/cmd/qa-api/handlers/voice"
 	"bitbucket.org/ttec-digital-ip/hos-forgeqa/pkg/common"
 	"bitbucket.org/ttec-digital-ip/hos-forgeqa/pkg/lib/auth"
 	"bitbucket.org/ttec-digital-ip/hos-forgeqa/pkg/lib/bus"
 	"bitbucket.org/ttec-digital-ip/hos-forgeqa/pkg/lib/models"
+	"bitbucket.org/ttec-digital-ip/hos-forgeqa/pkg/lib/projects"
 )
 
 // routeDeps is what route registration takes from the process.
@@ -39,6 +41,9 @@ type routeDeps struct {
 	ModelRoutes models.Resolver
 	// ModelProber serves POST /v1/models/probe; nil leaves it unmounted.
 	ModelProber modelsapi.Prober
+	// Projects is the service behind the project, member, tenant and audit
+	// routes (A-001). Nil leaves those routes unmounted.
+	Projects *projects.Service
 }
 
 // registerRoutes mounts the /v1 routes of qa-api on r, which must already sit
@@ -52,4 +57,7 @@ func registerRoutes(r chi.Router, d routeDeps) {
 	}
 	libraryapi.Mount(r, d.Library)
 	modelsapi.Mount(r, modelsapi.Config{Resolver: d.ModelRoutes, Prober: d.ModelProber, Project: auth.ProjectFrom})
+	if d.Projects != nil {
+		projectsapi.Mount(r, projectsapi.Config{Service: d.Projects})
+	}
 }

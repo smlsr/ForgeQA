@@ -9,7 +9,35 @@ import zod from 'zod';
 
 
 /**
- * @summary Audit log (?actor=&action=&from=&to=)
+ * tenant_admin and platform_admin read the whole tenant; every other role reads only the entries of the projects it belongs to. projectId (or the X-Forge-Project header) narrows the result to one project.
+ * @summary Audit log
  */
-export const getAuditResponse = zod.any()
+export const getAuditQueryLimitDefault = 50;export const getAuditQueryCursorMax = 1024;
+
+export const getAuditQueryParams = zod.object({
+  "actor": zod.string().optional(),
+  "action": zod.string().optional(),
+  "from": zod.string().datetime({}).optional().describe('Entries created at or after this RFC 3339 time'),
+  "to": zod.string().datetime({}).optional().describe('Entries created before this RFC 3339 time'),
+  "projectId": zod.string().optional(),
+  "limit": zod.number().min(1).default(getAuditQueryLimitDefault).describe('Page size of a list, default 50. A value above 500 is lowered to 500.'),
+  "cursor": zod.string().max(getAuditQueryCursorMax).optional().describe('Opaque cursor from nextCursor of the previous page.')
+})
+
+export const getAuditHeader = zod.object({
+  "X-Forge-Project": zod.string().optional()
+})
+
+export const getAuditResponse = zod.object({
+  "items": zod.array(zod.object({
+  "id": zod.string(),
+  "tenantId": zod.string(),
+  "projectId": zod.string().optional(),
+  "actor": zod.string(),
+  "action": zod.string(),
+  "payload": zod.record(zod.string(), zod.any()).optional().describe('Redacted detail of the action'),
+  "createdAt": zod.string().datetime({})
+})),
+  "nextCursor": zod.string().nullish()
+})
 

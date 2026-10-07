@@ -1,0 +1,115 @@
+{
+  "tempId": "A-001",
+  "summary": "Projects, members, tenants, archive and audit API with tenancy enforcement: POST/GET/PUT /v1/projects, POST /v1/projects/{id}/archive, GET/POST members, DELETE member, GET/POST /v1/tenants, GET /v1/audit; pkg/lib/projects (Service, MemoryStore, DBStore) and pkg/lib/audit (Record, DBLog, MemoryLog). Create clones the base skill pack, creates local-compose, writes the first qa config revision, adds the creator as project_admin and audits project.created in one tenant transaction.",
+  "acs": [
+    {
+      "id": "AC-1",
+      "status": "pass",
+      "test": "TestProjects_AC1_CreateReturns201AndClonesPackConfigAndAudit; TestProjects_AC1_DBCreateWritesProjectPackRevisionAndAudit",
+      "evidence": "go test ./cmd/qa-api/handlers/projects ./pkg/lib/projects -run AC1 (and -tags integration): 201, tenantId t1, 13 base-pack rows, one kind=qa revision, project.created audit row"
+    },
+    {
+      "id": "AC-2",
+      "status": "pass",
+      "test": "TestProjects_AC2_BodyTenantIsIgnored; TestProjects_AC2_DBTenantComesFromTheClaims",
+      "evidence": "go test ... -run AC2: body tenant_id/tenantId t2 ignored, stored and returned tenant is t1, t2 token gets 404 for it"
+    },
+    {
+      "id": "AC-3",
+      "status": "pass",
+      "test": "TestProjects_AC3_OtherTenantProjectIs404AndListIsFiltered; TestProjects_AC3_DBOtherTenantIs404AndListIsFiltered",
+      "evidence": "go test ... -run AC3: tok-t2-qa GET p-hos is 404 {code,message} only; list is [p-other]; same tenant non member 403"
+    },
+    {
+      "id": "AC-4",
+      "status": "pass",
+      "test": "TestProjects_AC4_AssertActiveRefusesAnArchivedProject; TestProjects_AC4_LastProjectAdminCannotBeRemoved; TestProjects_AC4_DBArchiveAndLastAdmin",
+      "evidence": "go test ... -run AC4: AssertActive gives 409 archived; deleting the only project_admin gives 409 last_admin; archive is idempotent with one audit row"
+    },
+    {
+      "id": "AC-5",
+      "status": "pass",
+      "test": "TestProjects_AC5_NonAdminCannotCreateProjectsOrTenants; TestProjects_AC5_AuditIsScopedToTheCallersProjects; TestProjects_AC5_DBViewerAuditIsScopedToTheirProjects",
+      "evidence": "go test ... -run AC5: tok-t1-qa gets 403 on POST /v1/projects and /v1/tenants; tok-t1-viewer sees only p-hos audit entries"
+    },
+    {
+      "id": "AC-6",
+      "status": "pass",
+      "test": "TestProjects_AC6_StatusMatrix; TestProjects_AC6_DBStatusMatrix; TestProjects_AC6_UpdateWritesSettingsRevisionAndAudit; TestProjects_AC6_IdempotencyKeyReplaysTheCreate; TestAudit_*",
+      "evidence": "go test ./cmd/qa-api/... ./pkg/lib/projects/... ./pkg/lib/audit/... -race: ok; same with -tags integration on the compose Postgres: ok"
+    }
+  ],
+  "filesChanged": [
+    "api/openapi/forge-qa.yaml",
+    "pkg/lib/auth/routes.go",
+    "cmd/qa-api/routes.go",
+    "packages/contracts/src/generated/audit.ts",
+    "packages/contracts/src/generated/manifest.json",
+    "packages/contracts/src/generated/projects.ts",
+    "packages/contracts/src/generated/tenants.ts",
+    "packages/contracts/test/imports.test.ts",
+    "packages/testing/src/fixtures/audit.ts",
+    "packages/testing/src/fixtures/projects.ts",
+    "packages/testing/src/fixtures/store.ts",
+    "apps/web/console/src/api/tenants.test.tsx"
+  ],
+  "filesAdded": [
+    "cmd/qa-api/handlers/projects/projects.go",
+    "cmd/qa-api/handlers/projects/projects_test.go",
+    "cmd/qa-api/handlers/projects/helpers_test.go",
+    "cmd/qa-api/handlers/projects/integration_test.go",
+    "cmd/qa-api/routes_projects_test.go",
+    "pkg/lib/projects/doc.go",
+    "pkg/lib/projects/types.go",
+    "pkg/lib/projects/store.go",
+    "pkg/lib/projects/service.go",
+    "pkg/lib/projects/memory.go",
+    "pkg/lib/projects/gorm.go",
+    "pkg/lib/projects/service_test.go",
+    "pkg/lib/projects/integration_test.go",
+    "pkg/lib/audit/doc.go",
+    "pkg/lib/audit/audit.go",
+    "pkg/lib/audit/memory.go",
+    "pkg/lib/audit/db.go",
+    "pkg/lib/audit/audit_test.go",
+    "pkg/lib/audit/db_integration_test.go",
+    "docs/technical/api/projects-members-tenants-archive-audit.md",
+    "tasks/A-001/PLAN.md",
+    "tasks/A-001/RESULT.json",
+    "tasks/lessons/console--A-001--contracts-import-scan-matches-a-from-parameter.md",
+    "tasks/lessons/console--A-001--tightening-a-contract-breaks-shared-mock-fixtures.md"
+  ],
+  "docs": [
+    "docs/technical/api/projects-members-tenants-archive-audit.md"
+  ],
+  "migrations": [],
+  "openapiChanged": true,
+  "busEventsChanged": false,
+  "configKeysAdded": [],
+  "assumptions": [
+    "Create and archive need tenant_admin; project update and member writes need project_admin; reads any role; tenants platform_admin only.",
+    "The creator of a project becomes its first project_admin member.",
+    "POST /v1/projects Idempotency-Key is replayed by the service from the project.created audit payload because auth.Idempotency is project scoped.",
+    "Without skills.basePack in the settings the base pack is seed.DefaultBasePack at version 1.0.0, origin bundled, until K-001 lands.",
+    "OpenAPI keeps {id} for project paths so the merged contract has one entry per resource; the router uses {projectId} because auth.Project reads it.",
+    "GET /v1/tenants lists the caller's own tenant under row level security."
+  ],
+  "openQuestions": [],
+  "blockers": [
+    "cmd/qa-api/router.go is outside the locks: routeDeps.Projects must be set there (NewService over DBStore with a database, MemoryStore in dev, and audit.SetDefault(audit.NewDBLog(pool))) before the routes answer in the binary.",
+    "A platform wide GET /v1/tenants needs a platform scoped read; the schema has none and the ticket has no migration.",
+    "K-001 skills.Registry is not on main; the base pack comes from names."
+  ],
+  "lessons": [
+    "console--A-001--contracts-import-scan-matches-a-from-parameter",
+    "console--A-001--tightening-a-contract-breaks-shared-mock-fixtures"
+  ],
+  "commands": [
+    "go test ./cmd/qa-api/... ./pkg/lib/projects/... ./pkg/lib/audit/... -race -count=1",
+    "go test -tags integration ./cmd/qa-api/... ./pkg/lib/projects/... ./pkg/lib/audit/... -count=1",
+    "make fmt-check vet forbidden test",
+    "golangci-lint run ./cmd/qa-api/... ./pkg/lib/projects/... ./pkg/lib/audit/... ./pkg/lib/auth/...",
+    "go run ./cmd/docs-check",
+    "pnpm --filter @forge-qa/contracts run gen && pnpm turbo run lint typecheck test"
+  ]
+}

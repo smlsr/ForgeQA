@@ -82,7 +82,7 @@ describe("package imports", () => {
     const offenders: string[] = [];
     for (const file of sourceFiles(join(PACKAGE_DIR, "src"))) {
       const text = readFileSync(file, "utf8");
-      for (const match of text.matchAll(/(?:from|import)\s*\(?\s*["']([^"']+)["']/g)) {
+      for (const match of text.matchAll(/(?:\bfrom\s+|\bimport\s*\(?\s*)["']([^"']+)["']/g)) {
         const source = match[1] ?? "";
         if (!allowed.test(source)) offenders.push(`${relative(PACKAGE_DIR, file)}: ${source}`);
       }
