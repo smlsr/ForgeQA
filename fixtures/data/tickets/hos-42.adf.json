@@ -1,0 +1,357 @@
+{
+  "id": "10042",
+  "key": "HOS-42",
+  "fields": {
+    "summary": "Real-time ES↔EN translation must survive agent barge-in",
+    "issuetype": {
+      "name": "Story"
+    },
+    "priority": {
+      "name": "High"
+    },
+    "labels": [
+      "from-prd"
+    ],
+    "components": [
+      {
+        "name": "translation"
+      },
+      {
+        "name": "sip-media"
+      }
+    ],
+    "description": {
+      "version": 1,
+      "type": "doc",
+      "content": [
+        {
+          "type": "heading",
+          "attrs": {
+            "level": 2
+          },
+          "content": [
+            {
+              "type": "text",
+              "text": "Why"
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "content": [
+            {
+              "type": "text",
+              "text": "Customers on the ES trunk hear untranslated agent speech whenever the agent talks over them, a barge-in. Support logged 31 such calls last month, and two enterprise accounts have asked for a fix before renewal. Real-time translation is the main reason these customers pick the ES trunk, so every dropped utterance is a visible failure. Fixing it keeps the translated channel reliable during overlapping speech and removes a recurring escalation from the support queue. The change is customer visible."
+            }
+          ]
+        },
+        {
+          "type": "heading",
+          "attrs": {
+            "level": 2
+          },
+          "content": [
+            {
+              "type": "text",
+              "text": "What"
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "content": [
+            {
+              "type": "text",
+              "text": "In the translation service of the voice platform, keep translating the agent channel while the customer channel is active. Attribute overlapping speech to the correct party in the transcript. When the translation provider is down, let the call continue untranslated and emit an analytics event. No change to the PT-BR routing."
+            }
+          ]
+        },
+        {
+          "type": "heading",
+          "attrs": {
+            "level": 2
+          },
+          "content": [
+            {
+              "type": "text",
+              "text": "Acceptance Criteria"
+            }
+          ]
+        },
+        {
+          "type": "taskList",
+          "attrs": {
+            "localId": "l6"
+          },
+          "content": [
+            {
+              "type": "taskItem",
+              "attrs": {
+                "localId": "t1",
+                "state": "TODO"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "AC-1: Given an EN agent and an ES customer on an active call, when the agent begins speaking 3 s after the customer starts, then the ES translation of the agent's utterance is delivered within 1500 ms of the agent's utterance end."
+                }
+              ]
+            },
+            {
+              "type": "taskItem",
+              "attrs": {
+                "localId": "t2",
+                "state": "TODO"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "AC-2: Given overlapping speech of at least 700 ms, when both parties are transcribed, then each channel's transcript is attributed to the correct party with WER at most 15%."
+                }
+              ]
+            },
+            {
+              "type": "taskItem",
+              "attrs": {
+                "localId": "t3",
+                "state": "TODO"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "AC-3 (negative): Given the translation service returns HTTP 503, when a turn ends, then the call continues untranslated and a "
+                },
+                {
+                  "type": "text",
+                  "text": "translation.degraded",
+                  "marks": [
+                    {
+                      "type": "code"
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "text": " analytics event is emitted within 2 s."
+                }
+              ]
+            },
+            {
+              "type": "taskItem",
+              "attrs": {
+                "localId": "t4",
+                "state": "TODO"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "AC-4 (declined): Given a barge-in during a hold, when the call resumes, then the first utterance is translated."
+                }
+              ]
+            },
+            {
+              "type": "taskItem",
+              "attrs": {
+                "localId": "t5",
+                "state": "TODO"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "AC-5 (edge, proposed): Given a barge-in of 100 ms, when the turn ends, then no translation is attempted for the overlap."
+                }
+              ]
+            },
+            {
+              "type": "taskItem",
+              "attrs": {
+                "localId": "t6",
+                "state": "TODO"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "AC-6 (nfr): p95 translation latency is below 800 ms at 50 concurrent calls for 10 min."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "heading",
+          "attrs": {
+            "level": 2
+          },
+          "content": [
+            {
+              "type": "text",
+              "text": "Technical Details"
+            }
+          ]
+        },
+        {
+          "type": "bulletList",
+          "content": [
+            {
+              "type": "listItem",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "Services / modules: cmd/translation, pkg/sip-media"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "listItem",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "API contract: none, no public HTTP change"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "listItem",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "Config keys / secrets (names only): TRANSLATION_BARGE_IN_ENABLED"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "heading",
+          "attrs": {
+            "level": 2
+          },
+          "content": [
+            {
+              "type": "text",
+              "text": "Environment & Test Data"
+            }
+          ]
+        },
+        {
+          "type": "bulletList",
+          "content": [
+            {
+              "type": "listItem",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "Environment: staging"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "listItem",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "Test data: Synthetic EN/ES conversation set "
+                    },
+                    {
+                      "type": "text",
+                      "text": "translation-refund-es-en",
+                      "marks": [
+                        {
+                          "type": "code"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "text": "; no production recordings."
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "heading",
+          "attrs": {
+            "level": 2
+          },
+          "content": [
+            {
+              "type": "text",
+              "text": "Dependencies, Risks & Links"
+            }
+          ]
+        },
+        {
+          "type": "bulletList",
+          "content": [
+            {
+              "type": "listItem",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "Risks: Shared staging SIP trunk; run overlapping-speech tests one at a time."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "listItem",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "Link: "
+                    },
+                    {
+                      "type": "text",
+                      "text": "Design",
+                      "marks": [
+                        {
+                          "type": "link",
+                          "attrs": {
+                            "href": "https://example.com/wiki/barge-in"
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  }
+}
