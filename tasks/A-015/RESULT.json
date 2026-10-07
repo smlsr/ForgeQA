@@ -1,0 +1,57 @@
+{
+  "tempId": "A-015",
+  "summary": "Memory and Scout API handlers in cmd/qa-api/handlers/memory over pkg/lib/memory and pkg/lib/scout: entries (list, add, edit, retire), confirm/reject with com.forgeqa.memory.confirmed, MEMORY.md render, import, repo sync, and the scout lifecycle (POST /v1/scout publishes the new com.forgeqa.scout.requested, history, report with per-proposal diffVsCurrent, idempotent apply). Roles are in the auth route table; qa is limited to build_run, test_commands and known_flakes.",
+  "acs": [
+    {"id": "AC-1", "status": "pass", "test": "TestMemory_AC1_confirmActivatesAndRenders", "evidence": "go test ./cmd/qa-api/... -run 'Memory|Scout': ok; an applied scout proposal is proposed and not rendered, confirm makes it active with confidence 1.0, FakeBus holds one memory.confirmed for the entry, and GET /v1/memory/render lists it under its section heading after the purpose section"},
+    {"id": "AC-2", "status": "pass", "test": "TestMemory_AC2_viewerAndRestrictedSectionAre403, TestMemory_AC2_qaEditableSectionsComeFromConfig", "evidence": "same command: tok-t1-viewer POST is 403 forbidden, tok-t1-qa into do_not is 403 section_restricted, qa into build_run, test_commands and known_flakes is 201 active human 1.0, approver into do_not is 201, a refused request stores nothing"},
+    {"id": "AC-3", "status": "pass", "test": "TestScout_AC3_requestPublishesAndReportListsProposals, TestScout_AC3_requestValidatesAndSurvivesABusFailure", "evidence": "same command: POST /v1/scout is 202 with scoutRunId, the run is pending, FakeBus holds scout.requested, and after the fake worker stores a report with 5 proposals GET /v1/scout/{id} lists 5 with ids and diffVsCurrent (a conflict carries current)"},
+    {"id": "AC-4", "status": "pass", "test": "TestScout_AC4_applyIsIdempotent, TestScout_AC4_applyRefusesWhatItCannotApply", "evidence": "same command: two memory proposals and one environment proposal give two proposed entries and one environment row; the same ids again are 200 with applied [] and nothing is created twice"},
+    {"id": "AC-5", "status": "pass", "test": "TestMemory_AC5_importProposesPerBulletAndWarns", "evidence": "same command: importing examples/.forge/qa/MEMORY.md plus an unknown heading gives one proposal per bullet in every recognised section (source import, status proposed) and one warning naming the unknown heading; a second import proposes nothing"},
+    {"id": "AC-6", "status": "pass", "test": "go test ./cmd/qa-api/... -run 'Memory|Scout' (all cases, TestMemory_AC6_*)", "evidence": "16 top-level tests pass, also with -race; handler coverage 82.9 percent; every mounted route has a rule in auth.Routes and every rule has a route"}
+  ],
+  "filesChanged": [
+    "cmd/qa-api/routes.go",
+    "pkg/lib/auth/routes.go",
+    "pkg/lib/bus/types.go",
+    "docs/technical/contracts/BUS_EVENTS.md"
+  ],
+  "filesAdded": [
+    "cmd/qa-api/handlers/memory/ (memory.go, entries.go, scout.go, scoutstore.go, service.go, helpers_test.go, memory_test.go)",
+    "cmd/qa-api/routes_memory_test.go",
+    "docs/technical/api/memory-scout-api.md",
+    "tasks/A-015/PLAN.md",
+    "tasks/A-015/RESULT.json"
+  ],
+  "docs": {"technical": ["docs/technical/api/memory-scout-api.md"], "user": [], "screenshots": []},
+  "migrations": [],
+  "openapiChanged": false,
+  "busEventsChanged": true,
+  "configKeysAdded": [],
+  "assumptions": [
+    "qa_scout_runs has no status column and the ticket sets dataMigration none, so the ScoutStore keeps the run status, the requested repos, full, requestedBy and the applied proposal ids in the report JSON (schemas/scout-report.json allows extra properties).",
+    "A scout proposal has no id in common.ScoutProposal; the API derives one from kind, section and body (first 12 hex characters of the SHA-256), stable while the report is.",
+    "diffVsCurrent is taken from the report's own diff entries (W-025 diffs against the project when it scans); a proposal without an entry is new.",
+    "memory.qaEditableSections is not in pkg/common.MemoryConfig (P-003), so the list is Config.QAEditableSections with the ticket's default build_run, test_commands, known_flakes.",
+    "POST /v1/memory/import answers 202 like the frozen contract and returns {proposals, unchanged, warnings}.",
+    "Roles: the route table gets RolesContribute (qa, approver and above) for adding, editing and retiring entries and for requesting a scout; confirm, import, sync and apply are RolesApprove; reads are RolesRead. Handlers repeat the decider check.",
+    "The memory engine has no edit operation, so PUT rewrites the entry through the store and invalidates the engine cache; it does not trigger the repo-sync pull request of memory.sync both.",
+    "The new bus type scout.requested has required keys scoutRunId, projectId, actor and optional repos, full."
+  ],
+  "openQuestions": [
+    "The frozen OpenAPI baseline (FORGEQA/spec/openapi) has the memory and scout paths except GET /v1/scout; the live api/openapi has only forge-qa.yaml. No live OpenAPI file was changed so the generated packages/contracts stay in step with the baseline; GET /v1/scout and the response bodies need a contract edit when the console and ext files go live."
+  ],
+  "blockers": [
+    "No database-backed memory.Store, ScoutStore or Applier exists on main, and cmd/qa-api/router.go and main.go do not pass them into routeDeps. Both are outside the A-015 locks. The routes are complete and tested with the in-memory engines; they mount as soon as routeDeps.Memory.Entries and ScoutStore are set (one assignment each).",
+    "The qa-worker consumer of com.forgeqa.scout.requested (it calls scout.Engine.Run and stores the report in the run) is the worker's ticket; this PR only publishes the event."
+  ],
+  "lessons": [],
+  "commands": [
+    "go test ./cmd/qa-api/... -run 'Memory|Scout'",
+    "go test -race -count=1 ./cmd/... ./pkg/...",
+    "go test ./pkg/lib/bus -run AC3",
+    "go run ./cmd/docs-check",
+    "make fmt-check vet forbidden",
+    "golangci-lint run ./cmd/qa-api/... ./pkg/lib/auth/... ./pkg/lib/bus/...",
+    "gitleaks detect --no-git --source cmd/qa-api/handlers/memory"
+  ]
+}
