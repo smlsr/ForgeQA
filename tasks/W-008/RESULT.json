@@ -1,0 +1,75 @@
+{
+  "tempId": "W-008",
+  "summary": "pkg/lib/stages/s04scores computes task, testing and blast-radius scores as round(sum(weight x normalized factor) x 100) clamped to 0..100 with a factor table per score; weights come from thresholds.scoreWeights over documented defaults; qa-planner writes a rationale that must name 3 factors (retry once, then a top-3 template); the three integers go to the tracker (skipped for ticketless runs) and bundle 04-scores.json.",
+  "acs": [
+    {
+      "id": "AC-1",
+      "status": "pass",
+      "test": "TestS04_AC1_leafChangeHasSmallBlastRadiusAndEveryDefaultWeight",
+      "evidence": "leaf fixture: task 6, testing 9, blastRadius 0; every factor of all three scores carries its default weight and an evidence string"
+    },
+    {
+      "id": "AC-2",
+      "status": "pass",
+      "test": "TestS04_AC2_sharedSchemaBreakingChangeScoresHighAndWritesIntegerFields, TestS04_AC2_projectFieldIdsAreUsedForTheWrite, TestS04_AC2_ticketlessRunWritesNoTrackerField",
+      "evidence": "heavy fixture: task 59, testing 55, blastRadius 97; tracker fake got one SetFields with three int values; ticketless run made no tracker call"
+    },
+    {
+      "id": "AC-3",
+      "status": "pass",
+      "test": "TestS04_AC3_rationaleNamingOneFactorIsRetriedThenTemplated, TestS04_AC3_templateListsTheTopThreeFactorsByContribution, TestS04_AC3_rationaleAcceptedAfterOneRetryAndErrorsUseTheTemplate",
+      "evidence": "a one-factor reply gives 2 Complete calls per score then the template; scores equal the unscripted run"
+    },
+    {
+      "id": "AC-4",
+      "status": "pass",
+      "test": "TestS04_AC4_sameImpactSetGivesIdenticalIntegers",
+      "evidence": "two full stage runs and two Compute calls give identical integers and byte-identical JSON"
+    },
+    {
+      "id": "AC-5",
+      "status": "pass",
+      "test": "TestS04_AC5_*",
+      "evidence": "go test ./pkg/lib/stages/s04scores/... -race -cover: ok, 91.3% coverage"
+    }
+  ],
+  "filesChanged": [],
+  "filesAdded": [
+    "pkg/lib/stages/s04scores/doc.go",
+    "pkg/lib/stages/s04scores/weights.go",
+    "pkg/lib/stages/s04scores/factors.go",
+    "pkg/lib/stages/s04scores/score.go",
+    "pkg/lib/stages/s04scores/rationale.go",
+    "pkg/lib/stages/s04scores/stage.go",
+    "pkg/lib/stages/s04scores/fixtures_test.go",
+    "pkg/lib/stages/s04scores/s04scores_test.go",
+    "pkg/lib/stages/s04scores/factors_test.go",
+    "docs/technical/worker/s04-complexity-scores-blast-radius.md",
+    "tasks/W-008/PLAN.md",
+    "tasks/W-008/RESULT.json"
+  ],
+  "docs": [
+    "docs/technical/worker/s04-complexity-scores-blast-radius.md"
+  ],
+  "migrations": [],
+  "openapiChanged": false,
+  "busEventsChanged": false,
+  "configKeysAdded": [],
+  "assumptions": [
+    "One qa-planner call per score, each with one retry.",
+    "Implied test kinds come from the impact set because S05a applicability runs after S04; existing coverage is the S03b brief's existingTests count, 0.5 without a brief.",
+    "A tracker write failure is logged and does not fail the stage.",
+    "thresholds.scoreWeights is read through Options.Weights because common.Thresholds has no such field and pkg/common is outside the lock."
+  ],
+  "openQuestions": [],
+  "blockers": [
+    "common.Thresholds and CONFIG-KEYS.md do not list scoreWeights, and cmd/qa-worker/wire.go does not supply Options.Weights and Options.History: pkg/common, docs/technical/contracts and cmd/ are outside the lock units."
+  ],
+  "lessons": [],
+  "commands": [
+    "go test ./pkg/lib/stages/s04scores/... -race -cover",
+    "go vet ./pkg/lib/stages/...",
+    "make fmt-check forbidden",
+    "go run ./cmd/docs-check"
+  ]
+}
