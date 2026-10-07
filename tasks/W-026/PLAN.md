@@ -40,7 +40,7 @@ updated: 2026-10-07T14:00
 
 ## Verification
 - `go test -count=1 ./pkg/lib/learn/... ./pkg/lib/strategies/... -run Learn`: ok (strategies has no Learn tests: "no tests to run").
-- `-run AC1` ... `-run AC4`: ok. `go test -race -cover ./pkg/lib/learn/...`: ok, 88.9 % of statements.
+- `-run AC1` ... `-run AC4`: ok. `go test -race -cover ./pkg/lib/learn/...`: ok, 89.4 % of statements.
 - `go test -count=1 ./pkg/... ./cmd/... ./ci/...`: ok. `golangci-lint run ./pkg/lib/learn/...`: clean. `make fmt-check vet forbidden`: ok. `go run ./cmd/docs-check`: ok.
 - `gitleaks detect --log-opts=origin/main..HEAD`: no leaks. `git diff origin/main -- go.mod go.sum`: empty.
 - `make check` as a whole was not run: the pnpm half (`turbo lint typecheck test`) is outside this ticket, which touches no TypeScript.
