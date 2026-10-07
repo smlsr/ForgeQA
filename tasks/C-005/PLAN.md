@@ -2,8 +2,8 @@
 ticket: C-005
 prompt: IMPLEMENT C-005
 branch: warp/C-005-FQA-259
-status: building            # planning | building | verifying | pr-open | partial (see Blockers)
-updated: 2026-10-07T02:10
+status: pr-open             # planning | building | verifying | pr-open | partial (see Blockers)
+updated: 2026-10-07T02:55
 ---
 # C-005 — GitLab SCM connector: MR notes, commit statuses, webhooks, browse, CI template
 
@@ -13,11 +13,11 @@ updated: 2026-10-07T02:10
 ## Acceptance criteria → tests
 | AC | Test name | Command | Status |
 |---|---|---|---|
-| AC-1 | `TestGitlab_AC1_GetPRReturnsMRAndUpsertUpdatesMarkerNote` | `go test ./pkg/lib/connectors/gitlab/... -run AC1` | todo |
-| AC-2 | `TestGitlab_AC2_SetStatusMapsVerdictToCommitStatus` | `go test ./pkg/lib/connectors/gitlab/... -run AC2` | todo |
-| AC-3 | `TestGitlab_AC3_WebhookVerifyRejectsBadTokenAndDecodesMRUpdate` | `go test ./pkg/lib/connectors/gitlab/... -run AC3` | todo |
-| AC-4 | `TestGitlab_AC4_SelfManagedPathPrefixURLsGolden` | `go test ./pkg/lib/connectors/gitlab/... -run AC4` | todo |
-| AC-5 | whole package: every method, verification, key extraction, template lint, `ScmSuite` | `go test ./pkg/lib/connectors/gitlab/...` | todo |
+| AC-1 | `TestGitlab_AC1_GetPRReturnsMRAndUpsertUpdatesMarkerNote` | `go test ./pkg/lib/connectors/gitlab/... -run AC1` | pass |
+| AC-2 | `TestGitlab_AC2_SetStatusMapsVerdictToCommitStatus` | `go test ./pkg/lib/connectors/gitlab/... -run AC2` | pass |
+| AC-3 | `TestGitlab_AC3_WebhookVerifyRejectsBadTokenAndDecodesMRUpdate` | `go test ./pkg/lib/connectors/gitlab/... -run AC3` | pass |
+| AC-4 | `TestGitlab_AC4_SelfManagedPathPrefixURLsGolden` | `go test ./pkg/lib/connectors/gitlab/... -run AC4` | pass |
+| AC-5 | whole package: every method, verification, key extraction, template lint, `ScmSuite` | `go test ./pkg/lib/connectors/gitlab/...` | pass |
 
 ## Files (all inside lock units)
 - `pkg/lib/connectors/gitlab/` — adapter, API client, webhook, ticket key, polling, local search, factory, tests, cassettes, golden
@@ -28,14 +28,14 @@ updated: 2026-10-07T02:10
 
 ## Steps
 - [x] 1. Plan committed
-- [ ] 2. Client (URL builder, auth, errors, pagination) + browse (ListFiles, GetFile, Blame, Diff, Search) — proves AC-4
-- [ ] 3. MRs: ListPRs, GetPR, GetMR (changes + notes), UpsertPRComment, CreateBranch, OpenPR — proves AC-1
-- [ ] 4. SetStatus, Probe — proves AC-2
-- [ ] 5. Webhook verify + decode, ticket key extraction, polling fallback — proves AC-3
-- [ ] 6. Factory + registry registration, `ScmSuite` conformance against a fixture GitLab server
-- [ ] 7. CI template + lint test — proves AC-5
-- [ ] Docs: technical page, user page
-- [ ] Verify: every AC command, `make check`, self-review, RESULT.json, PR
+- [x] 2. Client (URL builder, auth, errors, pagination) + browse (ListFiles, GetFile, Blame, Diff, Search) — proves AC-4
+- [x] 3. MRs: ListPRs, GetPR, GetMR (changes + notes), UpsertPRComment, CreateBranch, OpenPR — proves AC-1
+- [x] 4. SetStatus, Probe — proves AC-2
+- [x] 5. Webhook verify + decode, ticket key extraction, polling fallback — proves AC-3
+- [x] 6. Factory + registry registration, `ScmSuite` conformance against a fixture GitLab server
+- [x] 7. CI template + lint test — proves AC-5
+- [x] Docs: technical page, user page
+- [x] Verify: every AC command, `make check`, self-review, RESULT.json, PR
 
 ## Decisions
 - **Webhook payload shape.** `ports.Scm.WebhookVerify` returns `common.ScmEvent` (no ticket key). `Adapter.VerifyWebhook` returns `gitlab.Event` = `ScmEvent` + `TicketKey`, `Action`, `Command`; `WebhookVerify` returns its `ScmEvent`. Mapping of the ticket's `Event{prId, headSha, branch}`: `PRID`, `SHA`, `Ref`. (spec silent → simplest; `pkg/common` is outside the lock.)
@@ -56,5 +56,14 @@ updated: 2026-10-07T02:10
 ## Re-plans
 
 ## Verification
+- `go test -race -count=1 -cover ./pkg/lib/connectors/gitlab/...`: pass, 92.6 % coverage; includes `portstest.ScmSuite` against the fixture server, three cassettes, the URL golden and the CI template lint.
+- Mutation check: mapping `failure` to `success` fails `AC2_*`; removing the constant-time compare breaks the build of the webhook path; both restored.
+- `go vet ./pkg/... ./cmd/...`, `gofmt -l`, `scripts/forbidden.sh`, `golangci-lint run ./pkg/lib/connectors/gitlab/...`, `go run ./cmd/docs-check`: clean.
+- `go test ./pkg/lib/connectors/... ./pkg/lib/ports/...`: pass (no regression in the framework or the Scm suite).
+- Not run: `make check` frontend and docs-site stages (Docker and pnpm are not available on this runner; no frontend file is touched); gitleaks is not installed, the test credentials are prose-like strings and cassettes hold no token.
 
 ## Review
+Changes: the `gitlab` package (client, browse, MR notes, statuses, webhooks, polling, ticket key, factory), schema options, CI template, two docs pages, cassettes and URL golden.
+Risks: cassettes are recorded from a fixture server, not a live GitLab (see Decisions); `/changes` is deprecated upstream in favour of `/diffs` (removal is planned for API v5); the template references the `forge-qa ci` command that I-006 builds.
+Follow-ups: wire `gitlab.Register(reg, gitlab.WithWebhookSecretRef(...))` in the composition roots; I-006 owns `forge-qa ci` and may extend the template; re-record cassettes against a real project when one exists.
+Lessons: none (no correction was needed).

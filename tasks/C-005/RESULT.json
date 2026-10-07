@@ -1,0 +1,68 @@
+{
+  "tempId": "C-005",
+  "summary": "GitLab SCM connector (pkg/lib/connectors/gitlab) implementing ports.Scm for gitlab.com and self-managed: tree/file/blame/compare browse, MR list/get with changes and notes, marker-based MR note upsert, forge-qa commit statuses (success/failed/canceled), branch and MR creation, search (blob search or local clone), X-Gitlab-Token webhook verification and decoding, ticket-key extraction, polling fallback, registry factory, and an include-able GitLab CI job template.",
+  "acs": [
+    {"id": "AC-1", "status": "pass", "test": "TestGitlab_AC1_GetPRReturnsMRAndUpsertUpdatesMarkerNote", "evidence": "go test ./pkg/lib/connectors/gitlab/... -run AC1: ok (cassette mr5; MR !5 iid, source branch, head sha, 3 changes, 3 notes; marker note 103 edited in place)"},
+    {"id": "AC-2", "status": "pass", "test": "TestGitlab_AC2_SetStatusMapsVerdictToCommitStatus", "evidence": "go test ./pkg/lib/connectors/gitlab/... -run AC2: ok (success/failed/canceled, name forge-qa, target_url set)"},
+    {"id": "AC-3", "status": "pass", "test": "TestGitlab_AC3_WebhookVerifyRejectsBadTokenAndDecodesMRUpdate", "evidence": "go test ./pkg/lib/connectors/gitlab/... -run AC3: ok (ErrBadSignature; pr_updated with prId, sha, branch, ticketKey)"},
+    {"id": "AC-4", "status": "pass", "test": "TestGitlab_AC4_SelfManagedPathPrefixURLsGolden", "evidence": "go test ./pkg/lib/connectors/gitlab/... -run AC4: ok (testdata/urls.golden, /gitlab/api/v4/projects/<encoded path>)"},
+    {"id": "AC-5", "status": "pass", "test": "TestGitlab_AC5_ConformsToTheScmSuite, TestGitlab_AC5_CITemplateDefinesAnIncludableForgeQAJob, TestGitlab_AC5_ExtractTicketKey and others", "evidence": "go test -race -cover ./pkg/lib/connectors/gitlab/...: ok, 92.6% coverage"}
+  ],
+  "filesChanged": ["pkg/lib/connectors/gitlab/schema.json"],
+  "filesAdded": [
+    "pkg/lib/connectors/gitlab/adapter.go",
+    "pkg/lib/connectors/gitlab/client.go",
+    "pkg/lib/connectors/gitlab/browse.go",
+    "pkg/lib/connectors/gitlab/mr.go",
+    "pkg/lib/connectors/gitlab/status.go",
+    "pkg/lib/connectors/gitlab/webhook.go",
+    "pkg/lib/connectors/gitlab/ticketkey.go",
+    "pkg/lib/connectors/gitlab/adapter_test.go",
+    "pkg/lib/connectors/gitlab/webhook_test.go",
+    "pkg/lib/connectors/gitlab/template_test.go",
+    "pkg/lib/connectors/gitlab/fixture_test.go",
+    "pkg/lib/connectors/gitlab/testdata/cassettes/mr5.yaml",
+    "pkg/lib/connectors/gitlab/testdata/cassettes/statuses.yaml",
+    "pkg/lib/connectors/gitlab/testdata/cassettes/browse.yaml",
+    "pkg/lib/connectors/gitlab/testdata/urls.golden",
+    "deploy/ci/gitlab/gitlab-ci-template.yml",
+    "docs/technical/connectors/gitlab-scm-connector.md",
+    "docs/user/integrations/gitlab-scm-connector.md",
+    "tasks/C-005/PLAN.md",
+    "tasks/C-005/RESULT.json"
+  ],
+  "docs": {
+    "technical": ["docs/technical/connectors/gitlab-scm-connector.md"],
+    "user": ["docs/user/integrations/gitlab-scm-connector.md"],
+    "screenshots": []
+  },
+  "migrations": [],
+  "openapiChanged": false,
+  "busEventsChanged": false,
+  "configKeysAdded": [],
+  "assumptions": [
+    "common.ScmEvent has no ticket key: gitlab.Event adds TicketKey, Action and Command; ScmEvent.Ref is the branch and SHA the head commit. The merge action maps to kind pr_updated (frozen kinds), with Action merge.",
+    "GetPR returns the port shape; GetMergeRequest returns changes and notes, because common.PullRequest cannot carry them.",
+    "SetStatus accepts port states, GitLab names and verdict names (pass, fail, risk); risk maps to canceled.",
+    "Search uses blob search when advancedSearch is true, else a literal walk of localClonePath, else basic blob search; two optional schema fields were added to the gitlab connector config.",
+    "Cassettes are recorded from an in-process fixture server with documented v4 answer shapes: no live GitLab test project is reachable from the runner.",
+    "The webhook secret is read per delivery through WithWebhookSecretRef (QA_WEBHOOK_SECRET_REF_GITLAB); no secret configured fails closed."
+  ],
+  "openQuestions": [
+    "The ticket places the template at deploy/ci/gitlab-ci-template.yml but locks deploy/ci/gitlab, and deploy/ci belongs to I-006; the template is at deploy/ci/gitlab/gitlab-ci-template.yml (lock wins)."
+  ],
+  "blockers": [
+    "gitlab.Register is not yet called from cmd/qa-api|qa-worker/wire.go; left to the wiring tickets.",
+    "forge-qa ci is built by I-006; the template calls it.",
+    "No Warp claim existed on this runner (.warp/beam.json absent): Jira FQA-259 was resolved by label temp:C-005 and moved to In Progress by hand."
+  ],
+  "lessons": [],
+  "commands": [
+    "go test -race -count=1 -cover ./pkg/lib/connectors/gitlab/...",
+    "go test -count=1 ./pkg/lib/connectors/... ./pkg/lib/ports/...",
+    "go vet ./pkg/... ./cmd/...",
+    "scripts/forbidden.sh",
+    "golangci-lint run ./pkg/lib/connectors/gitlab/...",
+    "go run ./cmd/docs-check"
+  ]
+}
