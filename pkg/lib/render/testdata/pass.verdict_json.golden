@@ -1,0 +1,93 @@
+{
+  "runId": "run-3",
+  "projectId": "p-hos",
+  "ticketRef": "FQA-7",
+  "pass": 3,
+  "overall": "pass",
+  "perAc": [
+    {
+      "acId": "AC-1",
+      "status": "pass",
+      "caseIds": [
+        "c1"
+      ],
+      "evidenceKeys": [
+        "qa/t1/p-hos/FQA-7/pass3/junit/c1.xml"
+      ]
+    },
+    {
+      "acId": "AC-10",
+      "status": "pass",
+      "evidenceKeys": [
+        "qa/t1/p-hos/FQA-7/pass3/logs/a|b.log"
+      ]
+    },
+    {
+      "acId": "AC-2",
+      "status": "pass"
+    }
+  ],
+  "cases": [
+    {
+      "caseId": "c1",
+      "acId": "AC-1",
+      "skillKey": "redis-inject",
+      "status": "pass"
+    },
+    {
+      "caseId": "c2",
+      "acId": "AC-1",
+      "skillKey": "gotest-unit",
+      "status": "pass"
+    },
+    {
+      "caseId": "c3",
+      "acId": "AC-10",
+      "skillKey": "gotest-unit",
+      "status": "pass"
+    }
+  ],
+  "gates": [
+    {
+      "name": "coverageChangedPct",
+      "value": 87.5,
+      "threshold": 80,
+      "passed": true
+    },
+    {
+      "name": "flakeRate",
+      "value": 0.06,
+      "threshold": 0.05,
+      "passed": false
+    }
+  ],
+  "integrity": [
+    {
+      "check": "assertion-density",
+      "passed": false,
+      "details": "2 empty tests"
+    },
+    {
+      "check": "path-allowlist",
+      "passed": true
+    }
+  ],
+  "classification": {
+    "environment": 2,
+    "product_bug": 1
+  },
+  "deltas": {
+    "newlyFailing": [
+      "TestA"
+    ],
+    "coverageDeltaPct": -1.5
+  },
+  "acceptedRisks": [
+    {
+      "acId": "AC-10",
+      "reason": "accepted for now",
+      "actor": "u-approver"
+    }
+  ],
+  "costUsdMicros": 1234000
+}

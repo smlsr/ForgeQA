@@ -1,0 +1,22 @@
+{{ .PRMarker }}
+## FORGE-QA · pass {{ .Pass }} · {{ .OverallUpper }}
+
+{{ .Header }}
+{{ if .WouldWrite }}
+> **Would write.** This run has no tracker ticket.
+{{ end }}
+| AC | Status | Evidence |
+|---|---|---|
+{{ range .ACs }}| {{ .ID }} | {{ .Status }} | {{ .Evidence }} |
+{{ else }}| _none_ | | |
+{{ end }}
+| Gate | Value | Threshold | Passed |
+|---|---|---|---|
+{{ range .Gates }}| {{ .Name }} | {{ .Value }} | {{ .Threshold }} | {{ .Passed }} |
+{{ else }}| _none_ | | | |
+{{ end }}
+Accepted steps revision: {{ .StepsRev }}
+Ledger: {{ .LedgerLine }}
+{{ if .RunURL }}
+[Run in console]({{ .RunURL }})
+{{ end }}

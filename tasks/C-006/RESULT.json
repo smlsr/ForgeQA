@@ -1,0 +1,74 @@
+{
+  "tempId": "C-006",
+  "summary": "Adds pkg/lib/git, a git CLI client implementing ports.Git (clone with a 0600 token file removed after each command, fetch, checkout, branch, add, commit with Forge trailers, push limited to qa/* and feature/* and never main or master, rename-aware diff, head sha, self-commit detection) with read helpers, log and a size-bounded LRU repository cache (QA_REPO_CACHE_DIR); and pkg/lib/connectors/localfs, a ports.Scm over a local path or file:// URL that reads through git and records pull requests, comments and statuses as JSON under .forge-qa/.",
+  "acs": [
+    {
+      "id": "AC-1",
+      "status": "pass",
+      "test": "TestGit_AC1_CloneBranchCommitPushToBareRemote",
+      "evidence": "go test ./pkg/lib/git/ -run AC1: shallow clone of the fixtures/qa/go-service repository, qa/HOS-77/pass1 pushed to a bare remote, one commit ahead of main, message ends with 'Forge-Ticket: HOS-77' and 'Forge-QA-Pass: 1', author Forge QA"
+    },
+    {
+      "id": "AC-2",
+      "status": "pass",
+      "test": "TestGit_AC2_PushToMainIsProtectedAndRunsNoGit, TestGit_PushLimitedToQAAndFeatureUnlessAllowAny",
+      "evidence": "go test ./pkg/lib/git/ -run AC2: ErrProtectedBranch for main, master, Main and refs/heads/main; the spy git log is unchanged (no process started); remote main did not move; main stays protected with allowAny"
+    },
+    {
+      "id": "AC-3",
+      "status": "pass",
+      "test": "TestGit_AC3_DiffReportsRenameAndPatchApplies",
+      "evidence": "go test ./pkg/lib/git/ -run AC3: files = {tests/a_test.go -> tests/b_test.go renamed}, {service.go modified}, {blob.bin added}; the patch passes git apply --check on a checkout of base and applies"
+    },
+    {
+      "id": "AC-4",
+      "status": "pass",
+      "test": "TestGit_AC4_TokenCredentialFileRemovedAndNotInConfig, TestGit_AC4_TokenOverHTTPNeverLandsInTheClone",
+      "evidence": "go test ./pkg/lib/git/ -run AC4: credential helper handed the token to git (spy and a real git-http-backend demanding basic auth), token absent from every argument list, credential directory empty after Clone, Fetch, Push and a failed Clone, git config --list and the whole .git directory free of the token"
+    },
+    {
+      "id": "AC-5",
+      "status": "pass",
+      "test": "TestGit_AC5_PortConformanceSuite (portstest.GitSuite), TestCache_AC5_*, TestLocalFS_AC5_ScmAdapterConformance (portstest.ScmSuite, working tree and bare), TestLocalFS_AC5_*",
+      "evidence": "go test -tags integration ./pkg/lib/git/... ./pkg/lib/connectors/localfs/...: ok; -race -cover 82.3% (git) and 86.8% (localfs)"
+    }
+  ],
+  "filesChanged": [
+    "docs/technical/contracts/CONFIG-KEYS.md (one row: QA_REPO_CACHE_DIR)"
+  ],
+  "filesAdded": [
+    "pkg/lib/git/*.go",
+    "pkg/lib/connectors/localfs/*.go",
+    "docs/technical/connectors/git-operations-library-local-fs.md",
+    "tasks/C-006/",
+    "tasks/lessons/general--C-006--git-helper-gets-get-appended.md"
+  ],
+  "docs": [
+    "docs/technical/connectors/git-operations-library-local-fs.md"
+  ],
+  "migrations": [],
+  "openapiChanged": false,
+  "busEventsChanged": false,
+  "configKeysAdded": ["QA_REPO_CACHE_DIR"],
+  "assumptions": [
+    "go-git is not added. The git CLI serves the read paths too, and go.mod is outside this ticket's lock units.",
+    "ports.Git.Clone(ctx, url, dir, ref) is the frozen signature; the ticket's opts{depth, token} are Client options (WithDepth, WithToken) and CloneWith(CloneOptions).",
+    "'status R' of AC-3 is common.ChangedFile.Status \"renamed\" with OldPath set, the frozen contract.",
+    "main and master are never pushable, even with allowAny; other branches outside qa/ and feature/ need allowAny.",
+    "The local_fs kind is registered through localfs.Registration(); no cmd/*/wire.go line is added because no process builds a connectors.Registry yet.",
+    "The repository cache size limit and clone depth are options, not config keys: the ticket lists QA_REPO_CACHE_DIR only.",
+    "OpenPR creates a missing head branch at base (the ticket says OpenPR creates a branch); a missing base branch is ErrNotFound."
+  ],
+  "openQuestions": [],
+  "blockers": [],
+  "lessons": ["tasks/lessons/general--C-006--git-helper-gets-get-appended.md"],
+  "commands": [
+    "go test -count=1 -race -cover ./pkg/lib/git/... ./pkg/lib/connectors/localfs/...",
+    "go test -count=1 -tags integration ./pkg/lib/git/... ./pkg/lib/connectors/localfs/...",
+    "golangci-lint run ./pkg/lib/git/... ./pkg/lib/connectors/...",
+    "make fmt-check vet forbidden",
+    "go run ./cmd/docs-check",
+    "go test -count=1 ./...",
+    "gitleaks git --no-banner --redact --log-opts=origin/main..HEAD ."
+  ]
+}
