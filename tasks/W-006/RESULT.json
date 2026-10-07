@@ -44,7 +44,7 @@
   "go.sum"
  ],
  "filesAdded": [
-  "pkg/lib/code/ (doc.go, types.go, parse_go.go, parse_lexical.go, parse_multi.go via parser_multi.go, parser_default.go, parse_treesitter.go, index.go, resolve.go, cache.go, ripgrep.go, remote.go, engine.go and tests, testdata/langs)",
+  "pkg/lib/code/ (doc.go, types.go, parse_go.go, parse_lexical.go, parser_multi.go, parser_default.go, parse_treesitter.go, index.go, resolve.go, cache.go, ripgrep.go, remote.go, engine.go and tests, testdata/langs)",
   "pkg/lib/stages/s03impact/ (patch.go, workspace.go, seeds.go, util.go, openapi.go, openapi_diff.go, openapi_cli.go, schema.go, detect.go, routes.go, areas.go, stage.go and tests, testdata/api-change)",
   "images/qa-worker/code-tools/check.sh",
   "docs/technical/worker/s03-impact-analysis-area-tagging.md",

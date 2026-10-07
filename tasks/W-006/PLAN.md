@@ -2,7 +2,7 @@
 ticket: W-006
 prompt: Implement W-006
 branch: warp/W-006-FQA-285
-status: partial            # planning | building | verifying | pr-open | partial (see Blockers)
+status: verifying            # planning | building | verifying | pr-open | partial (see Blockers)
 updated: 2026-10-07T18:00
 ---
 # W-006 — S03 impact analysis and area tagging (symbols, diff, OpenAPI, schema)
