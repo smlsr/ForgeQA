@@ -266,6 +266,37 @@ func TestRuns_AC5_sseReplaysAfterLastEventIDHeartbeatsThenLiveUntilFinished(t *t
 	waitFor(t, func() bool { return r.hub.Watching("run-sse") == 0 }, "the stream to release its hub subscription")
 }
 
+func TestRuns_AC5_liveStageCompletionsAlreadyReplayedAreDroppedForTheWholeConnection(t *testing.T) {
+	r := newRig(t)
+	runstest.Run{ID: "run-dup", Project: project, Ticket: ticket, Status: "running", Stages: []runstest.Stage{
+		{Stage: "S00", Status: "ok"}, {Stage: "S01", Status: "ok"},
+	}}.Insert(t, r.env)
+
+	resp := r.send(http.MethodGet, "/v1/runs/run-dup/events", tokQA, project, "")
+	defer func() { _ = resp.Body.Close() }()
+	ch := frames(resp.Body)
+	for _, id := range []string{"1", "2"} {
+		if f := nextData(t, ch); f.ID != id {
+			t.Fatalf("replayed frame = %+v, want id %s", f, id)
+		}
+	}
+	if f, ok := next(t, ch); !ok || f.Comment != "heartbeat" {
+		t.Fatalf("after the replay got %+v, want a heartbeat", f)
+	}
+
+	for _, stage := range []string{"S01", "S00", "S01", "S02"} {
+		if err := r.bus.Publish(context.Background(), bus.Event{Type: bus.TypeStageCompleted, Data: map[string]any{
+			"runId": "run-dup", "stage": stage, "status": "ok", "costUsdMicros": 0,
+		}}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	f := nextData(t, ch)
+	if f.ID != "3" || !strings.Contains(f.Data, `"stage":"S02"`) {
+		t.Errorf("frame = %+v, want S02 numbered 3; replayed stages must not repeat live", f)
+	}
+}
+
 func TestRuns_AC5_otherRunsEventsDoNotReachAStream(t *testing.T) {
 	r := newRig(t)
 	runstest.Run{ID: "run-a", Project: project, Ticket: ticket, Status: "running"}.Insert(t, r.env)

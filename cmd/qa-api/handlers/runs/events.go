@@ -70,11 +70,8 @@ func (h handlers) events(w http.ResponseWriter, r *http.Request) error {
 			if !ok {
 				return nil
 			}
-			if ev.Type == bus.TypeStageCompleted {
-				if stage, _ := ev.Data["stage"].(string); seen[stage] {
-					delete(seen, stage)
-					continue
-				}
+			if replayed(seen, ev) {
+				continue
 			}
 			if done := st.live(ev); done {
 				return nil
@@ -99,11 +96,24 @@ func (h handlers) events(w http.ResponseWriter, r *http.Request) error {
 				logOverflow(r.Context(), id)
 				return nil
 			}
+			if replayed(seen, ev) {
+				continue
+			}
 			if st.live(ev) {
 				return nil
 			}
 		}
 	}
+}
+
+// replayed reports whether ev is a stage.completed that the replay already sent.
+// It holds for the whole connection, not just the first drain of the hub.
+func replayed(seen map[string]bool, ev lib.Live) bool {
+	if ev.Type != bus.TypeStageCompleted {
+		return false
+	}
+	stage, _ := ev.Data["stage"].(string)
+	return seen[stage]
 }
 
 func lastEventID(r *http.Request) int {
