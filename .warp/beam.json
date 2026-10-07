@@ -8743,7 +8743,7 @@
       "acs": null,
       "plannedStart": null,
       "plannedMerge": null,
-      "status": "fix",
+      "status": "bugbot_running",
       "agent": "subagent:A-002",
       "branch": "warp/A-002-FQA-273",
       "attempts": 1,
@@ -8755,15 +8755,15 @@
         "openedAt": "2026-10-07T18:26:18Z",
         "reviewedAt": null,
         "bugbot": "",
-        "bugbotEvidence": "Fix fa90fc3d is pushed. GitHub reports CONFLICTING on cmd/qa-api/routes.go and pkg/lib/auth/routes.go. Rebase keeps both sides. Not merged.",
+        "bugbotEvidence": "Rebase c969020 kept both route sides. MERGEABLE. CI in progress. Bugbot requested on this head.",
         "ci": "pending",
         "approvedAt": null,
         "mergedAt": null,
         "agentFinished": true,
         "opened": true,
-        "sha": "fa90fc3de5706663af8d2b36d132ec75c9cb3175",
+        "sha": "c96902018fdf6b3be00fc219b3c6d1987479ee3d",
         "bugbotRequested": true,
-        "bugbotRequestedCycle": 0,
+        "bugbotRequestedCycle": 1,
         "comments": {
           "pr-opened": {
             "at": "2026-10-07T18:27:33Z",
@@ -8772,12 +8772,13 @@
         },
         "bugbotFindings": [],
         "rollup": "pending",
-        "conflict": true,
-        "mergeable": "CONFLICTING"
+        "conflict": false,
+        "mergeable": "CONFLICTING",
+        "reviewCycle": 1
       },
       "jira": {
         "status": "In Progress",
-        "lastCommentAt": "2026-10-07T18:39:36Z",
+        "lastCommentAt": "2026-10-07T18:43:57Z",
         "externalId": "A-002",
         "id": "10304",
         "cloudId": "0a6a166e-8729-44fb-8ee6-7fcf65dd9ebe",
@@ -8814,6 +8815,10 @@
           "bugbot-rerun": {
             "at": "2026-10-07T18:39:36Z",
             "id": "10539"
+          },
+          "ci": {
+            "at": "2026-10-07T18:43:57Z",
+            "id": "10545"
           }
         }
       },
@@ -8828,16 +8833,16 @@
         "lastActive": "2026-10-07T18:26:18Z"
       },
       "shuttle": {
-        "pending": true,
+        "pending": false,
         "step": "fix",
         "hadPr": true
       },
-      "phase": "fixing",
+      "phase": "reviewing",
       "stalled": false,
       "worktree": ".warp/worktrees/A-002",
       "checkout": "worktree",
       "isolation": "worktree",
-      "subagentResult": "A-002 ok: fa90fc3d routes still conflict",
+      "subagentResult": "A-002 ok: c96902018fdf6b3be00fc219b3c6d1987479ee3d routes kept",
       "reportedHostname": "cursor",
       "parentHostname": "cursor",
       "plan": {
@@ -10072,7 +10077,7 @@
       "acs": null,
       "plannedStart": null,
       "plannedMerge": null,
-      "status": "fix",
+      "status": "bugbot_running",
       "agent": "subagent:P-012",
       "branch": "warp/P-012-FQA-280",
       "attempts": 1,
@@ -10084,15 +10089,15 @@
         "openedAt": "2026-10-07T18:26:18Z",
         "reviewedAt": null,
         "bugbot": "",
-        "bugbotEvidence": "Fix 7a2bb2e7 is pushed. GitHub reports CONFLICTING on cmd/qa-api/routes.go and pkg/lib/auth/routes.go. Rebase keeps both sides. Not merged.",
+        "bugbotEvidence": "Rebase 8196605 kept both route sides. MERGEABLE. CI in progress. Bugbot requested on this head.",
         "ci": "pending",
         "approvedAt": null,
         "mergedAt": null,
         "agentFinished": true,
         "opened": true,
-        "sha": "7a2bb2e7fe503bd72bfe0fe442abcec26ff7568b",
+        "sha": "8196605aa7c1e7bab5a6dfad0338ee77825e35a4",
         "bugbotRequested": true,
-        "bugbotRequestedCycle": 0,
+        "bugbotRequestedCycle": 1,
         "comments": {
           "pr-opened": {
             "at": "2026-10-07T18:27:33Z",
@@ -10101,12 +10106,13 @@
         },
         "bugbotFindings": [],
         "rollup": "pending",
-        "conflict": true,
-        "mergeable": "CONFLICTING"
+        "conflict": false,
+        "mergeable": "CONFLICTING",
+        "reviewCycle": 1
       },
       "jira": {
         "status": "In Progress",
-        "lastCommentAt": "2026-10-07T18:39:36Z",
+        "lastCommentAt": "2026-10-07T18:44:03Z",
         "externalId": "P-012",
         "id": "10311",
         "cloudId": "0a6a166e-8729-44fb-8ee6-7fcf65dd9ebe",
@@ -10143,6 +10149,10 @@
           "bugbot-rerun": {
             "at": "2026-10-07T18:39:36Z",
             "id": "10538"
+          },
+          "ci": {
+            "at": "2026-10-07T18:44:03Z",
+            "id": "10548"
           }
         }
       },
@@ -10157,16 +10167,16 @@
         "lastActive": "2026-10-07T18:26:18Z"
       },
       "shuttle": {
-        "pending": true,
+        "pending": false,
         "step": "fix",
         "hadPr": true
       },
-      "phase": "fixing",
+      "phase": "reviewing",
       "stalled": false,
       "worktree": ".warp/worktrees/P-012",
       "checkout": "worktree",
       "isolation": "worktree",
-      "subagentResult": "P-012 ok: 7a2bb2e7 routes still conflict",
+      "subagentResult": "P-012 ok: 8196605aa7c1e7bab5a6dfad0338ee77825e35a4 routes kept",
       "reportedHostname": "cursor",
       "parentHostname": "cursor",
       "plan": {
@@ -15688,10 +15698,10 @@
       "acs": null,
       "plannedStart": null,
       "plannedMerge": null,
-      "status": "bugbot_running",
+      "status": "fix",
       "agent": null,
       "branch": "warp/A-003-FQA-325",
-      "attempts": 3,
+      "attempts": 4,
       "minutes": 0,
       "alarm": null,
       "pr": {
@@ -15699,9 +15709,9 @@
         "id": null,
         "openedAt": "2026-10-07T14:46:55Z",
         "reviewedAt": null,
-        "bugbot": "",
-        "bugbotEvidence": "Bugbot found no bugs on d4293a9. CI 12 checks green. GitHub mergeable CONFLICTING.",
-        "ci": "pending",
+        "bugbot": "fail",
+        "bugbotEvidence": "pkg/lib/db/schema_test.go:95-96 expects migrations through 008 and omits 009_skills.sql, so a full install records 009 and the test fails",
+        "ci": "green",
         "approvedAt": null,
         "mergedAt": null,
         "agentFinished": true,
@@ -15775,7 +15785,9 @@
         "ciRetries": 1,
         "bugbotRequested": true,
         "bugbotRequestedCycle": 1,
-        "bugbotFindings": [],
+        "bugbotFindings": [
+          "pkg/lib/db/schema_test.go:95-96 schema idempotency test stops at migration 008 and omits 009_skills.sql"
+        ],
         "conflict": false,
         "sha": "519c508463bedd440c25f5ddc4cad9a747b8db44",
         "behind": false,
@@ -15936,6 +15948,11 @@
             "attempt": 3,
             "output": "make ci red",
             "parked": true
+          },
+          {
+            "attempt": 4,
+            "output": "pkg/lib/db/schema_test.go:95-96 expects migrations through 008 and omits 009_skills.sql, so a full install records 009 and the test fails",
+            "parked": false
           }
         ],
         "decisions": []
@@ -15976,10 +15993,10 @@
         "lastFix": "rebase",
         "lastFixAt": "2026-10-07T18:26:52Z"
       },
-      "phase": "reviewing",
+      "phase": "fixing",
       "adopted": true,
       "shuttle": {
-        "pending": false,
+        "pending": true,
         "step": "fix",
         "hadPr": true
       },
@@ -20404,10 +20421,10 @@
   "listener": {
     "state": "running",
     "agentId": "listener-20261007-1826",
-    "pid": "3299418",
+    "pid": "3321233",
     "startedAt": "2026-10-07T18:26:52Z",
     "stoppedAt": null,
-    "lastSeenAt": "2026-10-07T18:37:57Z",
+    "lastSeenAt": "2026-10-07T18:42:58Z",
     "turn": "turn-20261007-1826",
     "restarts": 1,
     "lastRestartReason": "recycle"

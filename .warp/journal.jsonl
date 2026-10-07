@@ -1920,3 +1920,6 @@
 {"commentId": "10543", "event": "bugbot-rerun", "id": "W-009", "ts": "2026-10-07T18:41:36Z", "type": "jira-comment", "where": "jira"}
 {"ts": "2026-10-07T18:41:36Z", "type": "subagent-stop"}
 {"commentId": "10544", "event": "bugbot-rerun", "id": "A-024", "ts": "2026-10-07T18:41:42Z", "type": "jira-comment", "where": "jira"}
+{"commentId": "10545", "event": "ci", "id": "A-002", "ts": "2026-10-07T18:43:57Z", "type": "jira-comment", "where": "jira"}
+{"ts": "2026-10-07T18:43:57Z", "type": "subagent-stop"}
+{"commentId": "10548", "event": "ci", "id": "P-012", "ts": "2026-10-07T18:44:03Z", "type": "jira-comment", "where": "jira"}
