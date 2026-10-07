@@ -4,9 +4,9 @@ Warp v1.4.14
 
 effective: runner=cloud subagentVm=false memoryCheck=false maxLocalSubagents=18 launch=worktree
 
-Updated 2026-10-07T14:47:49Z · runState=running
+Updated 2026-10-07T15:01:34Z · runState=running
 
-Done 42 · working 18 · left 85
+Done 43 · working 17 · left 85
 
 Estimate · agent 1421.5h · human 1.0h · elapsed 116.0h
 
@@ -26,7 +26,6 @@ Estimate · agent 1421.5h · human 1.0h · elapsed 116.0h
 - **C-005** review bugbot=none ci=none fixed=0 agent=shuttle-C-005-r1 pr=https://github.com/smlsr/ForgeQA/pull/74 — GitLab SCM connector: MR notes, commit statuses, webhooks, browse, CI template
 - **C-006** review bugbot=none ci=none fixed=0 agent=shuttle-C-006-r1 pr=https://github.com/smlsr/ForgeQA/pull/70 — Git operations library and local_fs SCM: clone, branch, commit trailers, push
 - **P-013** review bugbot=none ci=none fixed=0 agent=shuttle-P-013-r1 pr=https://github.com/smlsr/ForgeQA/pull/80 — Model router: logical models, providers, JSON-mode, pricing, ledger, budgets
-- **V-005** review bugbot=none ci=none fixed=0 agent=shuttle-V-005-r1 pr=https://github.com/smlsr/ForgeQA/pull/69 — twoway driver: route catalog, invocation, ports, bucket artifacts, ingestion
 - **W-020** review bugbot=none ci=none fixed=0 agent=shuttle-W-020-r1 pr=https://github.com/smlsr/ForgeQA/pull/81 — S10 analyze: classification, per-AC verdict, gates, pass diff, analyst notes
 - **W-021** review bugbot=none ci=none fixed=0 agent=shuttle-W-021-r1 pr=https://github.com/smlsr/ForgeQA/pull/73 — S11 dispose: render engine, Jira/PR write plan, queue XOR kick-back, assets
 - **W-026** review bugbot=none ci=none fixed=0 agent=shuttle-W-026-r1 pr=https://github.com/smlsr/ForgeQA/pull/79 — Learning engine: proposals from gaps, verifiers, patterns, failures, humans
@@ -62,6 +61,7 @@ Estimate · agent 1421.5h · human 1.0h · elapsed 116.0h
 - **V-002** merged sha=4d8838676548cb4d5ae4f9fba261f0e35204753a via=connected jira=Done — TTS adapters: Google, Deepgram, Azure and mock with caching and voice selection
 - **V-003** merged sha=9bfd509815dbc128d107506bae274500ae23a8aa via=connected jira=Done — WAV authoring for twoway: stereo 8 kHz, channel mapping, μ-law, DTMF, lead-in
 - **V-004** merged sha=00098e871a44635e5dd141f091f8c80accc82321 via=connected jira=Done — twoway template compiler and linter with the extensible artifact registry
+- **V-005** merged sha=af0125f8193dce2e27d7e8ee324e595d08500cf0 via=local jira=Done — twoway driver: route catalog, invocation, ports, bucket artifacts, ingestion
 - **V-006** merged sha=35c4e38232a3e1024f1fde407930220a782e24e8 via=connected jira=Done — Agent-side voice assertions: WER, chrF/judge, timing, trends; merged result
 - **V-007** merged sha=38c4cab993fa7832a0c69a8b1a17a55e04b9d19d via=connected jira=Done — Voice replay: two-column transcript HTML, timeline, audio, twoway-native results
 - **W-001** merged sha=8240a8e80dc67fc1a7704884646d73d7e71583b3 via=connected jira=Done — Worker skeleton: bus subscriber, pipeline runner, awaiting/resume, stub stages
@@ -72,8 +72,7 @@ Estimate · agent 1421.5h · human 1.0h · elapsed 116.0h
 - **W-025** merged sha=dca2e55363b1dd6bd8719103fbf362f538001f24 via=connected jira=Done — Scout engine: repository scan to ScoutReport and proposals; nightly propose-only
 - **W-027** merged sha=77234010555db9f27f83dca41be1064dcf3d0f28 via=connected jira=Done — Library engine: registration, fingerprints, approval, stats, retire, search
 - **W-028** merged sha=fa6a87d0d3cfe99aaa27a7a3b69369ba780f3aa3 via=connected jira=Done — Synthetic datasets engine: schema-driven generation, seeds, versions
-- **W-029** merged sha=01db4d0daf9643778838022d50d31130620802b4 via=connected jira=Done — Recording service: Playwright video, desktop ffmpeg capture, WebVTT chapters
-- … 2 more in status.json
+- … 3 more in status.json
 
 ## Left
 

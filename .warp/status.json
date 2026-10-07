@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-10-07T14:47:49Z",
+  "updatedAt": "2026-10-07T15:01:34Z",
   "runState": "running",
   "paused": false,
   "done": [
@@ -468,6 +468,22 @@
       "minutes": 0
     },
     {
+      "id": "V-005",
+      "status": "merged",
+      "summary": "twoway driver: route catalog, invocation, ports, bucket artifacts, ingestion",
+      "size": "L",
+      "autoMerge": true,
+      "pr": "https://github.com/smlsr/ForgeQA/pull/69",
+      "bugbot": "pass",
+      "ci": "green",
+      "bugbotFixed": 0,
+      "sha": "af0125f8193dce2e27d7e8ee324e595d08500cf0",
+      "via": "local",
+      "jiraDone": true,
+      "agent": "shuttle-V-005-r1",
+      "minutes": 0
+    },
+    {
       "id": "V-006",
       "status": "merged",
       "summary": "Agent-side voice assertions: WER, chrF/judge, timing, trends; merged result",
@@ -899,22 +915,6 @@
       "via": null,
       "jiraDone": false,
       "agent": "shuttle-P-013-r1",
-      "minutes": 0
-    },
-    {
-      "id": "V-005",
-      "status": "review",
-      "summary": "twoway driver: route catalog, invocation, ports, bucket artifacts, ingestion",
-      "size": "L",
-      "autoMerge": true,
-      "pr": "https://github.com/smlsr/ForgeQA/pull/69",
-      "bugbot": null,
-      "ci": null,
-      "bugbotFixed": 0,
-      "sha": null,
-      "via": null,
-      "jiraDone": false,
-      "agent": "shuttle-V-005-r1",
       "minutes": 0
     },
     {
@@ -2329,24 +2329,24 @@
     }
   ],
   "counts": {
-    "done": 42,
-    "working": 18,
+    "done": 43,
+    "working": 17,
     "left": 85
   },
   "metrics": {
     "total": 145,
     "byStatus": {
-      "merged": 42,
-      "review": 18,
+      "merged": 43,
+      "review": 17,
       "queued": 85,
       "done": 0
     },
-    "done": 42,
-    "pct": 29.0,
+    "done": 43,
+    "pct": 29.7,
     "minutes": 762,
-    "remainingHours": 1009.5,
+    "remainingHours": 998.0,
     "criticalHoursLeft": 68.0,
-    "etaHours": 126.2,
+    "etaHours": 124.8,
     "bySize": {
       "M": 58,
       "L": 39,
@@ -2356,6 +2356,6 @@
     "byModule": {
       "null": 145
     },
-    "computedAt": "2026-10-07T14:47:49Z"
+    "computedAt": "2026-10-07T15:01:34Z"
   }
 }

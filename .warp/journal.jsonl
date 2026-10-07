@@ -1521,3 +1521,13 @@
 {"commentId": "10437", "event": "pr-opened", "id": "A-001", "ts": "2026-10-07T14:47:49Z", "type": "jira-comment", "where": "jira"}
 {"commentId": "10438", "event": "pr-opened", "id": "A-003", "ts": "2026-10-07T14:47:49Z", "type": "jira-comment", "where": "jira"}
 {"commentId": "10439", "event": "pr-opened", "id": "A-004", "ts": "2026-10-07T14:47:49Z", "type": "jira-comment", "where": "jira"}
+{"agent": "shuttle-V-005-r1", "from": "review", "id": "V-005", "to": "review", "ts": "2026-10-07T15:00:42Z", "type": "set"}
+{"actions": ["bugbot", "bugbot", "ci", "ci"], "id": "V-005", "ts": "2026-10-07T15:00:42Z", "type": "jira-intent"}
+{"agent": "shuttle-V-005-r1", "from": "review", "id": "V-005", "to": "merged", "ts": "2026-10-07T15:00:54Z", "type": "set"}
+{"actions": ["done", "merged"], "id": "V-005", "ts": "2026-10-07T15:00:54Z", "type": "jira-intent"}
+{"detail": null, "event": "done", "from": "In Progress", "id": "V-005", "result": "moved", "to": "Done", "ts": "2026-10-07T15:01:32Z", "type": "jira"}
+{"commentId": "10440", "event": "bugbot", "id": "V-005", "ts": "2026-10-07T15:01:32Z", "type": "jira-comment", "where": "jira"}
+{"commentId": "10440", "event": "ci", "id": "V-005", "ts": "2026-10-07T15:01:32Z", "type": "jira-comment", "where": "jira"}
+{"commentId": "10440", "event": "merged", "id": "V-005", "ts": "2026-10-07T15:01:32Z", "type": "jira-comment", "where": "jira"}
+{"commentId": "6040736367", "event": "bugbot", "id": "V-005", "ts": "2026-10-07T15:01:33Z", "type": "jira-comment", "where": "pr"}
+{"commentId": "6040736367", "event": "ci", "id": "V-005", "ts": "2026-10-07T15:01:33Z", "type": "jira-comment", "where": "pr"}

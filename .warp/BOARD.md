@@ -1,10 +1,10 @@
 # Warp board
 
-Updated 2026-10-07T14:47:49Z · paused=False
+Updated 2026-10-07T15:01:34Z · paused=False
 
-- Tickets: **42/145** (29.0%)
+- Tickets: **43/145** (29.7%)
 - Tokens: **0** · agent minutes: **762**
-- Remaining agent-hours: **1009.5** · critical path left: **68.0h** · ETA ~**126.2h** at current cap
+- Remaining agent-hours: **998.0** · critical path left: **68.0h** · ETA ~**124.8h** at current cap
 - Cap: 18 agents · model `claude-sonnet-5-5-high`
 
 ## Status
@@ -12,8 +12,8 @@ Updated 2026-10-07T14:47:49Z · paused=False
 | status | n |
 |---|---|
 | queued | 85 |
-| review | 18 |
-| merged | 42 |
+| review | 17 |
+| merged | 43 |
 
 ## Gates
 
@@ -41,7 +41,6 @@ None.
 
 - **C-003** review agent=shuttle-C-003-r1 locks=pkg/lib/connectors/bitbucket, deploy/ci/bitbucket, …
 - **C-004** review agent=shuttle-C-004-r1 locks=pkg/lib/connectors/github, deploy/ci/github-action, …
-- **V-005** review agent=shuttle-V-005-r1 locks=pkg/lib/voice/twoway/driver, images/skill-voice, …
 - **W-026** review agent=shuttle-W-026-r1 locks=pkg/lib/learn, tasks/W-026, …
 - **C-005** review agent=shuttle-C-005-r1 locks=pkg/lib/connectors/gitlab, deploy/ci/gitlab, …
 - **A-004** review agent=shuttle-A-004-r1 locks=cmd/qa-api/handlers/tickets, pkg/lib/tickets, …
@@ -80,8 +79,8 @@ None.
 - **P-019** sha=daefa1c7ab46590a7b0e766d570beed82afa2fdc via=connected jira=Done — Living docs toolchain: technical and user MkDocs sites, Mermaid, docs check
 - **U-001** sha=b681087 via=connected jira=Done — Console app shell: TanStack Router SPA, providers, auth, switcher, nav
 - **U-015** sha=c7fcf2f4788c2cd1f2ff5b763f8dc6d5f5f8ad85 via=connected jira=Done — packages/ui: tokens, vendored shadcn on Base UI, Tailwind v4 preset, patterns
-- … 22 more
+- … 23 more
 
 ## Next ready (starred, then rank)
 
-None — paused, capped, gated, or lock-blocked.
+- **W-017** L/HIGH AUTO — S08 authoring worker: harness adapter, skill injection, RESULT.json, commit, PR

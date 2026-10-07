@@ -6513,7 +6513,7 @@
       "acs": null,
       "plannedStart": null,
       "plannedMerge": null,
-      "status": "review",
+      "status": "merged",
       "agent": "shuttle-V-005-r1",
       "branch": "warp/V-005-FQA-264",
       "attempts": 0,
@@ -6524,32 +6524,47 @@
         "id": null,
         "openedAt": "2026-10-07T14:05:46Z",
         "reviewedAt": null,
-        "bugbot": null,
+        "bugbot": "pass",
         "bugbotEvidence": null,
-        "ci": null,
+        "ci": "green",
         "approvedAt": null,
-        "mergedAt": null,
+        "mergedAt": "2026-10-07T15:00:54Z",
         "agentFinished": true,
-        "opened": true
+        "opened": true,
+        "rollup": "green",
+        "bugbotFixed": 0,
+        "via": "local",
+        "sha": "af0125f8193dce2e27d7e8ee324e595d08500cf0",
+        "mergeMethod": "squash",
+        "comments": {
+          "bugbot": {
+            "at": "2026-10-07T15:01:33Z",
+            "id": "6040736367"
+          },
+          "ci": {
+            "at": "2026-10-07T15:01:33Z",
+            "id": "6040736367"
+          }
+        }
       },
       "jira": {
-        "status": "In Progress",
-        "lastCommentAt": "2026-10-07T14:05:52Z",
+        "status": "Done",
+        "lastCommentAt": "2026-10-07T15:01:32Z",
         "externalId": "V-005",
         "id": "10295",
         "cloudId": "0a6a166e-8729-44fb-8ee6-7fcf65dd9ebe",
         "lastSync": {
-          "event": "claim",
+          "event": "done",
           "result": "moved",
-          "at": "2026-10-07T13:54:07Z",
+          "at": "2026-10-07T15:01:32Z",
           "detail": null
         },
         "lastAttempt": {
-          "event": "claim",
+          "event": "done",
           "result": "moved",
-          "at": "2026-10-07T13:54:07Z",
-          "from": "To Do",
-          "to": "In Progress",
+          "at": "2026-10-07T15:01:32Z",
+          "from": "In Progress",
+          "to": "Done",
           "error": null,
           "detail": null
         },
@@ -6563,8 +6578,21 @@
           "pr-opened": {
             "at": "2026-10-07T14:05:52Z",
             "id": "10424"
+          },
+          "bugbot": {
+            "at": "2026-10-07T15:01:32Z",
+            "id": "10440"
+          },
+          "ci": {
+            "at": "2026-10-07T15:01:32Z",
+            "id": "10440"
+          },
+          "merged": {
+            "at": "2026-10-07T15:01:32Z",
+            "id": "10440"
           }
-        }
+        },
+        "doneAt": "2026-10-07T15:01:32Z"
       },
       "events": [
         {
@@ -6602,9 +6630,25 @@
           "type": "recovery",
           "recoveries": 1,
           "agent": "shuttle-V-005-r1"
+        },
+        {
+          "at": "2026-10-07T15:00:42Z",
+          "type": "bugbot",
+          "value": "pass"
+        },
+        {
+          "at": "2026-10-07T15:00:42Z",
+          "type": "ci",
+          "value": "green"
+        },
+        {
+          "at": "2026-10-07T15:00:54Z",
+          "type": "status",
+          "from": "review",
+          "to": "merged"
         }
       ],
-      "updatedAt": "2026-10-07T13:51:14Z",
+      "updatedAt": "2026-10-07T15:00:54Z",
       "jiraMapping": "mapped",
       "recoveries": 1,
       "claimedAt": "2026-10-07T12:27:13Z",
@@ -6612,7 +6656,7 @@
       "checkout": "worktree",
       "recoveryPriorStatus": "claimed",
       "recoveredAt": "2026-10-07T13:44:49Z",
-      "worktree": ".warp/worktrees/V-005",
+      "worktree": null,
       "isolation": "worktree",
       "lastSeenAt": "2026-10-07T13:51:14Z",
       "plan": {
@@ -15719,17 +15763,17 @@
   "metrics": {
     "total": 145,
     "byStatus": {
-      "merged": 42,
-      "review": 18,
+      "merged": 43,
+      "review": 17,
       "queued": 85,
       "done": 0
     },
-    "done": 42,
-    "pct": 29.0,
+    "done": 43,
+    "pct": 29.7,
     "minutes": 762,
-    "remainingHours": 1009.5,
+    "remainingHours": 998.0,
     "criticalHoursLeft": 68.0,
-    "etaHours": 126.2,
+    "etaHours": 124.8,
     "bySize": {
       "M": 58,
       "L": 39,
@@ -15739,7 +15783,7 @@
     "byModule": {
       "null": 145
     },
-    "computedAt": "2026-10-07T14:46:55Z"
+    "computedAt": "2026-10-07T15:00:54Z"
   },
   "runComplete": false,
   "stoppedAt": null,
