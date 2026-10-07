@@ -124,7 +124,8 @@ func (c *Cache) slot(key string) chan struct{} {
 
 // Acquire returns the cached clone of repoURL for projectID, cloning it on
 // first use and fetching it afterwards, with ref checked out (empty keeps the
-// current checkout). A remote branch name is checked out at its remote head.
+// current checkout). A remote branch name is checked out at its remote head;
+// a shallow cache fetches a ref its clone does not hold yet.
 // The caller must call Release.
 func (c *Cache) Acquire(ctx context.Context, projectID, repoURL, ref string) (*Checkout, error) {
 	key, dir, meta, err := c.paths(projectID, repoURL)
@@ -176,6 +177,12 @@ func (c *Cache) prepare(ctx context.Context, key, dir, meta, repoURL, ref string
 	if ref != "" {
 		target := ref
 		if sha, err := c.git.RevParse(ctx, dir, "origin/"+ref); err == nil {
+			target = sha
+		} else if c.depth > 0 {
+			sha, err := c.git.FetchRef(ctx, dir, ref, c.depth)
+			if err != nil {
+				return nil, err
+			}
 			target = sha
 		}
 		if err := c.git.Checkout(ctx, dir, target); err != nil {

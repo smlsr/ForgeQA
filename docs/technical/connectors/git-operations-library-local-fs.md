@@ -54,7 +54,7 @@ Every operation that works on a working tree requires `dir` to be the root of a 
 
 `git.NewCache(client, dir)` keeps one clone per project and repository under `dir/<project>/<hash of url>`.
 
-- `Acquire(ctx, project, url, ref)` clones on first use, fetches and resets afterwards, checks out `ref` (a remote branch name is checked out at `origin/<ref>`) and returns a `Checkout`. The caller must `Release` it. A held clone is exclusive: a second `Acquire` of the same repository waits for the release or for its context.
+- `Acquire(ctx, project, url, ref)` clones on first use, fetches and resets afterwards, checks out `ref` (a remote branch name is checked out at `origin/<ref>`; a shallow cache, `WithCloneDepth > 0`, first fetches a branch, tag or commit it does not hold yet with `Client.FetchRef`) and returns a `Checkout`. The caller must `Release` it. A held clone is exclusive: a second `Acquire` of the same repository waits for the release or for its context.
 - `Refresh` fetches without handing anything out, for a webhook or a poll that saw new commits.
 - After every `Release` the cache evicts the least recently used clones until the directory fits `WithMaxBytes` (default 2 GiB). A held clone is never evicted. Last use is stored in a `<hash>.json` file beside the clone, so the order survives a restart.
 

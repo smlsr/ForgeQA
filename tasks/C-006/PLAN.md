@@ -57,6 +57,9 @@ None.
 - AC-2: the spy log is byte-identical before and after four refused pushes, so no git process ran.
 - `golangci-lint run ./pkg/lib/git/... ./pkg/lib/connectors/...`, `make fmt-check vet forbidden`, `go run ./cmd/docs-check`, `go test -count=1 ./...`: pass. `gitleaks git --log-opts=origin/main..HEAD`: no leaks. `make check` frontend gates not run: this ticket touches no frontend file.
 
+### Bugbot fix 1
+Shallow cache `Acquire` of a `qa/*` or `feature/*` ref failed on a cache miss and on a hit: `--depth` clones are single-branch, so `origin/<ref>` did not exist. `Cache.prepare` now calls the new `Client.FetchRef` (branch refspec, falling back to a plain fetch for a tag or sha) when `origin/<ref>` is missing and the cache is shallow. Test: `TestCache_AC5_ShallowCacheChecksOutRequestedRefOnFirstAcquire` (fails without the fix: `invalid reference: qa/run-1`).
+
 ## Review
 Changes: `pkg/lib/git` (client, credential helper, push guard, diff, read helpers, log, LRU cache), `pkg/lib/connectors/localfs` (ScmAdapter, `.forge-qa/` records, factory), technical page, one CONFIG-KEYS row.
 Risks: `.forge-qa/` writers in two processes can create two records for the same open pull request pair; a killed process mid-command leaves its 0700 credential directory in the temp dir.

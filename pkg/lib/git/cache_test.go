@@ -180,3 +180,52 @@ func TestCache_RejectsBadProjectAndURL(t *testing.T) {
 }
 
 func exists(p string) bool { _, err := os.Stat(p); return err == nil }
+
+func TestCache_AC5_ShallowCacheChecksOutRequestedRefOnFirstAcquire(t *testing.T) {
+	hermetic(t)
+	url := smallRemote(t, "shallow")
+	bare := filepath.Clean(url[len("file://"):])
+	pusher := filepath.Join(t.TempDir(), "p")
+	sh(t, t.TempDir(), "clone", "--quiet", bare, pusher)
+	sh(t, pusher, "checkout", "--quiet", "-b", "qa/run-1")
+	write(t, pusher, "qa.txt", "qa")
+	sh(t, pusher, "add", "-A")
+	sh(t, pusher, "commit", "--quiet", "-m", "qa one")
+	write(t, pusher, "qa2.txt", "qa2")
+	sh(t, pusher, "add", "-A")
+	sh(t, pusher, "commit", "--quiet", "-m", "qa two")
+	sh(t, pusher, "tag", "v1")
+	sh(t, pusher, "push", "--quiet", "origin", "qa/run-1", "v1")
+	want := sh(t, bare, "rev-parse", "qa/run-1")
+
+	c, err := git.NewCache(newClient(t), t.TempDir(), git.WithCloneDepth(1))
+	if err != nil {
+		t.Fatal(err)
+	}
+	first, err := c.Acquire(ctx(), "HOS", url, "qa/run-1")
+	if err != nil {
+		t.Fatalf("first Acquire of a branch on a shallow cache: %v", err)
+	}
+	if first.SHA != want {
+		t.Errorf("checked out %s, want the head of qa/run-1 %s", first.SHA, want)
+	}
+	if _, err := os.Stat(filepath.Join(first.Dir, "qa2.txt")); err != nil {
+		t.Errorf("branch content missing: %v", err)
+	}
+	first.Release()
+
+	second, err := c.Acquire(ctx(), "HOS", url, "main")
+	if err != nil {
+		t.Fatalf("Acquire of the default branch: %v", err)
+	}
+	second.Release()
+
+	tag, err := c.Acquire(ctx(), "HOS", url, "v1")
+	if err != nil {
+		t.Fatalf("Acquire of a tag on a shallow cache: %v", err)
+	}
+	defer tag.Release()
+	if tag.SHA != want {
+		t.Errorf("tag checked out %s, want %s", tag.SHA, want)
+	}
+}

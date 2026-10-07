@@ -77,6 +77,33 @@ func (c *Client) Fetch(ctx context.Context, dir string) error {
 	return c.network(ctx, dir, c.token, "fetch", "--quiet", "--all", "--prune")
 }
 
+// FetchRef fetches one ref from origin into a clone that does not have it, for
+// a shallow clone that only holds the default branch. A branch is stored as
+// origin/<ref>; a tag or a commit sha is fetched on its own. It returns the
+// commit sha the ref points at. A zero depth fetches the full history.
+func (c *Client) FetchRef(ctx context.Context, dir, ref string, depth int) (string, error) {
+	if err := validRev(ref); err != nil {
+		return "", err
+	}
+	if err := c.requireRepo(ctx, dir); err != nil {
+		return "", err
+	}
+	args := []string{"fetch", "--quiet"}
+	if depth > 0 {
+		args = append(args, "--depth", strconv.Itoa(depth))
+	}
+	if !hexRev.MatchString(ref) {
+		branch := append(append([]string{}, args...), "origin", "+refs/heads/"+ref+":refs/remotes/origin/"+ref)
+		if err := c.network(ctx, dir, c.token, branch...); err == nil {
+			return c.RevParse(ctx, dir, "origin/"+ref)
+		}
+	}
+	if err := c.network(ctx, dir, c.token, append(args, "origin", ref)...); err != nil {
+		return "", err
+	}
+	return c.RevParse(ctx, dir, "FETCH_HEAD")
+}
+
 // Checkout implements ports.Git.
 func (c *Client) Checkout(ctx context.Context, dir, ref string) error {
 	if err := validRev(ref); err != nil {
