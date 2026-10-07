@@ -36,7 +36,8 @@ func TestRNG_boundedDrawsStayInRangeAndCoverIt(t *testing.T) {
 
 func TestRNG_tablesHaveIndependentStreams(t *testing.T) {
 	a, b := tableRNG(42, "customers"), tableRNG(42, "orders")
-	if a.next() == b.next() && a.next() == b.next() {
+	a1, a2, b1, b2 := a.next(), a.next(), b.next(), b.next()
+	if a1 == b1 && a2 == b2 {
 		t.Errorf("two tables share a stream")
 	}
 	x, y := tableRNG(42, "customers"), tableRNG(42, "customers")
