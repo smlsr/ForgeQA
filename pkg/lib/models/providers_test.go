@@ -401,7 +401,8 @@ func TestModels_AC6_ConfigFromEnvAndDefaultProviders(t *testing.T) {
 
 func TestModels_AC6_PromptHashMatchesTheFakeModelsPort(t *testing.T) {
 	req := common.ModelRequest{Logical: LogicalJudge, System: "s", Messages: msgs("m")}
-	if PromptHash(req) != PromptHash(req) || PromptHash(req) == PromptHash(common.ModelRequest{Logical: LogicalJudge, System: "s", Messages: msgs("n")}) {
+	again := common.ModelRequest{Logical: LogicalJudge, System: "s", Messages: msgs("m")}
+	if PromptHash(req) != PromptHash(again) || PromptHash(req) == PromptHash(common.ModelRequest{Logical: LogicalJudge, System: "s", Messages: msgs("n")}) {
 		t.Error("PromptHash must be stable and sensitive to the messages")
 	}
 	if PromptHash(req) != fakes.PromptHash(req) {
