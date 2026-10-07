@@ -17,7 +17,7 @@ import (
 // RESULT.json the agent wrote.
 type Harness = ports.Harness
 
-// Kinds of harness, as named in QA_HARNESS.
+// Kinds of harness accepted by New.
 const (
 	KindOpenCodeLocal = "opencode-local"
 	KindCursorCLI     = "cursor-cli"

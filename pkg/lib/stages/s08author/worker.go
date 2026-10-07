@@ -18,6 +18,7 @@ import (
 	"bitbucket.org/ttec-digital-ip/hos-forgeqa/pkg/lib/integrity"
 	"bitbucket.org/ttec-digital-ip/hos-forgeqa/pkg/lib/library"
 	"bitbucket.org/ttec-digital-ip/hos-forgeqa/pkg/lib/ports"
+	"bitbucket.org/ttec-digital-ip/hos-forgeqa/pkg/util/otel"
 )
 
 // CheckFunc runs integrity. The worker needs the package's own options (mode,
@@ -287,6 +288,11 @@ func (r *run) author(ctx context.Context) (Result, error) {
 	}
 
 	failed := report.Failed()
+	for _, c := range r.res.Output.Integrity {
+		if !c.Passed {
+			otel.Counter("forgeqa_integrity_failures_total").Add(ctx, 1, otel.Labels{"check": c.Check})
+		}
+	}
 	var names []string
 	violation, scopeOnly, riskOnly := len(r.denied) > 0, true, true
 	for _, c := range failed {

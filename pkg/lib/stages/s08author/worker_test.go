@@ -312,6 +312,9 @@ func TestS08_AC4_testFixScopeFailsAndRevertsExtraFileAsRisk(t *testing.T) {
 	if got := git(t, r.bare, "log", "-1", "--format=%(trailers:key=Forge-QA-Pass,valueonly)", "qa/HOS-78/pass2"); got != "2" {
 		t.Errorf("Forge-QA-Pass = %q, want 2", got)
 	}
+	if patch, _ := r.bundle.File("01RUN", "diff.patch"); !strings.Contains(string(patch), ac2) || strings.Contains(string(patch), ac1) {
+		t.Errorf("diff.patch must carry only the in-scope file:\n%s", patch)
+	}
 	mustValidateOutput(t, out)
 }
 

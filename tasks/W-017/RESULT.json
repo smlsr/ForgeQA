@@ -1,0 +1,89 @@
+{
+  "tempId": "W-017",
+  "summary": "pkg/lib/harness implements ports.Harness with opencode-local, cursor-cli, claude-code-cli, forge and fake adapters, task assembly (ticket, plan cases, steps, selected skills' SKILL.md/templates/examples, MEMORY excerpts by memorySections, conventions, explicit write rules, MCP config per skill manifest), RESULT.json parsing (ErrNoResult/ErrBadResult) and usage metering. pkg/lib/stages/s08author is stage S08: sandbox session, harness run, RESULT.json, subset run, integrity (W-018) on the worker's own checkout with the diff recomputed from git, library candidates (W-027), commit on qa/{ticketRef}/pass{N} with Forge-Ticket and Forge-QA-Pass trailers, push, PR open/update (or push to the run branch under Forge), AuthoringResult plus diff.patch in the bundle. A violation reverts everything and pushes nothing; test_fix reverts only out-of-scope files and ends RISK.",
+  "acs": [
+    {
+      "id": "AC-1",
+      "status": "pass",
+      "test": "TestS08_AC1_fakeHarnessAddsRedisTestAndOpensPR",
+      "evidence": "go test ./pkg/lib/stages/s08author/ -run AC1: ok. Real host sandbox ran `go test ./tests/redis/... => 0`; every integrity check passed; bare remote has qa/HOS-77/pass1 with one commit carrying Forge-Ticket: HOS-77 and Forge-QA-Pass: 1 and changing only tests/redis/retention_ac1_test.go; fake SCM lists the PR 'QA: HOS-77 pass 1'; AuthoringResult.testsAdded lists the file and satisfies schemas/stage-S08.json"
+    },
+    {
+      "id": "AC-2",
+      "status": "pass",
+      "test": "TestS08_AC2_policyDeniesSourceWriteAndRunFailsWithWriteScopeViolation, TestS08_AC2_postHocDiffCatchesSourceWriteWithoutPolicy",
+      "evidence": "go test ./pkg/lib/stages/s08author/ -run AC2: ok. The host sandbox policy denies src/consumer.go at the tool boundary (tool_boundary check names it); with an allow-all policy the integrity allowlist and post_hoc_diff both fail naming src/consumer.go. Both end fail/write_scope_violation, the checkout is reverted, no branch on the remote, no push, no SCM write, no PR"
+    },
+    {
+      "id": "AC-3",
+      "status": "pass",
+      "test": "TestS08_AC3_missingResultJSONFailsNoResultAndLedgersCost",
+      "evidence": "go test ./pkg/lib/stages/s08author/ -run AC3: ok. Fake harness without RESULT.json gives fail/no_result; the ledger holds one kind=model entry model=qa-author stage=S08 with the harness cost (1234 micros); nothing pushed"
+    },
+    {
+      "id": "AC-4",
+      "status": "pass",
+      "test": "TestS08_AC4_testFixScopeFailsAndRevertsExtraFileAsRisk",
+      "evidence": "go test ./pkg/lib/stages/s08author/ -run AC4: ok. test_fix with scope tests/api/orders_ac2_test.go and a harness that also edits orders_ac1_test.go: integrity scope fails naming orders_ac1_test.go, that file is reverted to main's content, only orders_ac2_test.go is committed on qa/HOS-78/pass2, outcome risk, reason scope_violation_reverted, diff.patch lacks the reverted file"
+    },
+    {
+      "id": "AC-5",
+      "status": "pass",
+      "test": "TestHarness_AC5_playwrightSkillMountsMCPAndItsSkillMD",
+      "evidence": "go test ./pkg/lib/harness/ -run AC5: ok. With playwright-ui selected .qa-task/mcp.json mounts playwright-mcp (mcp-server-playwright) and .qa-task/skills/playwright-ui/SKILL.md is in the bundle; no path names twoway. TestS08_AC6_stageRunsThroughThePipelineAndSatisfiesTheSchema shows the stage mounts only the ticket's skills"
+    },
+    {
+      "id": "AC-6",
+      "status": "pass",
+      "test": "TestHarness_AC6_*, TestS08_AC6_*",
+      "evidence": "go test -race -cover ./pkg/lib/harness/... ./pkg/lib/stages/s08author/...: ok, 90.4% and 88.5% of statements. Covers task assembly, the three CLI adapters with recorded CLI output, the forge adapter, the fake, RESULT.json parsing, subset commands per runner, commit/PR, forge mode, a second ticket on the same branch, revert on violation and the test_fix scope cases"
+    }
+  ],
+  "filesChanged": [],
+  "filesAdded": [
+    "pkg/lib/harness/ (doc, harness, task, mcp, adapters, fake, util and tests)",
+    "pkg/lib/stages/s08author/ (doc, types, worker, checkout, scope, subset, skills, stage and tests)",
+    "images/qa-worker/harness/README.md",
+    "images/qa-worker/harness/mcp.example.json",
+    "docs/technical/worker/s08-authoring-worker.md",
+    "tasks/W-017/PLAN.md",
+    "tasks/W-017/RESULT.json"
+  ],
+  "docs": [
+    "docs/technical/worker/s08-authoring-worker.md"
+  ],
+  "migrations": [],
+  "openapiChanged": false,
+  "busEventsChanged": false,
+  "configKeysAdded": [],
+  "assumptions": [
+    "The ticket text says Run(ctx, session sandbox.Session, task HarnessTask); the live port is ports.Harness with ports.Session and common.HarnessTask, so the adapters implement that port and carry everything extra (skills, MEMORY, MCP config, rules) in HarnessTask.Files and Instructions under .qa-task/.",
+    "The CLI flags (opencode run, cursor-agent -p, claude -p) are the documented ones of the pinned CLIs; the tests replay recorded CLI output instead of running them. The CLIs are not installed by this ticket: images/skill-* pin them in versions.yaml.",
+    "The sandbox refuses key-like environment variables, so the CLIs get the model proxy URL in the environment and the placeholder 'qa-model-proxy' in their config files (opencode.json, claude-settings.json). cursor-agent has no documented proxy setting; it relies on the skill image's login wrapper.",
+    "cmd/qa-modelproxy is outside this lock. The stage ledgers the usage the adapter reports (parsed from the CLI's JSON output or returned by the forge client), once per authoring ticket; the proxy's per-call ledgering is the proxy's.",
+    "ports.Git works on a directory, but the sandbox workspace is not one on the worker host, so the worker keeps its own checkout: it clones the repository, copies the changed files out of the sandbox and commits only from there. This also lets integrity recompute the diff from git (post_hoc_diff) and makes a revert exact.",
+    "The worker calls integrity.Check and library.Fingerprint directly instead of through ports.Integrity and ports.Library: S08 needs Mode, ScopeFiles and BaseRef per call, which the narrow port cannot carry (the integrity page says S08 calls it), and the fingerprint must equal W-027's.",
+    "S08 runs the seven pre-commit integrity checks; mutation is added only when Config.Mutation is set, because the mutation tools live in the skill images and the smoke belongs with the executed suite.",
+    "A failing subset run is RISK (a failed subset_run entry, reason subset_failed), and the tests are still committed: S09 classifies the failure as product, environment or test defect. A scope pre-screen skips the subset when a path is already out of scope, so a violation is never masked by a test failure.",
+    "RISK is carried in the S08 output as outcome=risk with stage status ok; schemas/stage-S08.json allows extra fields. Fail outcomes are stage status fail with the same document.",
+    "Library candidates are registered after the push, not before the commit, so no candidate points at code that never reached the branch.",
+    "A rerun of the same pass cannot update the branch: ports.Git has no force push, so a second push of qa/{ref}/pass{N} is rejected and the stage fails with push_failed. A new pass uses a new branch.",
+    "Deleting a file is supported in the checkout (the integrity checks decide whether it is allowed); the real git adapter stages the removal, the fake Git cannot.",
+    "The write scope is the project's allow plus the skills' outputPaths (PIPELINE.md); the authoring ticket's Outputs narrow only what the agent is told to write, not what the tool boundary allows."
+  ],
+  "openQuestions": [],
+  "blockers": [
+    "C-006 (git lib) is not on main. The worker consumes ports.Git; the tests drive a git-CLI implementation of it that lives in helpers_test.go.",
+    "F-001 (sandbox-agent) is not built: the forge adapter takes an AgentClient and is tested with a fake one.",
+    "cmd/qa-modelproxy and the composition-root wiring of the S08 stage into cmd/qa-worker are outside the lock."
+  ],
+  "lessons": [],
+  "commands": [
+    "go test -race -cover ./pkg/lib/harness/... ./pkg/lib/stages/s08author/...",
+    "go test -count=3 ./pkg/lib/harness/ ./pkg/lib/stages/...",
+    "make fmt-check vet forbidden lint",
+    "go run ./cmd/docs-check",
+    "gitleaks detect --log-opts origin/main..HEAD and --no-git on the new folders: no leaks",
+    "go test over every package outside FORGEQA/ (see PLAN.md Verification)"
+  ]
+}
