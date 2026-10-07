@@ -1,0 +1,11 @@
+{
+  "callid": "CAmock0001",
+  "startts": "2026-01-15T10:00:00Z",
+  "endts": "2026-01-15T10:00:14Z",
+  "elements": [
+    {"participant": "caller", "timestamp": "2026-01-15T10:00:00Z", "text": "Hello, I need help with my order.", "translated": "Hola, necesito ayuda con mi pedido.", "source": "EN-US", "target": "ES-ES"},
+    {"participant": "agent", "timestamp": "2026-01-15T10:00:03Z", "text": "Claro, ¿me da su número de pedido?", "translated": "Sure, can I have your order number?", "source": "ES-ES", "target": "EN-US"}
+  ],
+  "source": "EN-US",
+  "target": "ES-ES"
+}
