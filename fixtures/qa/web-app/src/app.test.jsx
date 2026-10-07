@@ -40,15 +40,15 @@ describe("web-app routes", () => {
     }
   });
 
-  it("@ac AC-5 no route has an image without alt text unless FIXTURE_BUG is on", () => {
+  it("@ac AC-5 no route has an image without alt text", () => {
     for (const path of ["/", "/settings", "/orders"]) {
-      expect(imagesWithoutAlt(render(path, { bug: false }))).toBe(0);
+      expect(imagesWithoutAlt(render(path))).toBe(0);
     }
-    expect(imagesWithoutAlt(render("/settings", { bug: true }))).toBe(1);
   });
 
-  it("@ac AC-6 the default render follows FIXTURE_BUG", () => {
-    expect(imagesWithoutAlt(render("/settings"))).toBe(process.env.FIXTURE_BUG === "1" ? 1 : 0);
+  it("@ac AC-6 the bug flag puts exactly one image without alt on /settings", () => {
+    expect(imagesWithoutAlt(render("/settings", { bug: true }))).toBe(1);
+    expect(imagesWithoutAlt(render("/settings", { bug: false }))).toBe(0);
   });
 
   it("flaky: fails on the first attempt and passes on the retry when FIXTURE_FLAKY=1", () => {

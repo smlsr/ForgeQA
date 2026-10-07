@@ -17,7 +17,7 @@ selftest-pass: ## Tests without the bug must pass
 	@$(MAKE) --no-print-directory test
 
 selftest-bug: ## Exactly the test tagged @ac AC-2 must fail with FIXTURE_BUG=1
-	@FIXTURE_BUG=1 go test ./... >/tmp/go-service-selftest-bug.log 2>&1; \
+	@FIXTURE_BUG=1 go test ./... >/tmp/go-service-selftest-bug.log 2>&1 || true; \
 	fails=$$(grep -c '^--- FAIL' /tmp/go-service-selftest-bug.log); \
 	if [ "$$fails" = 1 ] && grep -q '^--- FAIL: TestService_AC2' /tmp/go-service-selftest-bug.log; \
 	then echo "selftest-bug: only AC-2 failed as designed"; else cat /tmp/go-service-selftest-bug.log; exit 1; fi

@@ -45,12 +45,12 @@ func Consume(ctx context.Context, s Stream, svc *Service) error {
 }
 
 type redisStream struct {
-	c                    *redis.Client
+	c                    redis.UniversalClient
 	key, group, consumer string
 }
 
 func newRedisStream(addr, key, group, consumer string) (*redisStream, error) {
-	c := redis.NewClient(&redis.Options{Addr: addr})
+	c := redis.NewUniversalClient(&redis.UniversalOptions{Addrs: []string{addr}})
 	err := c.XGroupCreateMkStream(context.Background(), key, group, "0").Err()
 	if err != nil && err.Error() != "BUSYGROUP Consumer Group name already exists" {
 		return nil, err
