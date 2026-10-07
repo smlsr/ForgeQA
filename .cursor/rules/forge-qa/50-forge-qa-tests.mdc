@@ -1,0 +1,14 @@
+---
+description: "FORGE-QA tests and fixtures: one test per AC, fixtures not live vendors, E2E harness"
+globs: **/*_test.go,**/*.test.ts,**/*.test.tsx,tests/**,fixtures/**,packages/testing/**
+alwaysApply: false
+---
+# FORGE-QA tests
+
+- One test per AC, named `Test<Area>_AC<n>_<slug>` (Go) or `it("AC-n …")` (Vitest); the AC's own test command must pass as written in the ticket.
+- Fixtures: `fixtures/data/` (tokens.json, seed-projects.json, run-pass.json, run-fail-not-queued.json, idor-run.json) and `fixtures/qa/*` systems under test. Never live Jira/Bitbucket/vendors; connectors use recorded HTTP.
+- DB tests against compose Postgres, each in a rolled-back tx. Front-end tests use MSW handlers from `@forge-qa/testing`; fixtures must parse with `@forge-qa/contracts`.
+- Acceptance queries that must stay green: Q6 (FAIL never in manual queue), Q7 (cross-project 404), Q8 (logger ticket loads no browser/SIP), Q10–Q12. E2E lives in `tests/e2e/{phaseab,phasec,surfaces}`.
+- Never weaken an existing test to make yours pass.
+
+Reference: @FORGEQA/spec/FIXTURES.md

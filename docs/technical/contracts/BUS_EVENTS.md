@@ -36,6 +36,7 @@ artifact bytes, or production PII. Object keys only.
 | com.forgeqa.strategy.decided | qa-api | approve / reject | proposalId, projectId, status, actor | qa-worker (registry reload) |
 | com.forgeqa.asset.registered | qa-worker | S08/S11 asset | assetId, projectId, skillKey, approval | qa-api |
 | com.forgeqa.asset.approved | qa-api / learner | approval / auto-approval / retire | assetId, projectId, approval, actor | qa-api |
+| com.forgeqa.scout.requested | qa-api | POST /v1/scout 202 | scoutRunId, projectId, actor, repos[]?, full? | qa-worker |
 | com.forgeqa.scout.finished | qa-worker | scout report ready | scoutRunId, projectId, proposalCount | qa-api, notifier |
 | com.forgeqa.intake.received | qa-api (webhooks), qa-poller | Jira/SCM event accepted | source, event, projectId, ticketRef?, prRef? | qa-api (audit) |
 | com.forgeqa.regression.scheduled | qa-poller | cron fires | planId, projectId, runId | qa-worker |

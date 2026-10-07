@@ -61,6 +61,10 @@ func (r RouteRule) Allows(roles []common.Role) bool {
 	return false
 }
 
+// rolesRunOrApprove is RolesRun plus approver: the callers that may write memory
+// and ask for a scout. The route handler narrows what a plain qa caller may write.
+var rolesRunOrApprove = append([]common.Role{common.RoleApprover}, RolesRun...)
+
 // Routes is the one table of /v1 routes and the roles that may call them.
 // A ticket that adds a route adds one line here, in the same change that
 // registers the route in cmd/qa-api/routes.go, and never edits another
@@ -72,4 +76,16 @@ func (r RouteRule) Allows(roles []common.Role) bool {
 // manages projects and members; platform_admin manages tenants.
 var Routes = Rules{
 	{Method: "POST", Pattern: "/v1/_debug/publish", Roles: RolesPlatformAdmin},
+	{Method: "GET", Pattern: "/v1/memory/entries", Roles: RolesRead, Project: true},
+	{Method: "POST", Pattern: "/v1/memory/entries", Roles: rolesRunOrApprove, Project: true},
+	{Method: "PUT", Pattern: "/v1/memory/entries/{id}", Roles: rolesRunOrApprove, Project: true},
+	{Method: "DELETE", Pattern: "/v1/memory/entries/{id}", Roles: rolesRunOrApprove, Project: true},
+	{Method: "POST", Pattern: "/v1/memory/entries/{id}/confirm", Roles: RolesApprove, Project: true},
+	{Method: "GET", Pattern: "/v1/memory/render", Roles: RolesRead, Project: true},
+	{Method: "POST", Pattern: "/v1/memory/import", Roles: rolesRunOrApprove, Project: true},
+	{Method: "POST", Pattern: "/v1/memory/sync", Roles: RolesProjectAdmin, Project: true},
+	{Method: "POST", Pattern: "/v1/scout", Roles: rolesRunOrApprove, Project: true},
+	{Method: "GET", Pattern: "/v1/scout", Roles: RolesRead, Project: true},
+	{Method: "GET", Pattern: "/v1/scout/{id}", Roles: RolesRead, Project: true},
+	{Method: "POST", Pattern: "/v1/scout/{id}/apply", Roles: RolesApprove, Project: true},
 }

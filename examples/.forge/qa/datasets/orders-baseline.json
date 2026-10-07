@@ -1,0 +1,15 @@
+{
+  "name": "orders-baseline", "version": "1.0.0", "seed": 20260917,
+  "source": { "kind": "openapi", "ref": "openapi/orders.yaml" },
+  "locale": "en_US", "piiSafe": true, "sensitiveFieldPolicy": "fake",
+  "entities": [
+    { "name": "Customer", "count": 50, "schemaRef": "#/components/schemas/Customer", "overrides": { "email": "faker.internet.email", "phone": "faker.phone.number('+1##########')" } },
+    { "name": "Order", "count": 200, "schemaRef": "#/components/schemas/Order", "relations": [ { "field": "customerId", "to": "Customer.id" } ], "overrides": { "amountUsd": "faker.finance.amount(5, 2500, 2)", "status": "faker.helpers.arrayElement(['paid','refunded','disputed'])" } },
+    { "name": "Refund", "count": 30, "schemaRef": "#/components/schemas/Refund", "relations": [ { "field": "orderId", "to": "Order.id" } ] }
+  ],
+  "loaders": [
+    { "kind": "rest", "target": "POST /v1/customers", "order": 1 },
+    { "kind": "rest", "target": "POST /v1/orders", "order": 2 },
+    { "kind": "playwright_fixture", "target": "e2e/fixtures/datasets.ts", "order": 3 }
+  ]
+}

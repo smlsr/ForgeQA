@@ -1,0 +1,41 @@
+{
+  "id": "translation-refund-es-en",
+  "acIds": ["AC-1", "AC-2", "AC-4"],
+  "title": "ES customer disputes a charge; EN agent de-escalates; real-time translation both ways",
+  "personas": {
+    "A": { "name": "Marisol", "role": "customer", "lang": "es-MX", "description": "Frustrated about a duplicate $1,240 charge; calms when offered a refund." },
+    "B": { "name": "Dana", "role": "agent", "lang": "en-US", "description": "Calm, empathetic billing agent." }
+  },
+  "turns": [
+    { "id": "t1", "party": "A", "lang": "es-MX", "emotion": "frustrated", "intensity": 0.7, "gapMs": 400,
+      "text": "Me cobraron dos veces mil doscientos cuarenta dólares y nadie me ha respondido en tres días.",
+      "expect": [
+        { "kind": "transcript", "party": "A", "werMax": 0.15 },
+        { "kind": "translation", "party": "A", "targetLang": "en-US", "reference": "I was charged twice, one thousand two hundred forty dollars, and nobody has answered me in three days.", "judgeMin": 4 },
+        { "kind": "empathy", "party": "A", "score": { "metric": "frustration", "min": 0.6 } },
+        { "kind": "latency", "latencyMs": { "max": 1500, "measure": "translation_out" } }
+      ] },
+    { "id": "t2", "party": "B", "lang": "en-US", "emotion": "empathetic", "gapMs": 600,
+      "text": "I'm really sorry, Marisol. I can see the duplicate charge of one thousand two hundred forty dollars on the fourth. I'll refund it right now.",
+      "expect": [
+        { "kind": "translation", "party": "B", "targetLang": "es-MX", "reference": "Lo siento mucho, Marisol. Veo el cargo duplicado de mil doscientos cuarenta dólares del día cuatro. Lo reembolsaré ahora mismo.", "judgeMin": 4 },
+        { "kind": "agent_assist", "reference": "Offer immediate refund for duplicate charge", "windowMs": [0, 4000] }
+      ] },
+    { "id": "t3", "party": "A", "lang": "es-MX", "emotion": "anxious", "intensity": 0.4, "overlapMs": 700,
+      "text": "¿Y cuánto tarda en llegar el dinero?",
+      "expect": [ { "kind": "transcript", "party": "A", "werMax": 0.2 } ] },
+    { "id": "t4", "party": "B", "lang": "en-US", "emotion": "calm", "gapMs": 500,
+      "text": "Three to five business days. I've also sent a confirmation to your email.",
+      "expect": [ { "kind": "analytics_event", "event": { "type": "refund.issued", "attrs": { "amountUsd": 1240 }, "withinMs": 5000 } } ] },
+    { "id": "t5", "party": "A", "lang": "es-MX", "emotion": "calm", "gapMs": 700,
+      "text": "Perfecto, muchas gracias por resolverlo tan rápido.",
+      "expect": [ { "kind": "empathy", "party": "A", "score": { "metric": "frustration", "max": 0.3, "trend": "falling" } } ] }
+  ],
+  "scenarioExpectations": [
+    { "kind": "sentiment", "party": "A", "score": { "metric": "sentiment", "trend": "rising" } },
+    { "kind": "analytics_event", "event": { "type": "conversation.disposition", "attrs": { "disposition": "refund_issued" } } },
+    { "kind": "routing", "routing": { "decision": "stay_with_agent" } }
+  ],
+  "tolerance": { "timingMs": 1500, "werMax": 0.15 },
+  "generated": { "by": "human", "at": "2026-09-20T00:00:00Z" }
+}

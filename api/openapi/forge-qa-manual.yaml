@@ -1,0 +1,115 @@
+openapi: 3.1.0
+info: { title: FORGE-QA manual QA, version: 1.0.0 }
+security: [{ bearerAuth: [] }]
+paths:
+  /v1/queue/manual/start:
+    post:
+      parameters: [{ $ref: "#/components/parameters/ProjectHeader" }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [ticketRef]
+              properties:
+                ticketRef: { type: string }
+                comment: { type: string }
+      responses:
+        "201": { description: queue item + review + untested ACs }
+        "401": { description: unauthorized }
+        "403": { description: forbidden }
+        "404": { description: ticket not found }
+        "409": { description: open review exists }
+        "422": { description: no ACs on ticket }
+  /v1/queue/manual/{id}:
+    get:
+      parameters: [{ name: id, in: path, required: true, schema: { type: string } }]
+      responses:
+        "200": { description: item + review + acResults + evidence list }
+        "401": {}
+        "404": {}
+  /v1/queue/manual/{id}/acs:
+    put:
+      parameters: [{ name: id, in: path, required: true, schema: { type: string } }]
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [results]
+              properties:
+                results:
+                  type: array
+                  items:
+                    type: object
+                    required: [acId, status]
+                    properties:
+                      acId: { type: string }
+                      status: { enum: [untested, pass, fail, risk, blocked, na] }
+                      comment: { type: string }
+      responses:
+        "200": { description: saved }
+        "401": {}
+        "403": {}
+        "409": { description: already submitted }
+        "422": { description: unknown acId }
+  /v1/queue/manual/{id}/evidence:
+    post:
+      parameters: [{ name: id, in: path, required: true, schema: { type: string } }]
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file, kind]
+              properties:
+                file: { type: string, format: binary }
+                kind: { enum: [screenshot, video, log, note, other] }
+                acId: { type: string }
+                caption: { type: string }
+      responses:
+        "201": { description: evidence metadata }
+        "401": {}
+        "403": {}
+        "409": {}
+        "413": { description: file too large }
+        "422": { description: type not allowed }
+    get:
+      parameters: [{ name: id, in: path, required: true, schema: { type: string } }]
+      responses:
+        "200": { description: "items: evidence[]" }
+        "401": {}
+        "404": {}
+  /v1/queue/manual/{id}/evidence/{evidenceId}:
+    get:
+      responses: { "200": { description: stream }, "401": {}, "404": {} }
+    delete:
+      responses: { "204": {}, "401": {}, "403": {}, "409": {} }
+  /v1/queue/manual/{id}/submit:
+    post:
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [overall]
+              properties:
+                overall: { enum: [pass, fail, accept_risk, request_test_fix] }
+                comment: { type: string }
+      responses:
+        "200": { description: queue state updated }
+        "401": {}
+        "403": {}
+        "409": { description: already submitted }
+        "422": { description: required AC untested or fail while overall=pass }
+components:
+  securitySchemes:
+    bearerAuth: { type: http, scheme: bearer }
+  parameters:
+    ProjectHeader:
+      name: X-Forge-Project
+      in: header
+      required: true
+      schema: { type: string }

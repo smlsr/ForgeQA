@@ -1,0 +1,14 @@
+---
+description: "FORGE-QA live contracts: OpenAPI, migrations, JSON Schemas, bus catalog, config keys — same PR or not done"
+globs: api/**,db/**,schemas/**,docs/technical/contracts/**,pkg/common/**,packages/contracts/**,cmd/qa-api/**
+alwaysApply: false
+---
+# FORGE-QA contracts change in the same PR as the code
+
+- HTTP change → edit `api/openapi/forge-qa.yaml` (core), `forge-qa-console.yaml`, `forge-qa-manual.yaml` or `forge-qa-ext.yaml`, then `pnpm turbo run gen --filter=@forge-qa/contracts`. Changes are additive; removing or narrowing a field needs a new path (older clients must keep working). `make openapi-check` must pass.
+- New table/column → new `db/migrations/NNN_<name>.sql` (idempotent) + a row in `docs/technical/contracts/SCHEMA-ADDENDUM*.md`. Never edit an existing migration.
+- New JSONB payload → `schemas/<name>.json` + struct in `pkg/common`.
+- New bus event → `docs/technical/contracts/BUS_EVENTS.md` + constant in `pkg/lib/bus/types.go`.
+- New env/config key → `docs/technical/contracts/CONFIG-KEYS.md` (name, default, scope, secret y/n). Names only, never values.
+- Docs-in-code is a merge blocker (`FORGEQA/spec/DOCS-IN-CODE.md`): package comment, godoc on every exported symbol and handler.
+- The frozen copies in `FORGEQA/spec/` are the design baseline — never edit them.

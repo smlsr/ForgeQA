@@ -1,0 +1,16 @@
+---
+description: "FORGE-QA product locks (golden record): skills as data, applicability, write scope, verdicts, manual queue"
+globs: pkg/lib/**,skills/**,templates/**,policies/**,tests/**
+alwaysApply: false
+---
+# FORGE-QA product locks — tests enforce these; never trade them away
+
+- Skills are DATA (`skills/<key>/skill.yaml` + `SKILL.md` + templates + selftest). Code never hard-codes Playwright, k6, twoway or gotest; adding a skill = adding a folder.
+- Strategies select skills (WHEN); skills prove (HOW). Nothing is mandatory: `pkg/lib/applicability` decides per ticket and records the reason. A logger-only ticket never loads a browser or SIP stack (Q8). Voice is opt-in.
+- Authoring writes ONLY under project test paths (`writeScope.allow[]`), enforced by OPA, `forge-qa integrity` and a post-hoc diff allowlist; violations fail closed and revert.
+- Never weaken tests (skip/delete/rename-to-skip, mass snapshot updates, low assertion density or mutation score) → integrity failure → RISK/FAIL, never a silent PASS.
+- FAIL runs NEVER enter `qa_manual_queue` (Q6); only pass/risk. PASS per AC only with every mapped case passed and evidence rules met; any `product` failure → FAIL; env/flaky/infra/test-defect-only or missing evidence → RISK.
+- Jira/PR/console/reports are renderings of the RunBundle. Exactly one `qa:*` label at a time.
+- Same code inside Forge and standalone: stages never know which executor or adapter set runs them.
+
+Reference: @FORGEQA/spec/PIPELINE.md @FORGEQA/spec/SKILLS.md @FORGEQA/spec/OUTPUTS.md

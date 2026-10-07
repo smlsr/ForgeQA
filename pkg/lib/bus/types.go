@@ -49,6 +49,8 @@ const (
 	TypeAssetApproved = "com.forgeqa.asset.approved"
 	// TypeScoutFinished is published when: scout report ready.
 	TypeScoutFinished = "com.forgeqa.scout.finished"
+	// TypeScoutRequested is published when: POST /v1/scout 202.
+	TypeScoutRequested = "com.forgeqa.scout.requested"
 	// TypeIntakeReceived is published when: Jira/SCM event accepted.
 	TypeIntakeReceived = "com.forgeqa.intake.received"
 	// TypeRegressionScheduled is published when: cron fires.
@@ -99,6 +101,7 @@ var Catalog = map[string]TypeSpec{
 	TypeAssetRegistered:        {Publishers: []string{"qa-worker"}, Subscribers: []string{"qa-api"}, Required: []string{"assetId", "projectId", "skillKey", "approval"}},
 	TypeAssetApproved:          {Publishers: []string{"qa-api", "learner"}, Subscribers: []string{"qa-api"}, Required: []string{"assetId", "projectId", "approval", "actor"}},
 	TypeScoutFinished:          {Publishers: []string{"qa-worker"}, Subscribers: []string{"qa-api", "notifier"}, Required: []string{"scoutRunId", "projectId", "proposalCount"}},
+	TypeScoutRequested:         {Publishers: []string{"qa-api"}, Subscribers: []string{"qa-worker"}, Required: []string{"scoutRunId", "projectId", "actor"}, Optional: []string{"repos", "full"}},
 	TypeIntakeReceived:         {Publishers: []string{"qa-api", "qa-poller"}, Subscribers: []string{"qa-api"}, Required: []string{"source", "event", "projectId"}, Optional: []string{"ticketRef", "prRef"}},
 	TypeRegressionScheduled:    {Publishers: []string{"qa-poller"}, Subscribers: []string{"qa-worker"}, Required: []string{"planId", "projectId", "runId"}},
 	TypeLedgerAppended:         {Publishers: []string{"qa-worker"}, Subscribers: []string{"qa-api"}, Required: []string{"projectId", "runId", "kind", "costUsdMicros"}},
