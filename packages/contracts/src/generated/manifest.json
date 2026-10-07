@@ -316,6 +316,18 @@
     ]
   },
   {
+    "operationId": "getScout",
+    "method": "GET",
+    "path": "/v1/scout",
+    "resource": "scout",
+    "successStatus": "200",
+    "nonJson": false,
+    "exports": [
+      "getScoutQueryParams",
+      "getScoutResponse"
+    ]
+  },
+  {
     "operationId": "postScout",
     "method": "POST",
     "path": "/v1/scout",
@@ -324,6 +336,7 @@
     "nonJson": false,
     "exports": [
       "postScoutHeader",
+      "postScoutBody",
       "postScoutResponse"
     ]
   },
@@ -963,6 +976,7 @@
     "successStatus": "200",
     "nonJson": false,
     "exports": [
+      "getMemoryEntriesQueryParams",
       "getMemoryEntriesResponse"
     ]
   },
@@ -974,6 +988,7 @@
     "successStatus": "201",
     "nonJson": false,
     "exports": [
+      "postMemoryEntriesBody",
       "postMemoryEntriesResponse"
     ]
   },
@@ -986,6 +1001,7 @@
     "nonJson": false,
     "exports": [
       "putMemoryEntriesByIdParams",
+      "putMemoryEntriesByIdBody",
       "putMemoryEntriesByIdResponse"
     ]
   },

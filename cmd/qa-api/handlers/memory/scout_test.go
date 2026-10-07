@@ -108,7 +108,7 @@ func TestScout_AC3_StartIs202PendingRowAndEventThenReportListsProposals(t *testi
 	proposals := []common.ScoutProposal{
 		{Kind: "memory", Section: "build_run", Body: "make run", Confidence: 0.8},
 		{Kind: "memory", Section: "test_commands", Body: "go test ./...", Confidence: 0.7},
-		{Kind: "memory", Section: "services_topology", Body: "api (service): go; path cmd/api", Confidence: 0.7},
+		{Kind: "memory", Section: "services", Body: "api (service): go; path cmd/api", Confidence: 0.7},
 		{Kind: "environment", Body: "staging", Confidence: 0.5},
 		{Kind: "area", Body: "voice", Confidence: 0.5},
 	}

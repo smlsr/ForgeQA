@@ -66,8 +66,31 @@ paths:
       responses: { "200": {}, "401": {}, "403": {} }
   /v1/scout:
     post:
+      summary: Ask the worker to scan the repositories; stores a pending run and publishes com.forgeqa.scout.requested
       parameters: [{ $ref: "#/components/parameters/ProjectHeader" }]
-      responses: { "202": { description: scout started }, "401": {}, "403": {} }
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                repos: { type: array, maxItems: 50, items: { type: string } }
+                full: { type: boolean }
+      responses:
+        "202":
+          description: scout started
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [scoutRunId]
+                properties:
+                  scoutRunId: { type: string }
+        "401": {}
+        "403": {}
+        "422": {}
+        "502": { description: "the bus refused the request; the run is marked failed" }
   /v1/areas:
     get:
       parameters: [{ $ref: "#/components/parameters/ProjectHeader" }]

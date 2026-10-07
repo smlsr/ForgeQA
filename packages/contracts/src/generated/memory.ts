@@ -20,28 +20,53 @@ export const getMemoryResponse = zod.any()
 export const postMemoryResponse = zod.any()
 
 /**
- * @summary Entries (?section=&status=)
+ * @summary List memory entries (paginated)
  */
+export const getMemoryEntriesQueryLimitMax = 500;
+
+export const getMemoryEntriesQueryParams = zod.object({
+  "section": zod.enum(['purpose', 'services', 'build_run', 'test_commands', 'environments', 'seed', 'data_and_fixtures', 'observe', 'areas', 'conventions', 'known_flakes', 'glossary', 'decisions', 'qa_answers', 'voice', 'strategies', 'do_not']).optional(),
+  "status": zod.enum(['active', 'proposed', 'stale', 'retired']).optional(),
+  "limit": zod.number().min(1).max(getMemoryEntriesQueryLimitMax).optional(),
+  "cursor": zod.string().optional()
+})
+
 export const getMemoryEntriesResponse = zod.any()
 
 /**
- * @summary Human adds an entry (status active
+ * @summary A person adds an entry (status active, confidence 1.0); qa only into memory.qaEditableSections
  */
+export const postMemoryEntriesBody = zod.object({
+  "section": zod.enum(['purpose', 'services', 'build_run', 'test_commands', 'environments', 'seed', 'data_and_fixtures', 'observe', 'areas', 'conventions', 'known_flakes', 'glossary', 'decisions', 'qa_answers', 'voice', 'strategies', 'do_not']),
+  "body": zod.string().min(1)
+})
+
 export const postMemoryEntriesResponse = zod.any()
 
+/**
+ * @summary Edit body and/or section of a non-retired entry; bumps version
+ */
 export const putMemoryEntriesByIdParams = zod.object({
   "id": zod.string()
+})
+
+export const putMemoryEntriesByIdBody = zod.object({
+  "section": zod.enum(['purpose', 'services', 'build_run', 'test_commands', 'environments', 'seed', 'data_and_fixtures', 'observe', 'areas', 'conventions', 'known_flakes', 'glossary', 'decisions', 'qa_answers', 'voice', 'strategies', 'do_not']).optional(),
+  "body": zod.string().min(1).optional()
 })
 
 export const putMemoryEntriesByIdResponse = zod.any()
 
 /**
- * @summary Retire (soft)
+ * @summary Retire (soft); idempotent
  */
 export const deleteMemoryEntriesByIdParams = zod.object({
   "id": zod.string()
 })
 
+/**
+ * @summary Approver confirms (proposed or stale to active, confidence 1.0) or rejects (proposed to retired); publishes com.forgeqa.memory.confirmed
+ */
 export const postMemoryEntriesByIdConfirmParams = zod.object({
   "id": zod.string()
 })
@@ -53,15 +78,18 @@ export const postMemoryEntriesByIdConfirmBody = zod.object({
 export const postMemoryEntriesByIdConfirmResponse = zod.any()
 
 /**
- * @summary MEMORY.md rendering (text/markdown)
+ * @summary MEMORY.md of the active entries, sections in the fixed order
  */
 export const getMemoryRenderResponse = zod.any()
 
 /**
- * @summary Import a MEMORY.md as proposals
+ * @summary Import a MEMORY.md as proposals, one per bullet of a recognised section
  */
 export const postMemoryImportResponse = zod.any()
 
+/**
+ * @summary Pull imports the repository MEMORY.md as proposals; push opens or updates the MEMORY.md pull request
+ */
 export const postMemorySyncBody = zod.object({
   "direction": zod.enum(['push', 'pull'])
 })

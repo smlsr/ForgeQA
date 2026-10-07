@@ -92,21 +92,88 @@ paths:
       responses: { "200": {}, "403": {}, "409": {} }
   # ---------- memory / scout ----------
   /v1/memory/entries:
-    get: { summary: "Entries (?section=&status=)", responses: { "200": {} } }
-    post: { summary: "Human adds an entry (status active", confidence 1.0), responses: { "201": {}, "422": {} } }
+    get:
+      summary: List memory entries (paginated)
+      parameters:
+        - { name: section, in: query, required: false, schema: { $ref: "#/components/schemas/MemorySection" } }
+        - { name: status, in: query, required: false, schema: { $ref: "#/components/schemas/MemoryStatus" } }
+        - { name: limit, in: query, required: false, schema: { type: integer, minimum: 1, maximum: 500 } }
+        - { name: cursor, in: query, required: false, schema: { type: string } }
+      responses:
+        "200": { description: "Entries, oldest id first" }
+        "400": { description: "unknown section or status, bad limit or cursor" }
+    post:
+      summary: A person adds an entry (status active, confidence 1.0); qa only into memory.qaEditableSections
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/MemoryEntryBody" } } } }
+      responses:
+        "201": { description: "Created, or the existing live entry with the same fact" }
+        "403": { description: "role not allowed, or code section_restricted for a qa caller outside memory.qaEditableSections" }
+        "422": { description: "unknown section or empty body" }
   /v1/memory/entries/{id}:
-    put: { responses: { "200": {} } }
-    delete: { summary: "Retire (soft)", responses: { "204": {} } }
+    put:
+      summary: Edit body and/or section of a non-retired entry; bumps version
+      parameters: [{ name: id, in: path, required: true, schema: { type: string } }]
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/MemoryEntryEdit" } } } }
+      responses:
+        "200": { description: "Updated entry" }
+        "403": { description: "role not allowed or section_restricted" }
+        "404": {}
+        "409": { description: "the entry is retired" }
+        "422": {}
+    delete:
+      summary: Retire (soft); idempotent
+      parameters: [{ name: id, in: path, required: true, schema: { type: string } }]
+      responses: { "204": {}, "403": {}, "404": {} }
   /v1/memory/entries/{id}/confirm:
-    post: { requestBody: { content: { application/json: { schema: { type: object, required: [decision], properties: { decision: { enum: [confirm, reject] } } } } } }, responses: { "200": {} } }
+    post:
+      summary: Approver confirms (proposed or stale to active, confidence 1.0) or rejects (proposed to retired); publishes com.forgeqa.memory.confirmed
+      parameters: [{ name: id, in: path, required: true, schema: { type: string } }]
+      requestBody: { required: true, content: { application/json: { schema: { type: object, required: [decision], properties: { decision: { enum: [confirm, reject] } } } } } }
+      responses:
+        "200": { description: "The entry after the decision" }
+        "403": {}
+        "404": {}
+        "409": { description: "confirm of a retired entry, or reject of an entry that is not proposed" }
+        "422": {}
   /v1/memory/render:
-    get: { summary: "MEMORY.md rendering (text/markdown)", responses: { "200": {} } }
+    get:
+      summary: MEMORY.md of the active entries, sections in the fixed order
+      responses:
+        "200": { description: "text/markdown: MEMORY.md of the active entries" }
   /v1/memory/import:
-    post: { summary: "Import a MEMORY.md as proposals", requestBody: { content: { text/markdown: {} } }, responses: { "202": {} } }
+    post:
+      summary: Import a MEMORY.md as proposals, one per bullet of a recognised section
+      requestBody: { required: true, content: { text/markdown: { schema: { type: string } } } }
+      responses:
+        "202": { description: "Proposals created and what could not be read" }
+        "400": {}
+        "413": {}
+  /v1/scout:
+    get:
+      summary: Scout history, newest first (paginated)
+      parameters:
+        - { name: limit, in: query, required: false, schema: { type: integer, minimum: 1, maximum: 500 } }
+        - { name: cursor, in: query, required: false, schema: { type: string } }
+      responses:
+        "200": { description: "Runs" }
   /v1/scout/{id}:
-    get: { summary: "ScoutReport + proposals diff vs memory", responses: { "200": {}, "404": {} } }
+    get:
+      summary: ScoutReport and its proposals with the diff against what the project has
+      parameters: [{ name: id, in: path, required: true, schema: { type: string } }]
+      responses:
+        "200": { description: "The run; proposals is empty while status is pending" }
+        "404": {}
   /v1/scout/{id}/apply:
-    post: { summary: "Apply selected proposals (memory", areas, environments, skills, connectors), requestBody: { content: { application/json: { schema: { type: object, required: [proposalIds], properties: { proposalIds: { type: array, items: { type: string } } } } } } }, responses: { "200": {} } }
+    post:
+      summary: Apply selected proposals (memory as proposed entries; areas, environments, test commands, connectors, skills directly with audit); idempotent per proposal id
+      parameters: [{ name: id, in: path, required: true, schema: { type: string } }]
+      requestBody: { required: true, content: { application/json: { schema: { type: object, required: [proposalIds], properties: { proposalIds: { type: array, minItems: 1, items: { type: string } } } } } } }
+      responses:
+        "200": { description: "What was applied now; ids applied before are not listed" }
+        "403": {}
+        "404": {}
+        "409": { description: "the run has no report yet" }
+        "422": { description: "unknown proposal id" }
   # ---------- skills / strategies / library ----------
   /v1/skills/catalog:
     get: { summary: "Platform catalog (all bundled + imported)", responses: { "200": {} } }
@@ -288,7 +355,13 @@ paths:
     get: { summary: "Project-level applicability defaults (kind → auto|always|never)", responses: { "200": {} } }
     put: { responses: { "200": {}, "422": {} } }
   /v1/memory/sync:
-    post: { requestBody: { content: { application/json: { schema: { type: object, required: [direction], properties: { direction: { enum: [push, pull] } } } } } }, responses: { "202": {}, "409": { description: "memory.sync is store_only" } } }
+    post:
+      summary: Pull imports the repository MEMORY.md as proposals; push opens or updates the MEMORY.md pull request
+      requestBody: { required: true, content: { application/json: { schema: { type: object, required: [direction], properties: { direction: { enum: [push, pull] } } } } } }
+      responses:
+        "202": { description: "pull returns the import result; push returns upToDate and pullRequest" }
+        "409": { description: "memory.sync does not allow this direction, or no repository is connected" }
+        "422": {}
   /v1/notifications:
     get: { responses: { "200": {} } }
     post: { summary: "channel slack|teams|email|webhook, events[], targetRef (secret name)", responses: { "201": {}, "422": {} } }
@@ -309,6 +382,20 @@ components:
   securitySchemes:
     bearerAuth: { type: http, scheme: bearer }
   schemas:
+    MemorySection:
+      enum: [purpose, services, build_run, test_commands, environments, seed, data_and_fixtures, observe, areas, conventions, known_flakes, glossary, decisions, qa_answers, voice, strategies, do_not]
+    MemoryStatus: { enum: [active, proposed, stale, retired] }
+    MemoryEntryBody:
+      type: object
+      required: [section, body]
+      properties:
+        section: { $ref: "#/components/schemas/MemorySection" }
+        body: { type: string, minLength: 1 }
+    MemoryEntryEdit:
+      type: object
+      properties:
+        section: { $ref: "#/components/schemas/MemorySection" }
+        body: { type: string, minLength: 1 }
     TestStepSetBody:
       type: object
       required: [steps]

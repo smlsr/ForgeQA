@@ -8,14 +8,38 @@ import zod from 'zod';
 
 
 
+/**
+ * @summary Ask the worker to scan the repositories; stores a pending run and publishes com.forgeqa.scout.requested
+ */
 export const postScoutHeader = zod.object({
   "X-Forge-Project": zod.string()
 })
 
-export const postScoutResponse = zod.any()
+export const postScoutBodyReposMax = 50;
+
+export const postScoutBody = zod.object({
+  "repos": zod.array(zod.string()).max(postScoutBodyReposMax).optional(),
+  "full": zod.boolean().optional()
+})
+
+export const postScoutResponse = zod.object({
+  "scoutRunId": zod.string()
+})
 
 /**
- * @summary ScoutReport + proposals diff vs memory
+ * @summary Scout history, newest first (paginated)
+ */
+export const getScoutQueryLimitMax = 500;
+
+export const getScoutQueryParams = zod.object({
+  "limit": zod.number().min(1).max(getScoutQueryLimitMax).optional(),
+  "cursor": zod.string().optional()
+})
+
+export const getScoutResponse = zod.any()
+
+/**
+ * @summary ScoutReport and its proposals with the diff against what the project has
  */
 export const getScoutByIdParams = zod.object({
   "id": zod.string()
@@ -24,14 +48,14 @@ export const getScoutByIdParams = zod.object({
 export const getScoutByIdResponse = zod.any()
 
 /**
- * @summary Apply selected proposals (memory
+ * @summary Apply selected proposals (memory as proposed entries; areas, environments, test commands, connectors, skills directly with audit); idempotent per proposal id
  */
 export const postScoutByIdApplyParams = zod.object({
   "id": zod.string()
 })
 
 export const postScoutByIdApplyBody = zod.object({
-  "proposalIds": zod.array(zod.string())
+  "proposalIds": zod.array(zod.string()).min(1)
 })
 
 export const postScoutByIdApplyResponse = zod.any()
