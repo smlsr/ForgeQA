@@ -244,7 +244,7 @@ func assertNoToken(t *testing.T, root, token string) {
 		if err != nil || d.IsDir() {
 			return err
 		}
-		if b, rerr := os.ReadFile(p); rerr == nil && strings.Contains(string(b), token) { //nolint:gosec // test walks its own temp dir
+		if b, rerr := os.ReadFile(p); rerr == nil && strings.Contains(string(b), token) {
 			t.Errorf("token found in %s", p)
 		}
 		return nil

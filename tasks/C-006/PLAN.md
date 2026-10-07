@@ -2,7 +2,7 @@
 ticket: C-006
 prompt: IMPLEMENT C-006
 branch: warp/C-006-FQA-337
-status: building            # planning | building | verifying | pr-open | partial
+status: pr-open             # planning | building | verifying | pr-open | partial
 updated: 2026-10-07T14:00
 ---
 # C-006 — Git operations library and local_fs SCM
@@ -13,11 +13,11 @@ updated: 2026-10-07T14:00
 ## Acceptance criteria → tests
 | AC | Test | Command | Status |
 |---|---|---|---|
-| AC-1 | `TestGit_AC1_CloneBranchCommitPushToBareRemote` | `go test ./pkg/lib/git/ -run AC1` | todo |
-| AC-2 | `TestGit_AC2_PushToMainIsProtectedAndRunsNoGit` | `go test ./pkg/lib/git/ -run AC2` | todo |
-| AC-3 | `TestGit_AC3_DiffReportsRenameAndPatchApplies` | `go test ./pkg/lib/git/ -run AC3` | todo |
-| AC-4 | `TestGit_AC4_TokenCredentialFileRemovedAndNotInConfig` | `go test ./pkg/lib/git/ -run AC4` | todo |
-| AC-5 | whole packages incl. `portstest.GitSuite`, `portstest.ScmSuite`, cache LRU, self commits, protected branches | `go test -tags integration ./pkg/lib/git/... ./pkg/lib/connectors/localfs/...` | todo |
+| AC-1 | `TestGit_AC1_CloneBranchCommitPushToBareRemote` | `go test ./pkg/lib/git/ -run AC1` | pass |
+| AC-2 | `TestGit_AC2_PushToMainIsProtectedAndRunsNoGit` | `go test ./pkg/lib/git/ -run AC2` | pass |
+| AC-3 | `TestGit_AC3_DiffReportsRenameAndPatchApplies` | `go test ./pkg/lib/git/ -run AC3` | pass |
+| AC-4 | `TestGit_AC4_TokenCredentialFileRemovedAndNotInConfig` | `go test ./pkg/lib/git/ -run AC4` | pass |
+| AC-5 | whole packages incl. `portstest.GitSuite`, `portstest.ScmSuite`, cache LRU, self commits, protected branches | `go test -tags integration ./pkg/lib/git/... ./pkg/lib/connectors/localfs/...` | pass |
 
 ## Files (inside lock units)
 - `pkg/lib/git/` — client, credentials, push guard, diff, read helpers, log, repository cache, tests
@@ -27,14 +27,14 @@ updated: 2026-10-07T14:00
 - `tasks/C-006/`
 
 ## Steps
-- [ ] 1. Plan committed
-- [ ] 2. `pkg/lib/git` client: runner, clone/fetch/checkout/branch/add/commit/push/diff/head/self-commit
-- [ ] 3. Token credential helper (0600 file, removed after), error redaction
-- [ ] 4. Read helpers (tree, file, blame, grep, log) and repository cache with LRU
-- [ ] 5. `localfs` ScmAdapter and factory
-- [ ] 6. Tests per AC, `portstest` suites
-- [ ] 7. Docs page, CONFIG-KEYS row
-- [ ] 8. Verify, RESULT.json, PR
+- [x] 1. Plan committed
+- [x] 2. `pkg/lib/git` client: runner, clone/fetch/checkout/branch/add/commit/push/diff/head/self-commit
+- [x] 3. Token credential helper (0600 file, removed after), error redaction
+- [x] 4. Read helpers (tree, file, blame, grep, log) and repository cache with LRU
+- [x] 5. `localfs` ScmAdapter and factory
+- [x] 6. Tests per AC, `portstest` suites
+- [x] 7. Docs page, CONFIG-KEYS row
+- [x] 8. Verify, RESULT.json, PR
 
 ## Decisions
 - The git CLI does everything, including read paths. `go-git` is not added: the CLI covers the same reads, and a second git implementation in `go.mod` (outside the lock units) would add a large dependency tree for no AC.
@@ -46,9 +46,18 @@ updated: 2026-10-07T14:00
 - `localfs` factory is exposed as `localfs.Registration()` for the connectors registry. The `cmd/*/wire.go` line is left to the wiring ticket: no process builds a connector registry yet.
 
 ## Blockers
+None.
 
 ## Re-plans
 
 ## Verification
+- `go test -count=1 -race -cover ./pkg/lib/git/... ./pkg/lib/connectors/localfs/...`: pass, 82.3 % (git), 86.8 % (localfs).
+- `go test -count=1 -tags integration ./pkg/lib/git/... ./pkg/lib/connectors/localfs/...`: pass (AC-5 command).
+- AC-4 two ways: a spy `git` that runs the credential helper and records argv, and a real `git-http-backend` that answers 401 without the token. Clone, Fetch, Push and a failed Clone leave the credential directory empty; the token is in no argv, `git config --list` or `.git` file.
+- AC-2: the spy log is byte-identical before and after four refused pushes, so no git process ran.
+- `golangci-lint run ./pkg/lib/git/... ./pkg/lib/connectors/...`, `make fmt-check vet forbidden`, `go run ./cmd/docs-check`, `go test -count=1 ./...`: pass. `gitleaks git --log-opts=origin/main..HEAD`: no leaks. `make check` frontend gates not run: this ticket touches no frontend file.
 
 ## Review
+Changes: `pkg/lib/git` (client, credential helper, push guard, diff, read helpers, log, LRU cache), `pkg/lib/connectors/localfs` (ScmAdapter, `.forge-qa/` records, factory), technical page, one CONFIG-KEYS row.
+Risks: `.forge-qa/` writers in two processes can create two records for the same open pull request pair; a killed process mid-command leaves its 0700 credential directory in the temp dir.
+Follow-ups: a wiring ticket registers `localfs.Registration()` where a connectors registry is built; the Bitbucket, GitHub and GitLab connectors (C-003, C-004, C-005) push through `git.Client`.

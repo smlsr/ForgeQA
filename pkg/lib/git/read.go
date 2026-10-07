@@ -220,3 +220,9 @@ func (c *Client) Grep(ctx context.Context, dir, rev, query string) ([]common.Rep
 	}
 	return files, nil
 }
+
+// IsBare reports whether dir is the root of a bare repository. It returns
+// ports.ErrNotFound when dir is not a repository root.
+func (c *Client) IsBare(ctx context.Context, dir string) (bool, error) {
+	return c.repoState(ctx, dir)
+}

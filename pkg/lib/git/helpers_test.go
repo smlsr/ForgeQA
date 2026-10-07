@@ -90,7 +90,7 @@ func spyGit(t *testing.T) (bin, logPath string) {
 } >> "$SPY_LOG" 2>&1
 exec git "$@"
 `
-	if err := os.WriteFile(bin, []byte(script), 0o700); err != nil { //nolint:gosec // an executable test double
+	if err := os.WriteFile(bin, []byte(script), 0o700); err != nil {
 		t.Fatal(err)
 	}
 	return bin, logPath
