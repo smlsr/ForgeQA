@@ -8,9 +8,38 @@ import zod from 'zod';
 
 
 
+/**
+ * One item per run of the project, newest update first, read from qa_work_queue joined with qa_runs. An item that waits for an answer carries clarificationId (state awaiting_clarification) or approvalId (awaiting_plan_approval, awaiting_steps_accept). Read-only: the worker owns every state transition.
+ * @summary Agent work queue (running, awaiting_*, waiting-author, kicked-back); not the manual QA inbox
+ */
+export const getQueueWorkQueryLimitDefault = 50;export const getQueueWorkQueryCursorMax = 1024;
+
+export const getQueueWorkQueryParams = zod.object({
+  "state": zod.enum(['queued', 'running', 'awaiting_clarification', 'awaiting_plan_approval', 'awaiting_steps_accept', 'done', 'kicked-back', 'waiting-author', 'failed']).optional().describe('One work state. An unknown value is 422 invalid_state and the message lists the valid ones.'),
+  "phase": zod.enum(['A', 'B', 'C']).optional().describe('Pipeline phase of the run. An unknown value is 422 invalid_phase.'),
+  "limit": zod.number().min(1).default(getQueueWorkQueryLimitDefault).describe('Page size of a list, default 50. A value above 500 is lowered to 500.'),
+  "cursor": zod.string().max(getQueueWorkQueryCursorMax).optional().describe('Opaque cursor from nextCursor of the previous page.')
+})
+
 export const getQueueWorkHeader = zod.object({
   "X-Forge-Project": zod.string()
 })
 
-export const getQueueWorkResponse = zod.any()
+export const getQueueWorkResponse = zod.object({
+  "items": zod.array(zod.object({
+  "id": zod.string(),
+  "runId": zod.string().optional(),
+  "ticketRef": zod.string(),
+  "pass": zod.number().min(1).optional(),
+  "mode": zod.string().optional(),
+  "phase": zod.enum(['A', 'B', 'C']).optional(),
+  "stage": zod.string().optional(),
+  "state": zod.enum(['queued', 'running', 'awaiting_clarification', 'awaiting_plan_approval', 'awaiting_steps_accept', 'done', 'kicked-back', 'waiting-author', 'failed']),
+  "reason": zod.string().optional().describe('Why the item is in this state'),
+  "clarificationId": zod.string().optional().describe('The open clarification of an awaiting_clarification item'),
+  "approvalId": zod.string().optional().describe('The pending approval of an awaiting_plan_approval or awaiting_steps_accept item'),
+  "updatedAt": zod.string().datetime({})
+})),
+  "nextCursor": zod.string().nullable()
+})
 

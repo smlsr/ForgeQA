@@ -205,6 +205,56 @@ paths:
         "403": { $ref: "#/components/responses/Forbidden" }
         "404": { $ref: "#/components/responses/NotFound" }
         "422": { $ref: "#/components/responses/Unprocessable" }
+  /v1/queue/work:
+    get:
+      summary: Agent work queue (running, awaiting_*, waiting-author, kicked-back); not the manual QA inbox
+      description: >-
+        One item per run of the project, newest update first, read from qa_work_queue joined with qa_runs.
+        An item that waits for an answer carries clarificationId (state awaiting_clarification) or approvalId
+        (awaiting_plan_approval, awaiting_steps_accept). Read-only: the worker owns every state transition.
+      parameters:
+        - $ref: "#/components/parameters/ProjectHeader"
+        - name: state
+          in: query
+          required: false
+          description: One work state. An unknown value is 422 invalid_state and the message lists the valid ones.
+          schema: { $ref: "#/components/schemas/WorkState" }
+        - name: phase
+          in: query
+          required: false
+          description: Pipeline phase of the run. An unknown value is 422 invalid_phase.
+          schema: { type: string, enum: [A, B, C] }
+        - $ref: "#/components/parameters/Limit"
+        - $ref: "#/components/parameters/Cursor"
+      responses:
+        "200":
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/WorkItemPage" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "422": { $ref: "#/components/responses/Unprocessable" }
+  /v1/dashboard:
+    get:
+      summary: Project health counters of the dashboard screen
+      description: >-
+        Read-only aggregation. Every counter is a bounded query over an index; cost is summed over the current
+        UTC month. inFlight is running plus awaiting_* work items. slaAtRisk counts open manual items due within
+        4 hours or overdue. budgetMonthUsdMicros is budget.perDayUsd times the days of the month, 0 when unset.
+        passRate30d is passes over decided verdicts of the last 30 days, 0 to 1.
+      parameters:
+        - $ref: "#/components/parameters/ProjectHeader"
+      responses:
+        "200":
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Dashboard" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
   /v1/library:
     get:
       parameters:
@@ -416,3 +466,82 @@ components:
         version: { type: string }
         enabled: { type: boolean }
         origin: { type: string }
+    WorkState:
+      type: string
+      enum: [queued, running, awaiting_clarification, awaiting_plan_approval, awaiting_steps_accept, done, kicked-back, waiting-author, failed]
+    WorkItem:
+      type: object
+      required: [id, ticketRef, state, updatedAt]
+      properties:
+        id: { type: string }
+        runId: { type: string }
+        ticketRef: { type: string }
+        pass: { type: integer, minimum: 1 }
+        mode: { type: string }
+        phase: { type: string, enum: [A, B, C] }
+        stage: { type: string }
+        state: { $ref: "#/components/schemas/WorkState" }
+        reason: { type: string, description: Why the item is in this state, for example the awaiting reason }
+        clarificationId: { type: string, description: The open clarification of an awaiting_clarification item }
+        approvalId: { type: string, description: The pending approval of an awaiting_plan_approval or awaiting_steps_accept item }
+        updatedAt: { type: string, format: date-time }
+    WorkItemPage:
+      type: object
+      required: [items, nextCursor]
+      properties:
+        items:
+          type: array
+          items: { $ref: "#/components/schemas/WorkItem" }
+        nextCursor: { type: [string, "null"] }
+    DashboardVerdict:
+      type: object
+      required: [ticketRef, pass, overall, at]
+      properties:
+        ticketRef: { type: string }
+        pass: { type: integer }
+        overall: { type: string, enum: [pass, fail, risk, kicked_back, running] }
+        at: { type: string, format: date-time }
+    Dashboard:
+      type: object
+      required:
+        - inFlight
+        - workQueue
+        - manualQueue
+        - lastVerdicts
+        - costTodayUsdMicros
+        - costMonthUsdMicros
+        - budgetMonthUsdMicros
+        - integrityFailures7d
+        - openClarifications
+        - openApprovals
+        - kickedBack7d
+        - passRate30d
+      properties:
+        inFlight: { type: integer, minimum: 0 }
+        workQueue:
+          type: object
+          required: [byState]
+          properties:
+            byState:
+              type: object
+              description: One entry per work state, 0 when empty.
+              additionalProperties: { type: integer, minimum: 0 }
+        manualQueue:
+          type: object
+          required: [pending, inReview, slaAtRisk]
+          properties:
+            pending: { type: integer, minimum: 0 }
+            inReview: { type: integer, minimum: 0 }
+            slaAtRisk: { type: integer, minimum: 0 }
+        lastVerdicts:
+          type: array
+          maxItems: 10
+          items: { $ref: "#/components/schemas/DashboardVerdict" }
+        costTodayUsdMicros: { type: integer, format: int64, minimum: 0 }
+        costMonthUsdMicros: { type: integer, format: int64, minimum: 0 }
+        budgetMonthUsdMicros: { type: integer, format: int64, minimum: 0 }
+        integrityFailures7d: { type: integer, minimum: 0 }
+        openClarifications: { type: integer, minimum: 0 }
+        openApprovals: { type: integer, minimum: 0 }
+        kickedBack7d: { type: integer, minimum: 0 }
+        passRate30d: { type: number, minimum: 0, maximum: 1 }

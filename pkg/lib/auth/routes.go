@@ -72,4 +72,6 @@ func (r RouteRule) Allows(roles []common.Role) bool {
 // manages projects and members; platform_admin manages tenants.
 var Routes = Rules{
 	{Method: "POST", Pattern: "/v1/_debug/publish", Roles: RolesPlatformAdmin},
+	{Method: "GET", Pattern: "/v1/queue/work", Roles: RolesRead, Project: true},
+	{Method: "GET", Pattern: "/v1/dashboard", Roles: RolesRead, Project: true},
 }

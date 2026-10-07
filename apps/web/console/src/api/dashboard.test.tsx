@@ -33,6 +33,23 @@ beforeEach(() => {
 
 const Counters = z.object({ inFlight: z.number(), pending: z.number() });
 
+/** A body that satisfies the GET /v1/dashboard contract. */
+const counters = (over: Record<string, unknown> = {}) => ({
+  inFlight: 0,
+  workQueue: { byState: {} },
+  manualQueue: { pending: 0, inReview: 0, slaAtRisk: 0 },
+  lastVerdicts: [],
+  costTodayUsdMicros: 0,
+  costMonthUsdMicros: 0,
+  budgetMonthUsdMicros: 0,
+  integrityFailures7d: 0,
+  openClarifications: 0,
+  openApprovals: 0,
+  kickedBack7d: 0,
+  passRate30d: 0,
+  ...over,
+});
+
 describe("dashboard api and the shared plumbing", () => {
   it("AC-4 every dashboard key starts with the project id and the resource name", () => {
     expectProjectScoped(dashboardKeys, "dashboard");
@@ -41,21 +58,21 @@ describe("dashboard api and the shared plumbing", () => {
   it("AC-4 two projects never share a cache entry", async () => {
     msw.server.use(
       http.get("*/v1/dashboard", ({ request }) =>
-        HttpResponse.json({ project: request.headers.get("X-Forge-Project"), inFlight: 1 }),
+        HttpResponse.json(counters({ inFlight: request.headers.get("X-Forge-Project") === PROJECT ? 1 : 2 })),
       ),
     );
     const client = createQueryClient();
-    const hos = (await queryData(() => useDashboard(), { client })) as { project: string };
-    const loom = (await queryData(() => useDashboard(), { client, project: OTHER_PROJECT })) as { project: string };
-    expect(hos.project).toBe(PROJECT);
-    expect(loom.project).toBe(OTHER_PROJECT);
-    expect(client.getQueryData(dashboardKeys.summary(PROJECT))).toMatchObject({ project: PROJECT });
-    expect(client.getQueryData(dashboardKeys.summary(OTHER_PROJECT))).toMatchObject({ project: OTHER_PROJECT });
+    const hos = (await queryData(() => useDashboard(), { client })) as { inFlight: number };
+    const loom = (await queryData(() => useDashboard(), { client, project: OTHER_PROJECT })) as { inFlight: number };
+    expect(hos.inFlight).toBe(1);
+    expect(loom.inFlight).toBe(2);
+    expect(client.getQueryData(dashboardKeys.summary(PROJECT))).toMatchObject({ inFlight: 1 });
+    expect(client.getQueryData(dashboardKeys.summary(OTHER_PROJECT))).toMatchObject({ inFlight: 2 });
   });
 
   it("AC-5 useDashboard reads /v1/dashboard", async () => {
-    msw.server.use(http.get("*/v1/dashboard", () => HttpResponse.json({ inFlight: 2, pending: 5 })));
-    expect(await queryData(() => useDashboard())).toEqual({ inFlight: 2, pending: 5 });
+    msw.server.use(http.get("*/v1/dashboard", () => HttpResponse.json(counters({ inFlight: 2 }))));
+    expect(await queryData(() => useDashboard())).toEqual(counters({ inFlight: 2 }));
   });
 
   it("AC-3 a response that breaks its schema ends in a ContractError and reports telemetry once", async () => {
@@ -122,7 +139,7 @@ describe("dashboard api and the shared plumbing", () => {
     msw.server.use(
       http.get("*/v1/dashboard", ({ request }) => {
         header = request.headers.get("X-Forge-Project");
-        return HttpResponse.json({});
+        return HttpResponse.json(counters());
       }),
     );
     await queryData(() => useDashboard(), { project: OTHER_PROJECT });

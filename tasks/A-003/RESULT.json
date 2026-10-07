@@ -1,0 +1,99 @@
+{
+  "tempId": "A-003",
+  "summary": "GET /v1/queue/work (agent work queue joined with runs, awaited clarification/approval ids, state/phase filters, keyset pagination) and GET /v1/dashboard (in-flight, queue depths, manual queue, last 10 verdicts, cost today/month, budget, integrity failures, open clarifications/approvals, kicked-back, pass rate). Read-only, project scoped, every counter a bounded indexed query; 008_rollups.sql adds the indexes and the qa_ledger_daily view.",
+  "acs": [
+    {
+      "id": "AC-1",
+      "status": "pass",
+      "test": "TestWork_AC1_RunningAndClarificationParkedItems, TestWork_AC1_ApprovalParkedItemCarriesTheApprovalID, TestWork_AC1_PostgresJoinsRunsAndTheAwaitedClarificationOrApproval",
+      "evidence": "running item has ticketRef, state running, stage, pass; awaiting_clarification item carries clarificationId (open row only); plan/steps approvals carry approvalId"
+    },
+    {
+      "id": "AC-2",
+      "status": "pass",
+      "test": "TestWork_AC2_OtherTenantGets404AndNothingLeaks, TestDashboard_AC2_OtherTenantGets404AndNoCountersLeak, TestWork_AC2_PostgresHidesOtherTenantsRows, TestRouter_WorkAndDashboardOverPostgres",
+      "evidence": "tok-t2-qa on p-hos is 404 not_found with no name and no counter, store never called; RLS hides rows from another tenant"
+    },
+    {
+      "id": "AC-3",
+      "status": "pass",
+      "test": "TestDashboard_AC3_WindowsSplitTodayFromTheMonth, TestDashboard_AC3_CostTodayAndMonthFromTheIndexedLedgerRange, TestDashboard_AC3_ExplainShowsIndexUseForEveryCounterQuery",
+      "evidence": "today 1250000, month 6250000 (yesterday 5000000 included, other month/project excluded); EXPLAIN with seqscan off uses qa_work_ledger_project_day and no counter query needs a Seq Scan"
+    },
+    {
+      "id": "AC-4",
+      "status": "pass",
+      "test": "TestWork_AC4_UnknownStateIs422ListingTheValidStates, TestWork_AC4_ParseStateRejectsAnUnknownStateAndListsTheValidOnes, TestWork_AC4_PostgresRoundTripThroughTheHandler",
+      "evidence": "?state=teleporting is 422 {code:invalid_state} listing the 9 states of common.WorkState; store not called"
+    },
+    {
+      "id": "AC-5",
+      "status": "pass",
+      "test": "go test ./pkg/lib/queue/... ./cmd/qa-api/... -run 'Work|Dashboard'; TestWork_AC5_*",
+      "evidence": "command exits 0: list, filters, empty project {items:[]}, dashboard counters, state-machine groupings pinned to pkg/lib/workqueue"
+    }
+  ],
+  "filesChanged": [
+    "api/openapi/forge-qa.yaml",
+    "apps/web/console/src/api/dashboard.test.tsx",
+    "cmd/qa-api/router.go",
+    "cmd/qa-api/routes.go",
+    "db/migrations/README.md",
+    "docs/technical/contracts/SCHEMA-ADDENDUM-2.md",
+    "packages/contracts/src/generated/dashboard.ts",
+    "packages/contracts/src/generated/manifest.json",
+    "packages/contracts/src/generated/queue.ts",
+    "packages/testing/src/fixtures/manual.ts",
+    "pkg/lib/auth/routes.go",
+    "pkg/lib/db/schema_test.go"
+  ],
+  "filesAdded": [
+    "cmd/qa-api/handlers/queue/queue.go",
+    "cmd/qa-api/handlers/queue/store_pg.go",
+    "cmd/qa-api/handlers/queue/queue_test.go",
+    "cmd/qa-api/handlers/queue/store_pg_integration_test.go",
+    "cmd/qa-api/handlers/queue/explain_integration_test.go",
+    "cmd/qa-api/handlers/dashboard/dashboard.go",
+    "cmd/qa-api/handlers/dashboard/store_pg.go",
+    "cmd/qa-api/handlers/dashboard/dashboard_test.go",
+    "cmd/qa-api/handlers/dashboard/store_pg_integration_test.go",
+    "cmd/qa-api/work_dashboard_test.go",
+    "cmd/qa-api/work_dashboard_integration_test.go",
+    "pkg/lib/queue/queue.go",
+    "pkg/lib/queue/queue_test.go",
+    "db/migrations/008_rollups.sql",
+    "docs/technical/api/work-queue-api-dashboard-counters.md",
+    "tasks/A-003/PLAN.md",
+    "tasks/A-003/RESULT.json",
+    "tasks/lessons/general--A-003--ac-command-can-name-a-package-that-does-not-exist.md"
+  ],
+  "docs": [
+    "docs/technical/api/work-queue-api-dashboard-counters.md"
+  ],
+  "migrations": [
+    "db/migrations/008_rollups.sql"
+  ],
+  "openapiChanged": true,
+  "busEventsChanged": false,
+  "configKeysAdded": [],
+  "assumptions": [
+    "qa_ledger_daily is a security_invoker view over an indexed (project_id, created_at) range, not a recorder-maintained table: the recorder is another ticket's code and a table needs a model and policies outside the locks.",
+    "008 is used as named by the ticket although 007 is not on main; schema_test.go expects 001-006,008.",
+    "OpenAPI paths and schemas are in the live api/openapi/forge-qa.yaml because forge-qa-console.yaml is not live and a partial live copy would replace the frozen console file in the contracts generator.",
+    "inFlight = running + awaiting_*; slaAtRisk = open manual items due within 4 hours or overdue; budgetMonthUsdMicros = budget.perDayUsd x days of the month (no monthly key exists); verdict time = ended_at else started_at; integrity failure = verdict payload.integrity[] with passed=false; passRate30d over pass|fail|risk|kicked_back verdicts.",
+    "Without DATABASE_URL the two routes are not mounted (404), like the other project routes in that degraded mode."
+  ],
+  "openQuestions": [],
+  "blockers": [
+    "Edits outside the lock units forced by the ticket: pkg/lib/queue (AC-5 command names it), cmd/qa-api/router.go (routerOptions.DB / routeDeps.DB), pkg/lib/db/schema_test.go (008 in the expected versions), packages/contracts generated files (regenerated from the OpenAPI), packages/testing/src/fixtures/manual.ts and apps/web/console/src/api/dashboard.test.tsx (fixtures that violated the new, stricter response contracts)."
+  ],
+  "lessons": [
+    "tasks/lessons/general--A-003--ac-command-can-name-a-package-that-does-not-exist.md"
+  ],
+  "commands": [
+    "go test -race ./pkg/lib/queue/... ./cmd/qa-api/... -run 'Work|Dashboard'",
+    "DATABASE_URL=<scratch db with 001-006,008> go test -tags integration -count=1 ./cmd/qa-api/... ./pkg/lib/queue/... ./pkg/lib/db/... ./pkg/lib/auth/...",
+    "pnpm turbo run lint typecheck test --filter=@forge-qa/console --filter=@forge-qa/testing --filter=@forge-qa/contracts --filter=@forge-qa/platform (Node 22.22.2)",
+    "make check"
+  ]
+}

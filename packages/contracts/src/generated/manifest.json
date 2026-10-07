@@ -144,6 +144,31 @@
     ]
   },
   {
+    "operationId": "getQueueWork",
+    "method": "GET",
+    "path": "/v1/queue/work",
+    "resource": "queue",
+    "successStatus": "200",
+    "nonJson": false,
+    "exports": [
+      "getQueueWorkHeader",
+      "getQueueWorkQueryParams",
+      "getQueueWorkResponse"
+    ]
+  },
+  {
+    "operationId": "getDashboard",
+    "method": "GET",
+    "path": "/v1/dashboard",
+    "resource": "dashboard",
+    "successStatus": "200",
+    "nonJson": false,
+    "exports": [
+      "getDashboardHeader",
+      "getDashboardResponse"
+    ]
+  },
+  {
     "operationId": "getLibrary",
     "method": "GET",
     "path": "/v1/library",
@@ -191,18 +216,6 @@
       "patchSkillsBySkillKeyParams",
       "patchSkillsBySkillKeyBody",
       "patchSkillsBySkillKeyResponse"
-    ]
-  },
-  {
-    "operationId": "getQueueWork",
-    "method": "GET",
-    "path": "/v1/queue/work",
-    "resource": "queue",
-    "successStatus": "200",
-    "nonJson": false,
-    "exports": [
-      "getQueueWorkHeader",
-      "getQueueWorkResponse"
     ]
   },
   {
@@ -2006,17 +2019,6 @@
     "nonJson": true,
     "exports": [
       "getReportsExportQueryParams"
-    ]
-  },
-  {
-    "operationId": "getDashboard",
-    "method": "GET",
-    "path": "/v1/dashboard",
-    "resource": "dashboard",
-    "successStatus": "200",
-    "nonJson": false,
-    "exports": [
-      "getDashboardResponse"
     ]
   },
   {

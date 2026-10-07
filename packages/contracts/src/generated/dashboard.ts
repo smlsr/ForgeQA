@@ -9,7 +9,39 @@ import zod from 'zod';
 
 
 /**
- * @summary Project health counters (in-flight
+ * Read-only aggregation. Every counter is a bounded query over an index; cost is summed over the current UTC month. inFlight is running plus awaiting_* work items. slaAtRisk counts open manual items due within 4 hours or overdue. budgetMonthUsdMicros is budget.perDayUsd times the days of the month, 0 when unset. passRate30d is passes over decided verdicts of the last 30 days, 0 to 1.
+ * @summary Project health counters of the dashboard screen
  */
-export const getDashboardResponse = zod.any()
+export const getDashboardHeader = zod.object({
+  "X-Forge-Project": zod.string()
+})
+
+export const getDashboardResponseInFlightMin = 0;export const getDashboardResponseWorkQueueByStateMinOne = 0;export const getDashboardResponseManualQueuePendingMin = 0;export const getDashboardResponseManualQueueInReviewMin = 0;export const getDashboardResponseManualQueueSlaAtRiskMin = 0;export const getDashboardResponseLastVerdictsMax = 10;export const getDashboardResponseCostTodayUsdMicrosMin = 0;export const getDashboardResponseCostMonthUsdMicrosMin = 0;export const getDashboardResponseBudgetMonthUsdMicrosMin = 0;export const getDashboardResponseIntegrityFailures7dMin = 0;export const getDashboardResponseOpenClarificationsMin = 0;export const getDashboardResponseOpenApprovalsMin = 0;export const getDashboardResponseKickedBack7dMin = 0;export const getDashboardResponsePassRate30dMin = 0;
+export const getDashboardResponsePassRate30dMax = 1;
+
+export const getDashboardResponse = zod.object({
+  "inFlight": zod.number().min(getDashboardResponseInFlightMin),
+  "workQueue": zod.object({
+  "byState": zod.record(zod.string(), zod.number().min(getDashboardResponseWorkQueueByStateMinOne)).describe('One entry per work state, 0 when empty.')
+}),
+  "manualQueue": zod.object({
+  "pending": zod.number().min(getDashboardResponseManualQueuePendingMin),
+  "inReview": zod.number().min(getDashboardResponseManualQueueInReviewMin),
+  "slaAtRisk": zod.number().min(getDashboardResponseManualQueueSlaAtRiskMin)
+}),
+  "lastVerdicts": zod.array(zod.object({
+  "ticketRef": zod.string(),
+  "pass": zod.number(),
+  "overall": zod.enum(['pass', 'fail', 'risk', 'kicked_back', 'running']),
+  "at": zod.string().datetime({})
+})).max(getDashboardResponseLastVerdictsMax),
+  "costTodayUsdMicros": zod.number().min(getDashboardResponseCostTodayUsdMicrosMin),
+  "costMonthUsdMicros": zod.number().min(getDashboardResponseCostMonthUsdMicrosMin),
+  "budgetMonthUsdMicros": zod.number().min(getDashboardResponseBudgetMonthUsdMicrosMin),
+  "integrityFailures7d": zod.number().min(getDashboardResponseIntegrityFailures7dMin),
+  "openClarifications": zod.number().min(getDashboardResponseOpenClarificationsMin),
+  "openApprovals": zod.number().min(getDashboardResponseOpenApprovalsMin),
+  "kickedBack7d": zod.number().min(getDashboardResponseKickedBack7dMin),
+  "passRate30d": zod.number().min(getDashboardResponsePassRate30dMin).max(getDashboardResponsePassRate30dMax)
+})
 
