@@ -10499,7 +10499,7 @@
       "acs": null,
       "plannedStart": null,
       "plannedMerge": null,
-      "status": "fix",
+      "status": "review",
       "agent": "shuttle-W-017",
       "branch": "warp/W-017-FQA-299",
       "attempts": 1,
@@ -10511,8 +10511,8 @@
         "openedAt": "2026-10-07T15:36:25Z",
         "reviewedAt": null,
         "bugbot": "fail",
-        "bugbotEvidence": "publish skips CreateBranch when Continue is set but still calls Scm.OpenPR, so a second ticket on the same pass branch opens a duplicate PR. pkg/lib/stages/s08author/worker.go:646-654.",
-        "ci": null,
+        "bugbotEvidence": "Fix 525bc18 reuses the pass pull request when Continue is set. Re-review not finished. CI not green on that sha.",
+        "ci": "pending",
         "approvedAt": null,
         "mergedAt": null,
         "agentFinished": true,
@@ -10525,13 +10525,23 @@
           "bugbot": {
             "at": "2026-10-07T15:54:58Z",
             "id": "6041591851"
+          },
+          "ci": {
+            "at": "2026-10-07T15:58:55Z",
+            "id": "6041668050"
+          },
+          "bugbot-rerun": {
+            "at": "2026-10-07T15:58:55Z",
+            "id": "6041668050"
           }
         },
-        "bugbotFindings": 1
+        "bugbotFindings": 1,
+        "ciRetries": 1,
+        "rollup": "pending"
       },
       "jira": {
         "status": "In Progress",
-        "lastCommentAt": "2026-10-07T15:54:50Z",
+        "lastCommentAt": "2026-10-07T15:58:55Z",
         "externalId": "W-017",
         "id": "10330",
         "cloudId": "0a6a166e-8729-44fb-8ee6-7fcf65dd9ebe",
@@ -10564,6 +10574,14 @@
           "bugbot": {
             "at": "2026-10-07T15:54:50Z",
             "id": "10484"
+          },
+          "ci": {
+            "at": "2026-10-07T15:58:55Z",
+            "id": "10487"
+          },
+          "bugbot-rerun": {
+            "at": "2026-10-07T15:58:55Z",
+            "id": "10487"
           }
         }
       },
@@ -10584,9 +10602,20 @@
           "at": "2026-10-07T15:54:06Z",
           "type": "bugbot",
           "value": "fail"
+        },
+        {
+          "at": "2026-10-07T15:58:29Z",
+          "type": "status",
+          "from": "fix",
+          "to": "review"
+        },
+        {
+          "at": "2026-10-07T15:58:29Z",
+          "type": "ci",
+          "value": "pending"
         }
       ],
-      "updatedAt": "2026-10-07T15:54:06Z",
+      "updatedAt": "2026-10-07T15:58:29Z",
       "jiraMapping": "mapped",
       "claimedAt": "2026-10-07T15:07:15Z",
       "workerStartedAt": "2026-10-07T15:07:15Z",
@@ -10602,7 +10631,7 @@
       "result": {
         "body": "/workspace/.warp/worktrees/W-017/tasks/W-017/RESULT.json"
       },
-      "subagentResult": "result: W-017 ok hostname=cursor branch=warp/W-017-FQA-299 cwd=/workspace/.warp/worktrees/W-017 memory=7GiB",
+      "subagentResult": "result: W-017 ok hostname=cursor branch=warp/W-017-FQA-299 cwd=/workspace/.warp/worktrees/W-017 memory=7.3",
       "reportedHostname": "cursor",
       "parentHostname": "cursor"
     },
@@ -16850,10 +16879,10 @@
     "total": 145,
     "byStatus": {
       "merged": 50,
-      "review": 13,
+      "review": 14,
       "queued": 77,
       "claimed": 3,
-      "fix": 2,
+      "fix": 1,
       "done": 0
     },
     "done": 50,
@@ -16871,7 +16900,7 @@
     "byModule": {
       "null": 145
     },
-    "computedAt": "2026-10-07T15:56:49Z"
+    "computedAt": "2026-10-07T15:58:29Z"
   },
   "runComplete": false,
   "stoppedAt": null,

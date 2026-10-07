@@ -1688,3 +1688,10 @@
 {"action": "passed", "attempts": 1, "id": "U-010", "ts": "2026-10-07T15:56:49Z", "type": "alarm-repair"}
 {"commentId": "10486", "event": "pr-opened", "id": "U-010", "ts": "2026-10-07T15:57:07Z", "type": "jira-comment", "where": "jira"}
 {"commentId": "6041637311", "event": "pr-opened", "id": "U-010", "ts": "2026-10-07T15:57:07Z", "type": "jira-comment", "where": "pr"}
+{"ts": "2026-10-07T15:58:12Z", "type": "subagent-stop"}
+{"agent": "shuttle-W-017", "from": "fix", "id": "W-017", "to": "review", "ts": "2026-10-07T15:58:29Z", "type": "set"}
+{"actions": ["ci", "ci"], "id": "W-017", "ts": "2026-10-07T15:58:30Z", "type": "jira-intent"}
+{"commentId": "10487", "event": "ci", "id": "W-017", "ts": "2026-10-07T15:58:55Z", "type": "jira-comment", "where": "jira"}
+{"commentId": "10487", "event": "bugbot-rerun", "id": "W-017", "ts": "2026-10-07T15:58:55Z", "type": "jira-comment", "where": "jira"}
+{"commentId": "6041668050", "event": "ci", "id": "W-017", "ts": "2026-10-07T15:58:55Z", "type": "jira-comment", "where": "pr"}
+{"commentId": "6041668050", "event": "bugbot-rerun", "id": "W-017", "ts": "2026-10-07T15:58:55Z", "type": "jira-comment", "where": "pr"}
