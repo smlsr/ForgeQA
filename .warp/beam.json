@@ -6475,26 +6475,28 @@
       "acs": null,
       "plannedStart": null,
       "plannedMerge": null,
-      "status": "recovering",
+      "status": "review",
       "agent": "shuttle-V-005-r1",
       "branch": "warp/V-005-FQA-264",
       "attempts": 0,
       "minutes": 0,
       "alarm": null,
       "pr": {
-        "url": null,
+        "url": "https://github.com/smlsr/ForgeQA/pull/69",
         "id": null,
-        "openedAt": null,
+        "openedAt": "2026-10-07T14:05:46Z",
         "reviewedAt": null,
         "bugbot": null,
         "bugbotEvidence": null,
         "ci": null,
         "approvedAt": null,
-        "mergedAt": null
+        "mergedAt": null,
+        "agentFinished": true,
+        "opened": true
       },
       "jira": {
         "status": "In Progress",
-        "lastCommentAt": "2026-10-07T13:54:07Z",
+        "lastCommentAt": "2026-10-07T14:05:52Z",
         "externalId": "V-005",
         "id": "10295",
         "cloudId": "0a6a166e-8729-44fb-8ee6-7fcf65dd9ebe",
@@ -6519,6 +6521,10 @@
           "claim": {
             "at": "2026-10-07T13:54:07Z",
             "id": "10418"
+          },
+          "pr-opened": {
+            "at": "2026-10-07T14:05:52Z",
+            "id": "10424"
           }
         }
       },
@@ -6570,7 +6576,18 @@
       "recoveredAt": "2026-10-07T13:44:49Z",
       "worktree": ".warp/worktrees/V-005",
       "isolation": "worktree",
-      "lastSeenAt": "2026-10-07T13:51:14Z"
+      "lastSeenAt": "2026-10-07T13:51:14Z",
+      "plan": {
+        "body": "tasks/V-005/PLAN.md",
+        "blockers": [],
+        "decisions": []
+      },
+      "result": {
+        "body": "tasks/V-005/RESULT.json"
+      },
+      "subagentResult": "result: V-005 ok hostname=cursor branch=warp/V-005-FQA-264 cwd=/workspace/.warp/worktrees/V-005 memory=2",
+      "reportedHostname": "cursor",
+      "parentHostname": "cursor"
     },
     "V-007": {
       "id": "V-007",
@@ -13069,7 +13086,15 @@
       "recoveredAt": "2026-10-07T13:44:49Z",
       "worktree": ".warp/worktrees/C-006",
       "isolation": "worktree",
-      "lastSeenAt": "2026-10-07T13:51:14Z"
+      "lastSeenAt": "2026-10-07T13:51:14Z",
+      "plan": {
+        "body": "tasks/C-006/PLAN.md",
+        "blockers": [],
+        "decisions": []
+      },
+      "result": {
+        "body": "tasks/C-006/RESULT.json"
+      }
     },
     "U-006": {
       "id": "U-006",

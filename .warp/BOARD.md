@@ -1,6 +1,6 @@
 # Warp board
 
-Updated 2026-10-07T14:03:07Z · paused=False
+Updated 2026-10-07T14:05:52Z · paused=False
 
 - Tickets: **42/145** (29.0%)
 - Tokens: **0** · agent minutes: **762**
@@ -12,8 +12,8 @@ Updated 2026-10-07T14:03:07Z · paused=False
 | status | n |
 |---|---|
 | queued | 85 |
-| recovering | 16 |
-| review | 2 |
+| recovering | 15 |
+| review | 3 |
 | merged | 42 |
 
 ## Gates
@@ -42,7 +42,7 @@ None.
 
 - **C-003** recovering agent=shuttle-C-003-r1 locks=pkg/lib/connectors/bitbucket, deploy/ci/bitbucket, …
 - **C-004** recovering agent=shuttle-C-004-r1 locks=pkg/lib/connectors/github, deploy/ci/github-action, …
-- **V-005** recovering agent=shuttle-V-005-r1 locks=pkg/lib/voice/twoway/driver, images/skill-voice, …
+- **V-005** review agent=shuttle-V-005-r1 locks=pkg/lib/voice/twoway/driver, images/skill-voice, …
 - **W-026** recovering agent=shuttle-W-026-r1 locks=pkg/lib/learn, tasks/W-026, …
 - **C-005** recovering agent=shuttle-C-005-r1 locks=pkg/lib/connectors/gitlab, deploy/ci/gitlab, …
 - **A-004** recovering agent=shuttle-A-004-r1 locks=cmd/qa-api/handlers/tickets, pkg/lib/tickets, …
