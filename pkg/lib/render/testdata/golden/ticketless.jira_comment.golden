@@ -1,0 +1,42 @@
+<!-- forge:qa:FQA-12 -->
+## FORGE-QA · FQA-12 · PASS
+
+Pass 2 · commit — · overall **PASS** · duration 3m15s · cost $1.2345
+
+Label: `qa:pass`
+
+> **Would write.** This run has no tracker ticket, so nothing below was posted. It is what a linked run would write.
+
+### Acceptance criteria
+
+| AC | Status | Steps rev | Skills | Evidence |
+|---|---|---|---|---|
+| AC-1 | PASS | rev 3 | api-contract | [ac1.xml](https://qa.example.com/qa/runs/01RUN/outputs/bundle?file=qa%2Ft%2Fp%2FFQA-12%2Fpass2%2Fjunit%2Fac1.xml) · [ac1.log](https://qa.example.com/qa/runs/01RUN/outputs/bundle?file=qa%2Ft%2Fp%2FFQA-12%2Fpass2%2Flogs%2Fac1.log) |
+| AC-2 | PASS | rev 3 | api-contract, unit-go | — |
+
+### Gates
+
+| Gate | Value | Threshold | Result |
+|---|---|---|---|
+| coverageChangedPct | 91.5 | 80 | pass |
+| mutationScore | 70 | 60 | pass |
+
+### Scores
+
+| Score | Value |
+|---|---|
+| Task complexity | 40 |
+| Testing complexity | 55 |
+| Blast radius | 20 |
+
+### Pass history
+
+| Pass | Result | Commit | ACs passed | Cost |
+|---|---|---|---|---|
+| 2 | PASS | — | 2 of 2 | $1.2345 |
+
+### Notes
+
+All criteria proved by api-contract evidence.
+
+[Open the run in the console](https://qa.example.com/qa/runs/01RUN) · [Bundle and verdict.json](https://qa.example.com/qa/runs/01RUN/outputs/bundle)

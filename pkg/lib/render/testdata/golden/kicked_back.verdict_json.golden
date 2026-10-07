@@ -1,0 +1,9 @@
+{
+  "runId": "01RUN",
+  "projectId": "p-hos",
+  "ticketRef": "FQA-12",
+  "pass": 2,
+  "overall": "kicked_back",
+  "notes": "The ticket was sent back for clarification.",
+  "costUsdMicros": 1234500
+}

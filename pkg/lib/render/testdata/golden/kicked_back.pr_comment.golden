@@ -1,0 +1,18 @@
+<!-- forge:qa:FQA-12:pr -->
+## FORGE-QA · FQA-12 · KICKED BACK
+
+Pass 2 · commit `3f9c2a7` · check `forge-qa`: neutral
+
+### Acceptance criteria
+
+No acceptance criteria were assessed.
+
+### Gates
+
+No gates were evaluated.
+
+Accepted steps revision: rev 3 (accepted)
+
+Ledger: $1.2345 in 3m15s
+
+[Open the run in the console](https://qa.example.com/qa/runs/01RUN)

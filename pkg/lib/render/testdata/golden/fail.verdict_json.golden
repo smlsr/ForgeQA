@@ -1,0 +1,78 @@
+{
+  "runId": "01RUN",
+  "projectId": "p-hos",
+  "ticketRef": "FQA-12",
+  "pass": 2,
+  "overall": "fail",
+  "perAc": [
+    {
+      "acId": "AC-1",
+      "status": "pass",
+      "caseIds": [
+        "c1"
+      ],
+      "evidenceKeys": [
+        "qa/t/p/FQA-12/pass2/junit/ac1.xml",
+        "qa/t/p/FQA-12/pass2/logs/ac1.log"
+      ]
+    },
+    {
+      "acId": "AC-2",
+      "status": "fail",
+      "caseIds": [
+        "c2"
+      ],
+      "evidenceKeys": [
+        "qa/t/p/FQA-12/pass2/traces/ac2.zip"
+      ]
+    }
+  ],
+  "cases": [
+    {
+      "caseId": "c1",
+      "acId": "AC-1",
+      "skillKey": "api-contract",
+      "status": "pass"
+    },
+    {
+      "caseId": "c2",
+      "acId": "AC-2",
+      "skillKey": "unit-go",
+      "status": "pass"
+    },
+    {
+      "caseId": "c3",
+      "acId": "AC-2",
+      "skillKey": "api-contract",
+      "status": "pass"
+    }
+  ],
+  "gates": [
+    {
+      "name": "coverageChangedPct",
+      "value": 91.5,
+      "threshold": 80,
+      "passed": true
+    },
+    {
+      "name": "mutationScore",
+      "value": 41,
+      "threshold": 60,
+      "passed": false,
+      "severity": "fail"
+    }
+  ],
+  "integrity": [
+    {
+      "check": "assertion_density",
+      "passed": false,
+      "details": "2 tests without assertions"
+    }
+  ],
+  "classification": {
+    "flaky": 1,
+    "product": 1
+  },
+  "notes": "AC-2 fails on a product defect.",
+  "costUsdMicros": 1234500
+}

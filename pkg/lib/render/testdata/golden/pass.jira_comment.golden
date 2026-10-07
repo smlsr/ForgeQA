@@ -1,0 +1,43 @@
+<!-- forge:qa:FQA-12 -->
+## FORGE-QA · FQA-12 · PASS
+
+Pass 2 · commit `3f9c2a7` · overall **PASS** · duration 3m15s · cost $1.2345
+
+Label: `qa:pass`
+
+### Acceptance criteria
+
+| AC | Status | Steps rev | Skills | Evidence |
+|---|---|---|---|---|
+| AC-1 | PASS | rev 3 | api-contract | [ac1.xml](https://qa.example.com/qa/runs/01RUN/outputs/bundle?file=qa%2Ft%2Fp%2FFQA-12%2Fpass2%2Fjunit%2Fac1.xml) · [ac1.log](https://qa.example.com/qa/runs/01RUN/outputs/bundle?file=qa%2Ft%2Fp%2FFQA-12%2Fpass2%2Flogs%2Fac1.log) |
+| AC-2 | PASS | rev 3 | api-contract, unit-go | — |
+
+### Gates
+
+| Gate | Value | Threshold | Result |
+|---|---|---|---|
+| coverageChangedPct | 91.5 | 80 | pass |
+| mutationScore | 70 | 60 | pass |
+
+### Scores
+
+| Score | Value |
+|---|---|
+| Task complexity | 40 |
+| Testing complexity | 55 |
+| Blast radius | 20 |
+
+### Pass history
+
+| Pass | Result | Commit | ACs passed | Cost |
+|---|---|---|---|---|
+| 1 | FAIL | `9a8b7c6` | 1 of 2 | $0.90 |
+| 2 | PASS | `3f9c2a7` | 2 of 2 | $1.2345 |
+
+### Notes
+
+All criteria proved by api-contract evidence.
+
+Pull request: https://git.example.com/acme/app/pull-requests/7
+
+[Open the run in the console](https://qa.example.com/qa/runs/01RUN) · [Bundle and verdict.json](https://qa.example.com/qa/runs/01RUN/outputs/bundle)

@@ -1,0 +1,36 @@
+<!-- {{.PRMarker}} -->
+## FORGE-QA · {{.TicketRef}} · {{.OverallText}}
+
+Pass {{.Pass}} · commit {{.Commit}} · check `{{.CheckName}}`: {{.CheckState}}
+{{- if .WouldWrite}}
+
+> **Would write.** This run has no tracker ticket; the pull request comment is the only output posted.
+{{- end}}
+
+### Acceptance criteria
+
+{{if .ACs -}}
+| AC | Status | Evidence |
+|---|---|---|
+{{range .ACs -}}
+| {{.ID}} | {{.Status}} | {{.Evidence}} |
+{{end -}}
+{{else -}}
+No acceptance criteria were assessed.
+{{end}}
+### Gates
+
+{{if .Gates -}}
+| Gate | Value | Threshold | Result |
+|---|---|---|---|
+{{range .Gates -}}
+| {{.Name}} | {{.Value}} | {{.Threshold}} | {{.Result}} |
+{{end -}}
+{{else -}}
+No gates were evaluated.
+{{end}}
+Accepted steps revision: {{.StepsRevision}}
+
+Ledger: {{.Cost}} in {{.Duration}}
+
+[Open the run in the console]({{.ConsoleLink}})

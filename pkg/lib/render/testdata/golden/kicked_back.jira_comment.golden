@@ -1,0 +1,37 @@
+<!-- forge:qa:FQA-12 -->
+## FORGE-QA · FQA-12 · KICKED BACK
+
+Pass 2 · commit `3f9c2a7` · overall **KICKED BACK** · duration 3m15s · cost $1.2345
+
+Label: `qa:needs-clarification`
+
+### Acceptance criteria
+
+No acceptance criteria were assessed.
+
+### Gates
+
+No gates were evaluated.
+
+### Scores
+
+| Score | Value |
+|---|---|
+| Task complexity | 40 |
+| Testing complexity | 55 |
+| Blast radius | 20 |
+
+### Pass history
+
+| Pass | Result | Commit | ACs passed | Cost |
+|---|---|---|---|---|
+| 1 | FAIL | `9a8b7c6` | 1 of 2 | $0.90 |
+| 2 | KICKED BACK | `3f9c2a7` | 0 of 0 | $1.2345 |
+
+### Notes
+
+The ticket was sent back for clarification.
+
+Pull request: https://git.example.com/acme/app/pull-requests/7
+
+[Open the run in the console](https://qa.example.com/qa/runs/01RUN) · [Bundle and verdict.json](https://qa.example.com/qa/runs/01RUN/outputs/bundle)

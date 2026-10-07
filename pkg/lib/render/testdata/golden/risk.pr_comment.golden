@@ -1,0 +1,24 @@
+<!-- forge:qa:FQA-12:pr -->
+## FORGE-QA · FQA-12 · RISK
+
+Pass 2 · commit `3f9c2a7` · check `forge-qa`: neutral
+
+### Acceptance criteria
+
+| AC | Status | Evidence |
+|---|---|---|
+| AC-1 | PASS | [ac1.xml](https://qa.example.com/qa/runs/01RUN/outputs/bundle?file=qa%2Ft%2Fp%2FFQA-12%2Fpass2%2Fjunit%2Fac1.xml) · [ac1.log](https://qa.example.com/qa/runs/01RUN/outputs/bundle?file=qa%2Ft%2Fp%2FFQA-12%2Fpass2%2Flogs%2Fac1.log) |
+| AC-2 | RISK | — |
+
+### Gates
+
+| Gate | Value | Threshold | Result |
+|---|---|---|---|
+| coverageChangedPct | 91.5 | 80 | pass |
+| mutationScore | 70 | 60 | pass |
+
+Accepted steps revision: rev 3 (accepted)
+
+Ledger: $1.2345 in 3m15s
+
+[Open the run in the console](https://qa.example.com/qa/runs/01RUN)
