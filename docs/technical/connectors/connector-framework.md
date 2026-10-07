@@ -109,7 +109,7 @@ Logs: `connector_skipped`, `connector_probe_failed`, `connector_noop_would_write
 
 ```bash
 go test -race ./pkg/lib/connectors/...
-DATABASE_URL=postgres://forgeqa:forgeqa@localhost:5432/forgeqa?sslmode=disable go test ./pkg/lib/connectors/ -run Gorm   # needs make schema
+DATABASE_URL=postgres://forgeqa:forgeqa@localhost:5432/forgeqa?sslmode=disable go test -tags integration ./pkg/lib/connectors/ -run Gorm   # needs make schema
 ```
 
 Interfaces: [ports](../platform/ports.md).

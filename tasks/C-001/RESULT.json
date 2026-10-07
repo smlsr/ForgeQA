@@ -34,7 +34,8 @@
     }
   ],
   "filesChanged": [
-    "go.mod (gopkg.in/dnaeon/go-vcr.v4 v4.0.2)"
+    "go.mod (gopkg.in/dnaeon/go-vcr.v4 v4.0.2)",
+    "pkg/lib/connectors/store_gorm_test.go (fix 1: //go:build integration, because make ci has no schema-applied Postgres; the GORM store test runs with -tags integration like the pkg/lib/db database tests)"
   ],
   "filesAdded": [
     "pkg/lib/connectors/*.go",
@@ -68,6 +69,8 @@
     "go test -race -count=1 -cover ./pkg/lib/connectors/... (DATABASE_URL at a schema-applied database)",
     "make fmt-check vet lint forbidden docs-check schemas-check: ok",
     "go test ./...: ok",
-    "gitleaks detect --no-git --source pkg/lib/connectors: no leaks"
+    "gitleaks detect --no-git --source pkg/lib/connectors: no leaks",
+    "go test -tags integration ./pkg/lib/connectors/ -run Gorm (DATABASE_URL at a schema-applied database)",
+    "go test -count=1 ./pkg/lib/connectors/...: ok without a database"
   ]
 }
