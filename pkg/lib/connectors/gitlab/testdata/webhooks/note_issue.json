@@ -1,0 +1,17 @@
+{
+  "object_kind": "note",
+  "event_type": "note",
+  "user": {
+    "username": "reviewer"
+  },
+  "project": {
+    "id": 42,
+    "name": "app",
+    "path_with_namespace": "acme/app",
+    "web_url": "https://gitlab.com/acme/app"
+  },
+  "object_attributes": {
+    "note": "/forge-qa run",
+    "noteable_type": "Issue"
+  }
+}
