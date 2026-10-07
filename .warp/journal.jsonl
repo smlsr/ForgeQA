@@ -1437,3 +1437,181 @@
 {"agentId": "listener-20261007-1225", "ts": "2026-10-07T12:29:09Z", "type": "listener-stop"}
 {"ts": "2026-10-07T12:29:09Z", "type": "session-stop"}
 {"pulled": ["beam origin/main"], "ts": "2026-10-07T12:29:15Z", "type": "update-state", "won": []}
+{"partial": true, "path": "/workspace/.warp/warp-complete.html", "ts": "2026-10-07T12:29:17Z", "type": "report"}
+{"reason": null, "ts": "2026-10-07T13:44:49Z", "type": "running"}
+{"agent": "shuttle-A-001-r1", "branch": "warp/A-001-FQA-346", "from": "claimed", "id": "A-001", "recoveries": 1, "ts": "2026-10-07T13:44:54Z", "type": "shuttle-recover"}
+{"agent": "shuttle-A-003-r1", "branch": "warp/A-003-FQA-325", "from": "claimed", "id": "A-003", "recoveries": 1, "ts": "2026-10-07T13:44:54Z", "type": "shuttle-recover"}
+{"agent": "shuttle-A-004-r1", "branch": "warp/A-004-FQA-274", "from": "claimed", "id": "A-004", "recoveries": 1, "ts": "2026-10-07T13:44:54Z", "type": "shuttle-recover"}
+{"agent": "shuttle-A-005-r1", "branch": "warp/A-005-FQA-314", "from": "claimed", "id": "A-005", "recoveries": 1, "ts": "2026-10-07T13:44:54Z", "type": "shuttle-recover"}
+{"agent": "shuttle-A-006-r1", "branch": "warp/A-006-FQA-324", "from": "claimed", "id": "A-006", "recoveries": 1, "ts": "2026-10-07T13:44:54Z", "type": "shuttle-recover"}
+{"agent": "shuttle-A-015-r1", "branch": "warp/A-015-FQA-316", "from": "claimed", "id": "A-015", "recoveries": 1, "ts": "2026-10-07T13:44:54Z", "type": "shuttle-recover"}
+{"agent": "shuttle-A-018-r1", "branch": "warp/A-018-FQA-326", "from": "claimed", "id": "A-018", "recoveries": 1, "ts": "2026-10-07T13:44:54Z", "type": "shuttle-recover"}
+{"agent": "shuttle-A-019-r1", "branch": "warp/A-019-FQA-327", "from": "claimed", "id": "A-019", "recoveries": 1, "ts": "2026-10-07T13:44:54Z", "type": "shuttle-recover"}
+{"agent": "shuttle-A-022-r1", "branch": "warp/A-022-FQA-328", "from": "claimed", "id": "A-022", "recoveries": 1, "ts": "2026-10-07T13:44:54Z", "type": "shuttle-recover"}
+{"agent": "shuttle-C-003-r1", "branch": "warp/C-003-FQA-257", "from": "claimed", "id": "C-003", "recoveries": 1, "ts": "2026-10-07T13:44:54Z", "type": "shuttle-recover"}
+{"agent": "shuttle-C-004-r1", "branch": "warp/C-004-FQA-258", "from": "claimed", "id": "C-004", "recoveries": 1, "ts": "2026-10-07T13:44:54Z", "type": "shuttle-recover"}
+{"agent": "shuttle-C-005-r1", "branch": "warp/C-005-FQA-259", "from": "claimed", "id": "C-005", "recoveries": 1, "ts": "2026-10-07T13:44:54Z", "type": "shuttle-recover"}
+{"agent": "shuttle-C-006-r1", "branch": "warp/C-006-FQA-337", "from": "claimed", "id": "C-006", "recoveries": 1, "ts": "2026-10-07T13:44:54Z", "type": "shuttle-recover"}
+{"agent": "shuttle-P-013-r1", "branch": "warp/P-013-FQA-363", "from": "claimed", "id": "P-013", "recoveries": 1, "ts": "2026-10-07T13:44:54Z", "type": "shuttle-recover"}
+{"agent": "shuttle-V-005-r1", "branch": "warp/V-005-FQA-264", "from": "claimed", "id": "V-005", "recoveries": 1, "ts": "2026-10-07T13:44:54Z", "type": "shuttle-recover"}
+{"agent": "shuttle-W-020-r1", "branch": "warp/W-020-FQA-305", "from": "claimed", "id": "W-020", "recoveries": 1, "ts": "2026-10-07T13:44:54Z", "type": "shuttle-recover"}
+{"agent": "shuttle-W-021-r1", "branch": "warp/W-021-FQA-312", "from": "claimed", "id": "W-021", "recoveries": 1, "ts": "2026-10-07T13:44:54Z", "type": "shuttle-recover"}
+{"agent": "shuttle-W-026-r1", "branch": "warp/W-026-FQA-267", "from": "claimed", "id": "W-026", "recoveries": 1, "ts": "2026-10-07T13:44:54Z", "type": "shuttle-recover"}
+{"agentId": "listener-20261007-1345", "pid": null, "ts": "2026-10-07T13:46:19Z", "turn": "turn-20261007-1345", "type": "listener-start"}
+{"detail": null, "event": "claim", "from": "To Do", "id": "A-018", "result": "moved", "to": "In Progress", "ts": "2026-10-07T13:54:07Z", "type": "jira"}
+{"commentId": "10410", "event": "claim", "id": "A-018", "ts": "2026-10-07T13:54:07Z", "type": "jira-comment", "where": "jira"}
+{"detail": null, "event": "claim", "from": "To Do", "id": "C-004", "result": "moved", "to": "In Progress", "ts": "2026-10-07T13:54:07Z", "type": "jira"}
+{"commentId": "10414", "event": "claim", "id": "C-004", "ts": "2026-10-07T13:54:07Z", "type": "jira-comment", "where": "jira"}
+{"detail": null, "event": "claim", "from": "To Do", "id": "C-006", "result": "moved", "to": "In Progress", "ts": "2026-10-07T13:54:07Z", "type": "jira"}
+{"commentId": "10416", "event": "claim", "id": "C-006", "ts": "2026-10-07T13:54:07Z", "type": "jira-comment", "where": "jira"}
+{"detail": null, "event": "claim", "from": "To Do", "id": "V-005", "result": "moved", "to": "In Progress", "ts": "2026-10-07T13:54:07Z", "type": "jira"}
+{"commentId": "10418", "event": "claim", "id": "V-005", "ts": "2026-10-07T13:54:07Z", "type": "jira-comment", "where": "jira"}
+{"detail": null, "event": "claim", "from": "To Do", "id": "W-020", "result": "moved", "to": "In Progress", "ts": "2026-10-07T13:54:07Z", "type": "jira"}
+{"commentId": "10419", "event": "claim", "id": "W-020", "ts": "2026-10-07T13:54:07Z", "type": "jira-comment", "where": "jira"}
+{"detail": null, "event": "claim", "from": "To Do", "id": "W-026", "result": "moved", "to": "In Progress", "ts": "2026-10-07T13:54:07Z", "type": "jira"}
+{"commentId": "10421", "event": "claim", "id": "W-026", "ts": "2026-10-07T13:54:08Z", "type": "jira-comment", "where": "jira"}
+{"detail": null, "event": "claim", "from": "In Progress", "id": "A-001", "result": "already", "to": "In Progress", "ts": "2026-10-07T13:54:08Z", "type": "jira"}
+{"commentId": "10404", "event": "claim", "id": "A-001", "ts": "2026-10-07T13:54:08Z", "type": "jira-comment", "where": "jira"}
+{"detail": null, "event": "claim", "from": "In Progress", "id": "A-003", "result": "already", "to": "In Progress", "ts": "2026-10-07T13:54:08Z", "type": "jira"}
+{"commentId": "10405", "event": "claim", "id": "A-003", "ts": "2026-10-07T13:54:08Z", "type": "jira-comment", "where": "jira"}
+{"detail": null, "event": "claim", "from": "In Progress", "id": "A-004", "result": "already", "to": "In Progress", "ts": "2026-10-07T13:54:08Z", "type": "jira"}
+{"commentId": "10406", "event": "claim", "id": "A-004", "ts": "2026-10-07T13:54:08Z", "type": "jira-comment", "where": "jira"}
+{"detail": null, "event": "claim", "from": "In Progress", "id": "A-005", "result": "already", "to": "In Progress", "ts": "2026-10-07T13:54:08Z", "type": "jira"}
+{"commentId": "10407", "event": "claim", "id": "A-005", "ts": "2026-10-07T13:54:08Z", "type": "jira-comment", "where": "jira"}
+{"detail": null, "event": "claim", "from": "In Progress", "id": "A-006", "result": "already", "to": "In Progress", "ts": "2026-10-07T13:54:08Z", "type": "jira"}
+{"commentId": "10408", "event": "claim", "id": "A-006", "ts": "2026-10-07T13:54:08Z", "type": "jira-comment", "where": "jira"}
+{"detail": null, "event": "claim", "from": "In Progress", "id": "A-015", "result": "already", "to": "In Progress", "ts": "2026-10-07T13:54:08Z", "type": "jira"}
+{"commentId": "10409", "event": "claim", "id": "A-015", "ts": "2026-10-07T13:54:08Z", "type": "jira-comment", "where": "jira"}
+{"detail": null, "event": "claim", "from": "In Progress", "id": "A-019", "result": "already", "to": "In Progress", "ts": "2026-10-07T13:54:08Z", "type": "jira"}
+{"commentId": "10411", "event": "claim", "id": "A-019", "ts": "2026-10-07T13:54:08Z", "type": "jira-comment", "where": "jira"}
+{"detail": null, "event": "claim", "from": "In Progress", "id": "A-022", "result": "already", "to": "In Progress", "ts": "2026-10-07T13:54:08Z", "type": "jira"}
+{"commentId": "10412", "event": "claim", "id": "A-022", "ts": "2026-10-07T13:54:09Z", "type": "jira-comment", "where": "jira"}
+{"detail": null, "event": "claim", "from": "In Progress", "id": "C-003", "result": "already", "to": "In Progress", "ts": "2026-10-07T13:54:09Z", "type": "jira"}
+{"commentId": "10413", "event": "claim", "id": "C-003", "ts": "2026-10-07T13:54:09Z", "type": "jira-comment", "where": "jira"}
+{"detail": null, "event": "claim", "from": "In Progress", "id": "C-005", "result": "already", "to": "In Progress", "ts": "2026-10-07T13:54:09Z", "type": "jira"}
+{"commentId": "10415", "event": "claim", "id": "C-005", "ts": "2026-10-07T13:54:09Z", "type": "jira-comment", "where": "jira"}
+{"detail": null, "event": "claim", "from": "In Progress", "id": "P-013", "result": "already", "to": "In Progress", "ts": "2026-10-07T13:54:09Z", "type": "jira"}
+{"commentId": "10417", "event": "claim", "id": "P-013", "ts": "2026-10-07T13:54:09Z", "type": "jira-comment", "where": "jira"}
+{"detail": null, "event": "claim", "from": "In Progress", "id": "W-021", "result": "already", "to": "In Progress", "ts": "2026-10-07T13:54:09Z", "type": "jira"}
+{"commentId": "10420", "event": "claim", "id": "W-021", "ts": "2026-10-07T13:54:09Z", "type": "jira-comment", "where": "jira"}
+{"ts": "2026-10-07T13:58:15Z", "type": "subagent-stop"}
+{"commentId": "pending", "event": "pr-opened", "id": "A-006", "ts": "2026-10-07T14:01:23Z", "type": "jira-comment", "where": "jira"}
+{"ts": "2026-10-07T14:02:35Z", "type": "subagent-stop"}
+{"commentId": "10423", "event": "pr-opened", "id": "A-019", "ts": "2026-10-07T14:03:07Z", "type": "jira-comment", "where": "jira"}
+{"ts": "2026-10-07T14:05:11Z", "type": "subagent-stop"}
+{"commentId": "10424", "event": "pr-opened", "id": "V-005", "ts": "2026-10-07T14:05:52Z", "type": "jira-comment", "where": "jira"}
+{"ts": "2026-10-07T14:06:19Z", "type": "subagent-stop"}
+{"commentId": "10425", "event": "pr-opened", "id": "C-006", "ts": "2026-10-07T14:07:15Z", "type": "jira-comment", "where": "jira"}
+{"ts": "2026-10-07T14:07:37Z", "type": "subagent-stop"}
+{"commentId": "10426", "event": "pr-opened", "id": "C-004", "ts": "2026-10-07T14:09:54Z", "type": "jira-comment", "where": "jira"}
+{"commentId": "10427", "event": "pr-opened", "id": "A-015", "ts": "2026-10-07T14:09:54Z", "type": "jira-comment", "where": "jira"}
+{"ts": "2026-10-07T14:10:08Z", "type": "subagent-stop"}
+{"commentId": "10428", "event": "pr-opened", "id": "C-005", "ts": "2026-10-07T14:11:27Z", "type": "jira-comment", "where": "jira"}
+{"commentId": "10429", "event": "pr-opened", "id": "W-021", "ts": "2026-10-07T14:11:27Z", "type": "jira-comment", "where": "jira"}
+{"commentId": "10430", "event": "pr-opened", "id": "A-018", "ts": "2026-10-07T14:11:27Z", "type": "jira-comment", "where": "jira"}
+{"ts": "2026-10-07T14:12:08Z", "type": "subagent-stop"}
+{"commentId": "10431", "event": "pr-opened", "id": "A-005", "ts": "2026-10-07T14:13:42Z", "type": "jira-comment", "where": "jira"}
+{"commentId": "10432", "event": "pr-opened", "id": "A-022", "ts": "2026-10-07T14:13:42Z", "type": "jira-comment", "where": "jira"}
+{"commentId": "10433", "event": "pr-opened", "id": "C-003", "ts": "2026-10-07T14:13:42Z", "type": "jira-comment", "where": "jira"}
+{"commentId": "10434", "event": "pr-opened", "id": "W-026", "ts": "2026-10-07T14:13:42Z", "type": "jira-comment", "where": "jira"}
+{"ts": "2026-10-07T14:14:06Z", "type": "subagent-stop"}
+{"commentId": "10435", "event": "pr-opened", "id": "W-020", "ts": "2026-10-07T14:15:09Z", "type": "jira-comment", "where": "jira"}
+{"commentId": "10436", "event": "pr-opened", "id": "P-013", "ts": "2026-10-07T14:15:09Z", "type": "jira-comment", "where": "jira"}
+{"ts": "2026-10-07T14:16:05Z", "type": "subagent-stop"}
+{"commentId": "10437", "event": "pr-opened", "id": "A-001", "ts": "2026-10-07T14:47:49Z", "type": "jira-comment", "where": "jira"}
+{"commentId": "10438", "event": "pr-opened", "id": "A-003", "ts": "2026-10-07T14:47:49Z", "type": "jira-comment", "where": "jira"}
+{"commentId": "10439", "event": "pr-opened", "id": "A-004", "ts": "2026-10-07T14:47:49Z", "type": "jira-comment", "where": "jira"}
+{"agent": "shuttle-V-005-r1", "from": "review", "id": "V-005", "to": "review", "ts": "2026-10-07T15:00:42Z", "type": "set"}
+{"actions": ["bugbot", "bugbot", "ci", "ci"], "id": "V-005", "ts": "2026-10-07T15:00:42Z", "type": "jira-intent"}
+{"agent": "shuttle-V-005-r1", "from": "review", "id": "V-005", "to": "merged", "ts": "2026-10-07T15:00:54Z", "type": "set"}
+{"actions": ["done", "merged"], "id": "V-005", "ts": "2026-10-07T15:00:54Z", "type": "jira-intent"}
+{"detail": null, "event": "done", "from": "In Progress", "id": "V-005", "result": "moved", "to": "Done", "ts": "2026-10-07T15:01:32Z", "type": "jira"}
+{"commentId": "10440", "event": "bugbot", "id": "V-005", "ts": "2026-10-07T15:01:32Z", "type": "jira-comment", "where": "jira"}
+{"commentId": "10440", "event": "ci", "id": "V-005", "ts": "2026-10-07T15:01:32Z", "type": "jira-comment", "where": "jira"}
+{"commentId": "10440", "event": "merged", "id": "V-005", "ts": "2026-10-07T15:01:32Z", "type": "jira-comment", "where": "jira"}
+{"commentId": "6040736367", "event": "bugbot", "id": "V-005", "ts": "2026-10-07T15:01:33Z", "type": "jira-comment", "where": "pr"}
+{"commentId": "6040736367", "event": "ci", "id": "V-005", "ts": "2026-10-07T15:01:33Z", "type": "jira-comment", "where": "pr"}
+{"agent": "shuttle-C-005-r1", "from": "review", "id": "C-005", "to": "review", "ts": "2026-10-07T15:03:10Z", "type": "set"}
+{"actions": ["bugbot", "bugbot", "ci", "ci"], "id": "C-005", "ts": "2026-10-07T15:03:10Z", "type": "jira-intent"}
+{"agent": "shuttle-P-013-r1", "from": "review", "id": "P-013", "to": "review", "ts": "2026-10-07T15:03:10Z", "type": "set"}
+{"actions": ["bugbot", "bugbot", "ci", "ci"], "id": "P-013", "ts": "2026-10-07T15:03:11Z", "type": "jira-intent"}
+{"agent": "shuttle-A-018-r1", "from": "review", "id": "A-018", "to": "review", "ts": "2026-10-07T15:03:11Z", "type": "set"}
+{"actions": ["bugbot", "bugbot", "ci", "ci"], "id": "A-018", "ts": "2026-10-07T15:03:11Z", "type": "jira-intent"}
+{"agent": "shuttle-A-006-r1", "from": "review", "id": "A-006", "to": "review", "ts": "2026-10-07T15:03:11Z", "type": "set"}
+{"actions": ["bugbot", "bugbot", "ci", "ci"], "id": "A-006", "ts": "2026-10-07T15:03:11Z", "type": "jira-intent"}
+{"agent": "shuttle-A-004-r1", "from": "review", "id": "A-004", "to": "fix", "ts": "2026-10-07T15:03:11Z", "type": "set"}
+{"actions": ["bugbot", "bugbot", "ci", "ci"], "id": "A-004", "ts": "2026-10-07T15:03:11Z", "type": "jira-intent"}
+{"agent": "shuttle-W-026-r1", "from": "review", "id": "W-026", "to": "fix", "ts": "2026-10-07T15:03:12Z", "type": "set"}
+{"actions": ["bugbot", "bugbot", "ci", "ci"], "id": "W-026", "ts": "2026-10-07T15:03:12Z", "type": "jira-intent"}
+{"agent": "shuttle-P-013-r1", "from": "review", "id": "P-013", "to": "merged", "ts": "2026-10-07T15:03:38Z", "type": "set"}
+{"actions": ["done", "merged"], "id": "P-013", "ts": "2026-10-07T15:03:39Z", "type": "jira-intent"}
+{"agent": "shuttle-C-005-r1", "from": "review", "id": "C-005", "to": "merged", "ts": "2026-10-07T15:03:46Z", "type": "set"}
+{"actions": ["done", "merged"], "id": "C-005", "ts": "2026-10-07T15:03:47Z", "type": "jira-intent"}
+{"agent": "shuttle-A-006-r1", "from": "review", "id": "A-006", "to": "merged", "ts": "2026-10-07T15:04:36Z", "type": "set"}
+{"actions": ["done", "merged"], "id": "A-006", "ts": "2026-10-07T15:04:37Z", "type": "jira-intent"}
+{"agent": "shuttle-A-018-r1", "from": "review", "id": "A-018", "to": "merged", "ts": "2026-10-07T15:05:36Z", "type": "set"}
+{"actions": ["done", "merged"], "id": "A-018", "ts": "2026-10-07T15:05:37Z", "type": "jira-intent"}
+{"detail": null, "event": "done", "from": "In Progress", "id": "P-013", "result": "moved", "to": "Done", "ts": "2026-10-07T15:06:16Z", "type": "jira"}
+{"commentId": "10441", "event": "bugbot", "id": "P-013", "ts": "2026-10-07T15:06:16Z", "type": "jira-comment", "where": "jira"}
+{"commentId": "10441", "event": "ci", "id": "P-013", "ts": "2026-10-07T15:06:16Z", "type": "jira-comment", "where": "jira"}
+{"commentId": "10441", "event": "merged", "id": "P-013", "ts": "2026-10-07T15:06:16Z", "type": "jira-comment", "where": "jira"}
+{"detail": null, "event": "done", "from": "In Progress", "id": "C-005", "result": "moved", "to": "Done", "ts": "2026-10-07T15:06:16Z", "type": "jira"}
+{"commentId": "10442", "event": "bugbot", "id": "C-005", "ts": "2026-10-07T15:06:16Z", "type": "jira-comment", "where": "jira"}
+{"commentId": "10442", "event": "ci", "id": "C-005", "ts": "2026-10-07T15:06:16Z", "type": "jira-comment", "where": "jira"}
+{"commentId": "10442", "event": "merged", "id": "C-005", "ts": "2026-10-07T15:06:16Z", "type": "jira-comment", "where": "jira"}
+{"detail": null, "event": "done", "from": "In Progress", "id": "A-006", "result": "moved", "to": "Done", "ts": "2026-10-07T15:06:16Z", "type": "jira"}
+{"commentId": "10443", "event": "bugbot", "id": "A-006", "ts": "2026-10-07T15:06:16Z", "type": "jira-comment", "where": "jira"}
+{"commentId": "10443", "event": "ci", "id": "A-006", "ts": "2026-10-07T15:06:16Z", "type": "jira-comment", "where": "jira"}
+{"commentId": "10443", "event": "merged", "id": "A-006", "ts": "2026-10-07T15:06:17Z", "type": "jira-comment", "where": "jira"}
+{"detail": null, "event": "done", "from": "In Progress", "id": "A-018", "result": "moved", "to": "Done", "ts": "2026-10-07T15:06:17Z", "type": "jira"}
+{"commentId": "10444", "event": "bugbot", "id": "A-018", "ts": "2026-10-07T15:06:17Z", "type": "jira-comment", "where": "jira"}
+{"commentId": "10444", "event": "ci", "id": "A-018", "ts": "2026-10-07T15:06:17Z", "type": "jira-comment", "where": "jira"}
+{"commentId": "10444", "event": "merged", "id": "A-018", "ts": "2026-10-07T15:06:17Z", "type": "jira-comment", "where": "jira"}
+{"commentId": "10445", "event": "bugbot", "id": "A-004", "ts": "2026-10-07T15:06:17Z", "type": "jira-comment", "where": "jira"}
+{"commentId": "10446", "event": "bugbot", "id": "W-026", "ts": "2026-10-07T15:06:17Z", "type": "jira-comment", "where": "jira"}
+{"agent": "shuttle-U-010", "from": "queued", "id": "U-010", "to": "claimed", "ts": "2026-10-07T15:07:14Z", "type": "set"}
+{"actions": ["claim", "claim"], "id": "U-010", "ts": "2026-10-07T15:07:15Z", "type": "jira-intent"}
+{"agent": "shuttle-W-017", "from": "queued", "id": "W-017", "to": "claimed", "ts": "2026-10-07T15:07:15Z", "type": "set"}
+{"actions": ["claim", "claim"], "id": "W-017", "ts": "2026-10-07T15:07:15Z", "type": "jira-intent"}
+{"agent": "shuttle-A-011", "from": "queued", "id": "A-011", "to": "claimed", "ts": "2026-10-07T15:07:15Z", "type": "set"}
+{"actions": ["claim", "claim"], "id": "A-011", "ts": "2026-10-07T15:07:15Z", "type": "jira-intent"}
+{"agent": "shuttle-P-011", "from": "queued", "id": "P-011", "to": "claimed", "ts": "2026-10-07T15:07:15Z", "type": "set"}
+{"actions": ["claim", "claim"], "id": "P-011", "ts": "2026-10-07T15:07:16Z", "type": "jira-intent"}
+{"agent": "shuttle-W-008", "from": "queued", "id": "W-008", "to": "claimed", "ts": "2026-10-07T15:07:16Z", "type": "set"}
+{"actions": ["claim", "claim"], "id": "W-008", "ts": "2026-10-07T15:07:16Z", "type": "jira-intent"}
+{"detail": null, "event": "claim", "from": "To Do", "id": "U-010", "result": "moved", "to": "In Progress", "ts": "2026-10-07T15:08:15Z", "type": "jira"}
+{"commentId": "10447", "event": "claim", "id": "U-010", "ts": "2026-10-07T15:08:15Z", "type": "jira-comment", "where": "jira"}
+{"detail": null, "event": "claim", "from": "To Do", "id": "W-017", "result": "moved", "to": "In Progress", "ts": "2026-10-07T15:08:16Z", "type": "jira"}
+{"commentId": "10448", "event": "claim", "id": "W-017", "ts": "2026-10-07T15:08:16Z", "type": "jira-comment", "where": "jira"}
+{"detail": null, "event": "claim", "from": "To Do", "id": "A-011", "result": "moved", "to": "In Progress", "ts": "2026-10-07T15:08:16Z", "type": "jira"}
+{"commentId": "10449", "event": "claim", "id": "A-011", "ts": "2026-10-07T15:08:16Z", "type": "jira-comment", "where": "jira"}
+{"detail": null, "event": "claim", "from": "To Do", "id": "P-011", "result": "moved", "to": "In Progress", "ts": "2026-10-07T15:08:16Z", "type": "jira"}
+{"commentId": "10450", "event": "claim", "id": "P-011", "ts": "2026-10-07T15:08:16Z", "type": "jira-comment", "where": "jira"}
+{"detail": null, "event": "claim", "from": "To Do", "id": "W-008", "result": "moved", "to": "In Progress", "ts": "2026-10-07T15:08:16Z", "type": "jira"}
+{"commentId": "10451", "event": "claim", "id": "W-008", "ts": "2026-10-07T15:08:16Z", "type": "jira-comment", "where": "jira"}
+{"agent": "shuttle-C-004-r1", "from": "review", "id": "C-004", "to": "review", "ts": "2026-10-07T15:10:14Z", "type": "set"}
+{"actions": ["bugbot", "bugbot", "ci", "ci"], "id": "C-004", "ts": "2026-10-07T15:10:15Z", "type": "jira-intent"}
+{"agent": "shuttle-W-020-r1", "from": "review", "id": "W-020", "to": "fix", "ts": "2026-10-07T15:10:15Z", "type": "set"}
+{"actions": ["bugbot", "bugbot", "ci", "ci"], "id": "W-020", "ts": "2026-10-07T15:10:15Z", "type": "jira-intent"}
+{"agent": "shuttle-C-006-r1", "from": "review", "id": "C-006", "to": "fix", "ts": "2026-10-07T15:10:15Z", "type": "set"}
+{"actions": ["bugbot", "bugbot", "ci", "ci"], "id": "C-006", "ts": "2026-10-07T15:10:15Z", "type": "jira-intent"}
+{"agent": "shuttle-A-005-r1", "from": "review", "id": "A-005", "to": "fix", "ts": "2026-10-07T15:10:15Z", "type": "set"}
+{"actions": ["bugbot", "bugbot", "ci", "ci"], "id": "A-005", "ts": "2026-10-07T15:10:16Z", "type": "jira-intent"}
+{"agent": "shuttle-W-021-r1", "from": "review", "id": "W-021", "to": "fix", "ts": "2026-10-07T15:10:16Z", "type": "set"}
+{"actions": ["bugbot", "bugbot", "ci", "ci"], "id": "W-021", "ts": "2026-10-07T15:10:16Z", "type": "jira-intent"}
+{"commentId": "10452", "event": "bugbot", "id": "W-020", "ts": "2026-10-07T15:11:11Z", "type": "jira-comment", "where": "jira"}
+{"commentId": "10453", "event": "bugbot", "id": "C-006", "ts": "2026-10-07T15:11:11Z", "type": "jira-comment", "where": "jira"}
+{"commentId": "10454", "event": "bugbot", "id": "A-005", "ts": "2026-10-07T15:11:11Z", "type": "jira-comment", "where": "jira"}
+{"commentId": "10455", "event": "bugbot", "id": "W-021", "ts": "2026-10-07T15:11:11Z", "type": "jira-comment", "where": "jira"}
+{"ts": "2026-10-07T15:11:37Z", "type": "subagent-stop"}
+{"agent": "shuttle-W-026-r1", "from": "fix", "id": "W-026", "to": "review", "ts": "2026-10-07T15:12:51Z", "type": "set"}
+{"actions": ["bugbot", "ci", "ci"], "id": "W-026", "ts": "2026-10-07T15:12:51Z", "type": "jira-intent"}
+{"agent": "shuttle-A-004-r1", "from": "fix", "id": "A-004", "to": "review", "ts": "2026-10-07T15:14:21Z", "type": "set"}
+{"actions": ["bugbot", "ci", "ci"], "id": "A-004", "ts": "2026-10-07T15:14:22Z", "type": "jira-intent"}
+{"id": "W-008", "reason": "GitHub create_pull_request not allowed (mcp_allow: ask); branch warp/W-008-FQA-296 pushed to origin", "ts": "2026-10-07T15:17:02Z", "type": "local-only"}
+{"ts": "2026-10-07T15:17:02Z", "type": "subagent-stop"}
+{"agent": "shuttle-A-015-r1", "from": "review", "id": "A-015", "to": "review", "ts": "2026-10-07T15:18:15Z", "type": "set"}
+{"actions": ["bugbot", "bugbot", "ci", "ci"], "id": "A-015", "ts": "2026-10-07T15:18:15Z", "type": "jira-intent"}
+{"agent": "shuttle-A-019-r1", "from": "review", "id": "A-019", "to": "fix", "ts": "2026-10-07T15:18:15Z", "type": "set"}
+{"actions": ["bugbot", "bugbot", "ci", "ci"], "id": "A-019", "ts": "2026-10-07T15:18:15Z", "type": "jira-intent"}
+{"commentId": "10463", "event": "pr-opened", "id": "W-008", "ts": "2026-10-07T15:20:24Z", "type": "jira-comment", "where": "jira"}

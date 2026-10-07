@@ -11,7 +11,10 @@ import (
 const (
 	checkOK     = "ok"
 	checkFailed = "failed"
-	checkBudget = 3 * time.Second
+	// checkDegraded is the status of a non-fatal check that failed: /readyz
+	// still answers 200 and shows the check as degraded.
+	checkDegraded = "degraded"
+	checkBudget   = 3 * time.Second
 )
 
 // CheckFunc reports whether one dependency is reachable. It returns nil when healthy.
@@ -23,6 +26,8 @@ type Registry struct {
 	mu     sync.RWMutex
 	names  []string
 	checks map[string]CheckFunc
+	// soft names the checks whose failure is reported as degraded.
+	soft map[string]bool
 }
 
 // CheckResult is the outcome of one readiness check.
@@ -55,11 +60,31 @@ func (r *Registry) Register(name string, check CheckFunc) error {
 	return nil
 }
 
+// RegisterDegradable adds a named check whose failure does not make /readyz
+// unavailable: the check reports "degraded" and the process stays ready. The
+// model router uses it, because a provider outage must not stop qa-api serving.
+func (r *Registry) RegisterDegradable(name string, check CheckFunc) error {
+	if err := r.Register(name, check); err != nil {
+		return err
+	}
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	if r.soft == nil {
+		r.soft = map[string]bool{}
+	}
+	r.soft[name] = true
+	return nil
+}
+
 // Run executes every check in registration order within one shared time budget.
 // ok is false when any check failed.
 func (r *Registry) Run(ctx context.Context) (results []CheckResult, ok bool) {
 	r.mu.RLock()
 	names := append([]string(nil), r.names...)
+	soft := make(map[string]bool, len(r.soft))
+	for name := range r.soft {
+		soft[name] = true
+	}
 	checks := make(map[string]CheckFunc, len(r.checks))
 	for name, check := range r.checks {
 		checks[name] = check
@@ -74,9 +99,13 @@ func (r *Registry) Run(ctx context.Context) (results []CheckResult, ok bool) {
 	for _, name := range names {
 		res := CheckResult{Name: name, Status: checkOK}
 		if err := checks[name](ctx); err != nil {
-			res.Status = checkFailed
-			res.Err = err
-			ok = false
+			if soft[name] {
+				res.Status = checkDegraded
+			} else {
+				res.Status = checkFailed
+				res.Err = err
+				ok = false
+			}
 		}
 		results = append(results, res)
 	}
