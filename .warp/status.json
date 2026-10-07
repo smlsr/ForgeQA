@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-10-07T15:48:37Z",
+  "updatedAt": "2026-10-07T15:49:36Z",
   "runState": "running",
   "paused": false,
   "done": [
@@ -870,6 +870,22 @@
       "minutes": 0
     },
     {
+      "id": "A-013",
+      "status": "claimed",
+      "summary": "Clarifications API: list, answer, resume run, memory qa_answers",
+      "size": "S",
+      "autoMerge": true,
+      "pr": null,
+      "bugbot": null,
+      "ci": null,
+      "bugbotFixed": 0,
+      "sha": null,
+      "via": null,
+      "jiraDone": false,
+      "agent": "shuttle-A-013",
+      "minutes": 0
+    },
+    {
       "id": "A-015",
       "status": "review",
       "summary": "Memory and Scout API: entries, confirm/reject, render, import, scout run/apply",
@@ -982,6 +998,22 @@
       "minutes": 0
     },
     {
+      "id": "W-007",
+      "status": "claimed",
+      "summary": "S03b code brief: read-only whole-repo research worker with budget",
+      "size": "M",
+      "autoMerge": true,
+      "pr": null,
+      "bugbot": null,
+      "ci": null,
+      "bugbotFixed": 0,
+      "sha": null,
+      "via": null,
+      "jiraDone": false,
+      "agent": "shuttle-W-007",
+      "minutes": 0
+    },
+    {
       "id": "W-008",
       "status": "review",
       "summary": "S04 complexity scores and blast radius: deterministic factors, Jira fields",
@@ -1011,6 +1043,22 @@
       "via": null,
       "jiraDone": false,
       "agent": "shuttle-W-017",
+      "minutes": 0
+    },
+    {
+      "id": "W-019",
+      "status": "claimed",
+      "summary": "S09 execute and capture: skill runners, evidence rules, probes, retries, budget",
+      "size": "XL",
+      "autoMerge": true,
+      "pr": null,
+      "bugbot": null,
+      "ci": null,
+      "bugbotFixed": 0,
+      "sha": null,
+      "via": null,
+      "jiraDone": false,
+      "agent": "shuttle-W-019",
       "minutes": 0
     },
     {
@@ -1132,22 +1180,6 @@
       "status": "queued",
       "summary": "Test steps API: revisions, comments, English rework, accept/reject, Jira write",
       "size": "M",
-      "autoMerge": true,
-      "pr": null,
-      "bugbot": null,
-      "ci": null,
-      "bugbotFixed": 0,
-      "sha": null,
-      "via": null,
-      "jiraDone": false,
-      "agent": null,
-      "minutes": 0
-    },
-    {
-      "id": "A-013",
-      "status": "queued",
-      "summary": "Clarifications API: list, answer, resume run, memory qa_answers",
-      "size": "S",
       "autoMerge": true,
       "pr": null,
       "bugbot": null,
@@ -2152,22 +2184,6 @@
       "minutes": 0
     },
     {
-      "id": "W-007",
-      "status": "queued",
-      "summary": "S03b code brief: read-only whole-repo research worker with budget",
-      "size": "M",
-      "autoMerge": true,
-      "pr": null,
-      "bugbot": null,
-      "ci": null,
-      "bugbotFixed": 0,
-      "sha": null,
-      "via": null,
-      "jiraDone": false,
-      "agent": null,
-      "minutes": 0
-    },
-    {
       "id": "W-009",
       "status": "queued",
       "summary": "S05 inventory indexer: frameworks, test parsing, incremental cache, flake scores",
@@ -2264,22 +2280,6 @@
       "minutes": 0
     },
     {
-      "id": "W-019",
-      "status": "queued",
-      "summary": "S09 execute and capture: skill runners, evidence rules, probes, retries, budget",
-      "size": "XL",
-      "autoMerge": true,
-      "pr": null,
-      "bugbot": null,
-      "ci": null,
-      "bugbotFixed": 0,
-      "sha": null,
-      "via": null,
-      "jiraDone": false,
-      "agent": null,
-      "minutes": 0
-    },
-    {
       "id": "W-022",
       "status": "queued",
       "summary": "Re-entry modes: retest, test_fix, replan, steps_rework, regression, resume",
@@ -2330,17 +2330,17 @@
   ],
   "counts": {
     "done": 50,
-    "working": 15,
-    "left": 80
+    "working": 18,
+    "left": 77
   },
   "metrics": {
     "total": 145,
     "byStatus": {
       "merged": 50,
       "review": 13,
-      "queued": 80,
+      "queued": 77,
+      "claimed": 4,
       "fix": 1,
-      "claimed": 1,
       "done": 0
     },
     "done": 50,
@@ -2358,6 +2358,6 @@
     "byModule": {
       "null": 145
     },
-    "computedAt": "2026-10-07T15:48:37Z"
+    "computedAt": "2026-10-07T15:49:36Z"
   }
 }

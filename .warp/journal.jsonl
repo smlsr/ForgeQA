@@ -1648,3 +1648,15 @@
 {"commentId": "10475", "event": "merged", "id": "W-020", "ts": "2026-10-07T15:43:42Z", "type": "jira-comment", "where": "jira"}
 {"commentId": "10476", "event": "ci", "id": "A-003", "ts": "2026-10-07T15:48:37Z", "type": "jira-comment", "where": "jira"}
 {"commentId": "10477", "event": "ci", "id": "C-006", "ts": "2026-10-07T15:48:37Z", "type": "jira-comment", "where": "jira"}
+{"agent": "shuttle-W-019", "from": "queued", "id": "W-019", "to": "claimed", "ts": "2026-10-07T15:48:50Z", "type": "set"}
+{"actions": ["claim", "claim"], "id": "W-019", "ts": "2026-10-07T15:48:50Z", "type": "jira-intent"}
+{"agent": "shuttle-A-013", "from": "queued", "id": "A-013", "to": "claimed", "ts": "2026-10-07T15:48:50Z", "type": "set"}
+{"actions": ["claim", "claim"], "id": "A-013", "ts": "2026-10-07T15:48:51Z", "type": "jira-intent"}
+{"agent": "shuttle-W-007", "from": "queued", "id": "W-007", "to": "claimed", "ts": "2026-10-07T15:48:51Z", "type": "set"}
+{"actions": ["claim", "claim"], "id": "W-007", "ts": "2026-10-07T15:48:51Z", "type": "jira-intent"}
+{"detail": null, "event": "claim", "from": "To Do", "id": "W-019", "result": "moved", "to": "In Progress", "ts": "2026-10-07T15:49:35Z", "type": "jira"}
+{"detail": null, "event": "claim", "from": "To Do", "id": "A-013", "result": "moved", "to": "In Progress", "ts": "2026-10-07T15:49:36Z", "type": "jira"}
+{"detail": null, "event": "claim", "from": "To Do", "id": "W-007", "result": "moved", "to": "In Progress", "ts": "2026-10-07T15:49:36Z", "type": "jira"}
+{"commentId": "10478", "event": "claim", "id": "W-019", "ts": "2026-10-07T15:49:36Z", "type": "jira-comment", "where": "jira"}
+{"commentId": "10479", "event": "claim", "id": "A-013", "ts": "2026-10-07T15:49:36Z", "type": "jira-comment", "where": "jira"}
+{"commentId": "10480", "event": "claim", "id": "W-007", "ts": "2026-10-07T15:49:36Z", "type": "jira-comment", "where": "jira"}

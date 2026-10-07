@@ -9521,9 +9521,9 @@
       "acs": null,
       "plannedStart": null,
       "plannedMerge": null,
-      "status": "queued",
-      "agent": null,
-      "branch": null,
+      "status": "claimed",
+      "agent": "shuttle-W-007",
+      "branch": "warp/W-007-FQA-289",
       "attempts": 0,
       "minutes": 0,
       "alarm": null,
@@ -9539,15 +9539,51 @@
         "mergedAt": null
       },
       "jira": {
-        "status": "To Do",
-        "lastCommentAt": null,
+        "status": "In Progress",
+        "lastCommentAt": "2026-10-07T15:49:36Z",
         "externalId": "W-007",
         "id": "10320",
-        "cloudId": "0a6a166e-8729-44fb-8ee6-7fcf65dd9ebe"
+        "cloudId": "0a6a166e-8729-44fb-8ee6-7fcf65dd9ebe",
+        "lastSync": {
+          "event": "claim",
+          "result": "moved",
+          "at": "2026-10-07T15:49:36Z",
+          "detail": null
+        },
+        "lastAttempt": {
+          "event": "claim",
+          "result": "moved",
+          "at": "2026-10-07T15:49:36Z",
+          "from": "To Do",
+          "to": "In Progress",
+          "error": null,
+          "detail": null
+        },
+        "startedAt": "2026-10-07T15:49:36Z",
+        "previousStatus": "To Do",
+        "comments": {
+          "claim": {
+            "at": "2026-10-07T15:49:36Z",
+            "id": "10480"
+          }
+        }
       },
-      "events": [],
-      "updatedAt": null,
-      "jiraMapping": "mapped"
+      "events": [
+        {
+          "at": "2026-10-07T15:48:51Z",
+          "type": "status",
+          "from": "queued",
+          "to": "claimed"
+        }
+      ],
+      "updatedAt": "2026-10-07T15:48:51Z",
+      "jiraMapping": "mapped",
+      "claimedAt": "2026-10-07T15:48:51Z",
+      "workerStartedAt": "2026-10-07T15:48:51Z",
+      "recoveries": 0,
+      "worktree": ".warp/worktrees/W-007",
+      "checkout": "worktree",
+      "isolation": "worktree"
     },
     "W-016": {
       "id": "W-016",
@@ -9641,9 +9677,9 @@
       "acs": null,
       "plannedStart": null,
       "plannedMerge": null,
-      "status": "queued",
-      "agent": null,
-      "branch": null,
+      "status": "claimed",
+      "agent": "shuttle-A-013",
+      "branch": "warp/A-013-FQA-293",
       "attempts": 0,
       "minutes": 0,
       "alarm": null,
@@ -9659,15 +9695,51 @@
         "mergedAt": null
       },
       "jira": {
-        "status": "To Do",
-        "lastCommentAt": null,
+        "status": "In Progress",
+        "lastCommentAt": "2026-10-07T15:49:36Z",
         "externalId": "A-013",
         "id": "10324",
-        "cloudId": "0a6a166e-8729-44fb-8ee6-7fcf65dd9ebe"
+        "cloudId": "0a6a166e-8729-44fb-8ee6-7fcf65dd9ebe",
+        "lastSync": {
+          "event": "claim",
+          "result": "moved",
+          "at": "2026-10-07T15:49:36Z",
+          "detail": null
+        },
+        "lastAttempt": {
+          "event": "claim",
+          "result": "moved",
+          "at": "2026-10-07T15:49:36Z",
+          "from": "To Do",
+          "to": "In Progress",
+          "error": null,
+          "detail": null
+        },
+        "startedAt": "2026-10-07T15:49:36Z",
+        "previousStatus": "To Do",
+        "comments": {
+          "claim": {
+            "at": "2026-10-07T15:49:36Z",
+            "id": "10479"
+          }
+        }
       },
-      "events": [],
-      "updatedAt": null,
-      "jiraMapping": "mapped"
+      "events": [
+        {
+          "at": "2026-10-07T15:48:50Z",
+          "type": "status",
+          "from": "queued",
+          "to": "claimed"
+        }
+      ],
+      "updatedAt": "2026-10-07T15:48:50Z",
+      "jiraMapping": "mapped",
+      "claimedAt": "2026-10-07T15:48:50Z",
+      "workerStartedAt": "2026-10-07T15:48:50Z",
+      "recoveries": 0,
+      "worktree": ".warp/worktrees/A-013",
+      "checkout": "worktree",
+      "isolation": "worktree"
     },
     "A-008": {
       "id": "A-008",
@@ -9882,9 +9954,9 @@
       "acs": null,
       "plannedStart": null,
       "plannedMerge": null,
-      "status": "queued",
-      "agent": null,
-      "branch": null,
+      "status": "claimed",
+      "agent": "shuttle-W-019",
+      "branch": "warp/W-019-FQA-300",
       "attempts": 0,
       "minutes": 0,
       "alarm": null,
@@ -9900,15 +9972,51 @@
         "mergedAt": null
       },
       "jira": {
-        "status": "To Do",
-        "lastCommentAt": null,
+        "status": "In Progress",
+        "lastCommentAt": "2026-10-07T15:49:36Z",
         "externalId": "W-019",
         "id": "10331",
-        "cloudId": "0a6a166e-8729-44fb-8ee6-7fcf65dd9ebe"
+        "cloudId": "0a6a166e-8729-44fb-8ee6-7fcf65dd9ebe",
+        "lastSync": {
+          "event": "claim",
+          "result": "moved",
+          "at": "2026-10-07T15:49:35Z",
+          "detail": null
+        },
+        "lastAttempt": {
+          "event": "claim",
+          "result": "moved",
+          "at": "2026-10-07T15:49:35Z",
+          "from": "To Do",
+          "to": "In Progress",
+          "error": null,
+          "detail": null
+        },
+        "startedAt": "2026-10-07T15:49:35Z",
+        "previousStatus": "To Do",
+        "comments": {
+          "claim": {
+            "at": "2026-10-07T15:49:36Z",
+            "id": "10478"
+          }
+        }
       },
-      "events": [],
-      "updatedAt": null,
-      "jiraMapping": "mapped"
+      "events": [
+        {
+          "at": "2026-10-07T15:48:50Z",
+          "type": "status",
+          "from": "queued",
+          "to": "claimed"
+        }
+      ],
+      "updatedAt": "2026-10-07T15:48:50Z",
+      "jiraMapping": "mapped",
+      "claimedAt": "2026-10-07T15:48:50Z",
+      "workerStartedAt": "2026-10-07T15:48:50Z",
+      "recoveries": 0,
+      "worktree": ".warp/worktrees/W-019",
+      "checkout": "worktree",
+      "isolation": "worktree"
     },
     "I-001": {
       "id": "I-001",
@@ -16555,9 +16663,9 @@
     "byStatus": {
       "merged": 50,
       "review": 13,
-      "queued": 80,
+      "queued": 77,
+      "claimed": 4,
       "fix": 1,
-      "claimed": 1,
       "done": 0
     },
     "done": 50,
@@ -16575,7 +16683,7 @@
     "byModule": {
       "null": 145
     },
-    "computedAt": "2026-10-07T15:42:49Z"
+    "computedAt": "2026-10-07T15:48:51Z"
   },
   "runComplete": false,
   "stoppedAt": null,

@@ -4,9 +4,9 @@ Warp v1.4.14
 
 effective: runner=cloud subagentVm=false memoryCheck=false maxLocalSubagents=18 launch=worktree
 
-Updated 2026-10-07T15:48:37Z · runState=running
+Updated 2026-10-07T15:49:36Z · runState=running
 
-Done 50 · working 15 · left 80
+Done 50 · working 18 · left 77
 
 Estimate · agent 1421.5h · human 1.0h · elapsed 116.0h
 
@@ -16,6 +16,7 @@ Estimate · agent 1421.5h · human 1.0h · elapsed 116.0h
 - **A-003** review bugbot=none ci=none fixed=0 agent=shuttle-A-003-r1 pr=https://github.com/smlsr/ForgeQA/pull/84 — Work queue API and dashboard counters
 - **A-004** review bugbot=pass ci=pending fixed=1 agent=shuttle-A-004-r1 pr=https://github.com/smlsr/ForgeQA/pull/83 — Tickets API: one parser (Jira/paste/JSON/file), workbench GET/PUT, gate, link
 - **A-011** review bugbot=none ci=none fixed=0 agent=shuttle-A-011 pr=https://github.com/smlsr/ForgeQA/pull/87 — Plan API and approvals inbox: approve/rework plan, generic approval kinds
+- **A-013** claimed bugbot=none ci=none fixed=0 agent=shuttle-A-013 pr=— — Clarifications API: list, answer, resume run, memory qa_answers
 - **A-015** review bugbot=pass ci=pending fixed=0 agent=shuttle-A-015-r1 pr=https://github.com/smlsr/ForgeQA/pull/72 — Memory and Scout API: entries, confirm/reject, render, import, scout run/apply
 - **A-019** review bugbot=pass ci=pending fixed=1 agent=shuttle-A-019-r1 pr=https://github.com/smlsr/ForgeQA/pull/68 — Repository API: tree, file, blame, PRs, search, propose test-path patch
 - **A-022** review bugbot=none ci=none fixed=0 agent=shuttle-A-022-r1 pr=https://github.com/smlsr/ForgeQA/pull/78 — Datasets and custom verifiers API
@@ -23,8 +24,10 @@ Estimate · agent 1421.5h · human 1.0h · elapsed 116.0h
 - **C-006** fix bugbot=fail ci=green fixed=0 agent=shuttle-C-006-r1 pr=https://github.com/smlsr/ForgeQA/pull/70 — Git operations library and local_fs SCM: clone, branch, commit trailers, push
 - **P-011** review bugbot=none ci=none fixed=0 agent=shuttle-P-011 pr=https://github.com/smlsr/ForgeQA/pull/86 — Secret vault: AES-GCM store, secret_ref resolver, write-only API
 - **U-010** claimed bugbot=none ci=none fixed=0 agent=shuttle-U-010 pr=— — Voice Scenario Studio: timeline, compile lint, run, replay, routes, artifacts
+- **W-007** claimed bugbot=none ci=none fixed=0 agent=shuttle-W-007 pr=— — S03b code brief: read-only whole-repo research worker with budget
 - **W-008** review bugbot=none ci=none fixed=0 agent=shuttle-W-008 pr=https://github.com/smlsr/ForgeQA/pull/85 — S04 complexity scores and blast radius: deterministic factors, Jira fields
 - **W-017** review bugbot=none ci=none fixed=0 agent=shuttle-W-017 pr=https://github.com/smlsr/ForgeQA/pull/88 — S08 authoring worker: harness adapter, skill injection, RESULT.json, commit, PR
+- **W-019** claimed bugbot=none ci=none fixed=0 agent=shuttle-W-019 pr=— — S09 execute and capture: skill runners, evidence rules, probes, retries, budget
 - **W-021** review bugbot=pass ci=pending fixed=1 agent=shuttle-W-021-r1 pr=https://github.com/smlsr/ForgeQA/pull/73 — S11 dispose: render engine, Jira/PR write plan, queue XOR kick-back, assets
 - **W-026** review bugbot=pass ci=pending fixed=1 agent=shuttle-W-026-r1 pr=https://github.com/smlsr/ForgeQA/pull/79 — Learning engine: proposals from gaps, verifiers, patterns, failures, humans
 
@@ -80,7 +83,6 @@ Estimate · agent 1421.5h · human 1.0h · elapsed 116.0h
 - **A-009** queued S — Manual evidence files: upload, list, stream, delete with limits
 - **A-010** queued M — Manual submit: overall pass/fail/accept_risk/request_test_fix with AC rule
 - **A-012** queued M — Test steps API: revisions, comments, English rework, accept/reject, Jira write
-- **A-013** queued S — Clarifications API: list, answer, resume run, memory qa_answers
 - **A-014** queued S — Applicability override API and strategy selections read API
 - **A-016** queued M — Strategies API: CRUD, versions, proposals list/decide, human propose
 - **A-017** queued M — Inventory, Areas, Regression plans and Schedules API
@@ -114,6 +116,7 @@ Estimate · agent 1421.5h · human 1.0h · elapsed 116.0h
 - **K-003** queued S — playwright-ui skill: video/trace/HAR, axe and visual hooks, Playwright MCP
 - **K-004** queued S — API request skills: playwright-api and python-api-pytest with schema validation
 - **K-005** queued M — API contract skills: openapi-schemathesis, spectral-oasdiff, pact-contract
-- … 40 more in status.json
+- **K-006** queued S — k6-perf skill: thresholds from NFR ACs, scripts, summary JSON, load guardrails
+- … 37 more in status.json
 
 Report: warp-complete.html generated 2026-10-07T12:29:17Z
