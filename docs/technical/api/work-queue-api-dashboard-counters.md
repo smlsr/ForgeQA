@@ -107,7 +107,7 @@ Every request logs through the shared request logger (`service`, `module`, `req_
 make compose-up && make schema                      # Postgres with migrations through 008
 go test ./pkg/lib/queue/... ./cmd/qa-api/... -run 'Work|Dashboard'
 go test -tags integration ./cmd/qa-api/... -run 'Work|Dashboard' -count=1   # SQL, RLS and EXPLAIN checks
-curl -H "Authorization: Bearer tok-t1-viewer" -H "X-Forge-Project: p-hos" localhost:8080/v1/dashboard
+curl -H "X-Forge-Project: p-hos" localhost:8080/v1/dashboard
 ```
 
 `pkg/lib/queue` is the read side of the state machine: `ParseState` (the `state` filter, with the list of valid states in its error), `Awaiting` and `InFlight`. Its tests pin those groupings to the transitions in `pkg/lib/workqueue`, so a new work state cannot be counted wrongly without a test failing.
