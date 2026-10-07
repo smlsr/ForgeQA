@@ -6,7 +6,6 @@ import (
 	"strings"
 
 	"bitbucket.org/ttec-digital-ip/hos-forgeqa/pkg/common"
-	"bitbucket.org/ttec-digital-ip/hos-forgeqa/pkg/lib/bus"
 )
 
 const (
@@ -36,13 +35,6 @@ func (e *Engine) assume(ctx context.Context, run common.Run, stage common.StageI
 		return Outcome{}, fmt.Errorf("clarify: save assumptions: %w", err)
 	}
 	out.Request = rec.ClarificationRequest
-	err := e.deps.Bus.Publish(ctx, bus.Event{Type: bus.TypeClarificationRequested, Subject: run.ID, Data: map[string]any{
-		"clarificationId": rec.ID, "runId": run.ID, "projectId": run.ProjectID,
-		"ticketRef": run.TicketRef, "questionCount": len(qs),
-	}})
-	if err != nil {
-		e.failed(&out, "bus", err)
-	}
 	return out, nil
 }
 

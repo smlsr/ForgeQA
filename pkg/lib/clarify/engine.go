@@ -178,11 +178,19 @@ func (e *Engine) Ask(ctx context.Context, run common.Run, stage common.StageID, 
 	if set.mode == common.ClarificationModeAssumeAndFlag {
 		return e.assume(ctx, run, stage, rest, hits)
 	}
-	if prior, ok, err := e.deps.Store.FindOpen(ctx, run.ID, stage); err != nil {
+	prior, found, err := e.deps.Store.FindOpen(ctx, run.ID, stage)
+	if err != nil {
 		return Outcome{}, fmt.Errorf("clarify: find open request: %w", err)
-	} else if ok && sameQuestions(prior.Questions, rest) {
-		return Outcome{Request: prior.ClarificationRequest, Awaiting: true, MemoryHits: hits},
-			fmt.Errorf("%w: clarification %s", ports.ErrAwaiting, prior.ID)
+	}
+	if found {
+		if coveredBy(prior.Questions, rest) {
+			return Outcome{Request: prior.ClarificationRequest, Awaiting: true, MemoryHits: hits},
+				fmt.Errorf("%w: clarification %s", ports.ErrAwaiting, prior.ID)
+		}
+		prior.Status = common.ClarificationStatusExpired
+		if err := e.deps.Store.Save(ctx, prior); err != nil {
+			return Outcome{}, fmt.Errorf("clarify: close superseded request %s: %w", prior.ID, err)
+		}
 	}
 	return e.open(ctx, run, stage, rest, hits, set.ttl)
 }
@@ -195,12 +203,12 @@ func answersOf(hits []MemoryHit) []common.ClarificationAnswer {
 	return out
 }
 
-func sameQuestions(a, b []common.ClarificationQuestion) bool {
-	if len(a) != len(b) {
-		return false
-	}
-	for i := range a {
-		if a[i].N != b[i].N || a[i].Text != b[i].Text {
+// coveredBy reports whether every question in asked is already on the open
+// request. A MEMORY hit on a retry can leave fewer questions than the stored
+// request holds; the stored request is still the one a person answers.
+func coveredBy(stored, asked []common.ClarificationQuestion) bool {
+	for _, q := range asked {
+		if !slices.ContainsFunc(stored, func(s common.ClarificationQuestion) bool { return s.Text == q.Text }) {
 			return false
 		}
 	}

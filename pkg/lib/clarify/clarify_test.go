@@ -465,3 +465,59 @@ func TestClarify_AC6_portPassesTheClarifyConformanceSuite(t *testing.T) {
 		return e.eng.Port()
 	})
 }
+
+func TestClarify_AC1_retryShrunkByMemoryReusesTheOpenRow(t *testing.T) {
+	e := newEnv(t)
+	first, err := e.eng.Ask(ctx, e.run, common.StageS06, twoQuestions())
+	mustAwait(t, err)
+	if _, err := e.memory.AnswerFromClarification(ctx, project,
+		common.ClarificationQuestion{N: 1, Text: "How do I run the service?"}, common.ClarificationAnswer{N: 1, Text: "make run"}); err != nil {
+		t.Fatalf("seed MEMORY: %v", err)
+	}
+	second, err := e.eng.Ask(ctx, e.run, common.StageS06, twoQuestions())
+	mustAwait(t, err)
+	if second.Request.ID != first.Request.ID {
+		t.Errorf("retry opened %s after %s", second.Request.ID, first.Request.ID)
+	}
+	rows, _ := e.store.ListByRun(ctx, e.run.ID)
+	open := 0
+	for _, r := range rows {
+		if r.Status == common.ClarificationStatusOpen {
+			open++
+		}
+	}
+	if len(rows) != 1 || open != 1 {
+		t.Errorf("rows = %d, open = %d; want one open row", len(rows), open)
+	}
+	if len(e.notifier.Messages()) != 1 || len(comments(t, e)) != 1 {
+		t.Error("the retry delivered the request again")
+	}
+}
+
+func TestClarify_AC1_differentQuestionsCloseTheOriginalRow(t *testing.T) {
+	e := newEnv(t)
+	first, err := e.eng.Ask(ctx, e.run, common.StageS06, twoQuestions()[:1])
+	mustAwait(t, err)
+	second, err := e.eng.Ask(ctx, e.run, common.StageS06, []common.ClarificationQuestion{{N: 1, Text: "Which branch holds the fixtures?"}})
+	mustAwait(t, err)
+	if second.Request.ID == first.Request.ID {
+		t.Fatal("different questions reused the old row")
+	}
+	old, err := e.store.Get(ctx, first.Request.ID)
+	if err != nil || old.Status == common.ClarificationStatusOpen {
+		t.Errorf("original row = %+v, %v; want it closed", old.Status, err)
+	}
+	if cur, ok, _ := e.store.FindOpen(ctx, e.run.ID, common.StageS06); !ok || cur.ID != second.Request.ID {
+		t.Errorf("open row = %+v, want %s", cur.ID, second.Request.ID)
+	}
+}
+
+func TestClarify_AC4_assumeModePublishesNoClarificationRequested(t *testing.T) {
+	e := newEnv(t, withConfig(common.ClarificationConfig{Mode: common.ClarificationModeAssumeAndFlag}))
+	if _, err := e.eng.Ask(ctx, e.run, common.StageS06, twoQuestions()); err != nil {
+		t.Fatalf("Ask: %v", err)
+	}
+	if evs := e.bus.EventsOfType(bus.TypeClarificationRequested); len(evs) != 0 {
+		t.Errorf("assume mode published %d clarification.requested events", len(evs))
+	}
+}
