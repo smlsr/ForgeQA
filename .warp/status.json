@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-10-07T14:11:27Z",
+  "updatedAt": "2026-10-07T14:13:43Z",
   "runState": "running",
   "paused": false,
   "done": [
@@ -727,11 +727,11 @@
     },
     {
       "id": "A-005",
-      "status": "recovering",
+      "status": "review",
       "summary": "Skills API: catalog, project pins, import, selftest, manifest, delete guard",
       "size": "M",
       "autoMerge": true,
-      "pr": null,
+      "pr": "https://github.com/smlsr/ForgeQA/pull/77",
       "bugbot": null,
       "ci": null,
       "bugbotFixed": 0,
@@ -807,11 +807,11 @@
     },
     {
       "id": "A-022",
-      "status": "recovering",
+      "status": "review",
       "summary": "Datasets and custom verifiers API",
       "size": "S",
       "autoMerge": true,
-      "pr": null,
+      "pr": "https://github.com/smlsr/ForgeQA/pull/78",
       "bugbot": null,
       "ci": null,
       "bugbotFixed": 0,
@@ -823,11 +823,11 @@
     },
     {
       "id": "C-003",
-      "status": "recovering",
+      "status": "review",
       "summary": "Bitbucket Cloud and DC SCM connector: PRs, comments, build status, webhooks",
       "size": "M",
       "autoMerge": true,
-      "pr": null,
+      "pr": "https://github.com/smlsr/ForgeQA/pull/76",
       "bugbot": null,
       "ci": null,
       "bugbotFixed": 0,
@@ -951,11 +951,11 @@
     },
     {
       "id": "W-026",
-      "status": "recovering",
+      "status": "review",
       "summary": "Learning engine: proposals from gaps, verifiers, patterns, failures, humans",
       "size": "M",
       "autoMerge": true,
-      "pr": null,
+      "pr": "https://github.com/smlsr/ForgeQA/pull/79",
       "bugbot": null,
       "ci": null,
       "bugbotFixed": 0,
@@ -2337,9 +2337,9 @@
     "total": 145,
     "byStatus": {
       "merged": 42,
-      "recovering": 9,
-      "review": 9,
+      "review": 13,
       "queued": 85,
+      "recovering": 5,
       "done": 0
     },
     "done": 42,
@@ -2357,6 +2357,6 @@
     "byModule": {
       "null": 145
     },
-    "computedAt": "2026-10-07T14:11:27Z"
+    "computedAt": "2026-10-07T14:13:43Z"
   }
 }
