@@ -8,6 +8,16 @@ import zod from 'zod';
 
 
 
+/**
+ * @summary Catalog intersect the project's pins, paginated by key
+ */
+export const getSkillsQueryLimitDefault = 50;
+
+export const getSkillsQueryParams = zod.object({
+  "limit": zod.number().min(1).default(getSkillsQueryLimitDefault).describe('Page size of a list, default 50. A value above 500 is lowered to 500.'),
+  "cursor": zod.string().optional()
+})
+
 export const getSkillsHeader = zod.object({
   "X-Forge-Project": zod.string()
 })
@@ -17,8 +27,12 @@ export const getSkillsResponse = zod.object({
   "skillKey": zod.string(),
   "version": zod.string(),
   "enabled": zod.boolean(),
-  "origin": zod.string().optional()
-}))
+  "origin": zod.string().optional(),
+  "maturity": zod.string().optional(),
+  "title": zod.string().optional(),
+  "approvalId": zod.string().optional().describe('set when enabling a costClass high skill above skills.costCeiling recorded a costly_skill approval')
+})),
+  "nextCursor": zod.string().nullish()
 })
 
 export const patchSkillsBySkillKeyParams = zod.object({
@@ -31,47 +45,124 @@ export const patchSkillsBySkillKeyHeader = zod.object({
 
 export const patchSkillsBySkillKeyBody = zod.object({
   "enabled": zod.boolean().optional(),
-  "version": zod.string().optional()
+  "version": zod.string().optional().describe('must equal the catalog version, else 409 unknown_version'),
+  "maturity": zod.enum(['proposed', 'experimental', 'approved', 'deprecated']).optional().describe('platform_admin only; publishes com.forgeqa.skill.changed')
 })
 
 export const patchSkillsBySkillKeyResponse = zod.object({
   "skillKey": zod.string(),
   "version": zod.string(),
   "enabled": zod.boolean(),
-  "origin": zod.string().optional()
+  "origin": zod.string().optional(),
+  "maturity": zod.string().optional(),
+  "title": zod.string().optional(),
+  "approvalId": zod.string().optional().describe('set when enabling a costClass high skill above skills.costCeiling recorded a costly_skill approval')
 })
 
 /**
- * @summary Delete imported/learned skill; 409 when referenced
+ * @summary Delete an imported or learned skill nothing references
  */
 export const deleteSkillsBySkillKeyParams = zod.object({
   "skillKey": zod.string()
 })
 
 /**
- * @summary Platform catalog (all bundled + imported)
+ * @summary Platform catalog (all bundled + imported qa_skills rows), paginated by key
  */
-export const getSkillsCatalogResponse = zod.any()
+export const getSkillsCatalogQueryLimitDefault = 50;
+
+export const getSkillsCatalogQueryParams = zod.object({
+  "limit": zod.number().min(1).default(getSkillsCatalogQueryLimitDefault),
+  "cursor": zod.string().optional()
+})
+
+export const getSkillsCatalogResponse = zod.object({
+  "items": zod.array(zod.object({
+  "key": zod.string(),
+  "version": zod.string(),
+  "maturity": zod.enum(['proposed', 'experimental', 'approved', 'deprecated']),
+  "title": zod.string(),
+  "proves": zod.array(zod.string()),
+  "origin": zod.enum(['bundled', 'imported', 'learned']),
+  "sourceDigest": zod.string().optional(),
+  "costClass": zod.enum(['low', 'medium', 'high']).optional()
+})),
+  "nextCursor": zod.string().nullable()
+})
 
 /**
- * @summary Import a skill folder (zip) or git URL; validated; maturity=proposed
+ * @summary Import a skill folder (zip, multipart part `file`, 20 MiB limit) or {gitUrl, ref}; validated against schemas/skill.json; origin imported, maturity proposed
  */
 export const postSkillsImportBody = zod.object({
-  "gitUrl": zod.string().optional(),
+  "gitUrl": zod.string(),
   "ref": zod.string().optional()
 })
 
-export const postSkillsImportResponse = zod.any()
+export const postSkillsImportResponse = zod.object({
+  "key": zod.string(),
+  "version": zod.string(),
+  "maturity": zod.enum(['proposed', 'experimental', 'approved', 'deprecated']),
+  "title": zod.string(),
+  "proves": zod.array(zod.string()),
+  "origin": zod.enum(['bundled', 'imported', 'learned']),
+  "sourceDigest": zod.string().optional(),
+  "costClass": zod.enum(['low', 'medium', 'high']).optional()
+})
 
+/**
+ * @summary Run the skill's self-test in the sandbox; poll GET or follow /selftest/events
+ */
 export const postSkillsBySkillKeySelftestParams = zod.object({
   "skillKey": zod.string()
 })
 
-export const postSkillsBySkillKeySelftestResponse = zod.any()
+export const postSkillsBySkillKeySelftestResponse = zod.object({
+  "id": zod.string(),
+  "skillKey": zod.string(),
+  "version": zod.string(),
+  "status": zod.enum(['running', 'ok', 'failed', 'error']),
+  "output": zod.object({
 
+}).optional().describe('SuiteResult of the self-test; absent while running'),
+  "createdAt": zod.string().datetime({})
+})
+
+/**
+ * @summary Latest self-test row of the project for the skill
+ */
+export const getSkillsBySkillKeySelftestParams = zod.object({
+  "skillKey": zod.string()
+})
+
+export const getSkillsBySkillKeySelftestResponse = zod.object({
+  "id": zod.string(),
+  "skillKey": zod.string(),
+  "version": zod.string(),
+  "status": zod.enum(['running', 'ok', 'failed', 'error']),
+  "output": zod.object({
+
+}).optional().describe('SuiteResult of the self-test; absent while running'),
+  "createdAt": zod.string().datetime({})
+})
+
+/**
+ * @summary SSE stream: selftest.started while the run goes, selftest.completed (data is the SkillSelftest row) when it ends
+ */
+export const getSkillsBySkillKeySelftestEventsParams = zod.object({
+  "skillKey": zod.string()
+})
+
+/**
+ * @summary skill.yaml and SKILL.md text
+ */
 export const getSkillsBySkillKeyManifestParams = zod.object({
   "skillKey": zod.string()
 })
 
-export const getSkillsBySkillKeyManifestResponse = zod.any()
+export const getSkillsBySkillKeyManifestResponse = zod.object({
+  "skillKey": zod.string(),
+  "version": zod.string(),
+  "skillYaml": zod.string(),
+  "skillMd": zod.string()
+})
 

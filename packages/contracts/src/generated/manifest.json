@@ -165,6 +165,7 @@
     "nonJson": false,
     "exports": [
       "getSkillsHeader",
+      "getSkillsQueryParams",
       "getSkillsResponse"
     ]
   },
@@ -1068,6 +1069,7 @@
     "successStatus": "200",
     "nonJson": false,
     "exports": [
+      "getSkillsCatalogQueryParams",
       "getSkillsCatalogResponse"
     ]
   },
@@ -1084,6 +1086,18 @@
     ]
   },
   {
+    "operationId": "getSkillsBySkillKeySelftest",
+    "method": "GET",
+    "path": "/v1/skills/{skillKey}/selftest",
+    "resource": "skills",
+    "successStatus": "200",
+    "nonJson": false,
+    "exports": [
+      "getSkillsBySkillKeySelftestParams",
+      "getSkillsBySkillKeySelftestResponse"
+    ]
+  },
+  {
     "operationId": "postSkillsBySkillKeySelftest",
     "method": "POST",
     "path": "/v1/skills/{skillKey}/selftest",
@@ -1093,6 +1107,17 @@
     "exports": [
       "postSkillsBySkillKeySelftestParams",
       "postSkillsBySkillKeySelftestResponse"
+    ]
+  },
+  {
+    "operationId": "getSkillsBySkillKeySelftestEvents",
+    "method": "GET",
+    "path": "/v1/skills/{skillKey}/selftest/events",
+    "resource": "skills",
+    "successStatus": "200",
+    "nonJson": true,
+    "exports": [
+      "getSkillsBySkillKeySelftestEventsParams"
     ]
   },
   {

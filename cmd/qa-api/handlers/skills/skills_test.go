@@ -411,6 +411,9 @@ func TestSkills_BundledGuard_DeleteRefusedDeprecateByPlatformAdmin(t *testing.T)
 	if r.Code != http.StatusOK || r.json(t)["maturity"] != "deprecated" {
 		t.Fatalf("deprecate = %d %s", r.Code, r.Body)
 	}
+	if pins, _ := e.store.Pins(context.Background(), project); len(pins) != 0 {
+		t.Errorf("a maturity-only PATCH created a pin: %v", pins)
+	}
 	cat := e.do(http.MethodGet, "/v1/skills/catalog", tokViewer, "")
 	if got := items(t, cat); got[0]["maturity"] != "deprecated" {
 		t.Errorf("catalog = %v", got)

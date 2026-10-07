@@ -23,6 +23,7 @@ export const NON_JSON_OPERATIONS = [
   "GET /v1/artifacts/{id}",
   "GET /v1/objects/{token}",
   "GET /v1/reports/export",
+  "GET /v1/skills/{skillKey}/selftest/events",
 ];
 
 const METHODS = ["get", "put", "post", "delete", "options", "head", "patch", "trace"];

@@ -41,13 +41,17 @@ func (s *Service) list(w http.ResponseWriter, r *http.Request) error {
 	if err != nil {
 		return err
 	}
+	rows, err := s.cfg.Store.Catalog(r.Context())
+	if err != nil {
+		return err
+	}
+	byKey := make(map[string]CatalogEntry, len(rows))
+	for _, e := range rows {
+		byKey[e.Key] = e
+	}
 	var items []ProjectSkill
 	for _, p := range pins {
-		e, ok, err := s.cfg.Store.Skill(r.Context(), p.Key)
-		if err != nil {
-			return err
-		}
-		if ok {
+		if e, ok := byKey[p.Key]; ok {
 			items = append(items, projectSkill(e, p))
 		}
 	}
@@ -134,7 +138,7 @@ func (s *Service) patch(w http.ResponseWriter, r *http.Request) error {
 	if req.Version != nil {
 		pin.Version = *req.Version
 	}
-	if req.Enabled != nil || req.Version != nil || !exists {
+	if req.Enabled != nil || req.Version != nil {
 		if err := s.cfg.Store.SavePin(ctx, pin); err != nil {
 			return err
 		}

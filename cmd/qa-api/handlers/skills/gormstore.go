@@ -5,7 +5,6 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"time"
 
 	"gorm.io/datatypes"
 	"gorm.io/gorm"
@@ -15,19 +14,6 @@ import (
 	"bitbucket.org/ttec-digital-ip/hos-forgeqa/pkg/lib/db/models"
 	"bitbucket.org/ttec-digital-ip/hos-forgeqa/pkg/util/ids"
 )
-
-// selftestRow maps qa_skill_selftests (009_skills.sql).
-type selftestRow struct {
-	ID        string         `gorm:"column:id;primaryKey"`
-	ProjectID string         `gorm:"column:project_id"`
-	SkillKey  string         `gorm:"column:skill_key"`
-	Version   string         `gorm:"column:version"`
-	Status    string         `gorm:"column:status"`
-	Output    datatypes.JSON `gorm:"column:output;type:jsonb"`
-	CreatedAt time.Time      `gorm:"column:created_at;autoCreateTime"`
-}
-
-func (selftestRow) TableName() string { return "qa_skill_selftests" }
 
 // GormStore is the Postgres Store. Every call runs in one transaction scoped to
 // the tenant of the caller's claims, so row level security decides what the
@@ -124,11 +110,12 @@ func (s *GormStore) InsertSkill(ctx context.Context, e CatalogEntry) error {
 		return err
 	}
 	return s.run(ctx, func(tx *gorm.DB) error {
-		if _, found, err := skillIn(tx, e.Key); err != nil || found {
-			if found {
-				return ErrDuplicate
-			}
+		_, found, err := skillIn(tx, e.Key)
+		if err != nil {
 			return err
+		}
+		if found {
+			return ErrDuplicate
 		}
 		row := models.Skill{
 			ID: ids.NewPrefixed("sk"), SkillKey: e.Key, Version: e.Version, Maturity: e.Maturity,
@@ -171,7 +158,7 @@ func (s *GormStore) SetMaturity(ctx context.Context, key, maturity string) error
 // DeleteSkill implements Store.
 func (s *GormStore) DeleteSkill(ctx context.Context, key string) error {
 	return s.run(ctx, func(tx *gorm.DB) error {
-		if err := tx.Where("skill_key = ?", key).Delete(&selftestRow{}).Error; err != nil {
+		if err := tx.Where("skill_key = ?", key).Delete(&models.SkillSelftest{}).Error; err != nil {
 			return err
 		}
 		if err := tx.Where("skill_key = ? AND NOT enabled", key).Delete(&models.ProjectSkill{}).Error; err != nil {
@@ -259,7 +246,7 @@ func (s *GormStore) InsertSelftest(ctx context.Context, t Selftest) error {
 		output = datatypes.JSON("{}")
 	}
 	return s.run(ctx, func(tx *gorm.DB) error {
-		row := selftestRow{ID: t.ID, ProjectID: t.ProjectID, SkillKey: t.SkillKey, Version: t.Version, Status: t.Status, Output: output}
+		row := models.SkillSelftest{ID: t.ID, ProjectID: t.ProjectID, SkillKey: t.SkillKey, Version: t.Version, Status: t.Status, Output: output}
 		if !t.CreatedAt.IsZero() {
 			row.CreatedAt = t.CreatedAt
 		}
@@ -273,7 +260,7 @@ func (s *GormStore) UpdateSelftest(ctx context.Context, id, status string, outpu
 		output = []byte("{}")
 	}
 	return s.run(ctx, func(tx *gorm.DB) error {
-		res := tx.Model(&selftestRow{}).Where("id = ?", id).Updates(map[string]any{"status": status, "output": datatypes.JSON(output)})
+		res := tx.Model(&models.SkillSelftest{}).Where("id = ?", id).Updates(map[string]any{"status": status, "output": datatypes.JSON(output)})
 		if res.Error != nil {
 			return res.Error
 		}
@@ -287,7 +274,7 @@ func (s *GormStore) UpdateSelftest(ctx context.Context, id, status string, outpu
 // LatestSelftest implements Store.
 func (s *GormStore) LatestSelftest(ctx context.Context, projectID, key string) (t Selftest, found bool, err error) {
 	err = s.run(ctx, func(tx *gorm.DB) error {
-		var row selftestRow
+		var row models.SkillSelftest
 		e := tx.Where("project_id = ? AND skill_key = ?", projectID, key).Order("created_at DESC, id DESC").Take(&row).Error
 		if errors.Is(e, gorm.ErrRecordNotFound) {
 			return nil

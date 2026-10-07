@@ -109,15 +109,66 @@ paths:
     post: { summary: "Apply selected proposals (memory", areas, environments, skills, connectors), requestBody: { content: { application/json: { schema: { type: object, required: [proposalIds], properties: { proposalIds: { type: array, items: { type: string } } } } } } }, responses: { "200": {} } }
   # ---------- skills / strategies / library ----------
   /v1/skills/catalog:
-    get: { summary: "Platform catalog (all bundled + imported)", responses: { "200": {} } }
+    get:
+      summary: "Platform catalog (all bundled + imported qa_skills rows), paginated by key"
+      parameters: [{ name: limit, in: query, required: false, schema: { type: integer, minimum: 1, default: 50 } }, { name: cursor, in: query, required: false, schema: { type: string } }]
+      responses:
+        "200":
+          description: One page of catalog rows
+          content: { application/json: { schema: { $ref: "#/components/schemas/CatalogSkillPage" } } }
   /v1/skills/import:
-    post: { summary: "Import a skill folder (zip) or git URL; validated; maturity=proposed", requestBody: { content: { multipart/form-data: {}, application/json: { schema: { type: object, properties: { gitUrl: { type: string }, ref: { type: string } } } } } }, responses: { "201": {}, "422": { description: "manifest invalid" } } }
+    post:
+      summary: "Import a skill folder (zip, multipart part `file`, 20 MiB limit) or {gitUrl, ref}; validated against schemas/skill.json; origin imported, maturity proposed"
+      requestBody:
+        required: true
+        content:
+          multipart/form-data: { schema: { type: object, required: [file], properties: { file: { type: string, format: binary } } } }
+          application/json: { schema: { type: object, required: [gitUrl], properties: { gitUrl: { type: string }, ref: { type: string } } } }
+      responses:
+        "201": { description: Imported, content: { application/json: { schema: { $ref: "#/components/schemas/CatalogSkill" } } } }
+        "400": { description: "bad_request: malformed archive, unsafe path, or gitUrl that is not https/ssh without credentials" }
+        "409": { description: "duplicate: the key (or this exact folder digest) is already in the catalog" }
+        "413": { description: "payload_too_large: the folder is over 20 MiB" }
+        "422": { description: "manifest invalid; errors[].pointer is the JSON pointer, for example /execution/runner", content: { application/json: { schema: { $ref: "#/components/schemas/SkillManifestErrors" } } } }
+        "502": { description: "git_fetch_failed: the sandbox clone failed" }
+        "501": { description: "git_import_unavailable: the server has no git fetcher configured" }
   /v1/skills/{skillKey}/selftest:
-    post: { responses: { "202": {} } }
+    post:
+      summary: "Run the skill's self-test in the sandbox; poll GET or follow /selftest/events"
+      parameters: [{ name: skillKey, in: path, required: true, schema: { type: string } }]
+      responses:
+        "202": { description: Started, content: { application/json: { schema: { $ref: "#/components/schemas/SkillSelftest" } } } }
+        "404": { description: not_found }
+    get:
+      summary: "Latest self-test row of the project for the skill"
+      parameters: [{ name: skillKey, in: path, required: true, schema: { type: string } }]
+      responses:
+        "200": { description: Latest row, content: { application/json: { schema: { $ref: "#/components/schemas/SkillSelftest" } } } }
+        "404": { description: not_found }
+  /v1/skills/{skillKey}/selftest/events:
+    get:
+      summary: "SSE stream: selftest.started while the run goes, selftest.completed (data is the SkillSelftest row) when it ends"
+      parameters: [{ name: skillKey, in: path, required: true, schema: { type: string } }]
+      responses:
+        "200": { description: text/event-stream, content: { text/event-stream: { schema: { type: string } } } }
+        "404": { description: "not_found: no self-test has run" }
   /v1/skills/{skillKey}/manifest:
-    get: { responses: { "200": {} } }
+    get:
+      summary: "skill.yaml and SKILL.md text"
+      parameters: [{ name: skillKey, in: path, required: true, schema: { type: string } }]
+      responses:
+        "200": { description: Manifest text, content: { application/json: { schema: { $ref: "#/components/schemas/SkillManifestText" } } } }
+        "404": { description: not_found }
   /v1/skills/{skillKey}:
-    delete: { summary: "Delete imported/learned skill; 409 when referenced", responses: { "204": {}, "409": {} } }
+    delete:
+      summary: "Delete an imported or learned skill nothing references"
+      parameters: [{ name: skillKey, in: path, required: true, schema: { type: string } }]
+      responses:
+        "204": { description: Deleted }
+        "404": { description: not_found }
+        "409":
+          description: "bundled (cannot delete; deprecate with PATCH maturity) or referenced (counts of runCases, testAssets and enabled projectSkills)"
+          content: { application/json: { schema: { $ref: "#/components/schemas/SkillDeleteConflict" } } }
   /v1/strategies/{key}:
     get: { responses: { "200": {}, "404": {} } }
     put: { requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/StrategyBody" } } } }, responses: { "200": {}, "422": {} } }
@@ -309,6 +360,63 @@ components:
   securitySchemes:
     bearerAuth: { type: http, scheme: bearer }
   schemas:
+    CatalogSkill:
+      type: object
+      required: [key, version, maturity, title, proves, origin]
+      properties:
+        key: { type: string }
+        version: { type: string }
+        maturity: { enum: [proposed, experimental, approved, deprecated] }
+        title: { type: string }
+        proves: { type: array, items: { type: string } }
+        origin: { enum: [bundled, imported, learned] }
+        sourceDigest: { type: string }
+        costClass: { enum: [low, medium, high] }
+    CatalogSkillPage:
+      type: object
+      required: [items, nextCursor]
+      properties:
+        items: { type: array, items: { $ref: "#/components/schemas/CatalogSkill" } }
+        nextCursor: { type: [string, "null"] }
+    SkillManifestErrors:
+      type: object
+      required: [code, message, errors]
+      properties:
+        code: { type: string }
+        message: { type: string }
+        errors:
+          type: array
+          items: { type: object, required: [pointer, message], properties: { pointer: { type: string }, message: { type: string } } }
+    SkillSelftest:
+      type: object
+      required: [id, skillKey, version, status, createdAt]
+      properties:
+        id: { type: string }
+        skillKey: { type: string }
+        version: { type: string }
+        status: { enum: [running, ok, failed, error] }
+        output: { type: object, description: "SuiteResult of the self-test; absent while running" }
+        createdAt: { type: string, format: date-time }
+    SkillManifestText:
+      type: object
+      required: [skillKey, version, skillYaml, skillMd]
+      properties:
+        skillKey: { type: string }
+        version: { type: string }
+        skillYaml: { type: string }
+        skillMd: { type: string }
+    SkillDeleteConflict:
+      type: object
+      required: [code, message]
+      properties:
+        code: { enum: [bundled, referenced] }
+        message: { type: string }
+        counts:
+          type: object
+          properties:
+            runCases: { type: integer }
+            testAssets: { type: integer }
+            projectSkills: { type: integer }
     TestStepSetBody:
       type: object
       required: [steps]

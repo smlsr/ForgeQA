@@ -1,0 +1,104 @@
+{
+  "tempId": "A-005",
+  "summary": "Skills API handlers: catalog, project list and pins (PATCH), import (zip or git via sandbox) with schema validation, self-test with SSE stream, manifest, delete guard, voice gating helpers, migration 009 qa_skill_selftests, memory and GORM stores.",
+  "acs": [
+    {
+      "id": "AC-1",
+      "status": "pass",
+      "test": "TestSkills_AC1_FreshProjectListsBasePackWithoutVoice",
+      "evidence": "go test ./cmd/qa-api/... -run Skills: ok"
+    },
+    {
+      "id": "AC-2",
+      "status": "pass",
+      "test": "TestSkills_AC2_DisablingTwowayGatesVoiceAndPublishes (+ _DisableOnAFreshProjectStillPublishes)",
+      "evidence": "go test ./cmd/qa-api/... -run Skills: ok; 403 skill_disabled and 2 com.forgeqa.skill.changed events on FakeBus"
+    },
+    {
+      "id": "AC-3",
+      "status": "pass",
+      "test": "TestSkills_AC3_ImportWithoutRunnerIs422AndStoresNothing",
+      "evidence": "go test ./cmd/qa-api/... -run Skills: ok; 422 errors[].pointer /execution/runner, no row, no object"
+    },
+    {
+      "id": "AC-4",
+      "status": "pass",
+      "test": "TestSkills_AC4_DeleteGuardCountsReferences",
+      "evidence": "go test ./cmd/qa-api/... -run Skills: ok; 409 referenced counts {runCases:1}, then 204"
+    },
+    {
+      "id": "AC-5",
+      "status": "pass",
+      "test": "TestSkills_AC5_SelftestStoresOkAndStreamsCompletion",
+      "evidence": "go test ./cmd/qa-api/... -run Skills: ok; row ok, SSE ends with selftest.completed"
+    },
+    {
+      "id": "AC-6",
+      "status": "pass",
+      "test": "go test ./cmd/qa-api/... -run Skills (catalog, list, patch, import-validate, git import, selftest, delete-guard, bundled-guard, manifest, route table)",
+      "evidence": "ok bitbucket.org/ttec-digital-ip/hos-forgeqa/cmd/qa-api/handlers/skills"
+    }
+  ],
+  "filesChanged": [
+    "cmd/qa-api/routes.go",
+    "pkg/lib/auth/routes.go",
+    "pkg/lib/db/models/all.go",
+    "pkg/lib/db/models/models_test.go",
+    "pkg/lib/db/schema_test.go",
+    "db/migrations/README.md",
+    "docs/technical/contracts/SCHEMA-ADDENDUM-2.md",
+    "api/openapi/forge-qa.yaml",
+    "api/openapi/forge-qa-ext.yaml",
+    "packages/contracts/scripts/spec.mjs",
+    "packages/contracts/src/generated/skills.ts",
+    "packages/contracts/src/generated/manifest.json"
+  ],
+  "filesAdded": [
+    "cmd/qa-api/handlers/skills/*",
+    "db/migrations/009_skills.sql",
+    "pkg/lib/db/models/skill_selftests.go",
+    "docs/technical/api/skills-api.md",
+    "tasks/A-005/PLAN.md",
+    "tasks/A-005/RESULT.json",
+    "tasks/lessons/platform--A-005--new-table-touches-models-count-and-contract-lists.md"
+  ],
+  "docs": {
+    "technical": [
+      "docs/technical/api/skills-api.md"
+    ],
+    "user": [],
+    "screenshots": []
+  },
+  "migrations": [
+    "db/migrations/009_skills.sql"
+  ],
+  "openapiChanged": true,
+  "busEventsChanged": false,
+  "configKeysAdded": [],
+  "assumptions": [
+    "pkg/lib/skills (K-001) is not on main, so the handlers use a handler-local Store, ports.Skills for SelfTest and schemas/skill.json for validation.",
+    "qa_skills.skill_key is UNIQUE: one catalog version per key; PATCH version must equal it (409 unknown_version) and any import of an existing key is 409 duplicate.",
+    "Enabling a costClass high skill below skills.costCeiling (unset = medium) enables it and records a costly_skill approval (approvalId in the response).",
+    "Delete guard counts run cases, test assets and ENABLED pins; disabled pins are deleted with the skill.",
+    "Poll endpoint GET /v1/skills/{skillKey}/selftest added for AC-5.",
+    "Edits outside the lock units that the new table and operation force (same precedent as P-008 for 006): pkg/lib/db/models (model, All, count), pkg/lib/db/schema_test.go, packages/contracts spec.mjs and regenerated files."
+  ],
+  "openQuestions": [],
+  "blockers": [
+    "cmd/qa-api/router.go and main.go (outside the lock) do not yet build ports.Deps or a store, so routeDeps.Skills is nil in the running process and the routes are not mounted until the composition root constructs skills.NewService."
+  ],
+  "lessons": [
+    "tasks/lessons/platform--A-005--new-table-touches-models-count-and-contract-lists.md"
+  ],
+  "commands": [
+    "go test ./cmd/qa-api/... -run Skills -count=1",
+    "go test -race ./cmd/qa-api/handlers/skills/",
+    "DATABASE_URL=... scripts/install-schema.sh",
+    "DATABASE_URL=... go test -tags integration ./cmd/qa-api/handlers/skills/ ./pkg/lib/db/...",
+    "go test $(go list ./... | grep -v /FORGEQA/)",
+    "make fmt-check vet forbidden",
+    "staticcheck ./cmd/qa-api/... ./pkg/lib/db/models/",
+    "pnpm turbo run lint typecheck test --filter='...@forge-qa/contracts'",
+    "go run ./cmd/docs-check"
+  ]
+}
