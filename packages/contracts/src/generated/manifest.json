@@ -299,18 +299,6 @@
     ]
   },
   {
-    "operationId": "getQueueWork",
-    "method": "GET",
-    "path": "/v1/queue/work",
-    "resource": "queue",
-    "successStatus": "200",
-    "nonJson": false,
-    "exports": [
-      "getQueueWorkHeader",
-      "getQueueWorkResponse"
-    ]
-  },
-  {
     "operationId": "getTicketsByRef",
     "method": "GET",
     "path": "/v1/tickets/{ref}",
