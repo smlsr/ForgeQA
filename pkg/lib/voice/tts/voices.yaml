@@ -1,0 +1,42 @@
+# Voice catalog and pricing for the TTS adapters.
+#
+# voices: vendor -> language tag -> default voice per party. Looked up by the
+# full tag (es-ES), then the base language (es), then "*". A project overrides
+# any entry in its voice config with the same shape; fields it leaves empty keep
+# the default here.
+#
+# pricing: usdPerMillionChars is the list price per million billable characters.
+# One USD micro per character equals one USD per million characters, so the
+# ledger cost is characters * usdPerMillionChars in USD micros.
+pricing:
+  google:
+    usdPerMillionChars: 16
+  deepgram:
+    usdPerMillionChars: 15
+  azure:
+    usdPerMillionChars: 16
+  mock:
+    usdPerMillionChars: 0
+
+voices:
+  google:
+    en-US: {caller: en-US-Neural2-F, agent: en-US-Neural2-D}
+    en: {caller: en-US-Neural2-F, agent: en-US-Neural2-D}
+    es-ES: {caller: es-ES-Neural2-A, agent: es-ES-Neural2-B}
+    es: {caller: es-ES-Neural2-A, agent: es-ES-Neural2-B}
+    fr: {caller: fr-FR-Neural2-A, agent: fr-FR-Neural2-B}
+    de: {caller: de-DE-Neural2-A, agent: de-DE-Neural2-B}
+    pt: {caller: pt-BR-Neural2-A, agent: pt-BR-Neural2-B}
+  deepgram:
+    en: {caller: aura-asteria-en, agent: aura-orion-en}
+    es: {caller: aura-2-celeste-es, agent: aura-2-nestor-es}
+  azure:
+    en-US: {caller: en-US-JennyNeural, agent: en-US-GuyNeural}
+    en: {caller: en-US-JennyNeural, agent: en-US-GuyNeural}
+    es-ES: {caller: es-ES-ElviraNeural, agent: es-ES-AlvaroNeural}
+    es: {caller: es-ES-ElviraNeural, agent: es-ES-AlvaroNeural}
+    fr: {caller: fr-FR-DeniseNeural, agent: fr-FR-HenriNeural}
+    de: {caller: de-DE-KatjaNeural, agent: de-DE-ConradNeural}
+    pt: {caller: pt-BR-FranciscaNeural, agent: pt-BR-AntonioNeural}
+  mock:
+    "*": {caller: mock-caller, agent: mock-agent}
