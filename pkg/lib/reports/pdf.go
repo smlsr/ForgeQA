@@ -57,7 +57,7 @@ func (c *ChromiumPDF) HTMLToPDF(ctx context.Context, html []byte) ([]byte, error
 		run = execRun
 	}
 	err = run(ctx, bin,
-		"--headless", "--no-sandbox", "--disable-gpu", "--disable-extensions",
+		"--headless", "--no-sandbox", "--disable-gpu", "--disable-extensions", "--disable-dev-shm-usage",
 		"--no-pdf-header-footer", "--print-to-pdf="+out, "file://"+in)
 	if err != nil {
 		return nil, fmt.Errorf("reports: chromium: %w", err)

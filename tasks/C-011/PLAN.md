@@ -2,7 +2,7 @@
 ticket: C-011
 prompt: Implement C-011
 branch: warp/C-011-FQA-260
-status: building
+status: verifying
 updated: 2026-10-07T00:40
 ---
 # C-011 — Reports engine: ledger aggregations, monthly report, weekly changelog, CSV
@@ -13,28 +13,28 @@ updated: 2026-10-07T00:40
 ## Acceptance criteria → tests
 | AC | Test name | Command | Status |
 |---|---|---|---|
-| AC-1 | `TestReports_AC1_MonthlyTotalsGoldenAndPDFCache` (+ model, golden, cache cases) | `go test ./pkg/lib/reports/... -run AC1` | todo |
-| AC-2 | `TestReports_AC2_ChangelogCustomerWeek` (+ DB persistence) | `go test ./pkg/lib/reports/... -run AC2` | todo |
-| AC-3 | `TestReports_AC3_MissingReleaseNotesListed` | `go test ./pkg/lib/reports/... -run AC3` | todo |
-| AC-4 | `TestReports_AC4_CSVStreamsBoundedMemory` (+ header equals API fields) | `go test ./pkg/lib/reports/... -run AC4` | todo |
-| AC-5 | whole package | `go test ./pkg/lib/reports/...` | todo |
+| AC-1 | `TestReports_AC1_MonthlyTotalsGoldenAndPDFCache` (+ model, golden, cache cases) | `go test ./pkg/lib/reports/... -run AC1` | pass |
+| AC-2 | `TestReports_AC2_ChangelogCustomerWeek` (+ DB persistence) | `go test ./pkg/lib/reports/... -run AC2` | pass |
+| AC-3 | `TestReports_AC3_MissingReleaseNotesListed` | `go test ./pkg/lib/reports/... -run AC3` | pass |
+| AC-4 | `TestReports_AC4_CSVStreamsBoundedMemory` (+ header equals API fields) | `go test ./pkg/lib/reports/... -run AC4` | pass |
+| AC-5 | whole package | `go test ./pkg/lib/reports/...` | pass |
 
 ## Files (all inside lock units)
 - `pkg/lib/reports/` — engine, aggregation, monthly, changelog, csv, pdf, Postgres store, tests, golden
 - `templates/reports/` — embedded `monthly.html.tmpl`, `changelog.md.tmpl`, `changelog.html.tmpl`
-- `images/qa-worker/pdf/` — Chromium layer and `forge-qa-pdf` wrapper for the worker image (K-013 owns the Dockerfile)
+- `images/qa-worker/pdf/` — Chromium install script, `forge-qa-pdf` wrapper and a standalone layer Dockerfile (K-013 owns `images/qa-worker/Dockerfile`, untouched)
 - `docs/technical/connectors/reports-engine.md`
 - `tasks/C-011/`
 
 ## Steps
 - [x] 1. Plan
-- [ ] 2. Money, grouping, ledger aggregation
-- [ ] 3. Monthly model, template, PDF port with Chromium runner, cache
-- [ ] 4. Changelog selection, filters, persistence, templates
-- [ ] 5. CSV streaming writer and table column specs
-- [ ] 6. Postgres Source, Store, RowSource over dbtest
-- [ ] 7. Image layer, docs page
-- [ ] Verify: every AC command, `make check`, self-review
+- [x] 2. Money, grouping, ledger aggregation
+- [x] 3. Monthly model, template, PDF port with Chromium runner, cache
+- [x] 4. Changelog selection, filters, persistence, templates
+- [x] 5. CSV streaming writer and table column specs
+- [x] 6. Postgres Source, Store, RowSource over dbtest
+- [x] 7. Image layer, docs page
+- [x] Verify: every AC command, `make check`, self-review
 
 ## Decisions
 - The pack names `qa_ledger_daily`, which does not exist in `db/migrations`; ledger aggregation reads `qa_work_ledger` only (ticket says no data migration).
@@ -44,8 +44,15 @@ updated: 2026-10-07T00:40
 - `silent` notes are excluded for every audience; audience `customer` keeps customer+both, `internal` keeps internal+both, `all` keeps everything announced.
 - CSV cells that start with `=`, `+`, `-`, `@` and are not numbers get a leading apostrophe (spreadsheet formula injection).
 
+- Library CSV filters `area` and `ac` of `GET /v1/library` have no column path from `qa_test_assets`; only `skill` is implemented.
+- `.gitignore` has `reports/` (unanchored), which hides `pkg/lib/reports` and `templates/reports`. The root file is outside the locks, so the files are force-added; see the lesson `general--C-011--root-gitignore-hides-a-reports-package`.
+
 ## Blockers
-none
+- Merge time of a pull request is in no table. The Postgres source takes a `MergeLookup` (tracker/SCM backed) that A-020 wires; until then the changelog from Postgres is empty. The engine and the fakes are fully tested.
+- A pull request could not be opened by this agent (GitHub MCP write calls need approval and `gh` is read-only here); the branch is pushed.
 
 ## Verification
-(see RESULT.json)
+- `go test ./pkg/lib/reports/... -count=1` (DATABASE_URL set to a database with db/migrations applied): ok; `-race` ok; 44 tests.
+- `go test ./... -count=1`: every package ok. `make fmt-check vet lint forbidden`: exit 0. `go run ./cmd/docs-check`: ok. `gitleaks git --log-opts=origin/main..HEAD`: no leaks.
+- `docker build -f images/qa-worker/pdf/Dockerfile .` then `forge-qa-pdf` on the golden report: a 2 page PDF (`%PDF-1.4`, 85726 bytes) rendered by Chromium 154.
+- Mutation check: removing the silent filter fails AC2 tests (unit and Postgres).

@@ -220,3 +220,15 @@ func (s *sliceRows) Next(context.Context) ([]string, bool, error) {
 }
 
 func (s *sliceRows) Close() error { return nil }
+
+func TestReports_AC4_CSVStopsWhenTheContextIsCancelled(t *testing.T) {
+	src := &genRows{n: 10_000, cols: 4}
+	e := newEngine(t, &fakeSource{}, newMemStore(), nil, src)
+	ctx, cancel := context.WithCancel(context.Background())
+	cancel()
+	var buf bytes.Buffer
+	n, err := e.CSV(ctx, &buf, proj, reports.TableQueue, nil)
+	if !errors.Is(err, context.Canceled) || n >= 10_000 || src.produced >= 10_000 {
+		t.Errorf("CSV on a cancelled context = %d rows, %v; want it to stop early", n, err)
+	}
+}

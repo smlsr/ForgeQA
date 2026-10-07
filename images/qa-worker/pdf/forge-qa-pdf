@@ -1,0 +1,22 @@
+#!/bin/sh
+# forge-qa-pdf IN.html OUT.pdf
+# Prints one self-contained HTML file to PDF with headless Chromium. The report
+# loads no external asset, so the browser needs no network. --no-sandbox is for
+# the worker container, which is the sandbox. CHROMIUM_BIN overrides the binary.
+set -eu
+
+if [ "$#" -ne 2 ]; then
+  echo "usage: forge-qa-pdf IN.html OUT.pdf" >&2
+  exit 2
+fi
+in=$(realpath "$1")
+out=$2
+
+"${CHROMIUM_BIN:-chromium}" \
+  --headless --no-sandbox --disable-gpu --disable-extensions --disable-dev-shm-usage \
+  --no-pdf-header-footer --print-to-pdf="$out" "file://$in"
+
+if [ "$(head -c 5 "$out" 2>/dev/null)" != "%PDF-" ]; then
+  echo "forge-qa-pdf: chromium wrote no PDF to $out" >&2
+  exit 1
+fi
