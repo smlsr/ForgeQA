@@ -1906,3 +1906,4 @@
 {"commentId": "10528", "event": "bugbot", "id": "W-005", "ts": "2026-10-07T18:30:28Z", "type": "jira-comment", "where": "jira"}
 {"commentId": "10529", "event": "bugbot", "id": "K-001", "ts": "2026-10-07T18:30:28Z", "type": "jira-comment", "where": "jira"}
 {"commentId": "10530", "event": "bugbot", "id": "A-012", "ts": "2026-10-07T18:30:28Z", "type": "jira-comment", "where": "jira"}
+{"ts": "2026-10-07T18:32:40Z", "type": "subagent-stop"}
