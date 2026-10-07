@@ -15,6 +15,7 @@ import (
 	"bitbucket.org/ttec-digital-ip/hos-forgeqa/pkg/lib/learn"
 	"bitbucket.org/ttec-digital-ip/hos-forgeqa/pkg/lib/learn/learntest"
 	"bitbucket.org/ttec-digital-ip/hos-forgeqa/pkg/lib/ports/fakes"
+	"bitbucket.org/ttec-digital-ip/hos-forgeqa/pkg/lib/strategies"
 	"bitbucket.org/ttec-digital-ip/hos-forgeqa/pkg/util/clock"
 )
 
@@ -187,4 +188,8 @@ func keys(m map[string]string) []string {
 	}
 	sort.Strings(out)
 	return out
+}
+
+func strategiesGap(caseID string) strategies.Gap {
+	return strategies.Gap{ProjectID: project, CaseID: caseID, ACIDs: []string{"AC-1"}, Kind: common.TestKindPerf, Reasons: []string{"gap: no skill fits perf case " + caseID}}
 }

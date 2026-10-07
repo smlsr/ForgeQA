@@ -320,7 +320,7 @@ func mergeEvidence(have, add []Evidence) ([]Evidence, bool) {
 				break
 			}
 		}
-		if !dup {
+		if !dup && len(out) < maxEvidence {
 			out = append(out, a)
 			changed = true
 		}

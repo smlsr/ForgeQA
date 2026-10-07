@@ -10,6 +10,7 @@ import (
 	"strings"
 
 	"bitbucket.org/ttec-digital-ip/hos-forgeqa/pkg/common"
+	"bitbucket.org/ttec-digital-ip/hos-forgeqa/pkg/util/redact"
 )
 
 // maxEvidence bounds the evidence list of one proposal.
@@ -24,7 +25,7 @@ var (
 )
 
 // failureSignature reduces a failure message to the part that repeats: its
-// first non-empty line, lower case, with identifiers, timestamps, durations and
+// first non-empty line, redacted, lower case, with identifiers, timestamps, durations and
 // long numbers replaced. Hosts and ports stay, because they say where it failed.
 func failureSignature(msg string) string {
 	line := ""
@@ -34,7 +35,7 @@ func failureSignature(msg string) string {
 			break
 		}
 	}
-	line = strings.ToLower(line)
+	line = strings.ToLower(redact.String(line))
 	line = reUUID.ReplaceAllString(line, "<id>")
 	line = reTimestamp.ReplaceAllString(line, "<time>")
 	line = reHex.ReplaceAllString(line, "<hex>")
