@@ -2,9 +2,11 @@ package learn
 
 import (
 	"context"
+	"errors"
 	"fmt"
 
 	"bitbucket.org/ttec-digital-ip/hos-forgeqa/pkg/common"
+	"bitbucket.org/ttec-digital-ip/hos-forgeqa/pkg/lib/ports"
 )
 
 // SkillChange is one maturity change Promote made.
@@ -22,10 +24,10 @@ func (e *Engine) thresholds(ctx context.Context, projectID string, s InstalledSk
 	promote, demote := 0, 0.0
 	if e.d.Config != nil {
 		cfg, _, err := e.d.Config.Effective(ctx, projectID)
-		if err != nil {
+		if err != nil && !errors.Is(err, ports.ErrNotFound) {
 			return 0, 0, fmt.Errorf("learn: read project configuration: %w", err)
 		}
-		if cfg.Learning != nil {
+		if err == nil && cfg.Learning != nil {
 			promote, demote = cfg.Learning.PromoteAfterGreenRuns, cfg.Learning.DemoteOnFlakeRate
 		}
 	}

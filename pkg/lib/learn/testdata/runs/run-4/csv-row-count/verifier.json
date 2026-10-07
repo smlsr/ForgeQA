@@ -1,0 +1,31 @@
+{
+  "name": "csv-row-count",
+  "version": "0.1.0",
+  "description": "Counts the rows of an exported CSV file and compares the total with the order count of the database.",
+  "language": "bash",
+  "entry": "count.sh",
+  "inputs": [
+    {
+      "name": "export",
+      "kind": "file",
+      "required": true
+    }
+  ],
+  "outputs": [
+    {
+      "name": "count",
+      "kind": "json",
+      "path": "out/count.json"
+    }
+  ],
+  "assertions": [
+    "The CSV has one data row per order"
+  ],
+  "timeoutSeconds": 30,
+  "needs": {
+    "tools": [
+      "bash"
+    ],
+    "network": []
+  }
+}

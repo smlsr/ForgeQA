@@ -15,6 +15,7 @@ var (
 	reSQuote = regexp.MustCompile(`'(?:[^'\\]|\\.)*'`)
 	reBQuote = regexp.MustCompile("`[^`]*`")
 	reNumber = regexp.MustCompile(`\b\d+(?:\.\d+)?\b`)
+	reIdent  = regexp.MustCompile(`([A-Za-z_])\d+\b`)
 )
 
 // templateLines reduces a template to its structure: one entry per distinct
@@ -30,6 +31,7 @@ func templateLines(t string) []string {
 		l = reDQuote.ReplaceAllString(l, `"_"`)
 		l = reSQuote.ReplaceAllString(l, `'_'`)
 		l = reBQuote.ReplaceAllString(l, "`_`")
+		l = reIdent.ReplaceAllString(l, "${1}N")
 		l = reNumber.ReplaceAllString(l, "N")
 		l = reSpace.ReplaceAllString(l, " ")
 		if !seen[l] {

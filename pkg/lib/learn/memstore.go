@@ -208,15 +208,11 @@ func (s *MemStore) SkillStats(_ context.Context, projectID, skillKey string) (Sk
 	return s.stats[join(projectID, skillKey)], nil
 }
 
-// ResetSkillStats implements Store.
+// ResetSkillStats implements Store. A run that was counted stays counted, so a
+// replayed hook never refills the record.
 func (s *MemStore) ResetSkillStats(_ context.Context, projectID, skillKey string) error {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	delete(s.stats, join(projectID, skillKey))
-	for k := range s.runs {
-		if len(k) > 0 && hasPrefixKey(k, projectID) && hasSuffixKey(k, skillKey) {
-			delete(s.runs, k)
-		}
-	}
 	return nil
 }

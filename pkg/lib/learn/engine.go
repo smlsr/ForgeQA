@@ -4,7 +4,6 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"slices"
 	"strings"
 
 	"bitbucket.org/ttec-digital-ip/hos-forgeqa/pkg/common"
@@ -323,10 +322,4 @@ func (e *Engine) recordDecision(ctx context.Context, projectID, runID, actor, bo
 		return fmt.Errorf("learn: confirm decision: %w", err)
 	}
 	return nil
-}
-
-func sortedKinds(in []common.TestKind) []common.TestKind {
-	out := slices.Clone(in)
-	slices.Sort(out)
-	return slices.Compact(out)
 }

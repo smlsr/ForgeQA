@@ -70,6 +70,9 @@ func (e *Engine) ProposeHuman(ctx context.Context, req HumanRequest) (Proposal, 
 		if body.Status == "" {
 			body.Status = common.StrategyStatusDraft
 		}
+		if strings.TrimSpace(body.Key) == "" || strings.TrimSpace(body.Title) == "" {
+			return Proposal{}, fmt.Errorf("%w: learn: the strategy draft needs a key and a title", ports.ErrInvalidJSON)
+		}
 		if err := validate("strategy", body); err != nil {
 			return Proposal{}, err
 		}

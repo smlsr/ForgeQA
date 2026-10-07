@@ -12,9 +12,6 @@ const sep = "\x00"
 
 func join(parts ...string) string { return strings.Join(parts, sep) }
 
-func hasPrefixKey(k, first string) bool { return strings.HasPrefix(k, first+sep) }
-func hasSuffixKey(k, last string) bool  { return strings.HasSuffix(k, sep+last) }
-
 func shortHash(s string) string {
 	sum := sha256.Sum256([]byte(s))
 	return hex.EncodeToString(sum[:])[:12]
