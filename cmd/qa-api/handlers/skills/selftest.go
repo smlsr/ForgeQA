@@ -23,6 +23,10 @@ const (
 
 const keepAliveEvery = 15 * time.Second
 
+// storeTimeout bounds the write of the final self-test row, which must not
+// share the run's deadline.
+const storeTimeout = 30 * time.Second
+
 // SelfTestEvent is one message of the self-test stream.
 type SelfTestEvent struct {
 	// Name is started or completed.
@@ -102,8 +106,12 @@ func (s *Service) startSelfTest(w http.ResponseWriter, r *http.Request) error {
 
 func (s *Service) runSelfTest(ctx context.Context, t SelfTest, m common.SkillManifest) {
 	t = s.execSelfTest(ctx, t, m)
-	if err := s.Store.UpdateSelfTest(ctx, t); err != nil {
-		l := log.FromCtx(ctx)
+	// The run context may have hit its deadline; the terminal row must still be
+	// stored or the poll endpoint reports running forever.
+	storeCtx, cancel := context.WithTimeout(context.WithoutCancel(ctx), storeTimeout)
+	defer cancel()
+	if err := s.Store.UpdateSelfTest(storeCtx, t); err != nil {
+		l := log.FromCtx(storeCtx)
 		l.Error().Err(err).Str("skill_key", t.SkillKey).Msg("skill_selftest_store_failed")
 	}
 	s.hub.publish(t.ProjectID, t.SkillKey, SelfTestEvent{Name: EventCompleted, Test: t})
