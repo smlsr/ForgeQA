@@ -11584,8 +11584,8 @@
         "id": null,
         "openedAt": "2026-10-07T15:36:25Z",
         "reviewedAt": null,
-        "bugbot": "fail",
-        "bugbotEvidence": "Fix edd06ac looks up the open pass pull request before every OpenPR. Re-review is running. CI is not green on that sha.",
+        "bugbot": "pass",
+        "bugbotEvidence": "Re-review of edd06ac found no bugs. make ci is still running, so the pull request is not merged.",
         "ci": "pending",
         "approvedAt": null,
         "mergedAt": null,
@@ -11675,7 +11675,8 @@
           }
         ],
         "check": "green",
-        "checkName": "make ci"
+        "checkName": "make ci",
+        "bugbotFixed": 1
       },
       "jira": {
         "status": "In Progress",
@@ -11774,9 +11775,14 @@
           "type": "status",
           "from": "planning",
           "to": "review"
+        },
+        {
+          "at": "2026-10-07T17:56:47Z",
+          "type": "bugbot",
+          "value": "pass"
         }
       ],
-      "updatedAt": "2026-10-07T16:12:22Z",
+      "updatedAt": "2026-10-07T17:56:47Z",
       "jiraMapping": "mapped",
       "claimedAt": "2026-10-07T15:07:15Z",
       "workerStartedAt": "2026-10-07T15:07:15Z",
@@ -19525,7 +19531,7 @@
     "byModule": {
       "null": 145
     },
-    "computedAt": "2026-10-07T17:55:11Z"
+    "computedAt": "2026-10-07T17:56:47Z"
   },
   "runComplete": false,
   "stoppedAt": null,
@@ -19535,7 +19541,7 @@
     "pid": null,
     "startedAt": "2026-10-07T17:43:32Z",
     "stoppedAt": null,
-    "lastSeenAt": "2026-10-07T17:50:28Z",
+    "lastSeenAt": "2026-10-07T17:55:44Z",
     "turn": "turn-20261007-1743"
   },
   "runStartedAt": "2026-10-06T17:45:47Z",

@@ -1841,3 +1841,4 @@
 {"commentId": "10502", "event": "bugbot", "id": "A-013", "ts": "2026-10-07T17:55:39Z", "type": "jira-comment", "where": "jira"}
 {"commentId": "10502", "event": "ci", "id": "A-013", "ts": "2026-10-07T17:55:39Z", "type": "jira-comment", "where": "jira"}
 {"commentId": "10503", "event": "bugbot", "id": "A-011", "ts": "2026-10-07T17:55:39Z", "type": "jira-comment", "where": "jira"}
+{"agent": "shuttle-W-017", "from": "review", "id": "W-017", "to": "review", "ts": "2026-10-07T17:56:47Z", "type": "set"}
