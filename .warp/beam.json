@@ -8010,7 +8010,10 @@
         "cmd/qa-api/handlers/tickets",
         "pkg/lib/tickets",
         "tasks/A-004",
-        "docs/technical/api/tickets-api.md"
+        "docs/technical/api/tickets-api.md",
+        "cmd/qa-api/routes.go",
+        "cmd/qa-api/routes_tickets_test.go",
+        "pkg/lib/auth/routes.go"
       ],
       "critical": true,
       "rankDays": 7.555555555555555,
@@ -8019,26 +8022,28 @@
       "acs": null,
       "plannedStart": null,
       "plannedMerge": null,
-      "status": "recovering",
+      "status": "review",
       "agent": "shuttle-A-004-r1",
       "branch": "warp/A-004-FQA-274",
       "attempts": 0,
       "minutes": 0,
       "alarm": null,
       "pr": {
-        "url": null,
+        "url": "https://github.com/smlsr/ForgeQA/pull/83",
         "id": null,
-        "openedAt": null,
+        "openedAt": "2026-10-07T14:46:55Z",
         "reviewedAt": null,
         "bugbot": null,
         "bugbotEvidence": null,
         "ci": null,
         "approvedAt": null,
-        "mergedAt": null
+        "mergedAt": null,
+        "agentFinished": true,
+        "opened": true
       },
       "jira": {
         "status": "In Progress",
-        "lastCommentAt": "2026-10-07T13:54:08Z",
+        "lastCommentAt": "2026-10-07T14:47:49Z",
         "externalId": "A-004",
         "id": "10305",
         "cloudId": "0a6a166e-8729-44fb-8ee6-7fcf65dd9ebe",
@@ -8061,6 +8066,10 @@
           "claim": {
             "at": "2026-10-07T13:54:08Z",
             "id": "10406"
+          },
+          "pr-opened": {
+            "at": "2026-10-07T14:47:49Z",
+            "id": "10439"
           }
         }
       },
@@ -8112,7 +8121,18 @@
       "recoveredAt": "2026-10-07T13:44:49Z",
       "worktree": ".warp/worktrees/A-004",
       "isolation": "worktree",
-      "lastSeenAt": "2026-10-07T13:51:14Z"
+      "lastSeenAt": "2026-10-07T13:51:14Z",
+      "plan": {
+        "body": "tasks/A-004/PLAN.md",
+        "blockers": [],
+        "decisions": []
+      },
+      "result": {
+        "body": "tasks/A-004/RESULT.json"
+      },
+      "subagentResult": "result: A-004 ok hostname=cursor branch=warp/A-004-FQA-274 cwd=/workspace/.warp/worktrees/A-004 memory=7",
+      "reportedHostname": "cursor",
+      "parentHostname": "cursor"
     },
     "U-001": {
       "id": "U-001",
@@ -12297,7 +12317,24 @@
         "cmd/qa-api/handlers/queue",
         "cmd/qa-api/handlers/dashboard",
         "tasks/A-003",
-        "docs/technical/api/work-queue-api-dashboard-counters.md"
+        "docs/technical/api/work-queue-api-dashboard-counters.md",
+        "api/openapi/forge-qa.yaml",
+        "apps/web/console/src/api/dashboard.test.tsx",
+        "cmd/qa-api/router.go",
+        "cmd/qa-api/routes.go",
+        "cmd/qa-api/work_dashboard_integration_test.go",
+        "cmd/qa-api/work_dashboard_test.go",
+        "db/migrations/008_rollups.sql",
+        "db/migrations/README.md",
+        "docs/technical/contracts/SCHEMA-ADDENDUM-2.md",
+        "packages/contracts/src/generated/dashboard.ts",
+        "packages/contracts/src/generated/manifest.json",
+        "packages/contracts/src/generated/queue.ts",
+        "packages/testing/src/fixtures/manual.ts",
+        "pkg/lib/auth/routes.go",
+        "pkg/lib/db/schema_test.go",
+        "pkg/lib/queue",
+        "tasks/lessons/general--A-003--ac-command-can-name-a-package-that-does-not-exist.md"
       ],
       "critical": false,
       "rankDays": 3.6666666666666665,
@@ -12306,26 +12343,28 @@
       "acs": null,
       "plannedStart": null,
       "plannedMerge": null,
-      "status": "recovering",
+      "status": "review",
       "agent": "shuttle-A-003-r1",
       "branch": "warp/A-003-FQA-325",
       "attempts": 0,
       "minutes": 0,
       "alarm": null,
       "pr": {
-        "url": null,
+        "url": "https://github.com/smlsr/ForgeQA/pull/84",
         "id": null,
-        "openedAt": null,
+        "openedAt": "2026-10-07T14:46:55Z",
         "reviewedAt": null,
         "bugbot": null,
         "bugbotEvidence": null,
         "ci": null,
         "approvedAt": null,
-        "mergedAt": null
+        "mergedAt": null,
+        "agentFinished": true,
+        "opened": true
       },
       "jira": {
         "status": "In Progress",
-        "lastCommentAt": "2026-10-07T13:54:08Z",
+        "lastCommentAt": "2026-10-07T14:47:49Z",
         "externalId": "A-003",
         "id": "10356",
         "cloudId": "0a6a166e-8729-44fb-8ee6-7fcf65dd9ebe",
@@ -12348,6 +12387,10 @@
           "claim": {
             "at": "2026-10-07T13:54:08Z",
             "id": "10405"
+          },
+          "pr-opened": {
+            "at": "2026-10-07T14:47:49Z",
+            "id": "10438"
           }
         }
       },
@@ -12407,7 +12450,10 @@
       },
       "result": {
         "body": "tasks/A-003/RESULT.json"
-      }
+      },
+      "subagentResult": "result: A-003 ok hostname=cursor branch=warp/A-003-FQA-325 cwd=/workspace/.warp/worktrees/A-003 memory=7",
+      "reportedHostname": "cursor",
+      "parentHostname": "cursor"
     },
     "A-019": {
       "id": "A-019",
@@ -13971,7 +14017,22 @@
         "pkg/lib/projects",
         "pkg/lib/audit",
         "tasks/A-001",
-        "docs/technical/api/projects-members-tenants-archive-audit.md"
+        "docs/technical/api/projects-members-tenants-archive-audit.md",
+        "api/openapi/forge-qa.yaml",
+        "apps/web/console/src/api/tenants.test.tsx",
+        "cmd/qa-api/routes.go",
+        "cmd/qa-api/routes_projects_test.go",
+        "packages/contracts/src/generated/audit.ts",
+        "packages/contracts/src/generated/manifest.json",
+        "packages/contracts/src/generated/projects.ts",
+        "packages/contracts/src/generated/tenants.ts",
+        "packages/contracts/test/imports.test.ts",
+        "packages/testing/src/fixtures/audit.ts",
+        "packages/testing/src/fixtures/projects.ts",
+        "packages/testing/src/fixtures/store.ts",
+        "pkg/lib/auth/routes.go",
+        "tasks/lessons/console--A-001--contracts-import-scan-matches-a-from-parameter.md",
+        "tasks/lessons/console--A-001--tightening-a-contract-breaks-shared-mock-fixtures.md"
       ],
       "critical": false,
       "rankDays": 3.111111111111111,
@@ -13980,26 +14041,28 @@
       "acs": null,
       "plannedStart": null,
       "plannedMerge": null,
-      "status": "recovering",
+      "status": "review",
       "agent": "shuttle-A-001-r1",
       "branch": "warp/A-001-FQA-346",
       "attempts": 0,
       "minutes": 0,
       "alarm": null,
       "pr": {
-        "url": null,
+        "url": "https://github.com/smlsr/ForgeQA/pull/82",
         "id": null,
-        "openedAt": null,
+        "openedAt": "2026-10-07T14:46:55Z",
         "reviewedAt": null,
         "bugbot": null,
         "bugbotEvidence": null,
         "ci": null,
         "approvedAt": null,
-        "mergedAt": null
+        "mergedAt": null,
+        "agentFinished": true,
+        "opened": true
       },
       "jira": {
         "status": "In Progress",
-        "lastCommentAt": "2026-10-07T13:54:08Z",
+        "lastCommentAt": "2026-10-07T14:47:49Z",
         "externalId": "A-001",
         "id": "10377",
         "cloudId": "0a6a166e-8729-44fb-8ee6-7fcf65dd9ebe",
@@ -14022,6 +14085,10 @@
           "claim": {
             "at": "2026-10-07T13:54:08Z",
             "id": "10404"
+          },
+          "pr-opened": {
+            "at": "2026-10-07T14:47:49Z",
+            "id": "10437"
           }
         }
       },
@@ -14073,7 +14140,18 @@
       "recoveredAt": "2026-10-07T13:44:49Z",
       "worktree": ".warp/worktrees/A-001",
       "isolation": "worktree",
-      "lastSeenAt": "2026-10-07T13:51:14Z"
+      "lastSeenAt": "2026-10-07T13:51:14Z",
+      "plan": {
+        "body": "tasks/A-001/PLAN.md",
+        "blockers": [],
+        "decisions": []
+      },
+      "result": {
+        "body": "tasks/A-001/RESULT.json"
+      },
+      "subagentResult": "result: A-001 ok hostname=cursor branch=warp/A-001-FQA-346 cwd=/workspace/.warp/worktrees/A-001 memory=7",
+      "reportedHostname": "cursor",
+      "parentHostname": "cursor"
     },
     "K-005": {
       "id": "K-005",
@@ -15642,9 +15720,8 @@
     "total": 145,
     "byStatus": {
       "merged": 42,
-      "review": 15,
+      "review": 18,
       "queued": 85,
-      "recovering": 3,
       "done": 0
     },
     "done": 42,
@@ -15662,7 +15739,7 @@
     "byModule": {
       "null": 145
     },
-    "computedAt": "2026-10-07T14:15:03Z"
+    "computedAt": "2026-10-07T14:46:55Z"
   },
   "runComplete": false,
   "stoppedAt": null,

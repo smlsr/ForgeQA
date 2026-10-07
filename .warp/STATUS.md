@@ -4,7 +4,7 @@ Warp v1.4.14
 
 effective: runner=cloud subagentVm=false memoryCheck=false maxLocalSubagents=18 launch=worktree
 
-Updated 2026-10-07T14:15:09Z · runState=running
+Updated 2026-10-07T14:47:49Z · runState=running
 
 Done 42 · working 18 · left 85
 
@@ -12,9 +12,9 @@ Estimate · agent 1421.5h · human 1.0h · elapsed 116.0h
 
 ## Working now
 
-- **A-001** recovering bugbot=none ci=none fixed=0 agent=shuttle-A-001-r1 pr=— — Projects, members, tenants, archive and audit API with tenancy enforcement
-- **A-003** recovering bugbot=none ci=none fixed=0 agent=shuttle-A-003-r1 pr=— — Work queue API and dashboard counters
-- **A-004** recovering bugbot=none ci=none fixed=0 agent=shuttle-A-004-r1 pr=— — Tickets API: one parser (Jira/paste/JSON/file), workbench GET/PUT, gate, link
+- **A-001** review bugbot=none ci=none fixed=0 agent=shuttle-A-001-r1 pr=https://github.com/smlsr/ForgeQA/pull/82 — Projects, members, tenants, archive and audit API with tenancy enforcement
+- **A-003** review bugbot=none ci=none fixed=0 agent=shuttle-A-003-r1 pr=https://github.com/smlsr/ForgeQA/pull/84 — Work queue API and dashboard counters
+- **A-004** review bugbot=none ci=none fixed=0 agent=shuttle-A-004-r1 pr=https://github.com/smlsr/ForgeQA/pull/83 — Tickets API: one parser (Jira/paste/JSON/file), workbench GET/PUT, gate, link
 - **A-005** review bugbot=none ci=none fixed=0 agent=shuttle-A-005-r1 pr=https://github.com/smlsr/ForgeQA/pull/77 — Skills API: catalog, project pins, import, selftest, manifest, delete guard
 - **A-006** review bugbot=none ci=none fixed=0 agent=shuttle-A-006-r1 pr=https://github.com/smlsr/ForgeQA/pull/67 — Library API: list, search by AC text, approve/retire, versions, provenance
 - **A-015** review bugbot=none ci=none fixed=0 agent=shuttle-A-015-r1 pr=https://github.com/smlsr/ForgeQA/pull/72 — Memory and Scout API: entries, confirm/reject, render, import, scout run/apply
