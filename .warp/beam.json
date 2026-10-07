@@ -10159,8 +10159,8 @@
         "id": null,
         "openedAt": "2026-10-07T15:29:56Z",
         "reviewedAt": null,
-        "bugbot": "fail",
-        "bugbotEvidence": "Fix 6ce41dc stops a resolve from caching a value after Invalidate. Re-review not finished. CI not green on that sha.",
+        "bugbot": "pass",
+        "bugbotEvidence": "Re-review of the invalidate race found no bugs. Vault routes and tables kept beside skills on main. CI not green on that sha yet.",
         "ci": "pending",
         "approvedAt": null,
         "mergedAt": null,
@@ -10186,7 +10186,8 @@
         },
         "bugbotFindings": 1,
         "ciRetries": 1,
-        "rollup": "pending"
+        "rollup": "pending",
+        "bugbotFixed": 1
       },
       "jira": {
         "status": "In Progress",
@@ -10262,9 +10263,14 @@
           "at": "2026-10-07T16:07:01Z",
           "type": "ci",
           "value": "pending"
+        },
+        {
+          "at": "2026-10-07T16:09:20Z",
+          "type": "bugbot",
+          "value": "pass"
         }
       ],
-      "updatedAt": "2026-10-07T16:07:01Z",
+      "updatedAt": "2026-10-07T16:09:20Z",
       "jiraMapping": "mapped",
       "claimedAt": "2026-10-07T15:07:15Z",
       "workerStartedAt": "2026-10-07T15:07:15Z",
@@ -16958,7 +16964,7 @@
     "byModule": {
       "null": 145
     },
-    "computedAt": "2026-10-07T16:07:01Z"
+    "computedAt": "2026-10-07T16:09:20Z"
   },
   "runComplete": false,
   "stoppedAt": null,

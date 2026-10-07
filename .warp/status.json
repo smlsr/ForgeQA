@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-10-07T16:07:32Z",
+  "updatedAt": "2026-10-07T16:09:37Z",
   "runState": "running",
   "paused": false,
   "done": [
@@ -972,9 +972,9 @@
       "size": "M",
       "autoMerge": true,
       "pr": "https://github.com/smlsr/ForgeQA/pull/86",
-      "bugbot": "fail",
+      "bugbot": "pass",
       "ci": "pending",
-      "bugbotFixed": 0,
+      "bugbotFixed": 1,
       "sha": null,
       "via": null,
       "jiraDone": false,
@@ -2357,6 +2357,6 @@
     "byModule": {
       "null": 145
     },
-    "computedAt": "2026-10-07T16:07:32Z"
+    "computedAt": "2026-10-07T16:09:37Z"
   }
 }
