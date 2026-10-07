@@ -2004,3 +2004,4 @@
 {"reason": "stop", "ts": "2026-10-07T21:11:56Z", "type": "stopped"}
 {"agentId": "listener-warp-start", "ts": "2026-10-07T21:11:56Z", "type": "listener-stop"}
 {"ts": "2026-10-07T21:11:56Z", "type": "session-stop"}
+{"pulled": ["beam origin/main"], "ts": "2026-10-07T21:12:09Z", "type": "update-state", "won": []}
