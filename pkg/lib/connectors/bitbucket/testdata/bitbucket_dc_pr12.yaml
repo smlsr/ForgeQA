@@ -34,7 +34,7 @@ interactions:
                 - application/json
         status: 200 OK
         code: 200
-        duration: 147.25µs
+        duration: 18.531µs
     - id: 1
       request:
         proto: HTTP/1.1
@@ -68,7 +68,7 @@ interactions:
                 - application/json
         status: 200 OK
         code: 200
-        duration: 54.727µs
+        duration: 14.06µs
     - id: 2
       request:
         proto: HTTP/1.1
@@ -102,7 +102,7 @@ interactions:
                 - application/json
         status: 200 OK
         code: 200
-        duration: 17.385µs
+        duration: 12.489µs
     - id: 3
       request:
         proto: HTTP/1.1
@@ -136,7 +136,7 @@ interactions:
                 - application/json
         status: 200 OK
         code: 200
-        duration: 13.484µs
+        duration: 25.487µs
     - id: 4
       request:
         proto: HTTP/1.1
@@ -170,7 +170,7 @@ interactions:
                 - application/json
         status: 200 OK
         code: 200
-        duration: 11.169µs
+        duration: 10.617µs
     - id: 5
       request:
         proto: HTTP/1.1
@@ -206,7 +206,7 @@ interactions:
                 - application/json
         status: 200 OK
         code: 200
-        duration: 44.343µs
+        duration: 27.691µs
     - id: 6
       request:
         proto: HTTP/1.1
@@ -240,7 +240,7 @@ interactions:
                 - application/json
         status: 200 OK
         code: 200
-        duration: 15.259µs
+        duration: 39.687µs
     - id: 7
       request:
         proto: HTTP/1.1
@@ -276,4 +276,4 @@ interactions:
                 - application/json
         status: 201 Created
         code: 201
-        duration: 8.556µs
+        duration: 10.614µs

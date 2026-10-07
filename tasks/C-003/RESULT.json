@@ -1,0 +1,66 @@
+{
+  "tempId": "C-003",
+  "summary": "Bitbucket Cloud (REST 2.0) and Data Center (REST 1.0) SCM connector in pkg/lib/connectors/bitbucket: ports.Scm for both kinds (files, blame, diff, PRs, marker-based comment upsert, build status, branches, PRs, search), HMAC webhook verification with event decoding and ticket-key extraction, polling with watermarks, Pipelines include with a shell test, cassettes and docs.",
+  "acs": [
+    {"id": "AC-1", "status": "pass", "test": "TestBitbucket_AC1_GetPRFromCassetteAndUpsertUpdatesInPlace", "evidence": "go test ./pkg/lib/connectors/bitbucket/ -run AC1: ok (Cloud and Data Center cassettes: PR fields, files, forge-qa comment returned; upsert sends one PUT on comment #301 and no POST)"},
+    {"id": "AC-2", "status": "pass", "test": "TestBitbucket_AC2_SetStatusMapsVerdictsOneRequestEach", "evidence": "go test ./pkg/lib/connectors/bitbucket/ -run AC2: ok (SUCCESSFUL, FAILED, STOPPED on Cloud; STOPPED is FAILED with a risk: description on Data Center; key forge-qa, console url, exactly 3 requests)"},
+    {"id": "AC-3", "status": "pass", "test": "TestBitbucket_AC3_InvalidSignatureIsRejectedBeforeParsing, TestBitbucket_AC3_ValidSignatureReturnsTheEvent", "evidence": "go test ./pkg/lib/connectors/bitbucket/ -run AC3: ok (ErrBadSignature without parsing; Event{pr_updated, prId 12, headSha, branch, ticketKey HOS-7})"},
+    {"id": "AC-4", "status": "pass", "test": "TestBitbucket_AC4_DataCenterReadsUse10EndpointsAndMatchCloudShape, TestBitbucket_AC4_ConformanceSuitePassesForCloudAndDC", "evidence": "go test ./pkg/lib/connectors/bitbucket/ -run AC4: ok (DC browse/raw/blame under /rest/api/1.0, results DeepEqual to Cloud, portstest.ScmSuite for both)"},
+    {"id": "AC-5", "status": "pass", "test": "TestBitbucket_AC5_* (key table of 17 forms, polling watermarks, pipelines include shell test, all methods)", "evidence": "go test -race -cover ./pkg/lib/connectors/bitbucket/...: ok, 90.2% statements; bash deploy/ci/bitbucket/test-pipelines-include.sh: 10 ok"}
+  ],
+  "filesChanged": ["pkg/lib/connectors/bitbucket/schema.json"],
+  "filesAdded": [
+    "pkg/lib/connectors/bitbucket/adapter.go", "pkg/lib/connectors/bitbucket/api.go", "pkg/lib/connectors/bitbucket/cloud.go", "pkg/lib/connectors/bitbucket/dc.go",
+    "pkg/lib/connectors/bitbucket/blame.go", "pkg/lib/connectors/bitbucket/search.go", "pkg/lib/connectors/bitbucket/ticketkey.go", "pkg/lib/connectors/bitbucket/webhook.go", "pkg/lib/connectors/bitbucket/poll.go",
+    "pkg/lib/connectors/bitbucket/ac_test.go", "pkg/lib/connectors/bitbucket/adapter_test.go", "pkg/lib/connectors/bitbucket/internal_test.go", "pkg/lib/connectors/bitbucket/pipelines_test.go",
+    "pkg/lib/connectors/bitbucket/helpers_test.go", "pkg/lib/connectors/bitbucket/model_test.go", "pkg/lib/connectors/bitbucket/fakecloud_test.go", "pkg/lib/connectors/bitbucket/fakedc_test.go",
+    "pkg/lib/connectors/bitbucket/testdata/bitbucket_pr12.yaml", "pkg/lib/connectors/bitbucket/testdata/bitbucket_status.yaml", "pkg/lib/connectors/bitbucket/testdata/bitbucket_read.yaml",
+    "pkg/lib/connectors/bitbucket/testdata/bitbucket_dc_pr12.yaml", "pkg/lib/connectors/bitbucket/testdata/bitbucket_dc_status.yaml", "pkg/lib/connectors/bitbucket/testdata/bitbucket_dc_read.yaml",
+    "deploy/ci/bitbucket-pipelines-include.yml", "deploy/ci/bitbucket/test-pipelines-include.sh",
+    "docs/technical/connectors/bitbucket-cloud-dc-scm-connector.md", "docs/user/integrations/bitbucket-cloud-dc-scm-connector.md",
+    "tasks/C-003/PLAN.md", "tasks/C-003/RESULT.json",
+    "tasks/lessons/connectors--C-003--cassette-scrubber-masks-luhn-valid-timestamps.md", "tasks/lessons/quality--C-003--fmt-print-in-fixture-code-strings.md"
+  ],
+  "docs": {
+    "technical": ["docs/technical/connectors/bitbucket-cloud-dc-scm-connector.md"],
+    "user": ["docs/user/integrations/bitbucket-cloud-dc-scm-connector.md"],
+    "screenshots": []
+  },
+  "migrations": [],
+  "openapiChanged": false,
+  "busEventsChanged": false,
+  "configKeysAdded": [],
+  "assumptions": [
+    "ports.Scm and common.ScmEvent are frozen and have no headSha, branch, ticketKey or PR files and comments: the adapter adds VerifyWebhook (Event) and GetPRDetail and WebhookVerify converts the event.",
+    "Port status states map pending to INPROGRESS, success to SUCCESSFUL, failure to FAILED and error (RISK, reason in the description) to STOPPED; Data Center has no STOPPED, so it gets FAILED with a risk: description prefix.",
+    "Bitbucket Cloud has no blame endpoint: blame is derived from filehistory and the file at each of at most 50 commits.",
+    "Cloud diff(base, head) calls /diff/{head}..{base} (source..destination shows what the source adds); Data Center patch uses /compare/diff with Accept text/plain. Both from vendor docs, to be confirmed with one live recording.",
+    "The webhook secret is the connector config key webhookSecretRef, resolved through the SecretResolver passed to Register at verify time; the project's Jira key is the config key jiraKey.",
+    "Data Center search runs ripgrep over the clone in config key cloneDir (no code search API).",
+    "The Pipelines include lives at deploy/ci/bitbucket-pipelines-include.yml (named in the ticket's what), its shell test in deploy/ci/bitbucket/ (a lock unit).",
+    "Cassettes replay a synthetic repository served by an in-process fake host because no live Bitbucket is reachable from the build; QA_VCR_RECORD=1 re-records them from the fake.",
+    "bitbucket_dc/schema.json belongs to C-001 and is unchanged: it does not forbid the optional keys, and New validates jiraKey itself."
+  ],
+  "openQuestions": [
+    "The ticket asks for the pipelines include to be documented in INSTALL.md; INSTALL.md is outside the lock units (FORGEQA/spec is read-only), so it is documented on the technical and user pages instead.",
+    "The task lists the DC adapter under the bitbucket package while the framework ticket created pkg/lib/connectors/bitbucket_dc/schema.json: the DC code lives in package bitbucket and registers the kind bitbucket_dc."
+  ],
+  "blockers": [
+    "mkdocs build (second half of make docs-check) needs Docker, not available here; cmd/docs-check passes.",
+    "Frontend gates of make check not run: no frontend file touched.",
+    "bitbucket.Register is not called from cmd/*/wire.go because no process builds a connectors.Registry yet."
+  ],
+  "lessons": [
+    "tasks/lessons/connectors--C-003--cassette-scrubber-masks-luhn-valid-timestamps.md",
+    "tasks/lessons/quality--C-003--fmt-print-in-fixture-code-strings.md"
+  ],
+  "commands": [
+    "go test -race -count=1 -cover ./pkg/lib/connectors/bitbucket/...",
+    "bash deploy/ci/bitbucket/test-pipelines-include.sh",
+    "make fmt-check vet forbidden schemas-check",
+    "golangci-lint run ./pkg/lib/connectors/...",
+    "go run ./cmd/docs-check",
+    "go test ./...",
+    "gitleaks git --no-banner --redact --log-opts=origin/main..HEAD ."
+  ]
+}

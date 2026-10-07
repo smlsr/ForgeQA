@@ -6,6 +6,10 @@
   "properties": {
     "baseUrl": {"type": "string", "format": "uri", "pattern": "^https?://", "description": "API base URL; defaults to Bitbucket Cloud."},
     "workspace": {"type": "string", "minLength": 1, "description": "Bitbucket workspace slug."},
-    "repo": {"type": "string", "minLength": 1, "description": "Repository slug."}
+    "repo": {"type": "string", "minLength": 1, "description": "Repository slug."},
+    "username": {"type": "string", "description": "Bitbucket username; set it when the secret is an app password (basic auth). Empty means the secret is an access token (bearer)."},
+    "jiraKey": {"type": "string", "pattern": "^[A-Za-z][A-Za-z0-9]{0,9}$", "description": "Jira project key; ticket keys are read from branch, title and description only for this project."},
+    "webhookSecretRef": {"type": "string", "minLength": 1, "description": "Secret reference of the webhook signing secret (X-Hub-Signature)."},
+    "reviewers": {"type": "array", "items": {"type": "string"}, "description": "Reviewers added to pull requests FORGE-QA opens: account ids or {uuid}."}
   }
 }

@@ -36,7 +36,7 @@ interactions:
                 - application/json
         status: 201 Created
         code: 201
-        duration: 14.323µs
+        duration: 19.291µs
     - id: 1
       request:
         proto: HTTP/1.1
@@ -72,7 +72,7 @@ interactions:
                 - application/json
         status: 201 Created
         code: 201
-        duration: 22.719µs
+        duration: 9.777µs
     - id: 2
       request:
         proto: HTTP/1.1
@@ -108,4 +108,4 @@ interactions:
                 - application/json
         status: 201 Created
         code: 201
-        duration: 8µs
+        duration: 8.891µs

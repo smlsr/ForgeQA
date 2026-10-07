@@ -34,7 +34,7 @@ interactions:
                 - application/json
         status: 200 OK
         code: 200
-        duration: 29.826µs
+        duration: 40.063µs
     - id: 1
       request:
         proto: HTTP/1.1
@@ -62,13 +62,13 @@ interactions:
         content_length: -1
         uncompressed: false
         body: |
-            {"children":{"isLastPage":true,"size":1,"start":0,"values":[{"path":{"name":"main.go","toString":"main.go"},"size":59,"type":"FILE"}]}}
+            {"children":{"isLastPage":true,"size":1,"start":0,"values":[{"path":{"name":"main.go","toString":"main.go"},"size":58,"type":"FILE"}]}}
         headers:
             Content-Type:
                 - application/json
         status: 200 OK
         code: 200
-        duration: 8.736µs
+        duration: 49.632µs
     - id: 2
       request:
         proto: HTTP/1.1
@@ -100,13 +100,13 @@ interactions:
 
             import "fmt"
 
-            func main() { fmt.Println(1) }
+            func main() { fmt.Sprint(1) }
         headers:
             Content-Type:
                 - text/plain
         status: 200 OK
         code: 200
-        duration: 4.215µs
+        duration: 7.577µs
     - id: 3
       request:
         proto: HTTP/1.1
@@ -134,13 +134,13 @@ interactions:
         content_length: -1
         uncompressed: false
         body: |
-            {"blame":[{"author":{"displayName":"Ann Author","name":"ann"},"commitHash":"1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b","lineNumber":1,"spannedLines":2},{"author":{"displayName":"Bob Builder","name":"bob"},"commitHash":"2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b1c","lineNumber":3,"spannedLines":2},{"author":{"displayName":"Carol Coder","name":"carol"},"commitHash":"3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b1c2d","lineNumber":5,"spannedLines":1}],"isLastPage":true,"size":59,"start":0}
+            {"blame":[{"author":{"displayName":"Ann Author","name":"ann"},"commitHash":"1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b","lineNumber":1,"spannedLines":2},{"author":{"displayName":"Bob Builder","name":"bob"},"commitHash":"2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b1c","lineNumber":3,"spannedLines":2},{"author":{"displayName":"Carol Coder","name":"carol"},"commitHash":"3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b1c2d","lineNumber":5,"spannedLines":1}],"isLastPage":true,"size":58,"start":0}
         headers:
             Content-Type:
                 - application/json
         status: 200 OK
         code: 200
-        duration: 13.461µs
+        duration: 18.289µs
     - id: 4
       request:
         proto: HTTP/1.1
@@ -174,4 +174,4 @@ interactions:
                 - application/json
         status: 404 Not Found
         code: 404
-        duration: 5.518µs
+        duration: 12.7µs

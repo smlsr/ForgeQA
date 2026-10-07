@@ -33,7 +33,7 @@ interactions:
         headers: {}
         status: 204 No Content
         code: 204
-        duration: 9.943µs
+        duration: 7.422µs
     - id: 1
       request:
         proto: HTTP/1.1
@@ -66,7 +66,7 @@ interactions:
         headers: {}
         status: 204 No Content
         code: 204
-        duration: 6.088µs
+        duration: 5.495µs
     - id: 2
       request:
         proto: HTTP/1.1
@@ -99,4 +99,4 @@ interactions:
         headers: {}
         status: 204 No Content
         code: 204
-        duration: 5.242µs
+        duration: 21.318µs

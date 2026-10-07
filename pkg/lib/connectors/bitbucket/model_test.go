@@ -28,7 +28,7 @@ const (
 const (
 	mainV1 = "package main\n\nfunc main() {}\n"
 	mainV2 = "package main\n\nimport \"fmt\"\n\nfunc main() {}\n"
-	mainV3 = "package main\n\nimport \"fmt\"\n\nfunc main() { fmt.Println(1) }\n"
+	mainV3 = "package main\n\nimport \"fmt\"\n\nfunc main() { fmt.Sprint(1) }\n"
 )
 
 var t0 = time.Date(2026, 10, 1, 9, 0, 0, 0, time.UTC)

@@ -34,7 +34,7 @@ interactions:
                 - application/json
         status: 200 OK
         code: 200
-        duration: 22.955µs
+        duration: 25.221µs
     - id: 1
       request:
         proto: HTTP/1.1
@@ -62,13 +62,13 @@ interactions:
         content_length: -1
         uncompressed: false
         body: |
-            {"pagelen":100,"values":[{"path":"src/main.go","size":59,"type":"commit_file"}]}
+            {"pagelen":100,"values":[{"path":"src/main.go","size":58,"type":"commit_file"}]}
         headers:
             Content-Type:
                 - application/json
         status: 200 OK
         code: 200
-        duration: 7.092µs
+        duration: 7.459µs
     - id: 2
       request:
         proto: HTTP/1.1
@@ -100,13 +100,13 @@ interactions:
 
             import "fmt"
 
-            func main() { fmt.Println(1) }
+            func main() { fmt.Sprint(1) }
         headers:
             Content-Type:
                 - text/plain
         status: 200 OK
         code: 200
-        duration: 3.322µs
+        duration: 3.545µs
     - id: 3
       request:
         proto: HTTP/1.1
@@ -140,7 +140,7 @@ interactions:
                 - application/json
         status: 200 OK
         code: 200
-        duration: 29.278µs
+        duration: 10.902µs
     - id: 4
       request:
         proto: HTTP/1.1
@@ -172,13 +172,13 @@ interactions:
 
             import "fmt"
 
-            func main() { fmt.Println(1) }
+            func main() { fmt.Sprint(1) }
         headers:
             Content-Type:
                 - text/plain
         status: 200 OK
         code: 200
-        duration: 6.879µs
+        duration: 5.224µs
     - id: 5
       request:
         proto: HTTP/1.1
@@ -216,7 +216,7 @@ interactions:
                 - text/plain
         status: 200 OK
         code: 200
-        duration: 4.272µs
+        duration: 4.286µs
     - id: 6
       request:
         proto: HTTP/1.1
@@ -252,7 +252,7 @@ interactions:
                 - text/plain
         status: 200 OK
         code: 200
-        duration: 3.915µs
+        duration: 4.254µs
     - id: 7
       request:
         proto: HTTP/1.1
@@ -286,4 +286,4 @@ interactions:
                 - application/json
         status: 404 Not Found
         code: 404
-        duration: 5.072µs
+        duration: 6.6µs

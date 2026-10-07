@@ -1,0 +1,22 @@
+# FORGE-QA step for Bitbucket Pipelines (Cloud and Data Center runners).
+# Copy `definitions` and the `pull-requests` entry into your bitbucket-pipelines.yml,
+# or import this file from a shared repository. Needs two repository variables:
+#   FORGE_QA_API_KEY    secured; a FORGE-QA API key with the "ci" scope
+#   FORGE_QA_CLI_IMAGE  the image that ships the forge-qa CLI (see INSTALL)
+# FORGE_QA_URL is optional and defaults to the host the CLI was installed for.
+# The step reads the key from the environment and never prints it.
+definitions:
+  steps:
+    - step: &forge-qa
+        name: FORGE-QA verdict
+        image: $FORGE_QA_CLI_IMAGE
+        max-time: 30
+        script:
+          - test -n "$BITBUCKET_PR_ID" || { echo "forge-qa - run this step on pull requests only" >&2; exit 1; }
+          - test -n "$FORGE_QA_API_KEY" || { echo "forge-qa - set the secured repository variable FORGE_QA_API_KEY" >&2; exit 1; }
+          - forge-qa ci --pr "$BITBUCKET_PR_ID"
+
+pipelines:
+  pull-requests:
+    '**':
+      - step: *forge-qa
