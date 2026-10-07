@@ -1,0 +1,78 @@
+{
+  "tempId": "A-013",
+  "summary": "HTTP handlers for the clarifications API in cmd/qa-api/handlers/clarifications: list (status, ticketRef, paginated) and read, answer (stored with actor and time, MEMORY qa_answers at confidence 1.0, clarification.answered, run resumed once the blocking questions are answered), assume (project_admin, risk flag). Service stands in for pkg/lib/clarify until W-015 lands; assume_and_flag mode stores assumed requests without parking the run.",
+  "acs": [
+    {
+      "id": "AC-1",
+      "status": "pass",
+      "test": "TestClarifications_AC1_twoAnswersWriteMemoryAndResumeOnce",
+      "evidence": "go test ./cmd/qa-api/... -run Clarif: two qa_answers entries (confidence 1.0, active), status answered, FakeBus clarification.answered x2 and run.resumed x1 after the second answer"
+    },
+    {
+      "id": "AC-2",
+      "status": "pass",
+      "test": "TestClarifications_AC2_unknownQuestionIs404, TestClarifications_AC2_aClosedClarificationIs409, TestClarifications_AC2_theSameQuestionAnsweredTwiceIs409",
+      "evidence": "n=7 gives 404 {code:unknown_question}; answering an answered clarification or the same n twice gives 409; nothing written or published"
+    },
+    {
+      "id": "AC-3",
+      "status": "pass",
+      "test": "TestClarifications_AC3_assumeAndFlagStoresAssumedWithoutParkingTheRun",
+      "evidence": "mode assume_and_flag: listing shows status assumed, assumptions[], risk true, run.status running; no events"
+    },
+    {
+      "id": "AC-4",
+      "status": "pass",
+      "test": "TestClarifications_AC4_aViewerCannotAnswerOrAssume, TestClarifications_AC4_anotherTenantGets404, TestClarifications_AC4_anotherProjectOfTheTenantGets404",
+      "evidence": "tok-t1-viewer gets 403; tok-t2-qa with p-hos gets 404; tok-t1-loom on p-loom gets 404 for a p-hos id"
+    },
+    {
+      "id": "AC-5",
+      "status": "pass",
+      "test": "every TestClarifications_* case (28 tests)",
+      "evidence": "go test -race -count=1 ./cmd/qa-api/handlers/clarifications/ ok, coverage 90.9%; list/filter/paginate/answer/memory/resume/404/409/assume covered"
+    }
+  ],
+  "filesChanged": [
+    "cmd/qa-api/routes.go",
+    "pkg/lib/auth/routes.go"
+  ],
+  "filesAdded": [
+    "cmd/qa-api/handlers/clarifications/clarifications.go",
+    "cmd/qa-api/handlers/clarifications/service.go",
+    "cmd/qa-api/handlers/clarifications/store.go",
+    "cmd/qa-api/handlers/clarifications/types.go",
+    "cmd/qa-api/handlers/clarifications/helpers_test.go",
+    "cmd/qa-api/handlers/clarifications/clarifications_test.go",
+    "docs/technical/api/clarifications-api.md",
+    "tasks/A-013/PLAN.md",
+    "tasks/A-013/RESULT.json"
+  ],
+  "docs": [
+    "docs/technical/api/clarifications-api.md"
+  ],
+  "migrations": [],
+  "openapiChanged": false,
+  "busEventsChanged": false,
+  "configKeysAdded": [],
+  "assumptions": [
+    "pkg/lib/clarify (W-015) is not on main: Service and Store are declared in the handler package over ports.Memory, ports.Runs and bus.Publisher.",
+    "ports.Memory.AnswerFromClarification takes no run id, so the MEMORY source carries kind clarification without runId; the clarification row carries the run link.",
+    "With no question naming a step, the run is parked on the whole request and the first answer resumes it.",
+    "Assume also resumes a parked run and writes no MEMORY entry.",
+    "api/openapi is not changed: the clarification paths live only in the frozen FORGEQA/spec/openapi/forge-qa-ext.yaml and no live copy exists on main."
+  ],
+  "openQuestions": [],
+  "blockers": [
+    "W-015 pkg/lib/clarify SQL Store and the qa-api wiring of routeDeps.Clarifications are not on main; the routes mount when that service is built."
+  ],
+  "lessons": [],
+  "commands": [
+    "go test -race -count=1 -cover ./cmd/qa-api/handlers/clarifications/",
+    "go test ./cmd/qa-api/... -run Clarif",
+    "go test -count=1 ./cmd/... ./pkg/lib/auth/...",
+    "golangci-lint run ./cmd/qa-api/... ./pkg/lib/auth/...",
+    "bash scripts/forbidden.sh",
+    "go run ./cmd/docs-check"
+  ]
+}

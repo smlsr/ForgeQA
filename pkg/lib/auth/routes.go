@@ -14,6 +14,8 @@ var (
 	RolesRead = []common.Role{common.RoleViewer, common.RoleQa, common.RoleApprover, common.RoleProjectAdmin, common.RoleTenantAdmin, common.RolePlatformAdmin}
 	// RolesRun may start and change runs and steps.
 	RolesRun = []common.Role{common.RoleQa, common.RoleProjectAdmin, common.RoleTenantAdmin, common.RolePlatformAdmin}
+	// RolesAnswer may answer a clarification: qa, approver and the admins, not viewer.
+	RolesAnswer = []common.Role{common.RoleQa, common.RoleApprover, common.RoleProjectAdmin, common.RoleTenantAdmin, common.RolePlatformAdmin}
 	// RolesApprove may decide approvals and manual queue items.
 	RolesApprove = []common.Role{common.RoleApprover, common.RoleProjectAdmin, common.RoleTenantAdmin, common.RolePlatformAdmin}
 	// RolesProjectAdmin may change project configuration.
@@ -104,4 +106,8 @@ var Routes = Rules{
 	{Method: "GET", Pattern: "/v1/models/routes", Roles: RolesRead, Project: true},
 	{Method: "PUT", Pattern: "/v1/models/routes", Roles: RolesProjectAdmin, Project: true},
 	{Method: "POST", Pattern: "/v1/models/probe", Roles: RolesProjectAdmin, Project: true},
+	{Method: "GET", Pattern: "/v1/clarifications", Roles: RolesRead, Project: true},
+	{Method: "GET", Pattern: "/v1/clarifications/{id}", Roles: RolesRead, Project: true},
+	{Method: "POST", Pattern: "/v1/clarifications/{id}/answers", Roles: RolesAnswer, Project: true},
+	{Method: "POST", Pattern: "/v1/clarifications/{id}/assume", Roles: RolesProjectAdmin, Project: true},
 }
