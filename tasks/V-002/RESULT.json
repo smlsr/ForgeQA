@@ -1,0 +1,85 @@
+{
+  "tempId": "V-002",
+  "summary": "pkg/lib/voice/tts: Synthesizer interface with google, deepgram, azure and mock backends behind one Engine (voice selection per language and party from the embedded voices.yaml with base-language fallback and voice_fallback metadata, sha256 clip cache in the object store under qa/{tenant}/{project}/voice/tts-cache/, retries on 429/5xx with backoff and Retry-After, 8 kHz mono PCM16 output, work-ledger entry kind tts with characters and cost, logs that never carry text at info or any credential). pkg/lib/voice/audio: PCM16 WAV codec, downmix and a Kaiser-windowed sinc Resample.",
+  "acs": [
+    {
+      "id": "AC-1",
+      "status": "pass",
+      "test": "TestTTS_AC1_mockSecondCallIsACacheHit",
+      "evidence": "go test ./pkg/lib/voice/tts/... -run AC1: ok; one Put recorded, second clip CacheHit, identical PCM, DurationMs 500"
+    },
+    {
+      "id": "AC-2",
+      "status": "pass",
+      "test": "TestTTS_AC2_googleResamples24kTo8kAndLedgers, TestTTS_AC2_googleCacheHitWritesNoSecondLedgerEntry, TestTTS_AC2_googleBearerTokenAndSSML",
+      "evidence": "go test ./pkg/lib/voice/tts/... -run AC2: ok; 24 kHz LINEAR16 becomes 8000 samples at 8 kHz (1000 ms), ledger entry kind tts TokensIn=characters"
+    },
+    {
+      "id": "AC-3",
+      "status": "pass",
+      "test": "TestTTS_AC3_retriesThenSucceeds, TestTTS_AC3_fourRateLimitsFail, TestTTS_AC3_retryAfterRaisesTheWait, TestTTS_AC3_serverErrorsRetryAndClientErrorsDoNot, TestTTS_AC3_cancelledContextStopsRetrying",
+      "evidence": "go test ./pkg/lib/voice/tts/... -run AC3: ok; 429,429,200 sleeps [500ms 1s] on a fake clock; four 429 give ErrRateLimited after 4 calls"
+    },
+    {
+      "id": "AC-4",
+      "status": "pass",
+      "test": "TestTTS_AC4_frCAFallsBackToFr, TestTTS_AC4_catalogSelection, TestTTS_AC4_projectOverridesWinFieldByField, TestTTS_AC4_explicitVoiceBeatsTheCatalog",
+      "evidence": "go test ./pkg/lib/voice/tts/... -run AC4: ok; fr-CA gives fr-FR-Neural2-B with metadata voice_fallback=fr"
+    },
+    {
+      "id": "AC-5",
+      "status": "pass",
+      "test": "every TestTTS_AC5_* (adapters with fakes, cache, voice selection, retries, leak tests) and TestAudio_AC5_* (resample accuracy)",
+      "evidence": "go test ./pkg/lib/voice/tts/... ./pkg/lib/voice/audio/...: ok; go test -race -count=5 ./pkg/lib/voice/...: ok; coverage tts 90.7%, audio 93.0%"
+    }
+  ],
+  "filesChanged": [],
+  "filesAdded": [
+    "pkg/lib/voice/audio/ (doc.go, wav.go, resample.go, audio_test.go)",
+    "pkg/lib/voice/tts/ (doc.go, tts.go, catalog.go, voices.yaml, backend.go, engine.go, httpx.go, ssml.go, google.go, deepgram.go, azure.go, mock.go, helpers_test.go, tts_test.go)",
+    "docs/technical/voice/tts-adapters.md",
+    "tasks/V-002/PLAN.md",
+    "tasks/V-002/RESULT.json",
+    "tasks/lessons/quality--V-002--key-shaped-test-strings-trip-gitleaks.md",
+    ".gitleaksignore (outside the lock units; see assumptions)"
+  ],
+  "docs": {
+    "technical": [
+      "docs/technical/voice/tts-adapters.md"
+    ],
+    "user": [],
+    "screenshots": []
+  },
+  "migrations": [],
+  "openapiChanged": false,
+  "busEventsChanged": false,
+  "configKeysAdded": [
+    "QA_TTS_GOOGLE_CREDS_REF",
+    "QA_TTS_DEEPGRAM_KEY_REF",
+    "QA_TTS_AZURE_KEY_REF"
+  ],
+  "assumptions": [
+    "The ticket's Synthesizer/Request/Clip shapes win over ports.Synthesizer (P-018); no port adapter or wire.go registration is added.",
+    "Output is 8 kHz mono PCM16 by default; the cache stores the vendor-rate WAV so the key is exactly sha256(vendor|voice|lang|text|ssml).",
+    "Resampling is pure Go; the ffmpeg fallback is not built.",
+    "LedgerEntry has no character field: TokensIn carries billable characters, CostUsdMicros = characters x usdPerMillionChars. Cache hits write no entry.",
+    "Google credential is an API key or an OAuth access token (ya29. prefix); service-account JSON exchange is not built.",
+    "docs/technical/contracts/CONFIG-KEYS.md is not on main, so the three QA_TTS_*_REF keys are documented in the technical page only.",
+    "voices.yaml pricing and Aura-2 Spanish voice names are list values from memory of vendor docs and are overridable per project.",
+    ".gitleaksignore (repo root, outside the lock units) lists two fingerprints of placeholder keys in the first test commit; history cannot be rewritten without a force push, and the ci-gitleaks step scans every commit in the range."
+  ],
+  "openQuestions": [],
+  "blockers": [
+    "make check stops at the MkDocs/lychee docs build (no Docker on the runner); go run ./cmd/docs-check passes, every Go gate passes. pnpm frontend gates are not touched by this ticket."
+  ],
+  "lessons": [
+    "tasks/lessons/quality--V-002--key-shaped-test-strings-trip-gitleaks.md"
+  ],
+  "commands": [
+    "go test ./pkg/lib/voice/tts/... ./pkg/lib/voice/audio/... -count=1 : ok",
+    "go test -race -count=5 ./pkg/lib/voice/... : ok",
+    "make fmt-check vet lint test forbidden : ok",
+    "go run ./cmd/docs-check : ok",
+    "gitleaks git --log-opts=origin/main..HEAD : no leaks found"
+  ]
+}

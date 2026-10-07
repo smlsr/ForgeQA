@@ -1,0 +1,3 @@
+# V-002: placeholder keys in an early test commit, replaced in the next commit. Not credentials.
+77342aeb9c6c06079c3dd42a9eb2523902c32d3a:pkg/lib/voice/tts/tts_test.go:generic-api-key:665
+77342aeb9c6c06079c3dd42a9eb2523902c32d3a:pkg/lib/voice/tts/tts_test.go:generic-api-key:703
