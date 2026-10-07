@@ -598,6 +598,39 @@ func TestS06Plan_AC5_portFailuresFailTheStageInsteadOfPassingAPartialPlan(t *tes
 	})
 }
 
+// failOnceCases fails its first SaveCases call, after the plan was generated and saved.
+type failOnceCases struct {
+	s06plan.CaseStore
+	failed bool
+}
+
+func (f *failOnceCases) SaveCases(ctx context.Context, projectID, runID string, rows []s06plan.CaseRow) error {
+	if !f.failed {
+		f.failed = true
+		return errors.New("database down")
+	}
+	return f.CaseStore.SaveCases(ctx, projectID, runID, rows)
+}
+
+func TestS06Plan_AC5_retryAfterAFailedPersistKeepsTheGenerationSpend(t *testing.T) {
+	e := run(t, scenario{
+		replies:         []string{answer(fullPlan(), nil)},
+		retryAfterError: true,
+		mut: func(o *s06plan.Options) {
+			o.Cases = &failOnceCases{CaseStore: o.Cases}
+		},
+	})
+	e.output(t)
+
+	if n := len(e.models.calls()); n != 1 {
+		t.Errorf("model calls = %d, want the saved plan reused on the retry", n)
+	}
+	row, _ := e.Row(common.StageS06)
+	if row.CostUsdMicros != 1000 {
+		t.Errorf("stage cost = %d, want the generation spend of 1000 kept on the retry", row.CostUsdMicros)
+	}
+}
+
 type errSelector struct{}
 
 func (errSelector) Select(context.Context, common.TestCase, common.SelectionFacts) (common.StrategySelection, error) {

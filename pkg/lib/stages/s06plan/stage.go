@@ -49,6 +49,9 @@ func (s *Stage) Run(ctx context.Context, rc *pipeline.RunContext) (pipeline.Stag
 		cost = saved.CostUsdMicros
 	}
 	if !saved.Done {
+		if cost == 0 {
+			cost = saved.CostUsdMicros
+		}
 		if err := s.persist(ctx, rc, saved.Output); err != nil {
 			return pipeline.StageOutput{CostUSDMicros: cost}, err
 		}

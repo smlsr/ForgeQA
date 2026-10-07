@@ -177,6 +177,9 @@ type scenario struct {
 	twice bool
 	// tracker scripts the tracker fake before the run starts.
 	tracker func(*fakes.Tracker)
+	// retryAfterError runs the stage again, with the same plan store, when its
+	// first run returns an error: the runner retrying a failed stage.
+	retryAfterError bool
 	// noApprovals removes the approvals port from the stage's run.
 	noApprovals bool
 }
@@ -224,6 +227,15 @@ func run(t *testing.T, sc scenario) *env {
 				return pipeline.StageOutput{}, err
 			}
 			return again.Run(ctx, rc)
+		}}
+	}
+	if sc.retryAfterError {
+		first := stage
+		stage = fn{id: common.StageS06, run: func(ctx context.Context, rc *pipeline.RunContext) (pipeline.StageOutput, error) {
+			if out, err := first.Run(ctx, rc); err == nil {
+				return out, nil
+			}
+			return first.Run(ctx, rc)
 		}}
 	}
 	if sc.noApprovals {
