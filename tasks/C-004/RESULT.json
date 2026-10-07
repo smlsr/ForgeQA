@@ -1,0 +1,96 @@
+{
+  "tempId": "C-004",
+  "summary": "Adds pkg/lib/connectors/github, the ports.Scm adapter for GitHub.com and GHES: GitHub App auth (RS256 JWT, installation token minted once and cached until 5 minutes before expiry, shared across per-request adapters) or PAT; contents, raw >1 MiB, GraphQL blame, compare diff, pulls with files/reviews/comments, marker comment upsert, branches, PR open, rate-limit-aware code search; SetStatus as check run forge-qa (risk -> neutral, updated in place per sha) with commit-status fallback and one checks_permission_missing log; X-Hub-Signature-256 verification, pull_request/push/issue_comment decoding with /forge-qa command parsing; polling fallback; ticket-key extraction; Register hook and extended schema.json. Adds the composite action deploy/ci/github-action (action.yml, run.sh, example-workflow.yml, test.sh) and the technical and user pages.",
+  "acs": [
+    {
+      "id": "AC-1",
+      "status": "pass",
+      "test": "TestGitHub_AC1_InstallationTokenMintedOnceAndReusedUntilFiveMinutesBeforeExpiry (+ revoked-token, PKCS8/escaped-newline key, PAT cases)",
+      "evidence": "go test ./pkg/lib/connectors/github/ -run AC1: 1 mint across 3 calls and a second adapter, still 1 at +54m, 2 at +56m; fake server verifies the RS256 JWT"
+    },
+    {
+      "id": "AC-2",
+      "status": "pass",
+      "test": "TestGitHub_AC2_RiskVerdictCreatesNeutralCheckRunAndSecondCallUpdatesIt, TestGitHub_AC2_StatesMapToCheckConclusions",
+      "evidence": "go test -run AC2: check run forge-qa conclusion neutral with the summary; second call PATCHes the same id, one create and one update"
+    },
+    {
+      "id": "AC-3",
+      "status": "pass",
+      "test": "TestGitHub_AC3_BadSignatureIsErrBadSignatureAndRetestCommentIsACommandEvent, TestGitHub_AC3_DeliveriesDecodeToEvents, TestGitHub_AC3_CommandParsing, TestGitHub_AC3_WebhookWithoutASecretIsRefused",
+      "evidence": "go test -run AC3: wrong, missing, malformed signatures -> ErrBadSignature; /forge-qa retest -> Event{command, retest, prId 42}"
+    },
+    {
+      "id": "AC-4",
+      "status": "pass",
+      "test": "TestGitHub_AC4_MissingChecksPermissionFallsBackToCommitStatusAndLogsOnce, TestGitHub_AC4_LongDescriptionIsTruncatedForCommitStatus",
+      "evidence": "go test -run AC4: 403 on check runs -> 3 commit statuses with context forge-qa across two adapters, checks_permission_missing logged exactly once"
+    },
+    {
+      "id": "AC-5",
+      "status": "pass",
+      "test": "portstest.ScmSuite (TestGitHub_AC5_ScmSuite) plus TestGitHub_AC5_* for every method, config, schema, registry, rate limit, ticket keys, polling, and TestGitHub_AC5_CompositeActionShellTestPasses",
+      "evidence": "go test -race -cover ./pkg/lib/connectors/github/...: ok, 88.4% statements; bash deploy/ci/github-action/test.sh: 69 passed, 0 failed"
+    }
+  ],
+  "filesChanged": [
+    "pkg/lib/connectors/github/schema.json (auth, appId, installationId, webhookSecretRef, ticketKeyProject; if app then appId and installationId required)"
+  ],
+  "filesAdded": [
+    "pkg/lib/connectors/github/github.go",
+    "pkg/lib/connectors/github/auth.go",
+    "pkg/lib/connectors/github/api.go",
+    "pkg/lib/connectors/github/repo.go",
+    "pkg/lib/connectors/github/pulls.go",
+    "pkg/lib/connectors/github/checks.go",
+    "pkg/lib/connectors/github/webhook.go",
+    "pkg/lib/connectors/github/tickets.go",
+    "pkg/lib/connectors/github/github_test.go",
+    "pkg/lib/connectors/github/helpers_test.go",
+    "pkg/lib/connectors/github/fakegithub_test.go",
+    "deploy/ci/github-action/action.yml",
+    "deploy/ci/github-action/run.sh",
+    "deploy/ci/github-action/example-workflow.yml",
+    "deploy/ci/github-action/test.sh",
+    "docs/technical/connectors/github-scm-connector.md",
+    "docs/user/integrations/github-scm-connector.md",
+    "tasks/C-004/PLAN.md",
+    "tasks/C-004/RESULT.json"
+  ],
+  "docs": [
+    "docs/technical/connectors/github-scm-connector.md",
+    "docs/user/integrations/github-scm-connector.md"
+  ],
+  "migrations": [],
+  "openapiChanged": false,
+  "busEventsChanged": false,
+  "configKeysAdded": [],
+  "assumptions": [
+    "No test repository or network on the runner: tests replay an in-memory fake GitHub (httptest) behind the shared HTTP client instead of recorded cassettes. Cassettes can be recorded later with connectors/testutil and QA_VCR_RECORD=1.",
+    "ports.Scm.SetStatus has no RISK state: the adapter accepts 'risk' and 'neutral' (check conclusion neutral; commit-status fallback is success with a 'RISK:' description).",
+    "The connector secret is the PAT (auth pat) or the App private key PEM (auth app); the webhook secret is a second reference, webhookSecretRef, resolved by github.Register per adapter build.",
+    "The installation-token cache is shared per Register call because the registry builds an adapter per request.",
+    "The composite action wraps 'forge-qa ci --api-url --project --pr [--ticket --timeout --artifacts --risk-exit]' with the key in FORGE_QA_API_KEY; the CLI itself is I-006 and not on main yet.",
+    "cmd/*/wire.go is not touched: those files wire the ports registry; github.Register is the hook for the connectors registry wiring.",
+    "A poll sees a PR touched only by a comment as pr_updated; consumers dedupe on head sha."
+  ],
+  "openQuestions": [
+    "common.ScmEvent has no command field (pkg/common is outside this lock): WebhookVerify returns Kind 'command' with the command line in Ref, and Verify returns the parsed Event. C-007 should use Verify or the port should gain a Command field.",
+    "examples/github-action-usage.yml (seeded, outside this lock) uses inputs (ticket: auto, stages, environment, jira-base-url, sandbox) that this ticket's AC-defined action (api-url, api-key, project, pr) does not declare; deploy/ci/github-action/example-workflow.yml is the example that matches the action.",
+    "The user page names console fields (Integrations, Probe, Webhook secret) from SCREENS.md; the console tickets own the final labels."
+  ],
+  "blockers": [
+    "Cassettes against a real test repository (no network/repository on this runner); mkdocs strict build and link check not run (no Docker): go run ./cmd/docs-check passes.",
+    "No Warp beam or Jira key was present in this workspace (.warp missing), so no Jira transition or comment was made."
+  ],
+  "lessons": [],
+  "commands": [
+    "go test -race -count=1 -cover ./pkg/lib/connectors/github/... (ok, 88.4%)",
+    "bash deploy/ci/github-action/test.sh (69 passed, 0 failed)",
+    "go test ./... (ok)",
+    "golangci-lint run ./pkg/lib/connectors/... (clean)",
+    "make forbidden fmt-check vet schemas-check (ok)",
+    "go run ./cmd/docs-check (ok)",
+    "gitleaks git --log-opts=origin/main..HEAD (no leaks)"
+  ]
+}
