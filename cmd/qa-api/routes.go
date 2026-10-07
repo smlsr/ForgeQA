@@ -11,6 +11,7 @@ import (
 	"bitbucket.org/ttec-digital-ip/hos-forgeqa/cmd/qa-api/handlers/repo"
 	"bitbucket.org/ttec-digital-ip/hos-forgeqa/cmd/qa-api/handlers/skills"
 	"bitbucket.org/ttec-digital-ip/hos-forgeqa/cmd/qa-api/handlers/voice"
+	apidoc "bitbucket.org/ttec-digital-ip/hos-forgeqa/cmd/qa-api/openapi"
 	"bitbucket.org/ttec-digital-ip/hos-forgeqa/pkg/common"
 	"bitbucket.org/ttec-digital-ip/hos-forgeqa/pkg/lib/auth"
 	"bitbucket.org/ttec-digital-ip/hos-forgeqa/pkg/lib/bus"
@@ -57,4 +58,5 @@ func registerRoutes(r chi.Router, d routeDeps) {
 	libraryapi.Mount(r, d.Library)
 	modelsapi.Mount(r, modelsapi.Config{Resolver: d.ModelRoutes, Prober: d.ModelProber, Project: auth.ProjectFrom})
 	repo.Mount(r, repo.Config{Repos: d.Repos, Claims: d.Claims})
+	apidoc.MountVersion(r, apidoc.NewVersionInfo(version))
 }

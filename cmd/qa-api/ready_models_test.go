@@ -24,7 +24,7 @@ func TestModels_AC6_ADegradableCheckReportsDegradedWithoutMakingReadyzUnavailabl
 	if rec.Code != http.StatusOK {
 		t.Fatalf("status = %d, want 200: %s", rec.Code, rec.Body)
 	}
-	if body := rec.Body.String(); !strings.Contains(body, `"models":"degraded"`) || !strings.Contains(body, `"db":"ok"`) {
+	if body := rec.Body.String(); !strings.Contains(body, `"models":{"status":"degraded"`) || !strings.Contains(body, `"db":{"status":"ok"`) || !strings.Contains(body, `"status":"degraded","checks"`) {
 		t.Errorf("body = %s", body)
 	}
 

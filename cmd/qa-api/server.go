@@ -29,18 +29,28 @@ func handleHealthz(w http.ResponseWriter, _ *http.Request) {
 	writeJSON(w, http.StatusOK, []byte(`{"status":"ok"}`))
 }
 
+// readyCheck is one entry of /readyz. The overall status and every check use
+// ok, degraded (a degradable check failed; /readyz stays 200) or fail (503).
+type readyCheck struct {
+	Status    string `json:"status"`
+	LatencyMs int64  `json:"latencyMs"`
+}
+
 type readyBody struct {
-	Status string            `json:"status"`
-	Checks map[string]string `json:"checks"`
+	Status string                `json:"status"`
+	Checks map[string]readyCheck `json:"checks"`
 }
 
 func handleReadyz(reg *Registry, logger zerolog.Logger) http.HandlerFunc {
 	return func(w http.ResponseWriter, req *http.Request) {
 		results, ok := reg.Run(req.Context())
-		body := readyBody{Status: "ok", Checks: make(map[string]string, len(results))}
+		body := readyBody{Status: checkOK, Checks: make(map[string]readyCheck, len(results))}
 		status := http.StatusOK
 		for _, res := range results {
-			body.Checks[res.Name] = res.Status
+			body.Checks[res.Name] = readyCheck{Status: res.Status, LatencyMs: res.Latency.Milliseconds()}
+			if res.Status == checkDegraded && body.Status == checkOK {
+				body.Status = checkDegraded
+			}
 			if res.Err != nil {
 				logger.Error().Str("service", serviceName).Str("module", "readiness").
 					Str("req_id", log.ReqFields(req.Context()).ReqID).
@@ -48,7 +58,7 @@ func handleReadyz(reg *Registry, logger zerolog.Logger) http.HandlerFunc {
 			}
 		}
 		if !ok {
-			body.Status = "unavailable"
+			body.Status = checkFailed
 			status = http.StatusServiceUnavailable
 		}
 		payload, err := json.Marshal(body)

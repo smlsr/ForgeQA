@@ -1,0 +1,237 @@
+package merge
+
+import (
+	"encoding/json"
+	"strings"
+	"testing"
+)
+
+const coreYAML = `
+openapi: 3.1.0
+info: { title: t, version: "1" }
+paths:
+  /v1/things:
+    get:
+      operationId: listThings
+      responses:
+        "200":
+          description: ok
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ThingPage" }
+    post:
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name]
+              properties:
+                name: { type: string }
+                kind: { type: string, enum: [a, b] }
+      responses:
+        "201": { description: created, content: { application/json: { schema: { $ref: "#/components/schemas/Thing" } } } }
+  /v1/things/{id}:
+    get:
+      responses:
+        "200": { description: 200, content: { application/json: { schema: { $ref: "#/components/schemas/Thing" } } } }
+components:
+  schemas:
+    Thing:
+      type: object
+      required: [id, name]
+      properties:
+        id: { type: string }
+        name: { type: string }
+        note: { type: [string, "null"], description: 7 }
+    ThingPage:
+      type: object
+      required: [items]
+      properties:
+        items: { type: array, items: { $ref: "#/components/schemas/Thing" } }
+`
+
+const extYAML = `
+openapi: 3.1.0
+info: { title: ext, version: "1" }
+paths:
+  /v1/things:
+    get:
+      operationId: listThingsAgain
+      responses: { "200": {} }
+    delete:
+      operationId: deleteThings
+      responses: { "204": {} }
+  /v1/widgets/{widgetId}:
+    get:
+      responses:
+        "200": { content: { application/json: { schema: { $ref: "#/components/schemas/Thing" } } } }
+components:
+  schemas:
+    Widget: { type: object, properties: { thing: { $ref: "#/components/schemas/Thing" } } }
+`
+
+func mustMerge(t *testing.T, srcs ...Source) *Result {
+	t.Helper()
+	res, err := Merge(srcs)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return res
+}
+
+func TestOpenAPI_AC1_MergeKeepsEveryPathAndResolvesAcrossFiles(t *testing.T) {
+	res := mustMerge(t, Source{"core.yaml", []byte(coreYAML)}, Source{"ext.yaml", []byte(extYAML)})
+	paths := res.Doc["paths"].(map[string]any)
+	for _, want := range []string{"/v1/things", "/v1/things/{id}", "/v1/widgets/{widgetId}"} {
+		if _, ok := paths[want]; !ok {
+			t.Errorf("merged document lost %s", want)
+		}
+	}
+	if _, ok := paths["/v1/things"].(map[string]any)["delete"]; !ok {
+		t.Error("an operation of the second file on a shared path was dropped")
+	}
+	if len(res.Shadowed) != 1 || !strings.HasPrefix(res.Shadowed[0], "GET /v1/things (ext.yaml)") {
+		t.Errorf("shadowed = %v, want the repeated GET /v1/things", res.Shadowed)
+	}
+	if got := paths["/v1/things"].(map[string]any)["get"].(map[string]any)["operationId"]; got != "listThings" {
+		t.Errorf("the earlier file must win, got %v", got)
+	}
+	if err := Validate(res.JSON); err != nil {
+		t.Errorf("the merged JSON is not valid OpenAPI: %v", err)
+	}
+	var back map[string]any
+	if err := json.Unmarshal(res.JSON, &back); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func TestOpenAPI_AC1_MergeFillsOperationIDsAndPathParameters(t *testing.T) {
+	res := mustMerge(t, Source{"core.yaml", []byte(coreYAML)}, Source{"ext.yaml", []byte(extYAML)})
+	ids := map[string]string{}
+	for _, op := range Operations(res.Doc) {
+		if op.OperationID == "" {
+			t.Errorf("%s %s has no operationId", op.Method, op.Path)
+		}
+		if prev, dup := ids[op.OperationID]; dup {
+			t.Errorf("operationId %s is used by %s and %s %s", op.OperationID, prev, op.Method, op.Path)
+		}
+		ids[op.OperationID] = op.Method + " " + op.Path
+	}
+	if _, ok := ids["getThingsById"]; !ok {
+		t.Errorf("operation names = %v, want getThingsById for GET /v1/things/{id}", ids)
+	}
+	if _, ok := ids["getWidgetsByWidgetId"]; !ok {
+		t.Errorf("operation names = %v, want getWidgetsByWidgetId", ids)
+	}
+}
+
+func TestOpenAPI_AC1_MergeFailsOnConflictsAndDuplicateOperationIDs(t *testing.T) {
+	conflict := `
+openapi: 3.1.0
+info: { title: x, version: "1" }
+paths: {}
+components:
+  schemas:
+    Thing: { type: object, properties: { other: { type: string } } }
+`
+	if _, err := Merge([]Source{{"core.yaml", []byte(coreYAML)}, {"x.yaml", []byte(conflict)}}); err == nil || !strings.Contains(err.Error(), "components.schemas.Thing conflicts") {
+		t.Errorf("a component defined differently in two files must fail the merge, got %v", err)
+	}
+	dup := `
+openapi: 3.1.0
+info: { title: x, version: "1" }
+paths:
+  /v1/other:
+    get: { operationId: listThings, responses: { "200": { description: ok } } }
+`
+	if _, err := Merge([]Source{{"core.yaml", []byte(coreYAML)}, {"x.yaml", []byte(dup)}}); err == nil || !strings.Contains(err.Error(), "operationId listThings") {
+		t.Errorf("a duplicate operationId must fail the merge, got %v", err)
+	}
+	dangling := `
+openapi: 3.1.0
+info: { title: x, version: "1" }
+paths:
+  /v1/other:
+    get: { responses: { "200": { description: ok, content: { application/json: { schema: { $ref: "#/components/schemas/Missing" } } } } } }
+`
+	if _, err := Merge([]Source{{"core.yaml", []byte(dangling)}}); err == nil {
+		t.Error("a reference to a component that does not exist must fail the merge")
+	}
+}
+
+func TestOpenAPI_AC1_MergeIsDeterministic(t *testing.T) {
+	a := mustMerge(t, Source{"core.yaml", []byte(coreYAML)}, Source{"ext.yaml", []byte(extYAML)})
+	b := mustMerge(t, Source{"core.yaml", []byte(coreYAML)}, Source{"ext.yaml", []byte(extYAML)})
+	if string(a.JSON) != string(b.JSON) {
+		t.Error("two merges of the same input differ")
+	}
+}
+
+func change(t *testing.T, from, to string) []string {
+	t.Helper()
+	oldDoc := mustMerge(t, Source{"core.yaml", []byte(coreYAML)}).Doc
+	newYAML := strings.Replace(coreYAML, from, to, 1)
+	if newYAML == coreYAML {
+		t.Fatalf("test setup: %q not found", from)
+	}
+	return Breaking(oldDoc, mustMerge(t, Source{"core.yaml", []byte(newYAML)}).Doc)
+}
+
+func TestOpenAPI_AC4_RemovedResponseFieldNamesPathAndField(t *testing.T) {
+	got := change(t, "        name: { type: string }\n        note:", "        note:")
+	want := "GET /v1/things: response 200: field items[].name removed"
+	found := false
+	for _, line := range got {
+		if line == want {
+			found = true
+		}
+	}
+	if !found {
+		t.Errorf("breaking = %q, want a line %q", got, want)
+	}
+	for _, line := range got {
+		if !strings.Contains(line, "/v1/things") {
+			t.Errorf("a line does not name its path: %s", line)
+		}
+	}
+}
+
+func TestOpenAPI_AC4_AdditiveChangesPass(t *testing.T) {
+	for name, edit := range map[string][2]string{
+		"new response field":         {"        note:", "        extra: { type: string }\n        note:"},
+		"new optional request field": {"                kind:", "                color: { type: string }\n                kind:"},
+		"new enum value in response": {"kind: { type: string, enum: [a, b] }", "kind: { type: string, enum: [a, b, c] }"},
+	} {
+		if got := change(t, edit[0], edit[1]); len(got) != 0 {
+			t.Errorf("%s: flagged as breaking: %v", name, got)
+		}
+	}
+	oldDoc := mustMerge(t, Source{"core.yaml", []byte(coreYAML)}).Doc
+	bigger := mustMerge(t, Source{"core.yaml", []byte(coreYAML)}, Source{"ext.yaml", []byte(extYAML)}).Doc
+	if got := Breaking(oldDoc, bigger); len(got) != 0 {
+		t.Errorf("a new operation and a new component are not breaking: %v", got)
+	}
+}
+
+func TestOpenAPI_AC4_NarrowingChangesAreNamed(t *testing.T) {
+	for name, tc := range map[string]struct {
+		from, to, want string
+	}{
+		"type change":        {"        id: { type: string }", "        id: { type: integer }", "field items[].id changed type from string to integer"},
+		"required request":   {"              required: [name]\n", "              required: [name, kind]\n", "request: field kind became required"},
+		"removed request":    {"                kind: { type: string, enum: [a, b] }\n", "", "request: field kind removed"},
+		"enum value removed": {"enum: [a, b]", "enum: [a]", "request: field kind no longer accepts b"},
+		"no longer required": {"      required: [id, name]\n", "      required: [id]\n", "is no longer always present"},
+	} {
+		got := strings.Join(change(t, tc.from, tc.to), "\n")
+		if !strings.Contains(got, tc.want) {
+			t.Errorf("%s: breaking = %q, want it to contain %q", name, got, tc.want)
+		}
+	}
+	removedOp := strings.Replace(coreYAML, "  /v1/things/{id}:\n    get:\n      responses:\n        \"200\": { description: 200, content: { application/json: { schema: { $ref: \"#/components/schemas/Thing\" } } } }\n", "", 1)
+	got := Breaking(mustMerge(t, Source{"core.yaml", []byte(coreYAML)}).Doc, mustMerge(t, Source{"core.yaml", []byte(removedOp)}).Doc)
+	if len(got) != 1 || got[0] != "GET /v1/things/{id}: operation removed" {
+		t.Errorf("removed operation: %v", got)
+	}
+}

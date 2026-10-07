@@ -1,0 +1,6442 @@
+{
+  "components": {
+    "examples": {
+      "ManualItemRejected": {
+        "value": {
+          "id": "mq-1",
+          "runId": "run-1",
+          "state": "rejected"
+        }
+      },
+      "ManualQueueList": {
+        "value": {
+          "items": [
+            {
+              "id": "mq-1",
+              "runId": "run-1",
+              "slaDueAt": "2026-10-08T12:00:00Z",
+              "state": "pending"
+            }
+          ]
+        }
+      },
+      "ManualRejectRequest": {
+        "value": {
+          "reason": "The checkout total is wrong"
+        }
+      },
+      "Project": {
+        "value": {
+          "archived": false,
+          "id": "p-hos",
+          "key": "HOS",
+          "name": "Hospitality Ops",
+          "tenantId": "t1"
+        }
+      },
+      "ProjectCreateRequest": {
+        "value": {
+          "key": "HOS",
+          "name": "Hospitality Ops"
+        }
+      },
+      "ProjectList": {
+        "value": {
+          "items": [
+            {
+              "archived": false,
+              "id": "p-hos",
+              "key": "HOS",
+              "name": "Hospitality Ops",
+              "tenantId": "t1"
+            }
+          ]
+        }
+      },
+      "ReadinessBusDown": {
+        "summary": "The bus check failed while the database is fine",
+        "value": {
+          "checks": {
+            "bus": {
+              "latencyMs": 2001,
+              "status": "fail"
+            },
+            "db": {
+              "latencyMs": 3,
+              "status": "ok"
+            }
+          },
+          "status": "fail"
+        }
+      },
+      "ReadinessDegraded": {
+        "summary": "Only the models check failed; the API still serves",
+        "value": {
+          "checks": {
+            "db": {
+              "latencyMs": 3,
+              "status": "ok"
+            },
+            "models": {
+              "latencyMs": 412,
+              "status": "degraded"
+            }
+          },
+          "status": "degraded"
+        }
+      },
+      "ReadinessOk": {
+        "summary": "Every check passed",
+        "value": {
+          "checks": {
+            "bus": {
+              "latencyMs": 5,
+              "status": "ok"
+            },
+            "db": {
+              "latencyMs": 3,
+              "status": "ok"
+            },
+            "unpack": {
+              "latencyMs": 0,
+              "status": "ok"
+            }
+          },
+          "status": "ok"
+        }
+      },
+      "RunAccepted": {
+        "value": {
+          "id": "run-1",
+          "mode": "fresh",
+          "pass": 1,
+          "projectId": "p-hos",
+          "status": "queued",
+          "ticketRef": "FQA-123"
+        }
+      },
+      "RunDetail": {
+        "value": {
+          "cases": [
+            {
+              "acId": "AC-1",
+              "skillKey": "api-contract",
+              "status": "pass"
+            }
+          ],
+          "id": "run-1",
+          "overall": "pass",
+          "pass": 1,
+          "projectId": "p-hos",
+          "status": "done",
+          "ticketRef": "FQA-123"
+        }
+      },
+      "RunList": {
+        "value": {
+          "items": [
+            {
+              "id": "run-1",
+              "mode": "fresh",
+              "pass": 1,
+              "projectId": "p-hos",
+              "status": "running",
+              "ticketRef": "FQA-123"
+            }
+          ]
+        }
+      },
+      "RunStartRequest": {
+        "value": {
+          "mode": "fresh",
+          "ticketRef": "FQA-123",
+          "trigger": "manual"
+        }
+      },
+      "VersionInfo": {
+        "value": {
+          "buildTime": "2026-10-07T08:30:00Z",
+          "commit": "6fa1be5c0d1e4b7f9a3c2d8e5f60718293a4b5c6",
+          "schemaVersion": "009",
+          "version": "0.1.0"
+        }
+      }
+    },
+    "parameters": {
+      "Cursor": {
+        "description": "Opaque cursor from nextCursor of the previous page.",
+        "in": "query",
+        "name": "cursor",
+        "required": false,
+        "schema": {
+          "maxLength": 1024,
+          "type": "string"
+        }
+      },
+      "Id": {
+        "in": "path",
+        "name": "id",
+        "required": true,
+        "schema": {
+          "type": "string"
+        }
+      },
+      "IdempotencyKey": {
+        "description": "Creating POSTs inside a project. The same key with the same method, path and body, within 24 hours, returns the stored first 2xx response with the header Idempotent-Replayed true; the same key with a different request is 409 idempotency_conflict.",
+        "in": "header",
+        "name": "Idempotency-Key",
+        "required": false,
+        "schema": {
+          "maxLength": 255,
+          "type": "string"
+        }
+      },
+      "Limit": {
+        "description": "Page size of a list, default 50. A value above 500 is lowered to 500.",
+        "in": "query",
+        "name": "limit",
+        "required": false,
+        "schema": {
+          "default": 50,
+          "minimum": 1,
+          "type": "integer"
+        }
+      },
+      "ProjectHeader": {
+        "in": "header",
+        "name": "X-Forge-Project",
+        "required": true,
+        "schema": {
+          "type": "string"
+        }
+      },
+      "ProjectHeaderOptional": {
+        "in": "header",
+        "name": "X-Forge-Project",
+        "required": false,
+        "schema": {
+          "type": "string"
+        }
+      }
+    },
+    "responses": {
+      "BadRequest": {
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        },
+        "description": "400 bad_request, for example a malformed body, a bad limit, or a path and X-Forge-Project that name different projects"
+      },
+      "Conflict": {
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        },
+        "description": "409"
+      },
+      "Forbidden": {
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        },
+        "description": "403 forbidden, when the token holds no role of the route or does not grant the project"
+      },
+      "NotFound": {
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        },
+        "description": "404 not_found; also the answer for a project that belongs to another tenant, with no name in the body"
+      },
+      "TooManyRequests": {
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        },
+        "description": "429 rate_limited; Retry-After carries the seconds to wait",
+        "headers": {
+          "Retry-After": {
+            "schema": {
+              "type": "integer"
+            }
+          }
+        }
+      },
+      "Unauthorized": {
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        },
+        "description": "401 unauthorized, for a missing or malformed Authorization header, an expired token, or a token without a tenant"
+      },
+      "Unprocessable": {
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        },
+        "description": "422"
+      }
+    },
+    "schemas": {
+      "CatalogSkill": {
+        "properties": {
+          "key": {
+            "type": "string"
+          },
+          "maturity": {
+            "enum": [
+              "proposed",
+              "experimental",
+              "approved",
+              "deprecated"
+            ],
+            "type": "string"
+          },
+          "origin": {
+            "enum": [
+              "bundled",
+              "imported",
+              "learned"
+            ],
+            "type": "string"
+          },
+          "proves": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "sourceDigest": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "version": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "version",
+          "maturity",
+          "title",
+          "proves",
+          "origin"
+        ],
+        "type": "object"
+      },
+      "CatalogSkillPage": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/CatalogSkill"
+            },
+            "type": "array"
+          },
+          "nextCursor": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "type": "object"
+      },
+      "Error": {
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "message"
+        ],
+        "type": "object"
+      },
+      "InvalidManifest": {
+        "properties": {
+          "code": {
+            "enum": [
+              "invalid_manifest"
+            ],
+            "type": "string"
+          },
+          "errors": {
+            "items": {
+              "properties": {
+                "message": {
+                  "type": "string"
+                },
+                "pointer": {
+                  "description": "RFC 6901 pointer into skill.yaml; empty for a folder problem",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "pointer",
+                "message"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "message",
+          "errors"
+        ],
+        "type": "object"
+      },
+      "ManualItem": {
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "runId": {
+            "type": "string"
+          },
+          "slaDueAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "state": {
+            "enum": [
+              "pending",
+              "in_review",
+              "accepted",
+              "rejected",
+              "test_fix"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "runId",
+          "state"
+        ],
+        "type": "object"
+      },
+      "Project": {
+        "properties": {
+          "archived": {
+            "type": "boolean"
+          },
+          "id": {
+            "type": "string"
+          },
+          "key": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "tenantId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "key",
+          "name",
+          "tenantId",
+          "archived"
+        ],
+        "type": "object"
+      },
+      "ProjectSkill": {
+        "properties": {
+          "approvalId": {
+            "description": "set when enabling opened a costly_skill approval",
+            "type": "string"
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "maturity": {
+            "enum": [
+              "proposed",
+              "experimental",
+              "approved",
+              "deprecated"
+            ],
+            "type": "string"
+          },
+          "origin": {
+            "enum": [
+              "bundled",
+              "imported",
+              "learned"
+            ],
+            "type": "string"
+          },
+          "skillKey": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "version": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "skillKey",
+          "version",
+          "enabled"
+        ],
+        "type": "object"
+      },
+      "Readiness": {
+        "properties": {
+          "checks": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/ReadinessCheck"
+            },
+            "type": "object"
+          },
+          "status": {
+            "enum": [
+              "ok",
+              "degraded",
+              "fail"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "checks"
+        ],
+        "type": "object"
+      },
+      "ReadinessCheck": {
+        "properties": {
+          "latencyMs": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "status": {
+            "enum": [
+              "ok",
+              "degraded",
+              "fail"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "latencyMs"
+        ],
+        "type": "object"
+      },
+      "Run": {
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "mode": {
+            "type": "string"
+          },
+          "pass": {
+            "type": "integer"
+          },
+          "projectId": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "ticketRef": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "projectId",
+          "ticketRef",
+          "pass",
+          "status"
+        ],
+        "type": "object"
+      },
+      "RunDetail": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Run"
+          },
+          {
+            "properties": {
+              "cases": {
+                "items": {
+                  "properties": {
+                    "acId": {
+                      "type": "string"
+                    },
+                    "skillKey": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "string"
+                    }
+                  },
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "overall": {
+                "enum": [
+                  "pass",
+                  "fail",
+                  "risk",
+                  "kicked_back",
+                  "running"
+                ],
+                "type": "string"
+              }
+            },
+            "type": "object"
+          }
+        ]
+      },
+      "SkillConflict": {
+        "properties": {
+          "code": {
+            "enum": [
+              "referenced",
+              "bundled"
+            ],
+            "type": "string"
+          },
+          "counts": {
+            "description": "only the non-zero counts",
+            "properties": {
+              "projectSkills": {
+                "type": "integer"
+              },
+              "runCases": {
+                "type": "integer"
+              },
+              "testAssets": {
+                "type": "integer"
+              }
+            },
+            "type": "object"
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "message"
+        ],
+        "type": "object"
+      },
+      "SkillManifestText": {
+        "properties": {
+          "key": {
+            "type": "string"
+          },
+          "skillMd": {
+            "type": "string"
+          },
+          "skillYaml": {
+            "type": "string"
+          },
+          "version": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "version",
+          "skillYaml",
+          "skillMd"
+        ],
+        "type": "object"
+      },
+      "SkillSelfTest": {
+        "properties": {
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "error": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "output": {
+            "description": "the SuiteResult of the run",
+            "type": "object"
+          },
+          "skillKey": {
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "running",
+              "ok",
+              "failed",
+              "error"
+            ],
+            "type": "string"
+          },
+          "version": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "skillKey",
+          "version",
+          "status",
+          "createdAt"
+        ],
+        "type": "object"
+      },
+      "StrategyBody": {
+        "properties": {
+          "appliesWhen": {
+            "type": "object"
+          },
+          "costCeiling": {
+            "enum": [
+              "low",
+              "medium",
+              "high"
+            ]
+          },
+          "forbidKinds": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "key": {
+            "type": "string"
+          },
+          "minCasesPerAc": {
+            "type": "integer"
+          },
+          "pins": {
+            "items": {
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "regression": {
+            "type": "object"
+          },
+          "requireKinds": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "status": {
+            "enum": [
+              "draft",
+              "active",
+              "retired"
+            ]
+          },
+          "title": {
+            "type": "string"
+          },
+          "weights": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "type": "object"
+          }
+        },
+        "required": [
+          "key",
+          "title",
+          "status"
+        ],
+        "type": "object"
+      },
+      "TestAsset": {
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "path": {
+            "type": "string"
+          },
+          "reusable": {
+            "type": "boolean"
+          },
+          "skillKey": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "skillKey",
+          "path",
+          "name"
+        ],
+        "type": "object"
+      },
+      "TestStepSetBody": {
+        "properties": {
+          "notes": {
+            "type": "string"
+          },
+          "steps": {
+            "items": {
+              "properties": {
+                "acId": {
+                  "type": "string"
+                },
+                "action": {
+                  "type": "string"
+                },
+                "automationRef": {
+                  "nullable": true,
+                  "type": "string"
+                },
+                "data": {
+                  "type": "string"
+                },
+                "environment": {
+                  "type": "string"
+                },
+                "expected": {
+                  "type": "string"
+                },
+                "id": {
+                  "type": "string"
+                },
+                "kind": {
+                  "enum": [
+                    "manual",
+                    "automated",
+                    "either"
+                  ]
+                },
+                "order": {
+                  "type": "integer"
+                },
+                "preconditions": {
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
+                "provedBy": {
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                }
+              },
+              "required": [
+                "id",
+                "acId",
+                "order",
+                "action",
+                "expected",
+                "kind"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "steps"
+        ],
+        "type": "object"
+      },
+      "VersionInfo": {
+        "properties": {
+          "buildTime": {
+            "type": "string"
+          },
+          "commit": {
+            "type": "string"
+          },
+          "schemaVersion": {
+            "type": "string"
+          },
+          "version": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "version",
+          "commit",
+          "buildTime",
+          "schemaVersion"
+        ],
+        "type": "object"
+      },
+      "VoiceScenario": {
+        "properties": {
+          "acIds": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "agentAssertions": {
+            "items": {
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "audio": {
+            "type": "object"
+          },
+          "expectations": {
+            "items": {
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "languages": {
+            "properties": {
+              "agent": {
+                "type": "string"
+              },
+              "caller": {
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "name": {
+            "type": "string"
+          },
+          "route": {
+            "type": "string"
+          },
+          "turns": {
+            "items": {
+              "properties": {
+                "dtmf": {
+                  "type": "string"
+                },
+                "gapMs": {
+                  "type": "integer"
+                },
+                "lang": {
+                  "type": "string"
+                },
+                "overlap": {
+                  "type": "boolean"
+                },
+                "party": {
+                  "enum": [
+                    "caller",
+                    "agent"
+                  ]
+                },
+                "ssml": {
+                  "type": "string"
+                },
+                "startMs": {
+                  "type": "integer"
+                },
+                "text": {
+                  "type": "string"
+                },
+                "voice": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "party",
+                "lang",
+                "text"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "name",
+          "route",
+          "turns"
+        ],
+        "type": "object"
+      }
+    },
+    "securitySchemes": {
+      "bearerAuth": {
+        "scheme": "bearer",
+        "type": "http"
+      }
+    }
+  },
+  "info": {
+    "title": "FORGE-QA API",
+    "version": "1.0.0"
+  },
+  "openapi": "3.1.0",
+  "paths": {
+    "/docs": {
+      "get": {
+        "operationId": "getApiReference",
+        "responses": {
+          "200": {
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "HTML page"
+          }
+        },
+        "security": [],
+        "summary": "Redoc page that renders /openapi.json"
+      }
+    },
+    "/healthz": {
+      "get": {
+        "operationId": "getHealthz",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "status": {
+                      "enum": [
+                        "ok"
+                      ],
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "status"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "ok"
+          }
+        },
+        "security": []
+      }
+    },
+    "/intake/bitbucket": {
+      "post": {
+        "operationId": "postIntakeBitbucket",
+        "responses": {
+          "200": {
+            "description": "200"
+          },
+          "202": {
+            "description": "202"
+          },
+          "401": {
+            "description": "401"
+          }
+        },
+        "security": []
+      }
+    },
+    "/intake/github": {
+      "post": {
+        "operationId": "postIntakeGithub",
+        "responses": {
+          "200": {
+            "description": "200"
+          },
+          "202": {
+            "description": "202"
+          },
+          "401": {
+            "description": "401"
+          }
+        },
+        "security": []
+      }
+    },
+    "/intake/gitlab": {
+      "post": {
+        "operationId": "postIntakeGitlab",
+        "responses": {
+          "200": {
+            "description": "200"
+          },
+          "202": {
+            "description": "202"
+          },
+          "401": {
+            "description": "401"
+          }
+        },
+        "security": []
+      }
+    },
+    "/intake/jira": {
+      "post": {
+        "operationId": "postIntakeJira",
+        "responses": {
+          "200": {
+            "description": "ignored event"
+          },
+          "202": {
+            "description": "202"
+          },
+          "401": {
+            "description": "bad signature"
+          }
+        },
+        "security": []
+      }
+    },
+    "/openapi.json": {
+      "get": {
+        "operationId": "getOpenApiDocument",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "OpenAPI 3.1 document"
+          }
+        },
+        "security": [],
+        "summary": "The merged OpenAPI document of this API, with servers set to the origin of the request"
+      }
+    },
+    "/readyz": {
+      "get": {
+        "operationId": "getReadyz",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "degraded": {
+                    "$ref": "#/components/examples/ReadinessDegraded"
+                  },
+                  "ok": {
+                    "$ref": "#/components/examples/ReadinessOk"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/Readiness"
+                }
+              }
+            },
+            "description": "no check failed. status is ok, or degraded when only a degradable check (models, unpack) failed"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "bus_down": {
+                    "$ref": "#/components/examples/ReadinessBusDown"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/Readiness"
+                }
+              }
+            },
+            "description": "at least one check failed; status is fail and that check has status fail"
+          }
+        },
+        "security": [],
+        "summary": "Readiness; 503 when any registered dependency check fails"
+      }
+    },
+    "/v1/_debug/publish": {
+      "post": {
+        "operationId": "postDebugPublish",
+        "responses": {
+          "202": {
+            "description": "202"
+          },
+          "403": {
+            "description": "403"
+          },
+          "404": {
+            "description": "not dev"
+          }
+        },
+        "summary": "dev-only (QA_ENV=dev"
+      }
+    },
+    "/v1/api-keys": {
+      "get": {
+        "operationId": "getApiKeys",
+        "responses": {
+          "200": {
+            "description": "200"
+          }
+        }
+      },
+      "post": {
+        "operationId": "postApiKeys",
+        "responses": {
+          "201": {
+            "description": "201"
+          }
+        },
+        "summary": "Create key; plaintext returned once"
+      }
+    },
+    "/v1/api-keys/{id}": {
+      "delete": {
+        "operationId": "deleteApiKeysById",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "204"
+          }
+        }
+      }
+    },
+    "/v1/approvals": {
+      "get": {
+        "operationId": "getApprovals",
+        "responses": {
+          "200": {
+            "description": "200"
+          }
+        },
+        "summary": "Approvals inbox (?kind=&state=)"
+      }
+    },
+    "/v1/approvals/{id}": {
+      "post": {
+        "operationId": "postApprovalsById",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "decision": {
+                    "enum": [
+                      "approve",
+                      "reject"
+                    ]
+                  },
+                  "reason": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "decision"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "200"
+          },
+          "403": {
+            "description": "403"
+          },
+          "409": {
+            "description": "409"
+          }
+        }
+      }
+    },
+    "/v1/areas": {
+      "get": {
+        "operationId": "getAreas",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ProjectHeader"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "200"
+          }
+        }
+      },
+      "post": {
+        "operationId": "postAreas",
+        "responses": {
+          "201": {
+            "description": "201"
+          },
+          "422": {
+            "description": "422"
+          }
+        }
+      }
+    },
+    "/v1/areas/{slug}": {
+      "delete": {
+        "operationId": "deleteAreasBySlug",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "slug",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "204"
+          },
+          "409": {
+            "description": "409"
+          }
+        }
+      },
+      "put": {
+        "operationId": "putAreasBySlug",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "slug",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "200"
+          }
+        }
+      }
+    },
+    "/v1/artifacts/{id}": {
+      "get": {
+        "operationId": "getArtifactsById",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "200"
+          },
+          "302": {
+            "description": "302"
+          },
+          "404": {
+            "description": "404"
+          }
+        },
+        "summary": "Evidence artifact by id → 302 signed URL (s3/gcs) or stream (fs); cross-project 404"
+      }
+    },
+    "/v1/audit": {
+      "get": {
+        "operationId": "getAudit",
+        "responses": {
+          "200": {
+            "description": "200"
+          }
+        },
+        "summary": "Audit log (?actor=&action=&from=&to=)"
+      }
+    },
+    "/v1/clarifications": {
+      "get": {
+        "operationId": "getClarifications",
+        "responses": {
+          "200": {
+            "description": "200"
+          }
+        },
+        "summary": "Open questions for the project (?status=)"
+      }
+    },
+    "/v1/clarifications/{id}/answers": {
+      "post": {
+        "operationId": "postClarificationsByIdAnswers",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "n": {
+                    "type": "integer"
+                  },
+                  "text": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "n",
+                  "text"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "answer stored"
+          },
+          "404": {
+            "description": "404"
+          },
+          "409": {
+            "description": "409"
+          }
+        }
+      }
+    },
+    "/v1/config": {
+      "get": {
+        "operationId": "getConfig",
+        "responses": {
+          "200": {
+            "description": "200"
+          }
+        },
+        "summary": "Effective project config (merged) with source per key"
+      }
+    },
+    "/v1/config/applicability": {
+      "get": {
+        "operationId": "getConfigApplicability",
+        "responses": {
+          "200": {
+            "description": "200"
+          }
+        },
+        "summary": "Project-level applicability defaults (kind → auto|always|never)"
+      },
+      "put": {
+        "operationId": "putConfigApplicability",
+        "responses": {
+          "200": {
+            "description": "200"
+          },
+          "422": {
+            "description": "422"
+          }
+        }
+      }
+    },
+    "/v1/config/revisions": {
+      "get": {
+        "operationId": "getConfigRevisions",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ProjectHeader"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "200"
+          }
+        }
+      }
+    },
+    "/v1/config/revisions/{id}/rollback": {
+      "post": {
+        "operationId": "postConfigRevisionsByIdRollback",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "200"
+          }
+        }
+      }
+    },
+    "/v1/config/sync": {
+      "post": {
+        "operationId": "postConfigSync",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "direction": {
+                    "enum": [
+                      "push",
+                      "pull"
+                    ]
+                  }
+                },
+                "required": [
+                  "direction"
+                ],
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "202"
+          }
+        },
+        "summary": "Push store config to repo .forge/qa via PR"
+      }
+    },
+    "/v1/config/{kind}": {
+      "get": {
+        "operationId": "getConfigByKind",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "kind",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "200"
+          }
+        },
+        "summary": "kind: qa | thresholds | environments | areas | template | voice | strategy | memory"
+      },
+      "put": {
+        "operationId": "putConfigByKind",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "kind",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "200"
+          },
+          "422": {
+            "description": "422"
+          }
+        },
+        "summary": "New revision; validated against schema; diff computed"
+      }
+    },
+    "/v1/connectors": {
+      "get": {
+        "operationId": "getConnectors",
+        "responses": {
+          "200": {
+            "description": "200"
+          }
+        }
+      },
+      "post": {
+        "operationId": "postConnectors",
+        "responses": {
+          "201": {
+            "description": "201"
+          },
+          "422": {
+            "description": "422"
+          }
+        },
+        "summary": "Create connector (kind jira_cloud|jira_dc|bitbucket|bitbucket_dc|github|gitlab|local_fs|object_store|model_router|otel|slack|teams)"
+      }
+    },
+    "/v1/connectors/{id}": {
+      "delete": {
+        "operationId": "deleteConnectorsById",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "204"
+          },
+          "409": {
+            "description": "409"
+          }
+        }
+      },
+      "put": {
+        "operationId": "putConnectorsById",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "200"
+          }
+        }
+      }
+    },
+    "/v1/connectors/{id}/probe": {
+      "post": {
+        "operationId": "postConnectorsByIdProbe",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "{ok, details}"
+          }
+        },
+        "summary": "Test connection; stores last_probe_ok/at"
+      }
+    },
+    "/v1/dashboard": {
+      "get": {
+        "operationId": "getDashboard",
+        "responses": {
+          "200": {
+            "description": "200"
+          }
+        },
+        "summary": "Project health counters (in-flight"
+      }
+    },
+    "/v1/datasets": {
+      "get": {
+        "operationId": "getDatasets",
+        "responses": {
+          "200": {
+            "description": "200"
+          }
+        }
+      },
+      "post": {
+        "operationId": "postDatasets",
+        "responses": {
+          "201": {
+            "description": "201"
+          }
+        },
+        "summary": "Generate a synthetic dataset from a schema + seed"
+      }
+    },
+    "/v1/datasets/{id}": {
+      "get": {
+        "operationId": "getDatasetsById",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "200"
+          }
+        }
+      }
+    },
+    "/v1/datasets/{id}/download": {
+      "get": {
+        "operationId": "getDatasetsByIdDownload",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "302": {
+            "description": "302"
+          }
+        }
+      }
+    },
+    "/v1/environments": {
+      "get": {
+        "operationId": "getEnvironments",
+        "responses": {
+          "200": {
+            "description": "200"
+          }
+        }
+      },
+      "post": {
+        "operationId": "postEnvironments",
+        "responses": {
+          "201": {
+            "description": "201"
+          }
+        }
+      }
+    },
+    "/v1/environments/{name}/probe": {
+      "post": {
+        "operationId": "postEnvironmentsByNameProbe",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "name",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "200"
+          }
+        }
+      }
+    },
+    "/v1/intake/command": {
+      "post": {
+        "operationId": "postIntakeCommand",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "command": {
+                    "type": "string"
+                  },
+                  "ticketRef": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "ticketRef",
+                  "command"
+                ],
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "202"
+          },
+          "422": {
+            "description": "422"
+          }
+        },
+        "summary": "Execute a /forge-qa command string on behalf of the caller (console/CLI)"
+      }
+    },
+    "/v1/intake/deliveries": {
+      "get": {
+        "operationId": "getIntakeDeliveries",
+        "responses": {
+          "200": {
+            "description": "200"
+          }
+        },
+        "summary": "Webhook delivery audit"
+      }
+    },
+    "/v1/inventory": {
+      "get": {
+        "operationId": "getInventory",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ProjectHeader"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "files + flake"
+          }
+        }
+      }
+    },
+    "/v1/inventory/rebuild": {
+      "post": {
+        "operationId": "postInventoryRebuild",
+        "responses": {
+          "202": {
+            "description": "202"
+          }
+        }
+      }
+    },
+    "/v1/inventory/{fileId}/acmap": {
+      "put": {
+        "operationId": "putInventoryByFileIdAcmap",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "fileId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "acId": {
+                    "type": "string"
+                  },
+                  "ticketRef": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "acId",
+                  "ticketRef"
+                ],
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "200"
+          }
+        }
+      }
+    },
+    "/v1/library": {
+      "get": {
+        "operationId": "getLibrary",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ProjectHeader"
+          },
+          {
+            "in": "query",
+            "name": "area",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "skill",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "ac",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "items": {
+                      "items": {
+                        "$ref": "#/components/schemas/TestAsset"
+                      },
+                      "type": "array"
+                    }
+                  },
+                  "required": [
+                    "items"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "200"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          }
+        }
+      }
+    },
+    "/v1/library/search": {
+      "post": {
+        "operationId": "postLibrarySearch",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "acText": {
+                    "type": "string"
+                  },
+                  "areas": {
+                    "items": {},
+                    "type": "array"
+                  },
+                  "skillKey": {
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "200"
+          }
+        },
+        "summary": "Semantic search by AC text + filters"
+      }
+    },
+    "/v1/library/{id}": {
+      "get": {
+        "operationId": "getLibraryById",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "200"
+          },
+          "404": {
+            "description": "404"
+          }
+        }
+      }
+    },
+    "/v1/library/{id}/approve": {
+      "post": {
+        "operationId": "postLibraryByIdApprove",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "approval": {
+                    "enum": [
+                      "approved",
+                      "retired",
+                      "candidate"
+                    ]
+                  },
+                  "reason": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "approval"
+                ],
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "200"
+          }
+        }
+      }
+    },
+    "/v1/library/{id}/versions": {
+      "get": {
+        "operationId": "getLibraryByIdVersions",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "200"
+          }
+        }
+      }
+    },
+    "/v1/memory": {
+      "get": {
+        "operationId": "getMemory",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ProjectHeader"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "200"
+          }
+        }
+      },
+      "post": {
+        "operationId": "postMemory",
+        "responses": {
+          "200": {
+            "description": "200"
+          },
+          "401": {
+            "description": "401"
+          },
+          "403": {
+            "description": "403"
+          }
+        },
+        "summary": "confirm or reject proposal"
+      }
+    },
+    "/v1/memory/entries": {
+      "get": {
+        "operationId": "getMemoryEntries",
+        "responses": {
+          "200": {
+            "description": "200"
+          }
+        },
+        "summary": "Entries (?section=&status=)"
+      },
+      "post": {
+        "operationId": "postMemoryEntries",
+        "responses": {
+          "201": {
+            "description": "201"
+          },
+          "422": {
+            "description": "422"
+          }
+        },
+        "summary": "Human adds an entry (status active"
+      }
+    },
+    "/v1/memory/entries/{id}": {
+      "delete": {
+        "operationId": "deleteMemoryEntriesById",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "204"
+          }
+        },
+        "summary": "Retire (soft)"
+      },
+      "put": {
+        "operationId": "putMemoryEntriesById",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "200"
+          }
+        }
+      }
+    },
+    "/v1/memory/entries/{id}/confirm": {
+      "post": {
+        "operationId": "postMemoryEntriesByIdConfirm",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "decision": {
+                    "enum": [
+                      "confirm",
+                      "reject"
+                    ]
+                  }
+                },
+                "required": [
+                  "decision"
+                ],
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "200"
+          }
+        }
+      }
+    },
+    "/v1/memory/import": {
+      "post": {
+        "operationId": "postMemoryImport",
+        "requestBody": {
+          "content": {
+            "text/markdown": {}
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "202"
+          }
+        },
+        "summary": "Import a MEMORY.md as proposals"
+      }
+    },
+    "/v1/memory/render": {
+      "get": {
+        "operationId": "getMemoryRender",
+        "responses": {
+          "200": {
+            "description": "200"
+          }
+        },
+        "summary": "MEMORY.md rendering (text/markdown)"
+      }
+    },
+    "/v1/memory/sync": {
+      "post": {
+        "operationId": "postMemorySync",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "direction": {
+                    "enum": [
+                      "push",
+                      "pull"
+                    ]
+                  }
+                },
+                "required": [
+                  "direction"
+                ],
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "202"
+          },
+          "409": {
+            "description": "memory.sync is store_only"
+          }
+        }
+      }
+    },
+    "/v1/models/probe": {
+      "post": {
+        "operationId": "postModelsProbe",
+        "responses": {
+          "200": {
+            "description": "200"
+          }
+        }
+      }
+    },
+    "/v1/models/routes": {
+      "get": {
+        "operationId": "getModelsRoutes",
+        "responses": {
+          "200": {
+            "description": "200"
+          }
+        }
+      },
+      "put": {
+        "operationId": "putModelsRoutes",
+        "responses": {
+          "200": {
+            "description": "200"
+          }
+        }
+      }
+    },
+    "/v1/notifications": {
+      "get": {
+        "operationId": "getNotifications",
+        "responses": {
+          "200": {
+            "description": "200"
+          }
+        }
+      },
+      "post": {
+        "operationId": "postNotifications",
+        "responses": {
+          "201": {
+            "description": "201"
+          },
+          "422": {
+            "description": "422"
+          }
+        },
+        "summary": "channel slack|teams|email|webhook, events[], targetRef (secret name)"
+      }
+    },
+    "/v1/notifications/{id}": {
+      "delete": {
+        "operationId": "deleteNotificationsById",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "204"
+          }
+        }
+      },
+      "put": {
+        "operationId": "putNotificationsById",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "200"
+          }
+        }
+      }
+    },
+    "/v1/notifications/{id}/test": {
+      "post": {
+        "operationId": "postNotificationsByIdTest",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "200"
+          },
+          "502": {
+            "description": "channel rejected"
+          }
+        }
+      }
+    },
+    "/v1/objects/{token}": {
+      "get": {
+        "operationId": "getObjectsByToken",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "token",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "200"
+          },
+          "403": {
+            "description": "403"
+          },
+          "404": {
+            "description": "404"
+          }
+        },
+        "security": [],
+        "summary": "fs object-store mode only — HMAC-token download"
+      }
+    },
+    "/v1/outputs/{runId}/{kind}": {
+      "get": {
+        "operationId": "getOutputsByRunIdByKind",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "runId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "kind",
+            "required": true,
+            "schema": {
+              "enum": [
+                "jira_comment",
+                "pr_comment",
+                "verdict_json",
+                "monthly_report"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "200"
+          },
+          "401": {
+            "description": "401"
+          },
+          "404": {
+            "description": "404"
+          }
+        }
+      }
+    },
+    "/v1/phases/run": {
+      "post": {
+        "operationId": "postPhasesRun",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "options": {
+                    "type": "object"
+                  },
+                  "phase": {
+                    "enum": [
+                      "A",
+                      "B",
+                      "C"
+                    ]
+                  },
+                  "ref": {
+                    "type": "object"
+                  },
+                  "ticketRef": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "ticketRef",
+                  "phase"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "description": "202"
+          },
+          "409": {
+            "description": "locked or steps not accepted when required"
+          },
+          "422": {
+            "description": "422"
+          }
+        },
+        "summary": "Run phase A, B or C for a ticket (creates a run with the right stage range)"
+      }
+    },
+    "/v1/projects": {
+      "get": {
+        "operationId": "listProjects",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ProjectHeaderOptional"
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "default": {
+                    "$ref": "#/components/examples/ProjectList"
+                  }
+                },
+                "schema": {
+                  "properties": {
+                    "items": {
+                      "items": {
+                        "$ref": "#/components/schemas/Project"
+                      },
+                      "type": "array"
+                    }
+                  },
+                  "required": [
+                    "items"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "200"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          }
+        }
+      },
+      "post": {
+        "operationId": "createProject",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "examples": {
+                "default": {
+                  "$ref": "#/components/examples/ProjectCreateRequest"
+                }
+              },
+              "schema": {
+                "properties": {
+                  "key": {
+                    "type": "string"
+                  },
+                  "name": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "key",
+                  "name"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "default": {
+                    "$ref": "#/components/examples/Project"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/Project"
+                }
+              }
+            },
+            "description": "201"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "422": {
+            "$ref": "#/components/responses/Unprocessable"
+          }
+        }
+      }
+    },
+    "/v1/projects/{id}": {
+      "get": {
+        "operationId": "getProjectsById",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Id"
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "default": {
+                    "$ref": "#/components/examples/Project"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/Project"
+                }
+              }
+            },
+            "description": "200"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          }
+        }
+      }
+    },
+    "/v1/projects/{id}/archive": {
+      "post": {
+        "operationId": "postProjectsByIdArchive",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "200"
+          }
+        }
+      }
+    },
+    "/v1/projects/{id}/members": {
+      "get": {
+        "operationId": "getProjectsByIdMembers",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "200"
+          }
+        }
+      },
+      "post": {
+        "operationId": "postProjectsByIdMembers",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "role": {
+                    "enum": [
+                      "project_admin",
+                      "qa",
+                      "approver",
+                      "viewer"
+                    ]
+                  },
+                  "subject": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "subject",
+                  "role"
+                ],
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "201"
+          },
+          "409": {
+            "description": "409"
+          }
+        }
+      }
+    },
+    "/v1/projects/{id}/members/{subject}": {
+      "delete": {
+        "operationId": "deleteProjectsByIdMembersBySubject",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "subject",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "204"
+          }
+        }
+      }
+    },
+    "/v1/queue/manual": {
+      "get": {
+        "operationId": "getQueueManual",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ProjectHeader"
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "default": {
+                    "$ref": "#/components/examples/ManualQueueList"
+                  }
+                },
+                "schema": {
+                  "properties": {
+                    "items": {
+                      "items": {
+                        "$ref": "#/components/schemas/ManualItem"
+                      },
+                      "type": "array"
+                    }
+                  },
+                  "required": [
+                    "items"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "200"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          }
+        }
+      }
+    },
+    "/v1/queue/manual/start": {
+      "post": {
+        "operationId": "postQueueManualStart",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ProjectHeader"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "comment": {
+                    "type": "string"
+                  },
+                  "ticketRef": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "ticketRef"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "queue item + review + untested ACs"
+          },
+          "401": {
+            "description": "unauthorized"
+          },
+          "403": {
+            "description": "forbidden"
+          },
+          "404": {
+            "description": "ticket not found"
+          },
+          "409": {
+            "description": "open review exists"
+          },
+          "422": {
+            "description": "no ACs on ticket"
+          }
+        }
+      }
+    },
+    "/v1/queue/manual/{id}": {
+      "get": {
+        "operationId": "getQueueManualById",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "item + review + acResults + evidence list"
+          },
+          "401": {
+            "description": "401"
+          },
+          "404": {
+            "description": "404"
+          }
+        }
+      }
+    },
+    "/v1/queue/manual/{id}/accept": {
+      "post": {
+        "operationId": "postQueueManualByIdAccept",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Id"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "reason": {
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ManualItem"
+                }
+              }
+            },
+            "description": "200"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          }
+        }
+      }
+    },
+    "/v1/queue/manual/{id}/acs": {
+      "put": {
+        "operationId": "putQueueManualByIdAcs",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "results": {
+                    "items": {
+                      "properties": {
+                        "acId": {
+                          "type": "string"
+                        },
+                        "comment": {
+                          "type": "string"
+                        },
+                        "status": {
+                          "enum": [
+                            "untested",
+                            "pass",
+                            "fail",
+                            "risk",
+                            "blocked",
+                            "na"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "acId",
+                        "status"
+                      ],
+                      "type": "object"
+                    },
+                    "type": "array"
+                  }
+                },
+                "required": [
+                  "results"
+                ],
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "saved"
+          },
+          "401": {
+            "description": "401"
+          },
+          "403": {
+            "description": "403"
+          },
+          "409": {
+            "description": "already submitted"
+          },
+          "422": {
+            "description": "unknown acId"
+          }
+        }
+      }
+    },
+    "/v1/queue/manual/{id}/evidence": {
+      "get": {
+        "operationId": "getQueueManualByIdEvidence",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "items: evidence[]"
+          },
+          "401": {
+            "description": "401"
+          },
+          "404": {
+            "description": "404"
+          }
+        }
+      },
+      "post": {
+        "operationId": "postQueueManualByIdEvidence",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "properties": {
+                  "acId": {
+                    "type": "string"
+                  },
+                  "caption": {
+                    "type": "string"
+                  },
+                  "file": {
+                    "format": "binary",
+                    "type": "string"
+                  },
+                  "kind": {
+                    "enum": [
+                      "screenshot",
+                      "video",
+                      "log",
+                      "note",
+                      "other"
+                    ]
+                  }
+                },
+                "required": [
+                  "file",
+                  "kind"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "evidence metadata"
+          },
+          "401": {
+            "description": "401"
+          },
+          "403": {
+            "description": "403"
+          },
+          "409": {
+            "description": "409"
+          },
+          "413": {
+            "description": "file too large"
+          },
+          "422": {
+            "description": "type not allowed"
+          }
+        }
+      }
+    },
+    "/v1/queue/manual/{id}/evidence/{evidenceId}": {
+      "delete": {
+        "operationId": "deleteQueueManualByIdEvidenceByEvidenceId",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "evidenceId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "204"
+          },
+          "401": {
+            "description": "401"
+          },
+          "403": {
+            "description": "403"
+          },
+          "409": {
+            "description": "409"
+          }
+        }
+      },
+      "get": {
+        "operationId": "getQueueManualByIdEvidenceByEvidenceId",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "evidenceId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "stream"
+          },
+          "401": {
+            "description": "401"
+          },
+          "404": {
+            "description": "404"
+          }
+        }
+      }
+    },
+    "/v1/queue/manual/{id}/reject": {
+      "post": {
+        "operationId": "postQueueManualByIdReject",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Id"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "examples": {
+                "default": {
+                  "$ref": "#/components/examples/ManualRejectRequest"
+                }
+              },
+              "schema": {
+                "properties": {
+                  "reason": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "reason"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "default": {
+                    "$ref": "#/components/examples/ManualItemRejected"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ManualItem"
+                }
+              }
+            },
+            "description": "200"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "422": {
+            "$ref": "#/components/responses/Unprocessable"
+          }
+        }
+      }
+    },
+    "/v1/queue/manual/{id}/submit": {
+      "post": {
+        "operationId": "postQueueManualByIdSubmit",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "comment": {
+                    "type": "string"
+                  },
+                  "overall": {
+                    "enum": [
+                      "pass",
+                      "fail",
+                      "accept_risk",
+                      "request_test_fix"
+                    ]
+                  }
+                },
+                "required": [
+                  "overall"
+                ],
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "queue state updated"
+          },
+          "401": {
+            "description": "401"
+          },
+          "403": {
+            "description": "403"
+          },
+          "409": {
+            "description": "already submitted"
+          },
+          "422": {
+            "description": "required AC untested or fail while overall=pass"
+          }
+        }
+      }
+    },
+    "/v1/queue/work": {
+      "get": {
+        "operationId": "getQueueWork",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ProjectHeader"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "agent queue items"
+          },
+          "401": {
+            "description": "unauthorized"
+          }
+        }
+      }
+    },
+    "/v1/regression/plans": {
+      "get": {
+        "operationId": "getRegressionPlans",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ProjectHeader"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "200"
+          }
+        }
+      },
+      "post": {
+        "operationId": "postRegressionPlans",
+        "responses": {
+          "201": {
+            "description": "201"
+          },
+          "401": {
+            "description": "401"
+          },
+          "403": {
+            "description": "403"
+          },
+          "422": {
+            "description": "422"
+          }
+        }
+      }
+    },
+    "/v1/regression/plans/{id}": {
+      "delete": {
+        "operationId": "deleteRegressionPlansById",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "204"
+          }
+        }
+      },
+      "get": {
+        "operationId": "getRegressionPlansById",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "200"
+          }
+        }
+      },
+      "put": {
+        "operationId": "putRegressionPlansById",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "200"
+          }
+        }
+      }
+    },
+    "/v1/regression/plans/{id}/run": {
+      "post": {
+        "operationId": "postRegressionPlansByIdRun",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "202"
+          },
+          "401": {
+            "description": "401"
+          },
+          "404": {
+            "description": "404"
+          }
+        }
+      }
+    },
+    "/v1/repo/blame": {
+      "get": {
+        "operationId": "getRepoBlame",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ProjectHeader"
+          },
+          {
+            "in": "query",
+            "name": "ref",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "repo",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "lines": {
+                      "items": {
+                        "properties": {
+                          "author": {
+                            "type": "string"
+                          },
+                          "commit": {
+                            "type": "string"
+                          },
+                          "line": {
+                            "type": "integer"
+                          }
+                        },
+                        "required": [
+                          "line",
+                          "author",
+                          "commit"
+                        ],
+                        "type": "object"
+                      },
+                      "type": "array"
+                    }
+                  },
+                  "required": [
+                    "lines"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "200"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          }
+        },
+        "summary": "Author and commit of every line of a file"
+      }
+    },
+    "/v1/repo/file": {
+      "get": {
+        "operationId": "getRepoFile",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ProjectHeader"
+          },
+          {
+            "in": "query",
+            "name": "ref",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "repo",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "binary": {
+                      "type": "boolean"
+                    },
+                    "content": {
+                      "type": "string"
+                    },
+                    "language": {
+                      "type": "string"
+                    },
+                    "path": {
+                      "type": "string"
+                    },
+                    "redacted": {
+                      "type": "boolean"
+                    },
+                    "size": {
+                      "type": "integer"
+                    },
+                    "truncated": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "path",
+                    "size",
+                    "binary",
+                    "truncated",
+                    "redacted",
+                    "content"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "200"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          }
+        },
+        "summary": "One file of the project's repository, masked and capped"
+      }
+    },
+    "/v1/repo/pr/{id}": {
+      "get": {
+        "operationId": "getRepoPullRequest",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ProjectHeader"
+          },
+          {
+            "$ref": "#/components/parameters/Id"
+          },
+          {
+            "in": "query",
+            "name": "repo",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "comments": {
+                      "items": {
+                        "properties": {
+                          "body": {
+                            "type": "string"
+                          },
+                          "id": {
+                            "type": "string"
+                          }
+                        },
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
+                    "files": {
+                      "items": {
+                        "properties": {
+                          "path": {
+                            "type": "string"
+                          },
+                          "status": {
+                            "type": "string"
+                          }
+                        },
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
+                    "pr": {
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "pr",
+                    "files",
+                    "comments"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "200"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          }
+        },
+        "summary": "One pull request with its changed files and comments"
+      }
+    },
+    "/v1/repo/propose": {
+      "post": {
+        "operationId": "postRepoPropose",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "message": {
+                    "type": "string"
+                  },
+                  "paths": {
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  }
+                },
+                "required": [
+                  "paths",
+                  "message"
+                ],
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "PR created"
+          },
+          "401": {
+            "description": "401"
+          },
+          "403": {
+            "description": "403"
+          },
+          "422": {
+            "description": "path outside tests"
+          }
+        }
+      }
+    },
+    "/v1/repo/prs": {
+      "get": {
+        "operationId": "listRepoPullRequests",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ProjectHeader"
+          },
+          {
+            "in": "query",
+            "name": "repo",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "items": {
+                      "items": {
+                        "properties": {
+                          "base": {
+                            "type": "string"
+                          },
+                          "checkStatus": {
+                            "type": "string"
+                          },
+                          "head": {
+                            "type": "string"
+                          },
+                          "headSha": {
+                            "type": "string"
+                          },
+                          "id": {
+                            "type": "string"
+                          },
+                          "state": {
+                            "type": "string"
+                          },
+                          "title": {
+                            "type": "string"
+                          },
+                          "url": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "title",
+                          "head",
+                          "base",
+                          "state"
+                        ],
+                        "type": "object"
+                      },
+                      "type": "array"
+                    }
+                  },
+                  "required": [
+                    "items"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "200"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "502": {
+            "description": "502 the SCM connector failed"
+          }
+        },
+        "summary": "Open pull requests of the project's repository"
+      }
+    },
+    "/v1/repo/search": {
+      "get": {
+        "operationId": "searchRepo",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ProjectHeader"
+          },
+          {
+            "in": "query",
+            "name": "q",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "repo",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "items": {
+                      "items": {
+                        "properties": {
+                          "line": {
+                            "type": "integer"
+                          },
+                          "path": {
+                            "type": "string"
+                          },
+                          "snippet": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "path"
+                        ],
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
+                    "q": {
+                      "type": "string"
+                    },
+                    "truncated": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "q",
+                    "items",
+                    "truncated"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "200"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          }
+        },
+        "summary": "Text search over the project's repository, at most 200 hits"
+      }
+    },
+    "/v1/repo/tree": {
+      "get": {
+        "operationId": "getRepoTree",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ProjectHeader"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "200"
+          }
+        }
+      }
+    },
+    "/v1/reports/changelog": {
+      "get": {
+        "operationId": "getReportsChangelog",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "week",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "audience",
+            "schema": {
+              "enum": [
+                "customer",
+                "internal",
+                "both"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "markdown + html"
+          }
+        }
+      }
+    },
+    "/v1/reports/export": {
+      "get": {
+        "operationId": "getReportsExport",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "table",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "text/csv"
+          }
+        }
+      }
+    },
+    "/v1/reports/ledger": {
+      "get": {
+        "operationId": "getReportsLedger",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ProjectHeader"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "200"
+          }
+        }
+      }
+    },
+    "/v1/reports/monthly": {
+      "get": {
+        "operationId": "getReportsMonthly",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ProjectHeader"
+          },
+          {
+            "in": "query",
+            "name": "month",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "200"
+          }
+        }
+      }
+    },
+    "/v1/runs": {
+      "get": {
+        "operationId": "getRuns",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ProjectHeader"
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "default": {
+                    "$ref": "#/components/examples/RunList"
+                  }
+                },
+                "schema": {
+                  "properties": {
+                    "items": {
+                      "items": {
+                        "$ref": "#/components/schemas/Run"
+                      },
+                      "type": "array"
+                    }
+                  },
+                  "required": [
+                    "items"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "200"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        }
+      },
+      "post": {
+        "operationId": "startRun",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ProjectHeader"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "examples": {
+                "default": {
+                  "$ref": "#/components/examples/RunStartRequest"
+                }
+              },
+              "schema": {
+                "properties": {
+                  "fromStage": {
+                    "type": "string"
+                  },
+                  "mode": {
+                    "enum": [
+                      "fresh",
+                      "retest",
+                      "test_fix"
+                    ],
+                    "type": "string"
+                  },
+                  "ticketRef": {
+                    "type": "string"
+                  },
+                  "trigger": {
+                    "enum": [
+                      "manual",
+                      "webhook",
+                      "poll",
+                      "schedule"
+                    ],
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "ticketRef"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "default": {
+                    "$ref": "#/components/examples/RunAccepted"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/Run"
+                }
+              }
+            },
+            "description": "202"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "422": {
+            "$ref": "#/components/responses/Unprocessable"
+          }
+        }
+      }
+    },
+    "/v1/runs/{id}": {
+      "get": {
+        "operationId": "getRunsById",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Id"
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "default": {
+                    "$ref": "#/components/examples/RunDetail"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RunDetail"
+                }
+              }
+            },
+            "description": "200"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          }
+        }
+      }
+    },
+    "/v1/runs/{id}/applicability": {
+      "get": {
+        "operationId": "getRunsByIdApplicability",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "200"
+          }
+        }
+      },
+      "put": {
+        "operationId": "putRunsByIdApplicability",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "applicable": {
+                    "type": "boolean"
+                  },
+                  "kind": {
+                    "type": "string"
+                  },
+                  "reason": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "kind",
+                  "applicable",
+                  "reason"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "200"
+          },
+          "403": {
+            "description": "403"
+          }
+        },
+        "summary": "Human override of a test-kind applicability decision"
+      }
+    },
+    "/v1/runs/{id}/artifacts": {
+      "get": {
+        "operationId": "getRunsByIdArtifacts",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "200"
+          }
+        },
+        "summary": "Artifact index rows for a run"
+      }
+    },
+    "/v1/runs/{id}/brief": {
+      "get": {
+        "operationId": "getRunsByIdBrief",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "200"
+          },
+          "404": {
+            "description": "404"
+          }
+        },
+        "summary": "CodeBrief for the run"
+      }
+    },
+    "/v1/runs/{id}/bundle": {
+      "get": {
+        "operationId": "getRunsByIdBundle",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "200"
+          },
+          "404": {
+            "description": "404"
+          }
+        },
+        "summary": "RunBundle index (bundle.json)"
+      }
+    },
+    "/v1/runs/{id}/bundle/{file}": {
+      "get": {
+        "operationId": "getRunsByIdBundleByFile",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "file",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "200"
+          },
+          "302": {
+            "description": "302"
+          },
+          "404": {
+            "description": "404"
+          }
+        },
+        "summary": "Stream one bundle file (302 to signed URL or proxy)"
+      }
+    },
+    "/v1/runs/{id}/cancel": {
+      "post": {
+        "operationId": "postRunsByIdCancel",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "200"
+          },
+          "409": {
+            "description": "409"
+          }
+        }
+      }
+    },
+    "/v1/runs/{id}/diff": {
+      "get": {
+        "operationId": "getRunsByIdDiff",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "200"
+          }
+        },
+        "summary": "Diff vs previous pass (tests newly failing/passing"
+      }
+    },
+    "/v1/runs/{id}/events": {
+      "get": {
+        "operationId": "getRunsByIdEvents",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Id"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "SSE text/event-stream"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          }
+        }
+      }
+    },
+    "/v1/runs/{id}/export": {
+      "get": {
+        "operationId": "getRunsByIdExport",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "application/zip"
+          }
+        },
+        "summary": "Zip of the whole bundle"
+      }
+    },
+    "/v1/runs/{id}/ledger": {
+      "get": {
+        "operationId": "getRunsByIdLedger",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "200"
+          }
+        }
+      }
+    },
+    "/v1/runs/{id}/observations": {
+      "get": {
+        "operationId": "getRunsByIdObservations",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "200"
+          }
+        }
+      }
+    },
+    "/v1/runs/{id}/plan": {
+      "get": {
+        "operationId": "getRunsByIdPlan",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "RTM plan"
+          },
+          "401": {
+            "description": "401"
+          },
+          "404": {
+            "description": "404"
+          }
+        }
+      },
+      "post": {
+        "operationId": "postRunsByIdPlan",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "decision": {
+                    "enum": [
+                      "approve",
+                      "rework"
+                    ]
+                  },
+                  "reason": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "decision"
+                ],
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "200"
+          },
+          "401": {
+            "description": "401"
+          },
+          "403": {
+            "description": "403"
+          },
+          "409": {
+            "description": "409"
+          }
+        },
+        "summary": "approve or rework"
+      }
+    },
+    "/v1/runs/{id}/recordings": {
+      "get": {
+        "operationId": "getRunsByIdRecordings",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "200"
+          }
+        },
+        "summary": "Recordings with WebVTT chapter URLs"
+      }
+    },
+    "/v1/runs/{id}/resume": {
+      "post": {
+        "operationId": "postRunsByIdResume",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "fromStage": {
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "202"
+          },
+          "409": {
+            "description": "409"
+          }
+        },
+        "summary": "Resume an awaiting run (after approval/answer)"
+      }
+    },
+    "/v1/runs/{id}/stages": {
+      "get": {
+        "operationId": "getRunsByIdStages",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "200"
+          }
+        },
+        "summary": "Stage results with outputs"
+      }
+    },
+    "/v1/runs/{id}/verdict": {
+      "get": {
+        "operationId": "getRunsByIdVerdict",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "200"
+          },
+          "404": {
+            "description": "404"
+          }
+        },
+        "summary": "Verdict JSON (10-verdict.json)"
+      }
+    },
+    "/v1/schedules": {
+      "get": {
+        "operationId": "getSchedules",
+        "responses": {
+          "200": {
+            "description": "200"
+          }
+        }
+      },
+      "post": {
+        "operationId": "postSchedules",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "cron": {
+                    "type": "string"
+                  },
+                  "kind": {
+                    "enum": [
+                      "regression",
+                      "scout",
+                      "inventory",
+                      "changelog",
+                      "sla_sweep"
+                    ]
+                  },
+                  "targetId": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "kind",
+                  "cron"
+                ],
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "201"
+          },
+          "422": {
+            "description": "422"
+          }
+        }
+      }
+    },
+    "/v1/schedules/{id}": {
+      "delete": {
+        "operationId": "deleteSchedulesById",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "204"
+          }
+        }
+      },
+      "put": {
+        "operationId": "putSchedulesById",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "200"
+          }
+        }
+      }
+    },
+    "/v1/scout": {
+      "post": {
+        "operationId": "postScout",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ProjectHeader"
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "scout started"
+          },
+          "401": {
+            "description": "401"
+          },
+          "403": {
+            "description": "403"
+          }
+        }
+      }
+    },
+    "/v1/scout/{id}": {
+      "get": {
+        "operationId": "getScoutById",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "200"
+          },
+          "404": {
+            "description": "404"
+          }
+        },
+        "summary": "ScoutReport + proposals diff vs memory"
+      }
+    },
+    "/v1/scout/{id}/apply": {
+      "post": {
+        "operationId": "postScoutByIdApply",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "proposalIds": {
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  }
+                },
+                "required": [
+                  "proposalIds"
+                ],
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "200"
+          }
+        },
+        "summary": "Apply selected proposals (memory"
+      }
+    },
+    "/v1/secrets": {
+      "get": {
+        "operationId": "getSecrets",
+        "responses": {
+          "200": {
+            "description": "200"
+          }
+        },
+        "summary": "Names only"
+      },
+      "post": {
+        "operationId": "postSecrets",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "value": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "name",
+                  "value"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "201"
+          }
+        },
+        "summary": "Write-only; value never returned"
+      }
+    },
+    "/v1/secrets/{name}": {
+      "delete": {
+        "operationId": "deleteSecretsByName",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "name",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "204"
+          },
+          "409": {
+            "description": "referenced by a connector"
+          }
+        }
+      }
+    },
+    "/v1/setup/scan": {
+      "post": {
+        "operationId": "postSetupScan",
+        "responses": {
+          "200": {
+            "description": "proposals"
+          },
+          "401": {
+            "description": "401"
+          }
+        }
+      }
+    },
+    "/v1/setup/state": {
+      "get": {
+        "operationId": "getSetupState",
+        "responses": {
+          "200": {
+            "description": "200"
+          }
+        },
+        "summary": "Wizard state per project (steps done)"
+      }
+    },
+    "/v1/setup/verify": {
+      "post": {
+        "operationId": "postSetupVerify",
+        "responses": {
+          "200": {
+            "description": "200"
+          }
+        },
+        "summary": "Connection tests + dry-run gate on sample ticket"
+      }
+    },
+    "/v1/skills": {
+      "get": {
+        "operationId": "getSkills",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ProjectHeader"
+          },
+          {
+            "$ref": "#/components/parameters/Limit"
+          },
+          {
+            "$ref": "#/components/parameters/Cursor"
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "items": {
+                      "items": {
+                        "$ref": "#/components/schemas/ProjectSkill"
+                      },
+                      "type": "array"
+                    },
+                    "nextCursor": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "items"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "200"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          }
+        },
+        "summary": "The project's view, catalog intersected with its pins"
+      }
+    },
+    "/v1/skills/catalog": {
+      "get": {
+        "operationId": "getSkillsCatalog",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ProjectHeaderOptional"
+          },
+          {
+            "$ref": "#/components/parameters/Limit"
+          },
+          {
+            "$ref": "#/components/parameters/Cursor"
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CatalogSkillPage"
+                }
+              }
+            },
+            "description": "platform catalog plus the project's own imports; nextCursor is null on the last page"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          }
+        },
+        "summary": "Every qa_skills row visible to the caller, one item per key and version"
+      }
+    },
+    "/v1/skills/import": {
+      "post": {
+        "description": "Validates the folder against schemas/skill.json. A valid folder becomes a qa_skills row with origin imported and maturity proposed; enabling it is a separate PATCH. At most 20 MiB. A git source is cloned with depth 1 inside the sandbox.",
+        "operationId": "postSkillsImport",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ProjectHeader"
+          },
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "gitUrl": {
+                    "description": "https or ssh git URL",
+                    "type": "string"
+                  },
+                  "ref": {
+                    "description": "branch or tag",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "gitUrl"
+                ],
+                "type": "object"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "properties": {
+                  "file": {
+                    "description": "zip of the skill folder",
+                    "format": "binary",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "file"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CatalogSkill"
+                }
+              }
+            },
+            "description": "201"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "409 duplicate, the key and version or the source digest already exist"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "413 payload_too_large, the zip or the unpacked folder is over 20 MiB"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvalidManifest"
+                }
+              }
+            },
+            "description": "422 invalid_manifest; errors name each JSON pointer into skill.yaml, for example /execution/runner"
+          },
+          "501": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "501 not_configured, git import has no fetcher in this process"
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "502 fetch_failed, the git source could not be cloned"
+          }
+        },
+        "summary": "Import a skill folder from a zip upload or a git source"
+      }
+    },
+    "/v1/skills/{skillKey}": {
+      "delete": {
+        "operationId": "deleteSkillsBySkillKey",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "skillKey",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/ProjectHeader"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "deleted"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SkillConflict"
+                }
+              }
+            },
+            "description": "409 referenced (counts of run cases, test assets and project pins) or 409 bundled"
+          }
+        },
+        "summary": "Delete an imported or learned skill that nothing references"
+      },
+      "patch": {
+        "description": "Disabling publishes com.forgeqa.skill.changed. Enabling a costClass high skill while skills.costCeiling is below high also opens a costly_skill approval (approvalId). maturity accepts only deprecated and needs platform_admin. Repeating a request leaves the same state.",
+        "operationId": "patchSkillsBySkillKey",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "skillKey",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/ProjectHeader"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "enabled": {
+                    "type": "boolean"
+                  },
+                  "maturity": {
+                    "enum": [
+                      "deprecated"
+                    ],
+                    "type": "string"
+                  },
+                  "version": {
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectSkill"
+                }
+              }
+            },
+            "description": "200"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "409 unknown_version, the version is not in the catalog"
+          }
+        },
+        "summary": "Enable, disable or pin a skill for the project; deprecate it platform-wide"
+      }
+    },
+    "/v1/skills/{skillKey}/manifest": {
+      "get": {
+        "operationId": "getSkillsBySkillKeyManifest",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "skillKey",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "version",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/ProjectHeader"
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SkillManifestText"
+                }
+              }
+            },
+            "description": "200"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          }
+        },
+        "summary": "Text of skill.yaml and SKILL.md at the pinned, requested or latest version"
+      }
+    },
+    "/v1/skills/{skillKey}/selftest": {
+      "get": {
+        "operationId": "getSkillsBySkillKeySelftest",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "skillKey",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/ProjectHeader"
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SkillSelfTest"
+                }
+              }
+            },
+            "description": "200"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          }
+        },
+        "summary": "The newest self-test of the skill in this project"
+      },
+      "post": {
+        "operationId": "postSkillsBySkillKeySelftest",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "skillKey",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/ProjectHeader"
+          }
+        ],
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SkillSelfTest"
+                }
+              }
+            },
+            "description": "accepted; poll GET or follow /selftest/events"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "422": {
+            "$ref": "#/components/responses/Unprocessable"
+          }
+        },
+        "summary": "Run the skill's self-test in the sandbox"
+      }
+    },
+    "/v1/skills/{skillKey}/selftest/events": {
+      "get": {
+        "operationId": "getSkillsBySkillKeySelftestEvents",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "skillKey",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/ProjectHeader"
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "text/event-stream": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "text/event-stream; each data line is a SkillSelfTest; the stream ends after completed"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          }
+        },
+        "summary": "Server-sent events started and completed of the skill's self-test"
+      }
+    },
+    "/v1/steps": {
+      "get": {
+        "operationId": "getSteps",
+        "responses": {
+          "200": {
+            "description": "200"
+          }
+        },
+        "summary": "Step sets for a ticket (?ticketRef=)"
+      }
+    },
+    "/v1/steps/{id}": {
+      "get": {
+        "operationId": "getStepsById",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "200"
+          },
+          "404": {
+            "description": "404"
+          }
+        },
+        "summary": "One revision with diff vs previous"
+      },
+      "put": {
+        "operationId": "putStepsById",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TestStepSetBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "new revision"
+          },
+          "409": {
+            "description": "accepted revisions are immutable"
+          }
+        },
+        "summary": "Human edit → new revision (source=human)"
+      }
+    },
+    "/v1/steps/{id}/accept": {
+      "post": {
+        "operationId": "postStepsByIdAccept",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "200"
+          },
+          "403": {
+            "description": "403"
+          },
+          "409": {
+            "description": "409"
+          }
+        },
+        "summary": "Approver accepts; writes to Jira per jira.stepsTarget; unlocks phase C"
+      }
+    },
+    "/v1/steps/{id}/comments": {
+      "get": {
+        "operationId": "getStepsByIdComments",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "200"
+          }
+        }
+      },
+      "post": {
+        "operationId": "postStepsByIdComments",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "body": {
+                    "type": "string"
+                  },
+                  "stepId": {
+                    "nullable": true,
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "body"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "201"
+          }
+        }
+      }
+    },
+    "/v1/steps/{id}/reject": {
+      "post": {
+        "operationId": "postStepsByIdReject",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "reason": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "reason"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "200"
+          }
+        }
+      }
+    },
+    "/v1/steps/{id}/rework": {
+      "post": {
+        "operationId": "postStepsByIdRework",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "instruction": {
+                    "maxLength": 4000,
+                    "type": "string"
+                  },
+                  "scope": {
+                    "properties": {
+                      "acIds": {
+                        "items": {
+                          "type": "string"
+                        },
+                        "type": "array"
+                      },
+                      "stepIds": {
+                        "items": {
+                          "type": "string"
+                        },
+                        "type": "array"
+                      }
+                    },
+                    "type": "object"
+                  }
+                },
+                "required": [
+                  "instruction"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "description": "202"
+          },
+          "409": {
+            "description": "409"
+          }
+        },
+        "summary": "Ask the AI to rework the steps in English (creates run mode=steps_rework)"
+      }
+    },
+    "/v1/strategies": {
+      "get": {
+        "operationId": "getStrategies",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ProjectHeader"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "200"
+          }
+        }
+      },
+      "post": {
+        "operationId": "postStrategies",
+        "responses": {
+          "201": {
+            "description": "201"
+          },
+          "401": {
+            "description": "401"
+          },
+          "403": {
+            "description": "403"
+          },
+          "422": {
+            "description": "422"
+          }
+        }
+      }
+    },
+    "/v1/strategies/proposals": {
+      "get": {
+        "operationId": "getStrategiesProposals",
+        "responses": {
+          "200": {
+            "description": "200"
+          }
+        }
+      },
+      "post": {
+        "operationId": "postStrategiesProposals",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "text": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "text"
+                ],
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "201"
+          }
+        },
+        "summary": "Human proposal ('/forge-qa strategy propose')"
+      }
+    },
+    "/v1/strategies/proposals/{id}": {
+      "get": {
+        "operationId": "getStrategiesProposalsById",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "200"
+          }
+        }
+      },
+      "post": {
+        "operationId": "postStrategiesProposalsById",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "comment": {
+                    "type": "string"
+                  },
+                  "decision": {
+                    "enum": [
+                      "approve",
+                      "reject",
+                      "request_changes"
+                    ]
+                  }
+                },
+                "required": [
+                  "decision"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "200"
+          },
+          "403": {
+            "description": "403"
+          }
+        }
+      }
+    },
+    "/v1/strategies/selections": {
+      "get": {
+        "operationId": "getStrategiesSelections",
+        "responses": {
+          "200": {
+            "description": "200"
+          }
+        },
+        "summary": "Selections for a run (?runId=)"
+      }
+    },
+    "/v1/strategies/{key}": {
+      "delete": {
+        "operationId": "deleteStrategiesByKey",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "204"
+          },
+          "409": {
+            "description": "409"
+          }
+        }
+      },
+      "get": {
+        "operationId": "getStrategiesByKey",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "200"
+          },
+          "404": {
+            "description": "404"
+          }
+        }
+      },
+      "put": {
+        "operationId": "putStrategiesByKey",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StrategyBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "200"
+          },
+          "422": {
+            "description": "422"
+          }
+        }
+      }
+    },
+    "/v1/strategies/{key}/versions": {
+      "get": {
+        "operationId": "getStrategiesByKeyVersions",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "200"
+          }
+        },
+        "summary": "Config revisions of the strategy"
+      }
+    },
+    "/v1/tenants": {
+      "get": {
+        "operationId": "getTenants",
+        "responses": {
+          "200": {
+            "description": "200"
+          },
+          "403": {
+            "description": "403"
+          }
+        },
+        "summary": "platform_admin only"
+      },
+      "post": {
+        "operationId": "postTenants",
+        "responses": {
+          "201": {
+            "description": "201"
+          }
+        }
+      }
+    },
+    "/v1/tickets": {
+      "get": {
+        "operationId": "getTickets",
+        "responses": {
+          "200": {
+            "description": "200"
+          }
+        },
+        "summary": "List local + linked tickets"
+      },
+      "post": {
+        "operationId": "postTickets",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "jiraKey": {
+                    "nullable": true,
+                    "type": "string"
+                  },
+                  "json": {
+                    "type": "object"
+                  },
+                  "markdown": {
+                    "type": "string"
+                  },
+                  "repos": {
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  "source": {
+                    "enum": [
+                      "pasted",
+                      "api",
+                      "file"
+                    ]
+                  }
+                },
+                "required": [
+                  "source"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Ticket normalized (gate not yet run)"
+          },
+          "422": {
+            "description": "unparsable"
+          }
+        },
+        "summary": "Create a local ticket from pasted markdown, JSON (expanded schema), or file"
+      }
+    },
+    "/v1/tickets/{ref}": {
+      "get": {
+        "operationId": "getTicketsByRef",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "ref",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/ProjectHeader"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "workbench ticket"
+          },
+          "401": {
+            "description": "unauthorized"
+          },
+          "404": {
+            "description": "not found"
+          }
+        }
+      },
+      "put": {
+        "operationId": "putTicketsByRef",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "ref",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/ProjectHeader"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "acceptanceCriteria": {
+                    "items": {},
+                    "type": "array"
+                  },
+                  "what": {
+                    "type": "string"
+                  },
+                  "why": {
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "saved"
+          },
+          "401": {
+            "description": "unauthorized"
+          },
+          "422": {
+            "description": "gate fail"
+          }
+        }
+      }
+    },
+    "/v1/tickets/{ref}/gate": {
+      "get": {
+        "operationId": "getTicketsByRefGate",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "ref",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "200"
+          },
+          "404": {
+            "description": "404"
+          }
+        },
+        "summary": "Latest CompletenessReport + AcAssessment for the ticket"
+      }
+    },
+    "/v1/tickets/{ref}/link-jira": {
+      "post": {
+        "operationId": "postTicketsByRefLinkJira",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "ref",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "create": {
+                    "type": "boolean"
+                  },
+                  "jiraKey": {
+                    "type": "string"
+                  },
+                  "writeBack": {
+                    "type": "boolean"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "200"
+          },
+          "404": {
+            "description": "404"
+          },
+          "409": {
+            "description": "409"
+          }
+        },
+        "summary": "Link a local ticket to a Jira key or create the Jira issue"
+      }
+    },
+    "/v1/verifiers": {
+      "get": {
+        "operationId": "getVerifiers",
+        "responses": {
+          "200": {
+            "description": "200"
+          }
+        }
+      },
+      "post": {
+        "operationId": "postVerifiers",
+        "responses": {
+          "201": {
+            "description": "201"
+          },
+          "422": {
+            "description": "422"
+          }
+        },
+        "summary": "Register a custom verifier manifest (tests/tools/<name>/verifier.json)"
+      }
+    },
+    "/v1/verifiers/{id}/approve": {
+      "post": {
+        "operationId": "postVerifiersByIdApprove",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "200"
+          }
+        }
+      }
+    },
+    "/v1/version": {
+      "get": {
+        "operationId": "getVersion",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "default": {
+                    "$ref": "#/components/examples/VersionInfo"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/VersionInfo"
+                }
+              }
+            },
+            "description": "200"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          }
+        },
+        "summary": "Version, commit, build time and database schema version of this build"
+      }
+    },
+    "/v1/voice/artifact-sources": {
+      "get": {
+        "operationId": "getVoiceArtifactSources",
+        "responses": {
+          "200": {
+            "description": "200"
+          }
+        }
+      },
+      "post": {
+        "operationId": "postVoiceArtifactSources",
+        "responses": {
+          "201": {
+            "description": "201"
+          }
+        },
+        "summary": "Register a new twoway output (extensible registry)"
+      }
+    },
+    "/v1/voice/route-requests": {
+      "post": {
+        "operationId": "postVoiceRouteRequests",
+        "responses": {
+          "201": {
+            "description": "201"
+          }
+        },
+        "summary": "Generated route request for the dev team (missing route/flag)"
+      }
+    },
+    "/v1/voice/routes": {
+      "get": {
+        "operationId": "getVoiceRoutes",
+        "responses": {
+          "200": {
+            "description": "200"
+          }
+        }
+      },
+      "post": {
+        "operationId": "postVoiceRoutes",
+        "responses": {
+          "201": {
+            "description": "201"
+          }
+        }
+      }
+    },
+    "/v1/voice/routes/{dest}": {
+      "put": {
+        "operationId": "putVoiceRoutesByDest",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "dest",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "200"
+          }
+        }
+      }
+    },
+    "/v1/voice/scenarios": {
+      "get": {
+        "operationId": "getVoiceScenarios",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ProjectHeader"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "200"
+          },
+          "403": {
+            "description": "skill disabled"
+          }
+        }
+      },
+      "post": {
+        "operationId": "postVoiceScenarios",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VoiceScenario"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "201"
+          },
+          "403": {
+            "description": "403"
+          },
+          "422": {
+            "description": "422"
+          }
+        },
+        "summary": "Create scenario (403 when twoway skill disabled)"
+      }
+    },
+    "/v1/voice/scenarios/{id}": {
+      "delete": {
+        "operationId": "deleteVoiceScenariosById",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "204"
+          }
+        }
+      },
+      "get": {
+        "operationId": "getVoiceScenariosById",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "200"
+          }
+        }
+      },
+      "put": {
+        "operationId": "putVoiceScenariosById",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "200"
+          }
+        }
+      }
+    },
+    "/v1/voice/scenarios/{id}/compile": {
+      "post": {
+        "operationId": "postVoiceScenariosByIdCompile",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "200"
+          },
+          "422": {
+            "description": "lint errors (numeric != etc)"
+          }
+        },
+        "summary": "TTS + mix WAV + compile twoway template; returns lint results and keys"
+      }
+    },
+    "/v1/voice/scenarios/{id}/promote": {
+      "post": {
+        "operationId": "postVoiceScenariosByIdPromote",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "201"
+          },
+          "403": {
+            "description": "403"
+          }
+        },
+        "summary": "Open suite-promotion PR into the ADDI repo (test paths only)"
+      }
+    },
+    "/v1/voice/scenarios/{id}/replay": {
+      "get": {
+        "operationId": "getVoiceScenariosByIdReplay",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "200"
+          }
+        },
+        "summary": "Replay HTML (transcript both columns"
+      }
+    },
+    "/v1/voice/scenarios/{id}/run": {
+      "post": {
+        "operationId": "postVoiceScenariosByIdRun",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "202"
+          },
+          "403": {
+            "description": "403"
+          },
+          "404": {
+            "description": "404"
+          }
+        }
+      }
+    }
+  },
+  "security": [
+    {
+      "bearerAuth": []
+    }
+  ],
+  "servers": [
+    {
+      "url": "http://localhost:8080"
+    }
+  ]
+}

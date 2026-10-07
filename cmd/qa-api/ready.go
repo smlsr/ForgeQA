@@ -10,7 +10,7 @@ import (
 
 const (
 	checkOK     = "ok"
-	checkFailed = "failed"
+	checkFailed = "fail"
 	// checkDegraded is the status of a non-fatal check that failed: /readyz
 	// still answers 200 and shows the check as degraded.
 	checkDegraded = "degraded"
@@ -34,7 +34,9 @@ type Registry struct {
 type CheckResult struct {
 	Name   string
 	Status string
-	Err    error
+	// Latency is how long the check took, degraded or failed ones included.
+	Latency time.Duration
+	Err     error
 }
 
 // NewRegistry returns an empty registry; /readyz is ok while it stays empty.
@@ -98,7 +100,10 @@ func (r *Registry) Run(ctx context.Context) (results []CheckResult, ok bool) {
 	results = make([]CheckResult, 0, len(names))
 	for _, name := range names {
 		res := CheckResult{Name: name, Status: checkOK}
-		if err := checks[name](ctx); err != nil {
+		started := time.Now()
+		err := checks[name](ctx)
+		res.Latency = time.Since(started)
+		if err != nil {
 			if soft[name] {
 				res.Status = checkDegraded
 			} else {

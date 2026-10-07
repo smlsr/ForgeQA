@@ -1,0 +1,96 @@
+{
+  "tempId": "A-024",
+  "summary": "Merged OpenAPI 3.1 document served at /openapi.json (go:embed of a kin-openapi validated merge of the four api/openapi files), /docs Redoc page, GET /v1/version, readiness aggregation with per-check latency and ok|degraded|fail, router coverage test, and make openapi-check (stale file and breaking-change gate).",
+  "acs": [
+    {
+      "id": "AC-1",
+      "status": "pass",
+      "test": "TestOpenAPI_AC1_ServedDocumentIsValidAndHasEveryPathOfTheFourFiles, TestOpenAPI_AC1_MergeKeepsEveryPathAndResolvesAcrossFiles, TestOpenAPI_AC1_MergeFillsOperationIDsAndPathParameters, TestOpenAPI_AC1_MergeFailsOnConflictsAndDuplicateOperationIDs, TestOpenAPI_AC1_RouterServesTheDocumentAndDocsWithoutAToken",
+      "evidence": "go test ./cmd/qa-api/... ./api/... -run OpenAPI_AC1: ok; served document validates with kin-openapi, holds every path of the four files, 199 operations, no duplicate operationId"
+    },
+    {
+      "id": "AC-2",
+      "status": "pass",
+      "test": "TestOpenAPI_AC2_AnUnlistedRouteIsNamedByTheCoverageCheck, TestOpenAPI_AC2_ARouteWithoutARoleRuleIsNamedByTheCoverageCheck, TestOpenAPI_AC2_AScratchHandlerOnTheRealRouterIsNamed, TestOpenAPI_AC2_EveryRegisteredRouteIsDocumentedAndHasARoleRule",
+      "evidence": "a scratch GET /v1/unlisted is reported as 'GET /v1/unlisted: registered but missing from the merged OpenAPI document' and '... missing from pkg/lib/auth/routes.go'; the real router passes"
+    },
+    {
+      "id": "AC-3",
+      "status": "pass",
+      "test": "TestReady_AC3_BusFailWithDBOkIs503AndNamesBothChecks, TestReady_AC3_OnlyModelsDegradedIs200WithStatusDegraded, TestReady_AC3_EveryCheckReportsItsLatency, TestReady_AC3_UnpackCheckIsDegradedWhenThereIsNoUnpacker",
+      "evidence": "bus fail + db ok: 503, checks.bus.status=fail, checks.db.status=ok; models degraded only: 200, status degraded"
+    },
+    {
+      "id": "AC-4",
+      "status": "pass",
+      "test": "TestOpenAPI_AC4_RemovedResponseFieldNamesPathAndField, TestOpenAPI_AC4_AdditiveChangesPass, TestOpenAPI_AC4_NarrowingChangesAreNamed, TestOpenAPI_AC4_CheckFailsOnARemovedFieldAndNamesPathAndField, TestOpenAPI_AC4_CheckPassesOnAnAdditiveField, TestOpenAPI_AC4_CheckFailsWhenTheEmbeddedFileIsStale",
+      "evidence": "make openapi-check after removing Project.archived: 'GET /v1/projects/{id}: response 200: field archived removed' and exit 1; additive field passes"
+    },
+    {
+      "id": "AC-5",
+      "status": "pass",
+      "test": "TestOpenAPI_AC5_GeneratedFileMatchesAFreshMerge, TestOpenAPI_AC5_TenMostUsedEndpointsCarryExamples, TestVersion_AC5_BodyHasTheFourFieldsAndTheSchemaVersionIsTheNewestMigration, TestVersion_AC5_RouteNeedsATokenAndReturnsTheBuild",
+      "evidence": "go test ./cmd/qa-api/... -run 'OpenAPI|Ready|Version': ok"
+    }
+  ],
+  "filesChanged": [
+    "api/openapi/forge-qa.yaml",
+    "cmd/qa-api/ready.go",
+    "cmd/qa-api/router.go",
+    "cmd/qa-api/routes.go",
+    "cmd/qa-api/server.go",
+    "cmd/qa-api/server_test.go",
+    "cmd/qa-api/ready_models_test.go",
+    "pkg/lib/auth/routes.go",
+    "go.mod",
+    "go.sum"
+  ],
+  "filesAdded": [
+    "api/openapi/merge/merge.go",
+    "api/openapi/merge/breaking.go",
+    "api/openapi/merge/merge_test.go",
+    "api/openapi/merge/cmd/openapi-merge/main.go",
+    "api/openapi/merge/cmd/openapi-merge/main_test.go",
+    "cmd/qa-api/openapi/doc.go",
+    "cmd/qa-api/openapi/serve.go",
+    "cmd/qa-api/openapi/version.go",
+    "cmd/qa-api/openapi/coverage.go",
+    "cmd/qa-api/openapi/openapi_test.go",
+    "cmd/qa-api/openapi/openapi_gen.json",
+    "cmd/qa-api/openapi/unmounted.txt",
+    "cmd/qa-api/openapi_test.go",
+    "mk/openapi.mk",
+    "docs/technical/api/merged-openapi-json-readiness-aggregation.md",
+    "tasks/A-024/PLAN.md",
+    "tasks/A-024/RESULT.json"
+  ],
+  "docs": [
+    "docs/technical/api/merged-openapi-json-readiness-aggregation.md"
+  ],
+  "migrations": [],
+  "openapiChanged": true,
+  "busEventsChanged": false,
+  "configKeysAdded": [],
+  "assumptions": [
+    "Operations repeated by the frozen ext file are shadowed by the earlier file, as packages/contracts does, instead of failing the build.",
+    "GET /v1/version needs a token and any role; the frozen ext file said security: [] but a public /v1 route breaks the existing rule-table test.",
+    "An OpenAPI operation counts as implemented when the router registers it or auth.Routes has a rule for it; the rest are listed in cmd/qa-api/openapi/unmounted.txt.",
+    "kin-openapi v0.135.0 is used because newer releases need go 1.25 or 1.26; it validates the 3.0 dialect, so 3.1 nullable types are rewritten on a copy before validation."
+  ],
+  "openQuestions": [
+    "The readiness body changed shape (checks.<name> is an object, failed is now fail, unavailable is now fail); the ticket requires it, existing TestReady_AC2 tests were updated."
+  ],
+  "blockers": [
+    "make check stops at the frontend gate: Node 22.14 does not satisfy jsdom@30 on this runner; every Go gate passes.",
+    "bus, objstore and vault checks are registered by the tickets that own those dependencies."
+  ],
+  "lessons": [],
+  "commands": [
+    "go test ./...",
+    "go test -race ./cmd/qa-api/... ./api/...",
+    "go test ./cmd/qa-api/... -run 'OpenAPI|Ready|Version'",
+    "make fmt-check vet forbidden openapi-check schemas-check",
+    "golangci-lint run ./api/... ./cmd/qa-api/... ./pkg/lib/auth/...",
+    "go run ./cmd/docs-check"
+  ]
+}
