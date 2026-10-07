@@ -61,7 +61,7 @@ The body can carry `tenantId`, `tenant_id`, `projectId`, `project_id`, `subTenan
 
 ### Changing a project
 
-`PUT /v1/projects/{id}` takes `{name?, settings?}`; at least one is required. Settings are validated, stored, and written as a new `qa` config revision; the audit row `project.updated` lists the field names, never their content. There is no config engine in the repository yet, so the revision is inserted directly.
+`PUT /v1/projects/{id}` takes `{name?, settings?}`; at least one is required. Settings are validated, stored as the caller wrote them (unlike create, an update does not fill in `skills.basePack`), and written as a new `qa` config revision; the audit row `project.updated` lists the field names, never their content. There is no config engine in the repository yet, so the revision is inserted directly.
 
 `POST /v1/projects/{id}/archive` sets `archived`. It is idempotent: a second call answers the same project and writes no second audit row. An archived project rejects new runs: the start-run handler (A-002) calls `projects.AssertActive(tx, projectID)`, which answers 404 for an invisible project and the 409 `archived` error for an archived one. Archived projects stay readable and keep their members.
 
