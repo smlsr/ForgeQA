@@ -33,7 +33,7 @@
     "Time budget defaults: setup 60 s, on_demand and nightly 10 min. Full raises the limits to 200000 files and depth 32 (default 10000 files, depth 12); the budget always applies. A depth or file limit marks the report truncated with a reason.",
     "Nightly propose-only is enforced by the types: Engine holds a Proposer with one method, Propose. In nightly mode memory proposals are stored with status proposed and source scout; other kinds stay in the report.",
     "Persistence is behind a Store interface; DBStore inserts into qa_scout_runs through db.WithSystem so the worker needs no claims.",
-    "memory.Import is not part of ports.Memory; the report lists the documents (docs[]) for the importer."
+    "The memory engine's Import and Onboard (W-024) are not part of ports.Memory and are not called from the scout; the report lists the documents (docs[]) for the caller to hand to Onboard."
   ],
   "openQuestions": [
     "The ticket names a bus event scout.requested for on-demand runs, but it is not in BUS_EVENTS.md or pkg/lib/bus/types.go. A-015 owns the publisher; this ticket leaves the catalog unchanged.",

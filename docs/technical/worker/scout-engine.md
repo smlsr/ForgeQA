@@ -89,7 +89,7 @@ Skill rules, framework dependencies, compose image tokens, voice words and the o
 
 `Engine.Run(ctx, Request)` runs a scan and records the outcome in this order: save the run, in nightly mode store the memory proposals, publish `scout.finished` (`scoutRunId`, `projectId`, `proposalCount`). The event is last, so a subscriber can read the saved run. Nightly mode needs `Request.Config.Nightly`; otherwise `ErrNightlyDisabled` is returned before any scan.
 
-The nightly path is propose-only by construction. The engine holds a `Proposer` (one method, `Propose`; `ports.Memory` satisfies it), so it cannot confirm, retire or edit an entry. Entries get status `proposed` and source `scout`, and are not injected into prompts until a person confirms them. A second nightly run that is given the proposed entries in `Existing.Memory` finds them `unchanged` and proposes nothing again.
+The nightly path is propose-only by construction. The engine holds a `Proposer` (one method, `Propose`; `ports.Memory` and `memory.Engine` satisfy it), so it cannot confirm, retire or edit an entry. Entries get status `proposed` and source `scout`, and are not injected into prompts until a person confirms them. A second nightly run that is given the proposed entries in `Existing.Memory` finds them `unchanged` and proposes nothing again.
 
 ## Interfaces
 
@@ -98,6 +98,7 @@ The nightly path is propose-only by construction. The engine holds a `Proposer` 
 | Go | `scout.Scan(ctx, project, repos, opts) (Report, error)` | Pure: reads `fs.FS`, writes nothing |
 | Go | `scout.ScmFS(ctx, scm, ref) fs.FS` | Adapts `ports.Scm` (or any `ScmReader`) to a read-only file system |
 | Go | `scout.Engine`, `Request`, `Result` | Scan, save, propose (nightly), announce |
+| Go | `Report.Docs` | README, AGENTS.md, CONTRIBUTING and top-level `docs/*.md`; the caller hands them to the memory engine's onboarding import (`memory.Engine.Onboard`) |
 | Go | `scout.Store`, `scout.DBStore` | `DBStore` inserts into `qa_scout_runs` under the project's tenant; the model validates the report against `scout-report.json` |
 | Bus | `com.forgeqa.scout.finished` | Published by `qa-worker`; no new event type. The request event for on-demand runs is not in the catalog yet; A-015 adds it with its publisher. |
 | Data | `Report` | Embeds `common.ScoutReport`; the extra fields (`mode`, `truncated`, `truncatedReason`, `filesListed`, `services`, `composeServices`, `testRootDetails`, `ciTestSteps`, `docCommands`, `docs`, `envKeys`, `signals`, `skillReasons`, `diff`) are allowed by the schema |

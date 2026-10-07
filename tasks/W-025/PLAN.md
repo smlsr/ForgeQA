@@ -44,7 +44,7 @@ updated: 2026-10-07T01:10
 - "Reuse inventory detection": W-009 is not on `main`, so a small test-framework detector lives here in `structure.go` (`rootFrameworks`).
 - Modes: setup (budget 60 s), on_demand and nightly (10 min). `Full` lifts the file and depth caps; the time budget always applies. Truncated scans return a partial report with `truncated: true`, never an error.
 - Nightly: the engine holds a `Proposer` (only `Propose`), so it cannot confirm or apply. Setup and on-demand return the report for people to apply per line.
-- Onboarding import via `memory.Import` is not in `ports.Memory`; the report lists `docs` (README, AGENTS.md, CONTRIBUTING, docs/*.md) for that importer.
+- Onboarding import (`memory.Engine.Import` and `Onboard`, W-024) is not part of `ports.Memory` and is not called from here; the report lists `docs` (README, AGENTS.md, CONTRIBUTING, docs/*.md) for the caller to hand to it.
 
 ## Blockers
 - `fixtures/qa/*` (P-014) is absent on `main` and outside this ticket's locks: tests use `pkg/lib/scout/testdata/fixtures`. When P-014 lands, point `fixtureRepo` in `helpers_test.go` at `fixtures/qa/<name>`; the expectations in `integration_test.go` follow `FIXTURES.md`.
