@@ -350,3 +350,73 @@ func TestOpenAPI_AC4_ExistingParameterBecomingRequiredIsReported(t *testing.T) {
 		t.Errorf("relaxing a parameter flagged: %q", got)
 	}
 }
+
+func TestOpenAPI_AC4_OpenMapWithoutPropertiesStillReportsRemovals(t *testing.T) {
+	const oldY = `
+openapi: 3.1.0
+info: { title: t, version: "1" }
+paths:
+  /v1/boxes:
+    get:
+      responses:
+        "200":
+          description: ok
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [id]
+                properties:
+                  id: { type: string }
+                  title: { type: string }
+`
+	newY := strings.Replace(oldY, "                required: [id]\n                properties:\n                  id: { type: string }\n                  title: { type: string }\n", "                additionalProperties: true\n                properties: {}\n", 1)
+	got := breakingBetween(t, oldY, newY)
+	for _, want := range []string{"field id removed", "field title removed"} {
+		if !strings.Contains(got, want) {
+			t.Errorf("breaking = %q, want it to contain %q", got, want)
+		}
+	}
+	if got := breakingBetween(t, newY, oldY); got != "" {
+		t.Errorf("adding fields flagged: %q", got)
+	}
+}
+
+func TestOpenAPI_AC4_RequestBodyBecomingRequiredIsReported(t *testing.T) {
+	const bodyless = `
+openapi: 3.1.0
+info: { title: t, version: "1" }
+paths:
+  /v1/boxes:
+    post:
+      responses: { "204": { description: ok } }
+`
+	const withBody = `
+openapi: 3.1.0
+info: { title: t, version: "1" }
+paths:
+  /v1/boxes:
+    post:
+      requestBody:
+        REQUIRED
+        content:
+          application/json:
+            schema: { type: object, properties: { name: { type: string } } }
+      responses: { "204": { description: ok } }
+`
+	required := strings.Replace(withBody, "REQUIRED", "required: true", 1)
+	optional := strings.Replace(withBody, "        REQUIRED\n", "", 1)
+	const want = "POST /v1/boxes: request body became required"
+	if got := breakingBetween(t, bodyless, required); !strings.Contains(got, want) {
+		t.Errorf("bodyless to required body: breaking = %q", got)
+	}
+	if got := breakingBetween(t, optional, required); !strings.Contains(got, want) {
+		t.Errorf("optional to required body: breaking = %q", got)
+	}
+	if got := breakingBetween(t, bodyless, optional); got != "" {
+		t.Errorf("adding an optional body flagged: %q", got)
+	}
+	if got := breakingBetween(t, required, optional); got != "" {
+		t.Errorf("relaxing a body flagged: %q", got)
+	}
+}

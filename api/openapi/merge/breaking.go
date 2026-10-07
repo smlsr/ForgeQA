@@ -85,6 +85,9 @@ func (c *comparer) compareOperation(key string, oldOp, newOp map[string]any) {
 		w.compare("", oldSchema, newSchema)
 	}
 
+	if c.bodyRequired(c.newDoc, newOp) && !c.bodyRequired(c.oldDoc, oldOp) {
+		c.add("%s: request body became required", key)
+	}
 	oldBody := c.requestSchema(c.oldDoc, oldOp)
 	newBody := c.requestSchema(c.newDoc, newOp)
 	if oldBody != nil && newBody != nil {
@@ -132,6 +135,11 @@ func (c *comparer) bodySchema(doc map[string]any, resp any) map[string]any {
 func (c *comparer) requestSchema(doc, op map[string]any) map[string]any {
 	body, _ := resolve(doc, op["requestBody"]).(map[string]any)
 	return jsonSchema(doc, body["content"])
+}
+
+func (c *comparer) bodyRequired(doc, op map[string]any) bool {
+	body, _ := resolve(doc, op["requestBody"]).(map[string]any)
+	return body["required"] == true
 }
 
 func jsonSchema(doc map[string]any, content any) map[string]any {
@@ -217,9 +225,6 @@ func (w *schemaWalk) compare(path string, oldS, newS map[string]any) {
 		field := join(path, name)
 		np, ok := newProps[name]
 		if !ok {
-			if len(newProps) == 0 && n["additionalProperties"] != nil && n["additionalProperties"] != false {
-				continue
-			}
 			w.c.add("%s: field %s removed", w.where, field)
 			continue
 		}
