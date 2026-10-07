@@ -329,3 +329,13 @@ func TestHTTPX_CORSAllowsOnlyListedOrigins(t *testing.T) {
 		t.Errorf("empty list = %v", got)
 	}
 }
+
+func TestHTTPX_RecovererRepanicsAbortHandler(t *testing.T) {
+	h := httpx.Recoverer(http.HandlerFunc(func(http.ResponseWriter, *http.Request) { panic(http.ErrAbortHandler) }))
+	defer func() {
+		if rec := recover(); rec != http.ErrAbortHandler {
+			t.Errorf("recovered %v, want http.ErrAbortHandler passed on", rec)
+		}
+	}()
+	h.ServeHTTP(httptest.NewRecorder(), httptest.NewRequest("GET", "/", http.NoBody))
+}

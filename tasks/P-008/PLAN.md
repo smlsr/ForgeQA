@@ -2,8 +2,8 @@
 ticket: P-008
 prompt: Implement P-008
 branch: warp/P-008-FQA-244
-status: building          # planning | building | verifying | pr-open | partial (see Blockers)
-updated: 2026-10-07T00:50
+status: pr-open           # planning | building | verifying | pr-open | partial (see Blockers)
+updated: 2026-10-07T01:05
 ---
 # P-008 — Chi middleware: UnpackToken auth, membership, roles, errors, pagination
 
@@ -13,13 +13,13 @@ One middleware chain for every `/v1` route: Bearer -> UnpackToken, project membe
 ## Acceptance criteria -> tests
 | AC | Test | Command | Status |
 |---|---|---|---|
-| AC-1 | `TestAuth_AC1_BearerSetsClaimsOnTheContext` | `go test ./pkg/lib/auth -run AC1` | todo |
-| AC-2 | `TestAuth_AC2_MissingMalformedAndExpiredAre401`, `TestRouter_AC2_V1Is401AndHealthzStays200` | `go test ./pkg/lib/auth ./cmd/qa-api -run AC2` | todo |
-| AC-3 | `TestAuth_AC3_ProjectOfAnotherTokenIs403AndOtherTenantIs404` | `go test ./pkg/lib/auth -run AC3` | todo |
-| AC-4 | `TestHTTPX_AC4_DecodeJSONIgnoresTenantAndProjectKeys` | `go test ./pkg/lib/httpx -run AC4` | todo |
-| AC-5 | `TestAuth_AC5_IdempotencyReplaysAndConflicts` | `go test ./pkg/lib/auth -run AC5` | todo |
-| AC-6 | `TestAuth_AC6_RoleNotInAllowListIs403AndAudited` | `go test ./pkg/lib/auth -run AC6` | todo |
-| AC-7 | `TestRouter_AC7_EveryV1RouteHasARule` | `go test ./pkg/lib/auth/... ./cmd/qa-api/...` | todo |
+| AC-1 | `TestAuth_AC1_BearerSetsClaimsOnTheContext` | `go test ./pkg/lib/auth -run AC1` | pass |
+| AC-2 | `TestAuth_AC2_MissingMalformedAndExpiredAre401`, `TestRouter_AC2_V1Is401AndHealthzStays200` | `go test ./pkg/lib/auth ./cmd/qa-api -run AC2` | pass |
+| AC-3 | `TestAuth_AC3_ProjectOfAnotherTokenIs403AndOtherTenantIs404` | `go test ./pkg/lib/auth -run AC3` | pass |
+| AC-4 | `TestHTTPX_AC4_DecodeJSONIgnoresTenantAndProjectKeys` | `go test ./pkg/lib/httpx -run AC4` | pass |
+| AC-5 | `TestAuth_AC5_IdempotencyReplaysAndConflicts` | `go test ./pkg/lib/auth -run AC5` | pass |
+| AC-6 | `TestAuth_AC6_RoleNotInAllowListIs403AndAudited` | `go test ./pkg/lib/auth -run AC6` | pass |
+| AC-7 | `TestRouter_AC7_EveryV1RouteHasARule` | `go test ./pkg/lib/auth/... ./cmd/qa-api/...` | pass |
 
 ## Files (all inside the lock units unless listed under Decisions)
 - `pkg/lib/auth/` (+ `authtest/`), `pkg/lib/httpx/`, `cmd/qa-api/router.go` (+ test), `cmd/unpack-stub/`
@@ -32,10 +32,10 @@ One middleware chain for every `/v1` route: Bearer -> UnpackToken, project membe
 - [x] 3. `pkg/lib/auth`: unpackers, Bearer, Project, Require, routes table, audit, idempotency, rate limit
 - [x] 4. `006_idempotency.sql` + model
 - [x] 5. `cmd/qa-api/router.go`, `cmd/unpack-stub`
-- [ ] 6. Tests for AC-1..AC-7 and the helpers
-- [ ] 7. Contracts: SCHEMA-ADDENDUM-2, CONFIG-KEYS, OpenAPI
-- [ ] 8. Technical page
-- [ ] 9. `make check` pieces, integration tests on a scratch database
+- [x] 6. Tests for AC-1..AC-7 and the helpers
+- [x] 7. Contracts: SCHEMA-ADDENDUM-2, CONFIG-KEYS, OpenAPI
+- [x] 8. Technical page
+- [x] 9. `make check` pieces, integration tests on a scratch database
 - [ ] 10. RESULT.json, PR
 
 ## Decisions
@@ -56,4 +56,9 @@ One middleware chain for every `/v1` route: Bearer -> UnpackToken, project membe
 - `/openapi.json` and `/intake/*` are owned by A-024 and A-023; the router exposes `routerOptions.Public` as the mount point outside Bearer.
 
 ## Verification
-(filled in at step 9)
+- `go test ./pkg/lib/auth/... ./pkg/lib/httpx/... ./cmd/qa-api/... ./cmd/unpack-stub/... -race -count=1`: ok (auth 75% of statements without Postgres, httpx 94%).
+- `go test -tags integration ./pkg/lib/auth/... ./pkg/lib/db/... -count=1` on a scratch database with 001-006 applied (`scripts/install-schema.sh`, `--verify` ok, 54 tables): ok.
+- Mutation checks: `Require` always allowing fails AC-6 tests; dropping the tenant comparison in `Project` fails AC-3 tests.
+- `make check` (fmt-check, vet, lint, test, forbidden, docs-check with the mkdocs build and link check, frontend turbo tasks, schemagen, opa tests): exit 0 under Node 22.22.2.
+- `gitleaks detect --log-opts origin/main..HEAD`: no leaks.
+- `pnpm turbo run gen --filter=@forge-qa/contracts` after the OpenAPI components change: no diff in generated output.
