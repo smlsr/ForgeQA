@@ -1,0 +1,82 @@
+{
+  "tempId": "W-029",
+  "summary": "pkg/lib/recording implements ports.Recording: browser (Playwright per-test videos joined in order into run.webm), desktop (Xvfb + ffmpeg x11grab at 1280x800/15 fps, avfoundation/gdigrab in host mode) and voice (in/out WAV as one audio track under a showwaves video) recordings, Mark/MarkAt chapters written as WebVTT, upload through ports.Evidence, qa_recordings insert (DBStore through WithSystem), a recording.linked bundle event, a 60 minute cap with recording_truncated, and a disabled mode that produces nothing. Ships the screen-recording skill folder and the technical page.",
+  "acs": [
+    {
+      "id": "AC-1",
+      "status": "pass",
+      "test": "TestRecording_AC1_browserClipsConcatWithChapters (+ stepMarksInsideAClipLandInsideIt, marksAfterTheLastClipSitAtTheEnd, duplicateTestIdsGetDistinctKeys, browserNeedsClipsAndValidClips, clipWithoutVideoStreamIsRejected); integration: TestRecording_AC1_browserConcatAgainstRealFfmpegAndPostgres",
+      "evidence": "go test ./pkg/lib/recording/... -run AC1: ok; integration run joins three live-written webm clips of 800x600, 1280x720 and 640x480, ffprobe shows a video stream of about 4.6 s, chapters.vtt has 3 cues containing AC-1..AC-3 with increasing starts inside the video, qa_recordings row read back under tenant claims has kind browser and duration_ms > 0"
+    },
+    {
+      "id": "AC-2",
+      "status": "pass",
+      "test": "integration: TestRecording_AC2_desktopXvfbCapture; unit: TestRecording_AC2_desktopStartsXvfbAndFfmpeg, ffmpegIsRetriedUntilTheDisplayIsUp, displayThatNeverComesUpFails, xvfbThatDiesFailsFast, hostModeStartsNoXvfb, captureArgsPerPlatform",
+      "evidence": "go test -tags integration ./pkg/lib/recording/... -run AC2: ok; a 10 s Xvfb session with xmessage windows and xsetroot colour changes gives run.webm with one video stream of 1280x800, duration within 1.5 s of 10 s, Xvfb and ffmpeg both exited after Finish, X socket removed"
+    },
+    {
+      "id": "AC-3",
+      "status": "pass",
+      "test": "TestRecording_AC3_disabledProducesNothing, TestRecording_AC3_disabledBrowserTellsTheRunnerNothing, TestRecording_AC3_defaultsBySurface, TestRecording_AC3_explicitBlockDecides",
+      "evidence": "go test ./pkg/lib/recording/... -run AC3: ok; recording.enabled=false starts no process, runs no ffmpeg/ffprobe, writes no evidence, row, bundle event or temp file, Report.Notes = [recording_disabled]"
+    },
+    {
+      "id": "AC-4",
+      "status": "pass",
+      "test": "TestRecording_AC4_capTruncatesAndUploads, finishBeforeTheCapIsNotTruncated, customCap, browserLongerThanTheCapIsCut, voiceLongerThanTheCapIsCut; integration: TestRecording_AC4_realCaptureStopsAtTheCap",
+      "evidence": "go test ./pkg/lib/recording/... -run AC4: ok; fake clock reaches 60 min, capture stopped once, late mark dropped, artifact uploaded with note recording_truncated; integration: 2 s cap on a real capture gives a video of about 2 s, uploaded, row inserted"
+    },
+    {
+      "id": "AC-5",
+      "status": "pass",
+      "test": "TestRecording_AC5_webvttGolden, state machine, voice, media, launcher, config tests; integration: voice waveform, probe fallback, DBStore tenant scope",
+      "evidence": "go test -tags integration ./pkg/lib/recording/...: ok, 53 tests pass, none skipped (ffmpeg 6.1.1, Xvfb, compose Postgres 16.4); also with -race; package coverage 88 percent without the tag"
+    }
+  ],
+  "filesChanged": [],
+  "filesAdded": [
+    "pkg/lib/recording/ (doc.go, types.go, config via types.go, clock.go, webvtt.go, media.go, launcher.go, desktop.go, session.go, store.go)",
+    "pkg/lib/recording/ tests (helpers_test.go, config_test.go, webvtt_test.go, session_test.go, media_test.go, launcher_test.go, integration_test.go)",
+    "pkg/lib/recording/testdata/chapters.golden.vtt",
+    "skills/screen-recording/ (skill.yaml, SKILL.md, CHANGELOG.md, templates/, examples/web-app.spec.ts, selftest/selftest.sh)",
+    "docs/technical/worker/recording-service.md",
+    "tasks/W-029/PLAN.md",
+    "tasks/W-029/RESULT.json"
+  ],
+  "docs": {
+    "technical": [
+      "docs/technical/worker/recording-service.md"
+    ],
+    "user": [],
+    "screenshots": []
+  },
+  "migrations": [],
+  "openapiChanged": false,
+  "busEventsChanged": false,
+  "configKeysAdded": [],
+  "assumptions": [
+    "The recorder runs where ffmpeg, ffprobe and Xvfb run (the skill image) and starts them as local processes; it does not go through ports.Session.Exec, which is synchronous and cannot hold a background capture.",
+    "ports.Recording is implemented by *Session. common.Recording has no notes field and pkg/common is outside the lock units, so recording_truncated, recording_disabled, clip refs and cues come from Session.Report().",
+    "common.RecordingConfig.Enabled is a plain bool: a project without a recording block takes the surface default (on for forgeqa, ui, voice); a block present means enabled is its value.",
+    "Browser cap: the cap applies to the length of the joined video (cut with ffmpeg -t); desktop cap is a wall-clock timer on the live capture.",
+    "S09 passes per-test videos with AddClip (or ClipsFromDir) and calls Mark from @ac annotations; the playwright-ui runner reads FORGE_QA_RECORD_* variables from the template shipped in skills/screen-recording.",
+    "The links to the bundle are the files saved under the run's evidence prefix plus one recording.linked event on BundleWriter."
+  ],
+  "openQuestions": [
+    "portstest.RecordingSuite starts with kind \"video\", which is not a qa_recordings kind (browser, desktop, voice), so it is not run against this implementation; the same state-machine cases are tested with real kinds.",
+    "fixtures/qa/web-app and the playwright-ui skill do not exist on main yet, so AC-1 is proven with live-written webm clips of different sizes (the way Playwright writes them) instead of a Playwright run; S09 wiring is a later ticket."
+  ],
+  "blockers": [],
+  "lessons": [],
+  "commands": [
+    "go test ./pkg/lib/recording/... -run AC1 (and AC3, AC4, AC5)",
+    "go test -tags integration ./pkg/lib/recording/... -run AC2",
+    "go test -tags integration ./pkg/lib/recording/...",
+    "go test -race -count=1 ./pkg/... ./cmd/...",
+    "make fmt-check vet forbidden",
+    "golangci-lint run ./pkg/lib/recording/... (also --build-tags integration)",
+    "go run ./cmd/docs-check",
+    "sh skills/screen-recording/selftest/selftest.sh",
+    "gitleaks git --log-opts=origin/main..HEAD ."
+  ]
+}

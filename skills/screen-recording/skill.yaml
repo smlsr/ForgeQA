@@ -1,0 +1,44 @@
+key: screen-recording
+version: 1.0.0
+maturity: experimental
+title: Screen recording with chapters
+summary: Record UI and voice runs as run.webm with WebVTT chapters per acceptance criterion and step.
+proves: [ui, voice]
+languages: [typescript]
+applicability:
+  signals:
+    - ac.mentions: [video, recording, replay, screen, walkthrough]
+    - impact.uiRoutes: ["*"]
+    - impact.voiceSurfaces: ["*"]
+  vetoSignals:
+    - memory.do_not: [screen-recording]
+  costClass: low
+requires:
+  env: [display]
+  tools: [ffmpeg, ffprobe, Xvfb]
+  secrets: []
+  network: []
+outputPaths:
+  typescript: ["tests/recording/**"]
+execution:
+  runner: custom
+  image: ghcr.io/forge-qa/skill-playwright:1
+  command: "sh skills/screen-recording/selftest/selftest.sh --tools"
+  timeoutMinutes: 5
+  parallelism: 1
+evidenceRules:
+  required: [video]
+  optional: [chapters, trace]
+assertionVocabulary:
+  - "run.webm has a video stream and a duration > 0"
+  - "chapters.vtt has a cue for AC-<n> with increasing start times inside the video"
+  - "recording stops at the 60 minute cap and notes recording_truncated"
+mcpTools: []
+memorySections: [environments]
+selfTest:
+  fixture: fixtures/qa/web-app
+  command: "sh skills/screen-recording/selftest/selftest.sh"
+  expect: pass
+learning:
+  promoteAfterGreenRuns: 5
+  demoteOnFlakeRate: 0.25

@@ -1,0 +1,13 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:04.200
+AC-1 · step 1 · open the login page
+
+00:00:04.200 --> 00:00:09.750
+AC-1 · step 2 · submit valid credentials
+
+00:00:09.750 --> 01:02:05.500
+AC-2 · step 3 · expect &lt;b&gt; &amp; a --&gt; b
+
+01:02:05.500 --> 01:02:10.000
+AC-3 · step 4 · late check
