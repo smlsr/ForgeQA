@@ -1,0 +1,51 @@
+{
+  "tempId": "W-025",
+  "summary": "pkg/lib/scout scans repositories through a read-only fs.FS within a time budget and returns a Report (ScoutReport fields plus services, compose capabilities, test roots with frameworks, CI test steps, diff and truncated). It proposes memory entries, areas, environments, connectors, skills and test commands, diffs them against the project as new, unchanged or conflict, and an Engine saves qa_scout_runs, publishes scout.finished and in nightly mode only stores proposed memory entries.",
+  "acs": [
+    {"id": "AC-1", "status": "pass", "test": "TestScout_AC1_goServiceReport", "evidence": "go test ./pkg/lib/scout/... -run AC1: ok; go-service fixture reports go/chi, make test/run/seed, compose postgres(db) and redis(redis), one OpenAPI file, test/ with gotest, kinds api+consumer, proposals build_run 'make run', test_commands 'make test', environment local-compose, skills gotest-unit and redis-inject"},
+    {"id": "AC-2", "status": "pass", "test": "TestScout_AC2_loggerServiceHasNoBrowserOrVoiceSkills", "evidence": "go test ./pkg/lib/scout/... -run AC2: ok; logger-service gets gotest-unit and observability-logs-metrics, no playwright-ui, axe-a11y or twoway-voice-e2e, voicePaths empty"},
+    {"id": "AC-3", "status": "pass", "test": "TestScout_AC3_unchangedAndConflict", "evidence": "go test ./pkg/lib/scout/... -run AC3: ok; existing build_run 'make run' is unchanged and not proposed; 'make start' is a conflict carrying both texts"},
+    {"id": "AC-4", "status": "pass", "test": "TestScout_AC4_timeBudgetTruncates", "evidence": "go test ./pkg/lib/scout/... -run AC4: ok; setup mode with the 60 s default on a counting clock and a 200 ms real-clock budget over a slow 400-directory tree both return truncated=true (reason time_budget) without error"},
+    {"id": "AC-5", "status": "pass", "test": "TestScout_AC5_sixFixtures, TestScout_AC5_detectionTables, TestScout_AC5_diffStates, TestScout_AC5_nightlyProposeOnly, TestScout_AC5_timeBudgetCases, TestScout_AC5_dbStoreWritesAValidatedRun", "evidence": "go test -tags integration ./pkg/lib/scout/...: ok (also with -race); DATABASE_URL pointed at a scratch database with db/migrations applied"}
+  ],
+  "filesChanged": [],
+  "filesAdded": [
+    "pkg/lib/scout/ (doc.go, types.go, tables.go, tables.yaml, walk.go, extract.go, manifest.go, commands.go, infra.go, structure.go, scan.go, propose.go, diff.go, engine.go, dbstore.go, scmfs.go)",
+    "pkg/lib/scout/ (helpers_test.go, scout_test.go, engine_test.go, integration_test.go)",
+    "pkg/lib/scout/testdata/fixtures/ (web-app, api-service, go-service, logger-service, voice-mock, python-service)",
+    "docs/technical/worker/scout-engine.md",
+    "tasks/W-025/PLAN.md",
+    "tasks/W-025/RESULT.json",
+    "tasks/lessons/quality--W-025--forbidden-tokens-in-test-strings.md"
+  ],
+  "docs": {"technical": ["docs/technical/worker/scout-engine.md"], "user": [], "screenshots": []},
+  "migrations": [],
+  "openapiChanged": false,
+  "busEventsChanged": false,
+  "configKeysAdded": [],
+  "assumptions": [
+    "fixtures/qa/* (P-014) is not on main and is outside this ticket's locks, so the six systems under test live in pkg/lib/scout/testdata/fixtures with the names and shapes of FORGEQA/spec/FIXTURES.md.",
+    "Service kinds are api, ui, consumer, worker, logger and voice. The ticket text lists api|worker|ui|logger|voice and AC-1 asks for api+consumer; consumer means a service that reads a queue, stream or topic and needs a message-broker dependency or compose service.",
+    "The Report embeds common.ScoutReport and adds fields; schemas/scout-report.json allows extra properties, so P-003's schema and pkg/common are untouched. The persisted JSON is validated by models.ScoutRun.BeforeSave in tests.",
+    "Detection tables, including skill recommendation rules, are an embedded YAML file (tables.yaml), keeping skills as data per the product locks. The skills registry (K-001) is not on main, so the rule keys are not cross-checked against skills/.",
+    "Only new and conflict proposals appear in proposals[]; the diff lists all three states. build_run and purpose hold one value (a different body is a conflict); service and environment lines are keyed by name; other sections are lists.",
+    "Test-framework detection is a small file-pattern plus dependency table in this package because the inventory indexer (W-009) is not on main.",
+    "Time budget defaults: setup 60 s, on_demand and nightly 10 min. Full raises the limits to 200000 files and depth 32 (default 10000 files, depth 12); the budget always applies. A depth or file limit marks the report truncated with a reason.",
+    "Nightly propose-only is enforced by the types: Engine holds a Proposer with one method, Propose. In nightly mode memory proposals are stored with status proposed and source scout; other kinds stay in the report.",
+    "Persistence is behind a Store interface; DBStore inserts into qa_scout_runs through db.WithSystem so the worker needs no claims.",
+    "memory.Import is not part of ports.Memory; the report lists the documents (docs[]) for the importer."
+  ],
+  "openQuestions": [
+    "The ticket names a bus event scout.requested for on-demand runs, but it is not in BUS_EVENTS.md or pkg/lib/bus/types.go. A-015 owns the publisher; this ticket leaves the catalog unchanged.",
+    "fixtures/qa/* (P-014): once merged, point fixtureRepo in helpers_test.go at it and re-check the expectations in integration_test.go."
+  ],
+  "blockers": [],
+  "lessons": ["tasks/lessons/quality--W-025--forbidden-tokens-in-test-strings.md"],
+  "commands": [
+    "go test ./pkg/lib/scout/... -run AC1 (and AC2, AC3, AC4)",
+    "go test -tags integration ./pkg/lib/scout/...",
+    "go test -race -count=1 ./pkg/... ./cmd/...",
+    "make fmt-check lint forbidden",
+    "go run ./cmd/docs-check"
+  ]
+}

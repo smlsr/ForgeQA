@@ -3,6 +3,8 @@ package scout_test
 import (
 	"context"
 	"encoding/json"
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 	"time"
@@ -308,7 +310,7 @@ func TestScout_EnvExampleNamesNeverValues(t *testing.T) {
 	}
 }
 
-func TestScout_IgnoredDirsAndSymlinksAreNotScanned(t *testing.T) {
+func TestScout_IgnoredDirsAreNotScanned(t *testing.T) {
 	rep := scanMap(t, map[string]string{
 		"node_modules/x/package.json": `{"dependencies":{"express":"1"}}`,
 		"vendor/y/go.mod":             "module example.com/y\n",
@@ -409,7 +411,7 @@ func TestScout_ReportStaysSchemaValid(t *testing.T) {
 }
 
 func TestScout_GoModIndirectDependenciesAreNotFrameworks(t *testing.T) {
-	mod := "module example.com/x\n\nrequire (\n\tgithub.com/go-chi/chi/v5 v5.0.0\n\tgithub.com/gorilla/mux v1.8.1 // indirect\n)\n"
+	mod := "module example.com/x\n\nrequire (\n\tgithub.com/go-chi/chi/v5 v5.0.0\n\tgoogle.golang.org/grpc v1.69.4 // indirect\n)\n"
 	rep := scanMap(t, map[string]string{"go.mod": mod}, scout.Options{})
 	if len(rep.Frameworks) != 1 || rep.Frameworks[0] != "chi" {
 		t.Errorf("frameworks %v, want only chi", rep.Frameworks)
@@ -444,5 +446,29 @@ func TestScout_ServiceKindEvidence(t *testing.T) {
 	testPathsDoNotCount := map[string]string{"go.mod": "module example.com/x\n", "test/voice/v_test.go": "package v\n", "docs/sip/readme.txt": "x"}
 	if rep := scanMap(t, testPathsDoNotCount, scout.Options{}); len(rep.VoicePaths) != 0 {
 		t.Errorf("voice paths in test and docs trees counted: %v", rep.VoicePaths)
+	}
+}
+
+func TestScout_SymlinksAreNotFollowed(t *testing.T) {
+	outside := t.TempDir()
+	if err := os.WriteFile(filepath.Join(outside, "README.md"), []byte("# x\n\n## Run\n\n```sh\nmake secret-outside\n```\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	repo := t.TempDir()
+	if err := os.WriteFile(filepath.Join(repo, "go.mod"), []byte("module example.com/x\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Symlink(filepath.Join(outside, "README.md"), filepath.Join(repo, "README.md")); err != nil {
+		t.Skipf("symlinks unavailable: %v", err)
+	}
+	if err := os.Symlink(outside, filepath.Join(repo, "linked")); err != nil {
+		t.Fatal(err)
+	}
+	rep, err := scout.Scan(context.Background(), "p", []scout.Repo{{Name: "r", FS: os.DirFS(repo)}}, scout.Options{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(rep.RunCommands) != 0 || rep.FilesListed != 1 {
+		t.Errorf("a symlink was followed: commands %v, files listed %d", rep.RunCommands, rep.FilesListed)
 	}
 }
