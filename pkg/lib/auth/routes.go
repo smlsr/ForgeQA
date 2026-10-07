@@ -72,4 +72,17 @@ func (r RouteRule) Allows(roles []common.Role) bool {
 // manages projects and members; platform_admin manages tenants.
 var Routes = Rules{
 	{Method: "POST", Pattern: "/v1/_debug/publish", Roles: RolesPlatformAdmin},
+
+	// A-001: projects, members, archive, tenants, audit.
+	{Method: "POST", Pattern: "/v1/projects", Roles: RolesTenantAdmin},
+	{Method: "GET", Pattern: "/v1/projects", Roles: RolesRead},
+	{Method: "GET", Pattern: "/v1/projects/{projectId}", Roles: RolesRead, Project: true},
+	{Method: "PUT", Pattern: "/v1/projects/{projectId}", Roles: RolesProjectAdmin, Project: true},
+	{Method: "POST", Pattern: "/v1/projects/{projectId}/archive", Roles: RolesTenantAdmin, Project: true},
+	{Method: "GET", Pattern: "/v1/projects/{projectId}/members", Roles: RolesRead, Project: true},
+	{Method: "POST", Pattern: "/v1/projects/{projectId}/members", Roles: RolesProjectAdmin, Project: true},
+	{Method: "DELETE", Pattern: "/v1/projects/{projectId}/members/{subject}", Roles: RolesProjectAdmin, Project: true},
+	{Method: "GET", Pattern: "/v1/tenants", Roles: RolesPlatformAdmin},
+	{Method: "POST", Pattern: "/v1/tenants", Roles: RolesPlatformAdmin},
+	{Method: "GET", Pattern: "/v1/audit", Roles: RolesRead},
 }
