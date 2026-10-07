@@ -1,0 +1,96 @@
+{
+  "tempId": "W-024",
+  "summary": "pkg/lib/memory implements ports.Memory on a Store: View selects active entries by tier (build_run, test_commands, do_not first, then requested sections) and by confidence x use_count x recency inside an EstimateTokens budget and increments use_count of the returned ones only; Propose dedupes at 0.9 normalised similarity and raises a proposed entry's confidence by 0.2 (max 0.9) per independent run; Confirm/Reject/Add/Retire/MarkStale/FactFailed run the lifecycle (stale after two failing runs, Confirm restores at 1.0); learning hooks, Onboard, Render (fixed section order, provenance footnotes), Import (aliases, warnings), SyncFromRepo/HandleScmEvent and PushToRepo (PR on forge-qa/memory-sync limited to .forge/qa/MEMORY.md, verified with Scm.Diff); 30 s per-project cache invalidated on com.forgeqa.memory.confirmed.",
+  "acs": [
+    {
+      "id": "AC-1",
+      "status": "pass",
+      "test": "TestMemory_AC1_ViewBudgetAndPriority (+ OrdersByScoreInsideATier, SkipsAnEntryThatDoesNotFit, ExcludesProposedStaleRetired, BudgetDefaults, ValidatesInput, ViewIsServedFromACache, ConfirmedEventInvalidates)",
+      "evidence": "go test ./pkg/lib/memory/... -race: 40 entries, budget 800 -> 10 always entries first, <=800 tokens, use_count +1 only on returned entries"
+    },
+    {
+      "id": "AC-2",
+      "status": "pass",
+      "test": "TestMemory_AC2_ProposeDedupe (+ ConfidenceStopsAtPointNine, DifferentFactsAndSections, AgainstAnActiveEntry, ValidatesAndPublishes, ConcurrentProposals)",
+      "evidence": "'make test' x2 from run-1 and 'make  test' from run-2: one proposed entry, confidence 0.5 -> 0.7, version 2"
+    },
+    {
+      "id": "AC-3",
+      "status": "pass",
+      "test": "TestMemory_AC3_StaleAndConfirmRestores (+ TwoFailingRunsMakeAFactStale, ASuccessBetweenFailures, TestCommandFailed, LifecycleRules, HumanDecisionsArePublished, AddReusesALiveEntry, ClarificationAnswer, LearningHooks)",
+      "evidence": "MarkStale twice -> stale and absent from View; Confirm -> active, confidence 1.0, back in View"
+    },
+    {
+      "id": "AC-4",
+      "status": "pass",
+      "test": "TestMemory_AC4_ImportAndRender (+ ProvenanceFootnotes, MultiLineBodies, ImportWarns, ImportingTwice, Onboarding)",
+      "evidence": "example MEMORY.md: 15 proposals, 0 warnings; Render after confirm: 13 sections in fixed order, 15 bullets each with a footnote; render/import round trip keeps every (section, body)"
+    },
+    {
+      "id": "AC-5",
+      "status": "pass",
+      "test": "TestMemory_AC5_PushToRepoOpensPROnlyForMemoryFile (+ PushToRepoRules, StaleEntriesLeaveTheRepositoryFile, SyncFromRepoImportsChangedBullets, SyncIsOff, WebhookPush)",
+      "evidence": "memory.sync=both with fakes.Scm: one PR forge-qa/memory-sync -> main, Diff(main, branch) = [.forge/qa/MEMORY.md added], content equals Render"
+    },
+    {
+      "id": "AC-6",
+      "status": "pass",
+      "test": "TestMemory_AC6_PortConformance, TestMemory_AC6_TextHelpers, TestMemory_AC6_NewNeedsAStore, TestMemory_AC6_StoreFailuresSurface",
+      "evidence": "go test ./pkg/lib/memory/... -race -count=1 -cover: ok, 95.1% coverage; portstest.MemorySuite passes"
+    }
+  ],
+  "filesChanged": [],
+  "filesAdded": [
+    "pkg/lib/memory/memory.go",
+    "pkg/lib/memory/entries.go",
+    "pkg/lib/memory/learn.go",
+    "pkg/lib/memory/render.go",
+    "pkg/lib/memory/onboard.go",
+    "pkg/lib/memory/repo.go",
+    "pkg/lib/memory/store.go",
+    "pkg/lib/memory/text.go",
+    "pkg/lib/memory/helpers_test.go",
+    "pkg/lib/memory/memory_test.go",
+    "pkg/lib/memory/testdata/MEMORY.md",
+    "docs/technical/worker/memory-engine.md",
+    "tasks/W-024/PLAN.md",
+    "tasks/W-024/RESULT.json"
+  ],
+  "docs": {
+    "technical": [
+      "docs/technical/worker/memory-engine.md"
+    ],
+    "user": [],
+    "screenshots": []
+  },
+  "migrations": [],
+  "openapiChanged": false,
+  "busEventsChanged": false,
+  "configKeysAdded": [],
+  "assumptions": [
+    "Ticket vs port: ports.Memory.View says 'entries of the named sections'; the ticket says build_run, test_commands and do_not are always injected first. The ticket wins. TestMemory_AC6_PortConformance runs portstest.MemorySuite through a wrapper that drops the always sections from a View that names sections, because the suite's glossary case expects only glossary.",
+    "Ticket vs port: ports.Memory.MarkStale is immediate (the conformance suite requires it). 'Stale after two failing runs' is FactFailed / TestCommandFailed, which count failing runs and call MarkStale at the second; AC-3 is proven with both MarkStale twice and two failing runs.",
+    "Propose confidence +0.2 applies once per independent sighting: a repeat from the same run id or the same file is the same observation and is not counted. AC-2's 'called twice and a similar once' is run-1, run-1, run-2 -> 0.7.",
+    "Failing-run counters are in process memory (MemoryEntry has no column for them and pkg/common and db models are outside the lock).",
+    "Stale reasons are logged, not stored, for the same reason.",
+    "ports.Scm cannot write file content, so repo sync needs a RepoWriter interface owned by this package; the test adapter uses fakes.Scm.SetFile.",
+    "memory.sync repo_file imports only; PushToRepo needs both (ticket: 'when mode both'; spec text says repo_file|both).",
+    "All MEMORY.md write-backs use one branch forge-qa/memory-sync so later confirmations update the open PR instead of opening more.",
+    "Heading aliases (overview -> purpose, services_topology -> services, ...) exist because the example MEMORY.md in the pack uses them; examples/ is not in the lock, so the fixture is a copy in pkg/lib/memory/testdata.",
+    "Section order of Render is the enum/spec order; the example file's order differs slightly."
+  ],
+  "openQuestions": [
+    "FORGEQA/spec/MEMORY.md says repo_file|both write confirmed entries back by PR; the ticket says when mode is both. The ticket was followed."
+  ],
+  "blockers": [
+    "No GORM-backed Store (needs strike/reason storage decisions and the db models are outside the lock) and no registration in cmd/qa-worker/wire.go or cmd/qa-api (outside the lock). The engine runs against Store, ports.Scm and RepoWriter; A-015 exposes it over HTTP.",
+    "No RepoWriter implementation for Bitbucket/GitHub connectors yet."
+  ],
+  "lessons": [],
+  "commands": [
+    "go test ./pkg/lib/memory/... -race -count=1 -cover",
+    "golangci-lint run ./pkg/lib/memory/...",
+    "make fmt-check vet forbidden",
+    "go run ./cmd/docs-check"
+  ]
+}
