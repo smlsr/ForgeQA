@@ -302,7 +302,7 @@ func (h *handler) search(w http.ResponseWriter, r *http.Request) error {
 		if err != nil {
 			return nil, err
 		}
-		out := SearchResponse{Query: q, Items: make([]Hit, 0, len(hits))}
+		out := SearchResponse{Query: q, Items: make([]Hit, 0, len(hits)), Truncated: len(hits) > MaxSearchHits}
 		for _, hit := range hits {
 			if s.masked(hit.Path) {
 				continue

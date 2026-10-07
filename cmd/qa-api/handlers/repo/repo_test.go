@@ -219,6 +219,26 @@ func (f fixedSearcher) Search(_ context.Context, _ string, limit int) ([]Hit, er
 	return f.hits[:min(len(f.hits), limit)], nil
 }
 
+func TestRepo_AC5_searchTruncatedWhenMaskingDropsTheExtraHit(t *testing.T) {
+	hits := make([]Hit, 0, MaxSearchHits+1)
+	for i := 0; i < MaxSearchHits; i++ {
+		hits = append(hits, Hit{Path: fmt.Sprintf("many/f%03d.txt", i), Line: 1})
+	}
+	hits = append(hits, Hit{Path: "secrets/.env", Line: 1})
+	e := newEnv(t, goServiceFixture(t), withRepo(func(r *Repo) { r.Searcher = fixedSearcher{hits: hits} }))
+
+	res := decode[SearchResponse](t, e.get("/v1/repo/search?q=needle"), http.StatusOK)
+	if len(res.Items) != MaxSearchHits || !res.Truncated {
+		t.Fatalf("hits = %d truncated=%v, want %d and truncated when the backend returned %d", len(res.Items), res.Truncated, MaxSearchHits, len(hits))
+	}
+
+	e = newEnv(t, goServiceFixture(t), withRepo(func(r *Repo) { r.Searcher = fixedSearcher{hits: hits[:MaxSearchHits]} }))
+	exact := decode[SearchResponse](t, e.get("/v1/repo/search?q=needle"), http.StatusOK)
+	if len(exact.Items) != MaxSearchHits || exact.Truncated {
+		t.Fatalf("exactly the cap: hits = %d truncated=%v, want %d and not truncated", len(exact.Items), exact.Truncated, MaxSearchHits)
+	}
+}
+
 func TestRepo_AC5_searchPrefersTheRepoSearcher(t *testing.T) {
 	e := newEnv(t, goServiceFixture(t), withRepo(func(r *Repo) {
 		r.Searcher = fixedSearcher{hits: []Hit{{Path: "pkg/orders/orders.go", Line: 3, Snippet: "func Total"}}}

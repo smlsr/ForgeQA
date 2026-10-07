@@ -49,7 +49,7 @@ The package consumes ports only (`ports.Scm`, `ports.Policy`) plus three small i
 | `GET /v1/repo/blame?ref=&path=&repo=` | viewer and above | `{lines:[{line, author, commit}]}` | 400, 404 |
 | `GET /v1/repo/prs?repo=` | viewer and above | `{items:[{id, title, head, base, headSha, url, state, checkStatus}]}` | 502 |
 | `GET /v1/repo/pr/{id}?repo=` | viewer and above | `{pr, files:[{path, status}], comments:[{id, body}]}` | 404 |
-| `GET /v1/repo/search?q=&repo=` | viewer and above | `{q, items:[{path, line?, snippet?}], truncated}` (at most 200) | 400 missing `q` |
+| `GET /v1/repo/search?q=&repo=` | viewer and above | `{q, items:[{path, line?, snippet?}], truncated}` (at most 200; `truncated` is true when the backend returned more than 200 hits, even if masking then hides the extra ones) | 400 missing `q` |
 | `POST /v1/repo/propose` | qa and above | `201 {prUrl, prId, branch, sha}` | 400 shape, 413 over 2 MiB, 422 `outside_write_scope`, 502 |
 
 `checkStatus` is `pending`, `success`, `failure`, `error` or `none`. Every error body is `{code, message}`; the 422 adds `path` and `reasons`.
