@@ -194,6 +194,122 @@
     ]
   },
   {
+    "operationId": "getDatasets",
+    "method": "GET",
+    "path": "/v1/datasets",
+    "resource": "datasets",
+    "successStatus": "200",
+    "nonJson": false,
+    "exports": [
+      "getDatasetsHeader",
+      "getDatasetsQueryParams",
+      "getDatasetsResponse"
+    ]
+  },
+  {
+    "operationId": "postDatasets",
+    "method": "POST",
+    "path": "/v1/datasets",
+    "resource": "datasets",
+    "successStatus": "201",
+    "nonJson": false,
+    "exports": [
+      "postDatasetsHeader",
+      "postDatasetsBody",
+      "postDatasetsResponse"
+    ]
+  },
+  {
+    "operationId": "getDatasetsById",
+    "method": "GET",
+    "path": "/v1/datasets/{id}",
+    "resource": "datasets",
+    "successStatus": "200",
+    "nonJson": false,
+    "exports": [
+      "getDatasetsByIdHeader",
+      "getDatasetsByIdParams",
+      "getDatasetsByIdResponse"
+    ]
+  },
+  {
+    "operationId": "getDatasetsByIdDownload",
+    "method": "GET",
+    "path": "/v1/datasets/{id}/download",
+    "resource": "datasets",
+    "successStatus": null,
+    "nonJson": false,
+    "exports": [
+      "getDatasetsByIdDownloadHeader",
+      "getDatasetsByIdDownloadParams"
+    ]
+  },
+  {
+    "operationId": "postDatasetsByIdRegenerate",
+    "method": "POST",
+    "path": "/v1/datasets/{id}/regenerate",
+    "resource": "datasets",
+    "successStatus": "200",
+    "nonJson": false,
+    "exports": [
+      "postDatasetsByIdRegenerateHeader",
+      "postDatasetsByIdRegenerateParams",
+      "postDatasetsByIdRegenerateBody",
+      "postDatasetsByIdRegenerateResponse"
+    ]
+  },
+  {
+    "operationId": "getVerifiers",
+    "method": "GET",
+    "path": "/v1/verifiers",
+    "resource": "verifiers",
+    "successStatus": "200",
+    "nonJson": false,
+    "exports": [
+      "getVerifiersHeader",
+      "getVerifiersQueryParams",
+      "getVerifiersResponse"
+    ]
+  },
+  {
+    "operationId": "postVerifiers",
+    "method": "POST",
+    "path": "/v1/verifiers",
+    "resource": "verifiers",
+    "successStatus": "201",
+    "nonJson": false,
+    "exports": [
+      "postVerifiersHeader",
+      "postVerifiersBody",
+      "postVerifiersResponse"
+    ]
+  },
+  {
+    "operationId": "postVerifiersByIdApprove",
+    "method": "POST",
+    "path": "/v1/verifiers/{id}/approve",
+    "resource": "verifiers",
+    "successStatus": "200",
+    "nonJson": false,
+    "exports": [
+      "postVerifiersByIdApproveHeader",
+      "postVerifiersByIdApproveParams",
+      "postVerifiersByIdApproveResponse"
+    ]
+  },
+  {
+    "operationId": "deleteVerifiersById",
+    "method": "DELETE",
+    "path": "/v1/verifiers/{id}",
+    "resource": "verifiers",
+    "successStatus": null,
+    "nonJson": false,
+    "exports": [
+      "deleteVerifiersByIdHeader",
+      "deleteVerifiersByIdParams"
+    ]
+  },
+  {
     "operationId": "getQueueWork",
     "method": "GET",
     "path": "/v1/queue/work",
@@ -1530,51 +1646,6 @@
     ]
   },
   {
-    "operationId": "getDatasets",
-    "method": "GET",
-    "path": "/v1/datasets",
-    "resource": "datasets",
-    "successStatus": "200",
-    "nonJson": false,
-    "exports": [
-      "getDatasetsResponse"
-    ]
-  },
-  {
-    "operationId": "postDatasets",
-    "method": "POST",
-    "path": "/v1/datasets",
-    "resource": "datasets",
-    "successStatus": "201",
-    "nonJson": false,
-    "exports": [
-      "postDatasetsResponse"
-    ]
-  },
-  {
-    "operationId": "getDatasetsById",
-    "method": "GET",
-    "path": "/v1/datasets/{id}",
-    "resource": "datasets",
-    "successStatus": "200",
-    "nonJson": false,
-    "exports": [
-      "getDatasetsByIdParams",
-      "getDatasetsByIdResponse"
-    ]
-  },
-  {
-    "operationId": "getDatasetsByIdDownload",
-    "method": "GET",
-    "path": "/v1/datasets/{id}/download",
-    "resource": "datasets",
-    "successStatus": null,
-    "nonJson": false,
-    "exports": [
-      "getDatasetsByIdDownloadParams"
-    ]
-  },
-  {
     "operationId": "getRunsByIdRecordings",
     "method": "GET",
     "path": "/v1/runs/{id}/recordings",
@@ -1596,40 +1667,6 @@
     "exports": [
       "getRunsByIdObservationsParams",
       "getRunsByIdObservationsResponse"
-    ]
-  },
-  {
-    "operationId": "getVerifiers",
-    "method": "GET",
-    "path": "/v1/verifiers",
-    "resource": "verifiers",
-    "successStatus": "200",
-    "nonJson": false,
-    "exports": [
-      "getVerifiersResponse"
-    ]
-  },
-  {
-    "operationId": "postVerifiers",
-    "method": "POST",
-    "path": "/v1/verifiers",
-    "resource": "verifiers",
-    "successStatus": "201",
-    "nonJson": false,
-    "exports": [
-      "postVerifiersResponse"
-    ]
-  },
-  {
-    "operationId": "postVerifiersByIdApprove",
-    "method": "POST",
-    "path": "/v1/verifiers/{id}/approve",
-    "resource": "verifiers",
-    "successStatus": "200",
-    "nonJson": false,
-    "exports": [
-      "postVerifiersByIdApproveParams",
-      "postVerifiersByIdApproveResponse"
     ]
   },
   {
