@@ -1,0 +1,159 @@
+---
+version: 2
+interactions:
+    - id: 0
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.bitbucket.org
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.bitbucket.org/2.0/repositories/hos/demo/pullrequests/12/comments?pagelen=100
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 190
+        uncompressed: false
+        body: |
+            {"page":1,"values":[{"content":{"raw":"Looks fine to me."},"deleted":false,"id":500},{"content":{"raw":"\u003c!-- qa:verdict --\u003e\nearlier verdict: pending"},"deleted":false,"id":501}]}
+        headers:
+            Content-Length:
+                - "190"
+            Content-Type:
+                - application/json
+            Date:
+                - Wed, 07 Oct 2026 14:01:53 GMT
+        status: 200 OK
+        code: 200
+        duration: 170.295µs
+    - id: 1
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 66
+        transfer_encoding: []
+        trailer: {}
+        host: api.bitbucket.org
+        remote_addr: ""
+        request_uri: ""
+        body: '{"content":{"raw":"\u003c!-- qa:verdict --\u003e\nverdict: pass"}}'
+        form: {}
+        headers:
+            Accept:
+                - application/json
+            Content-Type:
+                - application/json
+        url: https://api.bitbucket.org/2.0/repositories/hos/demo/pullrequests/12/comments/501
+        method: PUT
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 11
+        uncompressed: false
+        body: |
+            {"id":501}
+        headers:
+            Content-Length:
+                - "11"
+            Content-Type:
+                - application/json
+            Date:
+                - Wed, 07 Oct 2026 14:01:53 GMT
+        status: 200 OK
+        code: 200
+        duration: 57.663µs
+    - id: 2
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.bitbucket.org
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.bitbucket.org/2.0/repositories/hos/demo/pullrequests/12/comments?pagelen=100
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 179
+        uncompressed: false
+        body: |
+            {"page":1,"values":[{"content":{"raw":"Looks fine to me."},"deleted":false,"id":500},{"content":{"raw":"\u003c!-- qa:verdict --\u003e\nverdict: pass"},"deleted":false,"id":501}]}
+        headers:
+            Content-Length:
+                - "179"
+            Content-Type:
+                - application/json
+            Date:
+                - Wed, 07 Oct 2026 14:01:53 GMT
+        status: 200 OK
+        code: 200
+        duration: 37.123µs
+    - id: 3
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 72
+        transfer_encoding: []
+        trailer: {}
+        host: api.bitbucket.org
+        remote_addr: ""
+        request_uri: ""
+        body: '{"content":{"raw":"\u003c!-- qa:verdict --\u003e\nverdict: pass again"}}'
+        form: {}
+        headers:
+            Accept:
+                - application/json
+            Content-Type:
+                - application/json
+        url: https://api.bitbucket.org/2.0/repositories/hos/demo/pullrequests/12/comments/501
+        method: PUT
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 11
+        uncompressed: false
+        body: |
+            {"id":501}
+        headers:
+            Content-Length:
+                - "11"
+            Content-Type:
+                - application/json
+            Date:
+                - Wed, 07 Oct 2026 14:01:53 GMT
+        status: 200 OK
+        code: 200
+        duration: 59.007µs

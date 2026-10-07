@@ -1,0 +1,41 @@
+---
+version: 2
+interactions:
+    - id: 0
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: bitbucket.example.test
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://bitbucket.example.test/rest/api/1.0/projects/HOS/repos/demo
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 40
+        uncompressed: false
+        body: |
+            {"project":{"key":"HOS"},"slug":"demo"}
+        headers:
+            Content-Length:
+                - "40"
+            Content-Type:
+                - application/json
+            Date:
+                - Wed, 07 Oct 2026 14:01:53 GMT
+        status: 200 OK
+        code: 200
+        duration: 524.2µs
