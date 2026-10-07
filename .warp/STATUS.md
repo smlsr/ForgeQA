@@ -4,7 +4,7 @@ Warp v1.4.14
 
 effective: runner=cloud subagentVm=false memoryCheck=false maxLocalSubagents=18 launch=worktree
 
-Updated 2026-10-07T15:34:41Z · runState=running
+Updated 2026-10-07T15:36:43Z · runState=running
 
 Done 48 · working 17 · left 80
 
@@ -25,7 +25,7 @@ Estimate · agent 1421.5h · human 1.0h · elapsed 116.0h
 - **P-011** review bugbot=none ci=none fixed=0 agent=shuttle-P-011 pr=https://github.com/smlsr/ForgeQA/pull/86 — Secret vault: AES-GCM store, secret_ref resolver, write-only API
 - **U-010** claimed bugbot=none ci=none fixed=0 agent=shuttle-U-010 pr=— — Voice Scenario Studio: timeline, compile lint, run, replay, routes, artifacts
 - **W-008** review bugbot=none ci=none fixed=0 agent=shuttle-W-008 pr=https://github.com/smlsr/ForgeQA/pull/85 — S04 complexity scores and blast radius: deterministic factors, Jira fields
-- **W-017** claimed bugbot=none ci=none fixed=0 agent=shuttle-W-017 pr=— — S08 authoring worker: harness adapter, skill injection, RESULT.json, commit, PR
+- **W-017** review bugbot=none ci=none fixed=0 agent=shuttle-W-017 pr=https://github.com/smlsr/ForgeQA/pull/88 — S08 authoring worker: harness adapter, skill injection, RESULT.json, commit, PR
 - **W-020** review bugbot=pass ci=pending fixed=1 agent=shuttle-W-020-r1 pr=https://github.com/smlsr/ForgeQA/pull/81 — S10 analyze: classification, per-AC verdict, gates, pass diff, analyst notes
 - **W-021** review bugbot=pass ci=pending fixed=1 agent=shuttle-W-021-r1 pr=https://github.com/smlsr/ForgeQA/pull/73 — S11 dispose: render engine, Jira/PR write plan, queue XOR kick-back, assets
 - **W-026** review bugbot=pass ci=pending fixed=1 agent=shuttle-W-026-r1 pr=https://github.com/smlsr/ForgeQA/pull/79 — Learning engine: proposals from gaps, verifiers, patterns, failures, humans

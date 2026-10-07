@@ -1,6 +1,6 @@
 # Warp board
 
-Updated 2026-10-07T15:34:41Z · paused=False
+Updated 2026-10-07T15:36:43Z · paused=False
 
 - Tickets: **48/145** (33.1%)
 - Tokens: **0** · agent minutes: **762**
@@ -12,8 +12,8 @@ Updated 2026-10-07T15:34:41Z · paused=False
 | status | n |
 |---|---|
 | queued | 80 |
-| claimed | 2 |
-| review | 14 |
+| claimed | 1 |
+| review | 15 |
 | fix | 1 |
 | merged | 48 |
 
@@ -47,7 +47,7 @@ None.
 - **P-011** review agent=shuttle-P-011 locks=pkg/lib/vault, cmd/qa-api/handlers/secrets, …
 - **A-011** review agent=shuttle-A-011 locks=cmd/qa-api/handlers/approvals, pkg/lib/approvals, …
 - **W-008** review agent=shuttle-W-008 locks=pkg/lib/stages/s04scores, tasks/W-008, …
-- **W-017** claimed agent=shuttle-W-017 locks=pkg/lib/stages/s08author, pkg/lib/harness, …
+- **W-017** review agent=shuttle-W-017 locks=pkg/lib/stages/s08author, pkg/lib/harness, …
 - **W-020** review agent=shuttle-W-020-r1 locks=pkg/lib/stages/s10analyze, pkg/lib/verdict, …
 - **W-021** review agent=shuttle-W-021-r1 locks=pkg/lib/stages/s11dispose, pkg/lib/render, …
 - **A-005** review agent=shuttle-A-005-r1 locks=cmd/qa-api/handlers/skills, tasks/A-005, …
