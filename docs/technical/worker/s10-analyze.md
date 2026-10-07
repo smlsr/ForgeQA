@@ -49,7 +49,7 @@ A test needs a class when it failed (`fail`, `error`) or flipped (passed after a
 
 A signature is the first line of the failure with numbers, hex and ids blanked, so two failures of one cause compare equal.
 
-The analyst (`ModelAnalyst`) uses the logical model `qa-analyst` and the prompt `skills/roles/qa/s10/S10-analyze.md`. It receives the test, the criteria it proves, every attempt's failure message (truncated, already redacted) and the labels of the run's artifacts. It must answer `class` (`product` or `test_defect`), `reasoning` that names an AC id of the test, the failing `assertion` and an optional `note`. An answer that breaks any of that is `ErrInvalidAnswer`.
+The analyst (`ModelAnalyst`) uses the logical model `qa-analyst` and the prompt `skills/roles/qa/s10/S10-analyze.md`. It receives the test, the criteria it proves, every attempt's failure message (truncated, already redacted) and the labels of the run's artifacts. It must answer `class` (`product` or `test_defect`), `reasoning` that names an AC id of the test as a whole token (`AC-1` is not found inside `AC-10`, `AC-1-2` or `XAC-1`; punctuation, whitespace and `'s` around it are fine), the failing `assertion` and an optional `note`. An answer that breaks any of that is `ErrInvalidAnswer`.
 
 Analyst problems never produce a PASS or an invented FAIL. An error or an invalid answer classifies the test `infra` with the reason, which makes the AC RISK. A budget stop or a cancelled context is returned as an error and ends the stage.
 

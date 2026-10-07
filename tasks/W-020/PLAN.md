@@ -58,3 +58,7 @@ updated: 2026-10-07T14:20
 - Inside lock units: pkg/lib/stages/s10analyze, pkg/lib/verdict, skills/roles/qa/s10, tasks/W-020, docs/technical/worker/s10-analyze.md. No shared append-only file touched.
 - Fail closed: unclassified failure is an error, unreadable measurements fail the stage, analyst trouble is RISK, never PASS.
 - Blocker: registering the stage in cmd/qa-worker is outside the locks (RESULT.json blockers).
+
+### Fix 1 (Bugbot)
+
+- `checkAnswer` matched the criterion id with `strings.Contains`, so `AC-1` was accepted inside `AC-10`. It now needs a whole-token citation (`citesID`); `TestS10Analyze_AC1_analystCitationNeedsTheWholeCriterionID` covers AC-10, AC-11, AC-1-2 and prefixed ids as rejected, and real citations as accepted. The test fails on the previous code (6 subtests) and passes now.

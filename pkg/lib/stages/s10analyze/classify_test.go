@@ -252,3 +252,51 @@ type budgetAnalyst struct{}
 func (budgetAnalyst) Analyze(context.Context, s10analyze.AnalystRequest) (s10analyze.AnalystAnswer, int64, error) {
 	return s10analyze.AnalystAnswer{}, 0, ports.ErrBudgetExceeded
 }
+
+func TestS10Analyze_AC1_analystCitationNeedsTheWholeCriterionID(t *testing.T) {
+	facts := func(ids ...string) s10analyze.Facts {
+		f := s10analyze.Facts{
+			Test:     common.TestResult{ID: "t1", Status: common.TestStatusFail, Attempts: []common.Attempt{{N: 1, Status: common.TestStatusFail, Error: "expected 1 got 2"}}},
+			SkillKey: "gotest-unit",
+		}
+		for _, id := range ids {
+			f.ACs = append(f.ACs, s10analyze.ACText{ID: id, Text: "x"})
+		}
+		return f
+	}
+	cases := []struct {
+		name      string
+		ids       []string
+		reasoning string
+		valid     bool
+	}{
+		{"AC-1 is not AC-10", []string{"AC-1"}, "AC-10 promises a 404 and the assertion expects 200.", false},
+		{"AC-1 is not AC-11", []string{"AC-1"}, "AC-11 and AC-12 disagree with the assertion.", false},
+		{"AC-1 is not AC-1-2", []string{"AC-1"}, "AC-1-2 is the criterion that fails.", false},
+		{"AC-1 is not inside a longer prefix", []string{"AC-1"}, "TAC-1 is not a criterion of the test.", false},
+		{"AC-1 is not after a dash", []string{"AC-1"}, "see X-AC-1 for context.", false},
+		{"AC-10 in the reasoning does not cite AC-1 of two", []string{"AC-1", "AC-2"}, "AC-10 and AC-20 are other criteria.", false},
+		{"whole id at the start", []string{"AC-1"}, "AC-1 expects 200 and the assertion expects 404.", true},
+		{"whole id before punctuation", []string{"AC-1"}, "The assertion contradicts AC-1.", true},
+		{"whole id in parentheses", []string{"AC-1"}, "The assertion (AC-1) is outdated.", true},
+		{"whole id after a longer one", []string{"AC-1"}, "AC-10 is fine, but AC-1, the one under review, is wrong.", true},
+		{"whole id with a possessive", []string{"AC-1"}, "AC-1's value is 200.", true},
+		{"second criterion is cited", []string{"AC-1", "AC-2"}, "AC-10 is unrelated; AC-2 says 404.", true},
+	}
+	for _, c := range cases {
+		t.Run(c.name, func(t *testing.T) {
+			body, err := json.Marshal(s10analyze.AnalystAnswer{Class: common.ClassProduct, Reasoning: c.reasoning, Assertion: "status == 200"})
+			if err != nil {
+				t.Fatal(err)
+			}
+			an := s10analyze.ModelAnalyst{Models: &capturingModels{body: string(body)}}
+			_, _, err = an.Analyze(context.Background(), s10analyze.AnalystRequest{RunID: "r", Facts: facts(c.ids...)})
+			if c.valid && err != nil {
+				t.Fatalf("reasoning %q was rejected: %v", c.reasoning, err)
+			}
+			if !c.valid && !errors.Is(err, s10analyze.ErrInvalidAnswer) {
+				t.Fatalf("reasoning %q err = %v, want ErrInvalidAnswer", c.reasoning, err)
+			}
+		})
+	}
+}

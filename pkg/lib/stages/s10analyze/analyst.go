@@ -6,6 +6,8 @@ import (
 	"errors"
 	"fmt"
 	"strings"
+	"unicode"
+	"unicode/utf8"
 
 	"bitbucket.org/ttec-digital-ip/hos-forgeqa/pkg/common"
 	"bitbucket.org/ttec-digital-ip/hos-forgeqa/pkg/lib/ports"
@@ -151,9 +153,58 @@ func checkAnswer(ans AnalystAnswer, f Facts) error {
 		return nil
 	}
 	for _, ac := range f.ACs {
-		if strings.Contains(ans.Reasoning, ac.ID) {
+		if citesID(ans.Reasoning, ac.ID) {
 			return nil
 		}
 	}
 	return fmt.Errorf("%w: the reasoning cites none of the criteria of the test", ErrInvalidAnswer)
+}
+
+// citesID reports whether text names the criterion id as a whole token: the
+// character before it is not part of an identifier and neither is the one
+// after it, so AC-1 is not found inside AC-10, AC-1-2 or XAC-1.
+func citesID(text, id string) bool {
+	if id == "" {
+		return false
+	}
+	for from := 0; from < len(text); {
+		i := strings.Index(text[from:], id)
+		if i < 0 {
+			return false
+		}
+		start := from + i
+		end := start + len(id)
+		if boundaryBefore(text[:start]) && boundaryAfter(text[end:]) {
+			return true
+		}
+		from = start + 1
+	}
+	return false
+}
+
+func isIDRune(r rune) bool {
+	return r == '_' || unicode.IsLetter(r) || unicode.IsDigit(r)
+}
+
+func boundaryBefore(prefix string) bool {
+	r, _ := utf8.DecodeLastRuneInString(prefix)
+	if prefix == "" {
+		return true
+	}
+	return !isIDRune(r) && r != '-'
+}
+
+func boundaryAfter(suffix string) bool {
+	r, size := utf8.DecodeRuneInString(suffix)
+	if suffix == "" {
+		return true
+	}
+	if isIDRune(r) {
+		return false
+	}
+	if r == '-' {
+		next, _ := utf8.DecodeRuneInString(suffix[size:])
+		return !isIDRune(next)
+	}
+	return true
 }
