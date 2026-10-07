@@ -9265,29 +9265,43 @@
       "acs": null,
       "plannedStart": null,
       "plannedMerge": null,
-      "status": "coding",
+      "status": "review",
       "agent": "subagent:W-015",
       "branch": "warp/W-015-FQA-288",
       "attempts": 0,
       "minutes": 0,
       "alarm": null,
       "pr": {
-        "url": null,
+        "url": "https://github.com/smlsr/ForgeQA/pull/93",
         "id": null,
-        "openedAt": null,
+        "openedAt": "2026-10-07T17:58:14Z",
         "reviewedAt": null,
         "bugbot": null,
         "bugbotEvidence": null,
         "ci": null,
         "approvedAt": null,
-        "mergedAt": null
+        "mergedAt": null,
+        "agentFinished": true,
+        "opened": true,
+        "comments": {
+          "pr-opened": {
+            "at": "2026-10-07T17:58:24Z",
+            "id": "6043730632"
+          }
+        }
       },
       "jira": {
         "status": "To Do",
-        "lastCommentAt": null,
+        "lastCommentAt": "2026-10-07T17:58:23Z",
         "externalId": "W-015",
         "id": "10319",
-        "cloudId": "0a6a166e-8729-44fb-8ee6-7fcf65dd9ebe"
+        "cloudId": "0a6a166e-8729-44fb-8ee6-7fcf65dd9ebe",
+        "comments": {
+          "pr-opened": {
+            "at": "2026-10-07T17:58:23Z",
+            "id": "10507"
+          }
+        }
       },
       "events": [],
       "updatedAt": null,
@@ -9308,7 +9322,18 @@
       "stalled": false,
       "worktree": ".warp/worktrees/W-015",
       "checkout": "worktree",
-      "isolation": "worktree"
+      "isolation": "worktree",
+      "subagentResult": "result: W-015 ok hostname=cursor branch=warp/W-015-FQA-288 cwd=/workspace/.warp/worktrees/W-015",
+      "reportedHostname": "cursor",
+      "parentHostname": "cursor",
+      "plan": {
+        "body": "tasks/W-015/PLAN.md",
+        "blockers": [],
+        "decisions": []
+      },
+      "result": {
+        "body": "Clarification engine with an in-memory store. No qa_clarifications database store. Memory answers have no run id."
+      }
     },
     "P-015": {
       "id": "P-015",
@@ -11072,7 +11097,7 @@
       "acs": null,
       "plannedStart": null,
       "plannedMerge": null,
-      "status": "fix",
+      "status": "review",
       "agent": "shuttle-A-011",
       "branch": "warp/A-011-FQA-292",
       "attempts": 1,
@@ -11084,8 +11109,8 @@
         "openedAt": "2026-10-07T15:29:56Z",
         "reviewedAt": null,
         "bugbot": "fail",
-        "bugbotEvidence": "After rework, a later approve is rejected already_decided because check treats every qa_plan_approvals row as final. pkg/lib/approvals/plan.go:372-376.",
-        "ci": null,
+        "bugbotEvidence": "Fix a52bd2f lets a reworked plan be decided again. Re-review is running. The branch still conflicts with main. CI has not reported on that sha.",
+        "ci": "pending",
         "approvedAt": null,
         "mergedAt": null,
         "agentFinished": true,
@@ -11167,7 +11192,7 @@
       },
       "jira": {
         "status": "In Progress",
-        "lastCommentAt": "2026-10-07T17:55:39Z",
+        "lastCommentAt": "2026-10-07T17:58:24Z",
         "externalId": "A-011",
         "id": "10323",
         "cloudId": "0a6a166e-8729-44fb-8ee6-7fcf65dd9ebe",
@@ -11200,6 +11225,10 @@
           "bugbot": {
             "at": "2026-10-07T17:55:39Z",
             "id": "10503"
+          },
+          "bugbot-rerun": {
+            "at": "2026-10-07T17:58:24Z",
+            "id": "10508"
           }
         }
       },
