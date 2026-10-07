@@ -12,7 +12,7 @@ IMAGES_VCS_REF := $(shell git rev-parse --short=12 HEAD 2>/dev/null || echo unkn
 TRIVY ?= trivy
 # The gate fails on a Critical CVE with a fix in the OS packages of any layer. Findings in the
 # tools themselves (npm, pip, Go binaries) are printed by the report pass and do not fail it.
-TRIVY_ARGS ?= --severity CRITICAL --ignore-unfixed --pkg-types os --exit-code 1
+TRIVY_ARGS ?= --scanners vuln --severity CRITICAL --ignore-unfixed --pkg-types os --exit-code 1
 TRIVY_REPORT_ARGS ?= --severity CRITICAL --ignore-unfixed --pkg-types library --exit-code 0
 SCAN_REFS ?=
 
@@ -54,7 +54,19 @@ images-scan: ## trivy image over the built images (SCAN_REFS="alpine:3.7" scans 
 	if [ -z "$$refs" ]; then for n in $(IMAGES); do $(image_ref); refs="$$refs $$ref"; done; fi; \
 	rc=0; for ref in $$refs; do \
 		echo "images-scan: $$ref"; \
-		if ! '$(TRIVY)' image $(TRIVY_ARGS) "$$ref"; then echo "images-scan: $$ref has a Critical vulnerability; the CVE ids are listed above" >&2; rc=1; fi; \
+		log=$$(mktemp); \
+		if ! '$(TRIVY)' image $(TRIVY_ARGS) "$$ref" >"$$log" 2>&1; then \
+			cat "$$log" >&2; \
+			if grep -q 'no space left on device' "$$log"; then \
+				echo "images-scan: $$ref scan failed because the runner disk filled" >&2; \
+			else \
+				echo "images-scan: $$ref has a Critical vulnerability; the CVE ids are listed above" >&2; \
+			fi; \
+			rc=1; \
+		else \
+			cat "$$log"; \
+		fi; \
+		rm -f "$$log"; \
 		'$(TRIVY)' image $(TRIVY_REPORT_ARGS) "$$ref" || true; \
 	done; exit $$rc
 
