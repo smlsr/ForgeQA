@@ -1934,3 +1934,6 @@
 {"commentId": "10563", "event": "ci", "id": "W-006", "ts": "2026-10-07T18:53:48Z", "type": "jira-comment", "where": "jira"}
 {"commentId": "10565", "event": "ci", "id": "P-015", "ts": "2026-10-07T18:53:48Z", "type": "jira-comment", "where": "jira"}
 {"ts": "2026-10-07T18:53:48Z", "type": "subagent-stop"}
+{"reason": "stop", "ts": "2026-10-07T18:56:40Z", "type": "stopped"}
+{"agentId": "listener-20261007-1826", "ts": "2026-10-07T18:56:40Z", "type": "listener-stop"}
+{"ts": "2026-10-07T18:56:40Z", "type": "session-stop"}
