@@ -4,7 +4,7 @@ export type SkillRow = Row & { skillKey: string; version: string; enabled: boole
 
 export function buildSkill(overrides: Partial<SkillRow> = {}): SkillRow {
   const skillKey = overrides.skillKey ?? "gotest-unit";
-  return { id: `p-hos:${skillKey}`, projectId: "p-hos", skillKey, version: "1.0.0", enabled: true, origin: "builtin", ...overrides };
+  return { id: `p-hos:${skillKey}`, projectId: "p-hos", skillKey, version: "1.0.0", enabled: true, origin: "bundled", ...overrides };
 }
 
 export const SKILL_KEYS = ["gotest-unit", "playwright-ui", "python-api-pytest", "twoway-voice-e2e"] as const;

@@ -4,33 +4,39 @@ Warp v1.4.14
 
 effective: runner=cloud subagentVm=false memoryCheck=false maxLocalSubagents=18 launch=worktree
 
-Updated 2026-10-07T15:06:19Z · runState=running
+Updated 2026-10-07T16:21:56Z · runState=stopped
 
-Done 47 · working 13 · left 85
+Done 50 · working 17 · left 78
 
 Estimate · agent 1421.5h · human 1.0h · elapsed 116.0h
 
 ## Working now
 
-- **A-001** review bugbot=none ci=none fixed=0 agent=shuttle-A-001-r1 pr=https://github.com/smlsr/ForgeQA/pull/82 — Projects, members, tenants, archive and audit API with tenancy enforcement
-- **A-003** review bugbot=none ci=none fixed=0 agent=shuttle-A-003-r1 pr=https://github.com/smlsr/ForgeQA/pull/84 — Work queue API and dashboard counters
-- **A-004** fix bugbot=fail ci=green fixed=0 agent=shuttle-A-004-r1 pr=https://github.com/smlsr/ForgeQA/pull/83 — Tickets API: one parser (Jira/paste/JSON/file), workbench GET/PUT, gate, link
-- **A-005** review bugbot=none ci=none fixed=0 agent=shuttle-A-005-r1 pr=https://github.com/smlsr/ForgeQA/pull/77 — Skills API: catalog, project pins, import, selftest, manifest, delete guard
-- **A-015** review bugbot=none ci=none fixed=0 agent=shuttle-A-015-r1 pr=https://github.com/smlsr/ForgeQA/pull/72 — Memory and Scout API: entries, confirm/reject, render, import, scout run/apply
-- **A-019** review bugbot=none ci=none fixed=0 agent=shuttle-A-019-r1 pr=https://github.com/smlsr/ForgeQA/pull/68 — Repository API: tree, file, blame, PRs, search, propose test-path patch
+- **A-001** review bugbot=pass ci=pending fixed=0 agent=shuttle-A-001-r1 pr=https://github.com/smlsr/ForgeQA/pull/82 — Projects, members, tenants, archive and audit API with tenancy enforcement
+- **A-003** fix bugbot=none ci=none fixed=0 agent=None pr=https://github.com/smlsr/ForgeQA/pull/84 — Work queue API and dashboard counters
+- **A-004** review bugbot=pass ci=pending fixed=1 agent=shuttle-A-004-r1 pr=https://github.com/smlsr/ForgeQA/pull/83 — Tickets API: one parser (Jira/paste/JSON/file), workbench GET/PUT, gate, link
+- **A-011** review bugbot=none ci=none fixed=0 agent=shuttle-A-011 pr=https://github.com/smlsr/ForgeQA/pull/87 — Plan API and approvals inbox: approve/rework plan, generic approval kinds
+- **A-013** coding bugbot=none ci=none fixed=0 agent=shuttle-A-013 pr=https://github.com/smlsr/ForgeQA/pull/90 — Clarifications API: list, answer, resume run, memory qa_answers
+- **A-015** planning bugbot=pass ci=pending fixed=0 agent=shuttle-A-015-r1 pr=https://github.com/smlsr/ForgeQA/pull/72 — Memory and Scout API: entries, confirm/reject, render, import, scout run/apply
+- **A-019** fix bugbot=pass ci=pending fixed=1 agent=shuttle-A-019-r1 pr=https://github.com/smlsr/ForgeQA/pull/68 — Repository API: tree, file, blame, PRs, search, propose test-path patch
 - **A-022** review bugbot=none ci=none fixed=0 agent=shuttle-A-022-r1 pr=https://github.com/smlsr/ForgeQA/pull/78 — Datasets and custom verifiers API
 - **C-003** review bugbot=none ci=none fixed=0 agent=shuttle-C-003-r1 pr=https://github.com/smlsr/ForgeQA/pull/76 — Bitbucket Cloud and DC SCM connector: PRs, comments, build status, webhooks
-- **C-004** review bugbot=none ci=none fixed=0 agent=shuttle-C-004-r1 pr=https://github.com/smlsr/ForgeQA/pull/71 — GitHub SCM connector: App/PAT auth, check runs, comments, webhooks, Action
-- **C-006** review bugbot=none ci=none fixed=0 agent=shuttle-C-006-r1 pr=https://github.com/smlsr/ForgeQA/pull/70 — Git operations library and local_fs SCM: clone, branch, commit trailers, push
-- **W-020** review bugbot=none ci=none fixed=0 agent=shuttle-W-020-r1 pr=https://github.com/smlsr/ForgeQA/pull/81 — S10 analyze: classification, per-AC verdict, gates, pass diff, analyst notes
-- **W-021** review bugbot=none ci=none fixed=0 agent=shuttle-W-021-r1 pr=https://github.com/smlsr/ForgeQA/pull/73 — S11 dispose: render engine, Jira/PR write plan, queue XOR kick-back, assets
-- **W-026** fix bugbot=fail ci=green fixed=0 agent=shuttle-W-026-r1 pr=https://github.com/smlsr/ForgeQA/pull/79 — Learning engine: proposals from gaps, verifiers, patterns, failures, humans
+- **C-006** fix bugbot=pass ci=pending fixed=1 agent=shuttle-C-006-r1 pr=https://github.com/smlsr/ForgeQA/pull/70 — Git operations library and local_fs SCM: clone, branch, commit trailers, push
+- **P-011** review bugbot=pass ci=pending fixed=1 agent=shuttle-P-011 pr=https://github.com/smlsr/ForgeQA/pull/86 — Secret vault: AES-GCM store, secret_ref resolver, write-only API
+- **W-007** review bugbot=none ci=none fixed=0 agent=shuttle-W-007 pr=https://github.com/smlsr/ForgeQA/pull/91 — S03b code brief: read-only whole-repo research worker with budget
+- **W-008** fix bugbot=none ci=none fixed=0 agent=None pr=https://github.com/smlsr/ForgeQA/pull/85 — S04 complexity scores and blast radius: deterministic factors, Jira fields
+- **W-017** review bugbot=fail ci=green fixed=0 agent=shuttle-W-017 pr=https://github.com/smlsr/ForgeQA/pull/88 — S08 authoring worker: harness adapter, skill injection, RESULT.json, commit, PR
+- **W-019** review bugbot=none ci=none fixed=0 agent=shuttle-W-019 pr=https://github.com/smlsr/ForgeQA/pull/92 — S09 execute and capture: skill runners, evidence rules, probes, retries, budget
+- **W-021** fix bugbot=pass ci=pending fixed=1 agent=shuttle-W-021-r1 pr=https://github.com/smlsr/ForgeQA/pull/73 — S11 dispose: render engine, Jira/PR write plan, queue XOR kick-back, assets
+- **W-026** fix bugbot=pass ci=pending fixed=1 agent=shuttle-W-026-r1 pr=https://github.com/smlsr/ForgeQA/pull/79 — Learning engine: proposals from gaps, verifiers, patterns, failures, humans
 
 ## Done
 
+- **A-005** merged sha=1be3a7fb7cd4d6e1a8f0b76a044ac10a3e7c285c via=local jira=Done — Skills API: catalog, project pins, import, selftest, manifest, delete guard
 - **A-006** merged sha=1c42e7d480272cdb13937b2e5cd8a1c704a9a877 via=local jira=Done — Library API: list, search by AC text, approve/retire, versions, provenance
 - **A-018** merged sha=6505713b1fbcf20eab77ad3acfbfb1e4cb649430 via=local jira=Done — Voice API: scenarios, compile/run/replay/promote, routes, artifacts, gating
 - **C-001** merged sha=ce34956278e38ada53ef09bfffd698f3d9e62d65 via=connected jira=Done — Connector framework: tracker/SCM interfaces, registry, probe, recorded HTTP
+- **C-004** merged sha=c37819096bc9eb7f0cfa680149b7ec34fbc12a35 via=local jira=Done — GitHub SCM connector: App/PAT auth, check runs, comments, webhooks, Action
 - **C-005** merged sha=108c4a95a5528a500a3010d0fc7ec50780c0f492 via=local jira=Done — GitLab SCM connector: MR notes, commit statuses, webhooks, browse, CI template
 - **C-008** merged sha=c99bd5724020c7babe9b7e81a17af37a1406c14e via=connected jira=Done — Notifications: Slack, Teams, email, generic webhook with templates and redaction
 - **C-011** merged sha=03e07a8234a6d9e1cf73f1be4f389d99aa228d5d via=connected jira=Done — Reports engine: ledger aggregations, monthly report, weekly changelog, CSV
@@ -66,9 +72,7 @@ Estimate · agent 1421.5h · human 1.0h · elapsed 116.0h
 - **V-007** merged sha=38c4cab993fa7832a0c69a8b1a17a55e04b9d19d via=connected jira=Done — Voice replay: two-column transcript HTML, timeline, audio, twoway-native results
 - **W-001** merged sha=8240a8e80dc67fc1a7704884646d73d7e71583b3 via=connected jira=Done — Worker skeleton: bus subscriber, pipeline runner, awaiting/resume, stub stages
 - **W-011** merged sha=a37173ccc5d8c0f4b316bba4570686b73f4f9a8b via=connected jira=Done — S05a applicability engine: nothing mandatory, voice strictly opt-in, overrides
-- **W-012** merged sha=1f2e3a60f09a1781b620a9189324733163fb94f6 via=connected jira=Done — Strategy selection engine: signals, maturity, history, vetoes, gaps → proposals
-- **W-018** merged sha=82a5a716bb4ab361b4463a819119dd1017629dfc via=connected jira=Done — Integrity: forge-qa integrity checks, post-hoc diff, mutation smoke, OPA wiring
-- … 7 more in status.json
+- … 10 more in status.json
 
 ## Left
 
@@ -77,9 +81,7 @@ Estimate · agent 1421.5h · human 1.0h · elapsed 116.0h
 - **A-008** queued M — Manual-only sessions and per-AC marks
 - **A-009** queued S — Manual evidence files: upload, list, stream, delete with limits
 - **A-010** queued M — Manual submit: overall pass/fail/accept_risk/request_test_fix with AC rule
-- **A-011** queued L — Plan API and approvals inbox: approve/rework plan, generic approval kinds
 - **A-012** queued M — Test steps API: revisions, comments, English rework, accept/reject, Jira write
-- **A-013** queued S — Clarifications API: list, answer, resume run, memory qa_answers
 - **A-014** queued S — Applicability override API and strategy selections read API
 - **A-016** queued M — Strategies API: CRUD, versions, proposals list/decide, human propose
 - **A-017** queued M — Inventory, Areas, Regression plans and Schedules API
@@ -112,6 +114,8 @@ Estimate · agent 1421.5h · human 1.0h · elapsed 116.0h
 - **K-002** queued L — Unit framework skills: gotest-unit, vitest-unit, pytest-unit, junit-unit
 - **K-003** queued S — playwright-ui skill: video/trace/HAR, axe and visual hooks, Playwright MCP
 - **K-004** queued S — API request skills: playwright-api and python-api-pytest with schema validation
-- … 45 more in status.json
+- **K-005** queued M — API contract skills: openapi-schemathesis, spectral-oasdiff, pact-contract
+- **K-006** queued S — k6-perf skill: thresholds from NFR ACs, scripts, summary JSON, load guardrails
+- … 38 more in status.json
 
-Report: warp-complete.html generated 2026-10-07T12:29:17Z
+Report: warp-complete.html generated 2026-10-07T16:12:31Z

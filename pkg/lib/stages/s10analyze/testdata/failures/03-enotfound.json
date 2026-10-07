@@ -1,0 +1,22 @@
+{
+  "test": {
+    "id": "t03",
+    "caseId": "c-1",
+    "name": "orders.spec.ts places an order",
+    "status": "fail",
+    "attempts": [
+      {
+        "n": 1,
+        "status": "fail",
+        "error": "Error: getaddrinfo ENOTFOUND api.local-compose"
+      }
+    ]
+  },
+  "acs": [
+    {
+      "id": "AC-1",
+      "text": "Given a cart with items, when the customer places the order, then the API answers 201 and stores the order."
+    }
+  ],
+  "skillKey": "gotest-unit"
+}
