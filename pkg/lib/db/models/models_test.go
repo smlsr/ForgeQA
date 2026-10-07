@@ -138,8 +138,8 @@ func TestModels_AC3_EveryMigratedTableHasExactlyOneModel(t *testing.T) {
 	if len(missing)+len(unknown)+len(dup) > 0 {
 		t.Errorf("models and db/migrations disagree: no model for %v, no table for %v, duplicated %v", missing, unknown, dup)
 	}
-	if len(migrated) != 58 {
-		t.Errorf("migrations create %d tables, want 58 (57 from 001-004 plus qa_idempotency_keys of 006)", len(migrated))
+	if len(migrated) != 59 {
+		t.Errorf("migrations create %d tables, want 59 (57 from 001-004, qa_idempotency_keys of 006, qa_skill_selftests of 009)", len(migrated))
 	}
 }
 

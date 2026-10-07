@@ -1,0 +1,28 @@
+{
+  "test": {
+    "id": "t19",
+    "caseId": "c-1",
+    "name": "TestOrders_AC1_list",
+    "status": "fail",
+    "attempts": [
+      {
+        "n": 1,
+        "status": "fail",
+        "error": "GET /v1/orders/list: 404 Not Found"
+      }
+    ]
+  },
+  "acs": [
+    {
+      "id": "AC-1",
+      "text": "Given a cart with items, when the customer places the order, then the API answers 201 and stores the order."
+    }
+  ],
+  "skillKey": "gotest-unit",
+  "analyst": {
+    "class": "test_defect",
+    "reasoning": "AC-1 names POST /orders; the test calls GET /v1/orders/list, an endpoint the criterion never promises, so the expectation is wrong.",
+    "assertion": "GET /v1/orders/list: 404 Not Found",
+    "note": "AC-1 does not define /v1/orders/list; junit.xml shows the 404."
+  }
+}

@@ -95,6 +95,20 @@ type StrategyProposal struct {
 // TableName returns the table the model maps to.
 func (StrategyProposal) TableName() string { return "qa_strategy_proposals" }
 
+// SkillSelfTest is a row of qa_skill_selftests. One self-test run of a skill version in a project.
+type SkillSelfTest struct {
+	ID        string         `gorm:"column:id;primaryKey"`
+	ProjectID string         `gorm:"column:project_id"`
+	SkillKey  string         `gorm:"column:skill_key"`
+	Version   string         `gorm:"column:version"`
+	Status    string         `gorm:"column:status"`
+	Output    datatypes.JSON `gorm:"column:output;type:jsonb;default:'{}'"`
+	CreatedAt time.Time      `gorm:"column:created_at;autoCreateTime"`
+}
+
+// TableName returns the table the model maps to.
+func (SkillSelfTest) TableName() string { return "qa_skill_selftests" }
+
 // CustomVerifier is a row of qa_custom_verifiers. A verifier tool authored by a project.
 type CustomVerifier struct {
 	ID          string         `gorm:"column:id;primaryKey"`

@@ -182,6 +182,19 @@
     ]
   },
   {
+    "operationId": "getSkillsCatalog",
+    "method": "GET",
+    "path": "/v1/skills/catalog",
+    "resource": "skills",
+    "successStatus": "200",
+    "nonJson": false,
+    "exports": [
+      "getSkillsCatalogHeader",
+      "getSkillsCatalogQueryParams",
+      "getSkillsCatalogResponse"
+    ]
+  },
+  {
     "operationId": "getSkills",
     "method": "GET",
     "path": "/v1/skills",
@@ -190,7 +203,21 @@
     "nonJson": false,
     "exports": [
       "getSkillsHeader",
+      "getSkillsQueryParams",
       "getSkillsResponse"
+    ]
+  },
+  {
+    "operationId": "postSkillsImport",
+    "method": "POST",
+    "path": "/v1/skills/import",
+    "resource": "skills",
+    "successStatus": "201",
+    "nonJson": false,
+    "exports": [
+      "postSkillsImportHeader",
+      "postSkillsImportBody",
+      "postSkillsImportResponse"
     ]
   },
   {
@@ -201,6 +228,7 @@
     "successStatus": null,
     "nonJson": false,
     "exports": [
+      "deleteSkillsBySkillKeyHeader",
       "deleteSkillsBySkillKeyParams"
     ]
   },
@@ -216,6 +244,70 @@
       "patchSkillsBySkillKeyParams",
       "patchSkillsBySkillKeyBody",
       "patchSkillsBySkillKeyResponse"
+    ]
+  },
+  {
+    "operationId": "getSkillsBySkillKeySelftest",
+    "method": "GET",
+    "path": "/v1/skills/{skillKey}/selftest",
+    "resource": "skills",
+    "successStatus": "200",
+    "nonJson": false,
+    "exports": [
+      "getSkillsBySkillKeySelftestHeader",
+      "getSkillsBySkillKeySelftestParams",
+      "getSkillsBySkillKeySelftestResponse"
+    ]
+  },
+  {
+    "operationId": "postSkillsBySkillKeySelftest",
+    "method": "POST",
+    "path": "/v1/skills/{skillKey}/selftest",
+    "resource": "skills",
+    "successStatus": "202",
+    "nonJson": false,
+    "exports": [
+      "postSkillsBySkillKeySelftestHeader",
+      "postSkillsBySkillKeySelftestParams",
+      "postSkillsBySkillKeySelftestResponse"
+    ]
+  },
+  {
+    "operationId": "getSkillsBySkillKeySelftestEvents",
+    "method": "GET",
+    "path": "/v1/skills/{skillKey}/selftest/events",
+    "resource": "skills",
+    "successStatus": "200",
+    "nonJson": true,
+    "exports": [
+      "getSkillsBySkillKeySelftestEventsHeader",
+      "getSkillsBySkillKeySelftestEventsParams"
+    ]
+  },
+  {
+    "operationId": "getSkillsBySkillKeyManifest",
+    "method": "GET",
+    "path": "/v1/skills/{skillKey}/manifest",
+    "resource": "skills",
+    "successStatus": "200",
+    "nonJson": false,
+    "exports": [
+      "getSkillsBySkillKeyManifestHeader",
+      "getSkillsBySkillKeyManifestParams",
+      "getSkillsBySkillKeyManifestQueryParams",
+      "getSkillsBySkillKeyManifestResponse"
+    ]
+  },
+  {
+    "operationId": "getQueueWork",
+    "method": "GET",
+    "path": "/v1/queue/work",
+    "resource": "queue",
+    "successStatus": "200",
+    "nonJson": false,
+    "exports": [
+      "getQueueWorkHeader",
+      "getQueueWorkResponse"
     ]
   },
   {
@@ -1071,53 +1163,6 @@
       "postScoutByIdApplyParams",
       "postScoutByIdApplyBody",
       "postScoutByIdApplyResponse"
-    ]
-  },
-  {
-    "operationId": "getSkillsCatalog",
-    "method": "GET",
-    "path": "/v1/skills/catalog",
-    "resource": "skills",
-    "successStatus": "200",
-    "nonJson": false,
-    "exports": [
-      "getSkillsCatalogResponse"
-    ]
-  },
-  {
-    "operationId": "postSkillsImport",
-    "method": "POST",
-    "path": "/v1/skills/import",
-    "resource": "skills",
-    "successStatus": "201",
-    "nonJson": false,
-    "exports": [
-      "postSkillsImportBody",
-      "postSkillsImportResponse"
-    ]
-  },
-  {
-    "operationId": "postSkillsBySkillKeySelftest",
-    "method": "POST",
-    "path": "/v1/skills/{skillKey}/selftest",
-    "resource": "skills",
-    "successStatus": "202",
-    "nonJson": false,
-    "exports": [
-      "postSkillsBySkillKeySelftestParams",
-      "postSkillsBySkillKeySelftestResponse"
-    ]
-  },
-  {
-    "operationId": "getSkillsBySkillKeyManifest",
-    "method": "GET",
-    "path": "/v1/skills/{skillKey}/manifest",
-    "resource": "skills",
-    "successStatus": "200",
-    "nonJson": false,
-    "exports": [
-      "getSkillsBySkillKeyManifestParams",
-      "getSkillsBySkillKeyManifestResponse"
     ]
   },
   {

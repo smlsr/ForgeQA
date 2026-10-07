@@ -46,6 +46,7 @@ hold: masters carry `tenant_id`; child tables carry `project_id` / parent FK onl
 | qa_voice_artifact_sources | extensible twoway artifact registry | source, object_suffix, required, field_map, well_known_paths[], sample_key |
 | qa_api_keys | machine keys for CLI/CI | tenant_id, project_id, name, hash, roles[], expires_at |
 | qa_idempotency_keys | replayable first responses of creating POSTs (006, TTL 24 h) | project_id, key, body_sha, status, response, created_at |
+| qa_skill_selftests | skill self-test runs started by POST /v1/skills/{skillKey}/selftest (009) | id, project_id, skill_key, version, status running/ok/failed/error, output, created_at |
 
 ## JSON Schemas (`schemas/`)
 ticket.json · project-config.json · skill.json · strategy.json · test-step-set.json · code-brief.json ·
@@ -82,3 +83,7 @@ Go side: `pkg/lib/db` (`WithTenant`, `WithSystem`), `pkg/lib/db/models` (one mod
 - `qa_work_queue_updated (project_id, updated_at DESC, id DESC)` and `qa_work_queue_state_updated (project_id, state, updated_at DESC)`: the keyset order of the work queue list with and without a `state` filter, and the 7 day kicked-back count. `qa_work_queue_run (run_id)` joins an item to its run.
 - `qa_runs_project_started (project_id, started_at DESC)`: last verdicts, 7 day integrity failures and the 30 day pass rate.
 - `qa_clarifications_run (run_id, status)`, `qa_clarifications_project_status (project_id, status)`, `qa_approvals_run (run_id, state)`, `qa_approvals_project_state (project_id, state)`, `qa_manual_queue_project_state (project_id, state)`: the awaited clarification or approval of a parked run and the open counters.
+
+## Skill self-tests (009)
+
+`db/migrations/009_skills.sql` adds `qa_skill_selftests (id, project_id, skill_key, version, status, output JSONB, created_at)` with an index on `(project_id, skill_key, created_at DESC)` for the newest-run lookup. `status` is `running` until the runtime answers, then `ok`, `failed` or `error`. `output` is the `SuiteResult` JSON, or `{"error": "<reason>"}` when the run could not complete. The table carries no `tenant_id`; the 005 pattern (the project belongs to the session tenant) is applied in the same migration, and `forgeqa_app` is granted the table.
