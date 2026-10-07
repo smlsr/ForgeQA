@@ -1,0 +1,103 @@
+{
+  "tempId": "P-005",
+  "summary": "Adds pkg/util/otel: Init (OTLP gRPC traces and metrics, resource, sampler from env, module gating), StartSpan with a 3-span budget and a 5-attribute allow-listed, redacted attribute guard, RecordFailure, registry-checked Counter/Histogram/Gauge for the forgeqa_* catalog (panic under go test, log and drop in prod), and a Chi HTTPMiddleware that labels http.server spans with the route template. Adds deploy/otel/collector.yaml (OTLP in, Datadog + debug out), collector.local.yaml (compose, no key) and monitors.md, and the technical page. Wiring Init into cmd/qa-api, the compose mount and the datadog-go forbidden token are outside this ticket's locks and are listed under blockers.",
+  "acs": [
+    {
+      "id": "AC-1",
+      "status": "pass",
+      "test": "TestOtel_AC1_HealthzSpanReachesCollector",
+      "evidence": "go test ./pkg/util/otel -run AC1 -> ok (real OTLP gRPC exporter into an in-process receiver: one http.server span, http.route=/healthz, resource service.name=qa-api). Also run against the pinned otel/opentelemetry-collector-contrib:0.111.0 with deploy/otel/collector.local.yaml: its debug exporter printed Span http.server, Kind Server, http.route=/healthz, service.name=qa-api (log in the run artifacts)."
+    },
+    {
+      "id": "AC-2",
+      "status": "pass",
+      "test": "TestOtel_AC2_FourthSpanReturnsParentAndLogs",
+      "evidence": "go test ./pkg/util/otel -run AC2 -> ok; fourth SpanContext equals the third's, 3 spans exported, debug line span_budget_exceeded names the span"
+    },
+    {
+      "id": "AC-3",
+      "status": "pass",
+      "test": "TestOtel_AC3_ModuleGatingAndAttributeAllowList",
+      "evidence": "go test ./pkg/util/otel -run AC3 -> ok; OTEL_TRACE_MODULES=worker exports 0 spans for api; body and authorization (also in events and errors) never exported"
+    },
+    {
+      "id": "AC-4",
+      "status": "pass",
+      "test": "TestOtel_AC4_UnknownMetricOrLabel",
+      "evidence": "go test ./pkg/util/otel -run AC4 -> ok; panics name the metric or label under go test; QA_ENV=prod logs error lines and exports only the valid sample"
+    },
+    {
+      "id": "AC-5",
+      "status": "pass",
+      "test": "TestOtel_AC5_ForbiddenGateRejectsDatadogTracer",
+      "evidence": "go test ./pkg/util/otel/... -> ok, 93.8% coverage; make forbidden -> ok on the tree; scripts/forbidden.sh exits non-zero on a scratch file importing the Datadog tracer and names file and token"
+    },
+    {
+      "id": "NFR-1",
+      "status": "pass",
+      "test": "TestOtel_NFR1_FiveAttributesMax",
+      "evidence": "go test ./pkg/util/otel -run NFR1 -> ok; exactly 5 attributes exported, 3 spans max"
+    }
+  ],
+  "filesChanged": [
+    "go.mod",
+    "go.sum"
+  ],
+  "filesAdded": [
+    "pkg/util/otel/doc.go",
+    "pkg/util/otel/catalog.go",
+    "pkg/util/otel/metrics.go",
+    "pkg/util/otel/init.go",
+    "pkg/util/otel/span.go",
+    "pkg/util/otel/http.go",
+    "pkg/util/otel/helpers_test.go",
+    "pkg/util/otel/init_test.go",
+    "pkg/util/otel/span_test.go",
+    "pkg/util/otel/metrics_test.go",
+    "pkg/util/otel/http_test.go",
+    "pkg/util/otel/deploy_test.go",
+    "deploy/otel/collector.yaml",
+    "deploy/otel/collector.local.yaml",
+    "deploy/otel/monitors.md",
+    "docs/technical/platform/opentelemetry-helper-collector-compose-span.md",
+    "tasks/P-005/PLAN.md",
+    "tasks/P-005/RESULT.json"
+  ],
+  "docs": [
+    "docs/technical/platform/opentelemetry-helper-collector-compose-span.md"
+  ],
+  "migrations": [],
+  "openapiChanged": false,
+  "busEventsChanged": false,
+  "configKeysAdded": [
+    "OTEL_SERVICE_NAME",
+    "OTEL_EXPORTER_OTLP_ENDPOINT",
+    "OTEL_TRACES_ENABLED",
+    "OTEL_TRACE_MODULES",
+    "OTEL_TRACES_SAMPLER",
+    "OTEL_TRACES_SAMPLER_ARG",
+    "QA_VERSION"
+  ],
+  "assumptions": [
+    "go.mod and go.sum are outside the lock list, but the ticket mandates the OpenTelemetry modules; only those requires (otel v1.34.0, the newest line that keeps the go 1.23.0 directive) and their transitive entries were added.",
+    "The span helper uses the SDK tracer directly instead of otelhttp: the server span needs only the route template and the budget, and it avoids otelhttp's client and body instrumentation surface.",
+    "docs/technical/contracts/OTEL.md does not exist on main; the catalog test reads it when present and otherwise FORGEQA/spec/OTEL.md.",
+    "The collector 'logging' exporter was removed upstream; the pinned 0.111.0 image uses its successor 'debug', verified with `otelcol-contrib validate`.",
+    "Compose needs no Datadog key, so deploy/otel carries two files: collector.yaml (datadog + debug) and collector.local.yaml (debug only).",
+    "OTEL_TRACE_MODULES empty or * means every module; OTEL_TRACES_SAMPLER defaults to parentbased_always_on.",
+    "Init returns (shutdown, error); shutdown takes a context. 100 % recording of failed operations is met by an error log line and status on every RecordFailure; head sampling can still drop the trace itself (documented in monitors.md and the technical page)."
+  ],
+  "openQuestions": [],
+  "blockers": [
+    "Outside the lock units, needs a follow-up ticket or the owner of each file: (1) call otel.Init and otel.HTTPMiddleware(\"api\") from cmd/qa-api (main.go, server.go); (2) switch the otel-collector mount in deploy/compose/docker-compose.yml from otel-collector.placeholder.yaml to deploy/otel/collector.local.yaml; (3) add the DataDog/datadog-go token to scripts/forbidden.sh (the dd-trace-go token, and so gopkg.in/DataDog/dd-trace-go, is already forbidden and is tested here).",
+    "make check stops at the frontend step on this runner (Node v22.14.0 is below the jsdom engine floor); every Go gate, docs-check and forbidden pass."
+  ],
+  "lessons": [],
+  "commands": [
+    "go test ./pkg/util/otel -run AC1|AC2|AC3|AC4|AC5|NFR1",
+    "go test ./pkg/util/otel/... -cover -race",
+    "make fmt-check vet lint test forbidden docs-check",
+    "docker run otel/opentelemetry-collector-contrib:0.111.0 validate --config deploy/otel/collector.yaml and collector.local.yaml",
+    "docker run collector.local.yaml + Init/HTTPMiddleware program -> debug exporter log"
+  ]
+}

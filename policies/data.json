@@ -1,0 +1,99 @@
+{
+  "forge": {
+    "qa_data": {
+      "base_commands": {
+        "go": "Go toolchain",
+        "node": "Node.js",
+        "pnpm": "pnpm package manager",
+        "python": "Python 2/3 interpreter",
+        "python3": "Python 3 interpreter",
+        "pytest": "pytest runner",
+        "make": "make targets",
+        "git": "read-only subcommands only (git_readonly_subcommands)",
+        "rm": "only inside the sandbox tmp directory (sandbox_tmp_globs)"
+      },
+      "git_readonly_subcommands": {
+        "status": true,
+        "diff": true,
+        "log": true,
+        "show": true,
+        "rev-parse": true,
+        "rev-list": true,
+        "ls-files": true,
+        "ls-tree": true,
+        "cat-file": true,
+        "blame": true,
+        "describe": true,
+        "grep": true,
+        "shortlog": true,
+        "show-ref": true,
+        "merge-base": true
+      },
+      "git_global_options_with_value": {
+        "-C": true,
+        "-c": true,
+        "--git-dir": true,
+        "--work-tree": true,
+        "--namespace": true,
+        "--exec-path": true
+      },
+      "sandbox_tmp_globs": [
+        "/tmp/qa-*",
+        "/tmp/qa-*/**"
+      ],
+      "protected_dir_names": {
+        ".git": "git metadata is read-only"
+      },
+      "ci_config_dirs": {
+        ".github": true,
+        ".circleci": true,
+        ".buildkite": true
+      },
+      "ci_config_names": {
+        ".gitlab-ci.yml": true,
+        "bitbucket-pipelines.yml": true,
+        "azure-pipelines.yml": true,
+        "Jenkinsfile": true
+      },
+      "lockfile_names": {
+        "package-lock.json": true,
+        "pnpm-lock.yaml": true,
+        "yarn.lock": true,
+        "go.sum": true,
+        "poetry.lock": true,
+        "Pipfile.lock": true,
+        "Cargo.lock": true,
+        "composer.lock": true,
+        "Gemfile.lock": true
+      },
+      "test_file_globs": [
+        "**/*_test.go",
+        "**/*.test.ts",
+        "**/*.test.tsx",
+        "**/*.test.js",
+        "**/*.test.jsx",
+        "**/*.spec.ts",
+        "**/*.spec.tsx",
+        "**/*.spec.js",
+        "**/test_*.py",
+        "**/*_test.py",
+        "**/*Test.java",
+        "tests/**",
+        "test/**",
+        "**/__tests__/**"
+      ],
+      "shell_metacharacters": [
+        ";",
+        "&",
+        "|",
+        "<",
+        ">",
+        "$",
+        "`",
+        "\n",
+        "(",
+        ")"
+      ]
+    }
+  }
+}

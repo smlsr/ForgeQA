@@ -53,3 +53,17 @@ stage-S00.json … stage-S11.json · verdict.json · bundle.json · ledger.json 
 strategy-selection.json · clarification.json · dataset.json · run-request.json.
 Every JSONB column names its schema in this file or SCHEMA-ADDENDUM.md; `pkg/util/jsonschema`
 validates on write. Ticket Q-P-003 ships the schemas.
+
+## Row level security (005)
+
+`db/migrations/005_rls.sql` enables and forces row level security on every table except `qa_bus_dedupe` and `qa_schema_migrations`. A session sees a row only when `qa_set_tenant(tid, sid)` named its tenant, using `NULLIF(current_setting('app.tenant_id', true), '')` so an unset setting matches nothing and never raises.
+
+- Tables with `project_id`: the project exists, `p.tenant_id` equals `app.tenant_id`, and when `app.subtenant_id` is non-empty `p.subtenant_id` is NULL or equal to it.
+- Child tables without `project_id` (`qa_test_asset_versions`, `qa_regression_runs`, `qa_stage_results`, `qa_run_cases`, `qa_verdicts`, `qa_artifacts`, `qa_output_renders`, `qa_plan_approvals`, `qa_applicability`, `qa_strategy_selections`, `qa_recordings`, `qa_observations`, `qa_inventory_ac_map`, `qa_manual_ac_results`, `qa_manual_evidence`, `qa_step_comments`): the same test through the parent row (`asset_id`, `plan_id`, `run_id`, `file_id`, `review_id`, `step_set_id`).
+- Masters: `qa_tenants` on `id`; `qa_projects`, `qa_audit`, `qa_api_keys` on `tenant_id` (`qa_projects` and `qa_audit` also apply the sub-tenant rule).
+- Catalog: `qa_skills` and `qa_model_routes` rows with `project_id` NULL are readable by every tenant and writable by the table owner only. `qa_webhook_deliveries` rows with `project_id` NULL are visible to the owner only.
+- `qa_projects` has one extra read policy, `qa_system_lookup` (`id = app.project_id`), used by `db.WithSystem` to find the project it acts for. The setting is cleared before the caller's function runs.
+- The migration creates `forgeqa_app` (`NOLOGIN`, no superuser, no `BYPASSRLS`) when it is missing and grants it the table privileges. Services connect as that role; superusers and `BYPASSRLS` roles are not filtered.
+- New project-scoped tables need their own policy in the migration that creates them; `TestRLS_AC5_EveryTenantTableHasAForcedPolicy` in `pkg/lib/db` fails otherwise.
+
+Go side: `pkg/lib/db` (`WithTenant`, `WithSystem`), `pkg/lib/db/models` (one model per table, `tenant_id` only on the masters). How it works: `docs/technical/platform/gorm-models-all-qa-tables.md`.

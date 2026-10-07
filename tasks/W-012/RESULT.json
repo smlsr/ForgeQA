@@ -1,0 +1,44 @@
+{
+  "tempId": "W-012",
+  "summary": "pkg/lib/strategies implements ports.Selector. Evaluate scores each skill that proves the case kind (signals +1, ac.mentions +2, exact area +2; maturity approved +2, experimental +1; history pass rate x2 - flake rate x3; cost class 0/1/3), applies the first matching strategy (weights, pins, forbidKinds, requireKinds), MEMORY do_not vetoes, environment capabilities, secrets and image tools, then the cost ceiling (costly_skill approval, needsApproval). No fit is a gap: Learner.ProposeGap plus a RISK note per AC. Plan persists qa_strategy_selections and writes 06-strategy-selection.json. Ties go to the lower key, so equal inputs give equal output.",
+  "acs": [
+    {"id": "AC-1", "status": "pass", "test": "TestSelect_AC1_redisStreamPicksRedisInject", "evidence": "go test ./pkg/lib/strategies/... -run Select: redis-inject, reason 'ac.mentions: redis', gotest-unit whyNot 'lower signal match'"},
+    {"id": "AC-2", "status": "pass", "test": "TestSelect_AC2_strategyWeightZeroExcludesAndMakesAGap, TestSelect_AC2_weightZeroLeavesAnotherUISkill", "evidence": "playwright-ui whyNot 'strategy weight 0'; gap when no other ui skill, other ui skill wins otherwise"},
+    {"id": "AC-3", "status": "pass", "test": "TestSelect_AC3_memoryDoNotVetoesAndProposesAGap", "evidence": "k6-perf whyNot memory.do_not, reason 'veto memory.do_not: k6-perf', learner fake received the gap, RISK note on each AC"},
+    {"id": "AC-4", "status": "pass", "test": "TestSelect_AC4_costlyTopCandidateNeedsApproval, TestSelect_AC4_ceilingAtOrAboveCostNeedsNoApproval, TestSelect_AC4_strategyCeilingLowersTheProjectCeiling", "evidence": "approvals fake got one Request kind costly_skill, subject twoway-voice-e2e; Result.NeedsApproval true"},
+    {"id": "AC-5", "status": "pass", "test": "TestSelect_AC5_twelveCasesAreDeterministicAndCorrect, TestSelect_AC5_sameInputsInAnyOrderGiveTheSameChoice", "evidence": "12 fixture cases, two runs byte-identical JSON; go test ./pkg/lib/strategies/... -run Select -race ok, 94.1% coverage"}
+  ],
+  "filesChanged": [],
+  "filesAdded": [
+    "pkg/lib/strategies/strategies.go",
+    "pkg/lib/strategies/select.go",
+    "pkg/lib/strategies/score.go",
+    "pkg/lib/strategies/fixture_test.go",
+    "pkg/lib/strategies/select_test.go",
+    "docs/technical/worker/strategy-selection-engine.md",
+    "tasks/W-012/PLAN.md",
+    "tasks/W-012/RESULT.json"
+  ],
+  "docs": ["docs/technical/worker/strategy-selection-engine.md"],
+  "migrations": [],
+  "openapiChanged": false,
+  "busEventsChanged": false,
+  "configKeysAdded": [],
+  "assumptions": [
+    "common.StrategySelection has no needsApproval field and pkg/common is outside the lock: Evaluate returns Result.NeedsApproval and the last reason starts with 'needsApproval'.",
+    "Store, Source, History, Learner (W-026) and RiskSink are package interfaces because no port covers them.",
+    "Pins force a skill into the candidate set, not into the win.",
+    "Cost ceiling is the lower of project skills.costCeiling and the strategy costCeiling; default medium.",
+    "06-strategy-selection.json is a JSON array of StrategySelection; persistence happens in Plan because Select carries no run id."
+  ],
+  "openQuestions": [],
+  "blockers": ["Not registered in cmd/qa-worker/wire.go: the engine needs Store, Source, History, Learner and RiskSink implementations owned by other tickets, and cmd/ is outside the lock units."],
+  "lessons": [],
+  "commands": [
+    "go test ./pkg/lib/strategies/... -run Select -race -cover",
+    "golangci-lint run ./pkg/lib/strategies/...",
+    "make fmt-check forbidden",
+    "go run ./cmd/docs-check",
+    "go test -race -count=1 ./pkg/... ./cmd/..."
+  ]
+}

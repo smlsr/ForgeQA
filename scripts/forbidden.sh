@@ -43,6 +43,8 @@ for rule in "${rules[@]}"; do
   [ "${#targets[@]}" -gt 0 ] || continue
 
   hits=$(grep -rnE --include='*.go' --include='go.mod' "${excludes[@]}" -e "$pattern" "${targets[@]}" 2>/dev/null || true)
+  # A transitive dependency (go.mod "// indirect") is not an import of the forbidden library.
+  hits=$(printf '%s\n' "$hits" | grep -vE '(^|/)go\.mod:[0-9]+:.*// indirect' || true)
   if [ "$token" = "redis.NewClient" ] && [ -n "$hits" ]; then
     hits=$(printf '%s\n' "$hits" | grep -vE '^(\./)?pkg/lib/bus/' || true)
   fi
