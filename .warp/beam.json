@@ -7794,10 +7794,10 @@
       "acs": null,
       "plannedStart": null,
       "plannedMerge": null,
-      "status": "bugbot_running",
+      "status": "fix",
       "agent": "subagent:K-001",
       "branch": "warp/K-001-FQA-268",
-      "attempts": 1,
+      "attempts": 2,
       "minutes": 0,
       "alarm": null,
       "pr": {
@@ -7805,8 +7805,8 @@
         "id": null,
         "openedAt": "2026-10-07T18:14:45Z",
         "reviewedAt": null,
-        "bugbot": "",
-        "bugbotEvidence": "pkg/lib/skills/dbstore.go:117-128 PutProjectSkill maps only a visible row collision to ErrConflict; a cross-tenant unique violation stays a raw database error",
+        "bugbot": "fail",
+        "bugbotEvidence": "pkg/lib/skills/install.go:160-167 replaceDir deletes the install directory before rename succeeds, so a failed reimport removes the skill files the catalog still references",
         "ci": "pending",
         "approvedAt": null,
         "mergedAt": null,
@@ -7821,14 +7821,16 @@
         },
         "bugbotRequested": true,
         "bugbotRequestedCycle": 1,
-        "bugbotFindings": [],
+        "bugbotFindings": [
+          "pkg/lib/skills/install.go:160-167 replaceDir deletes the install directory before rename succeeds, so a failed reimport removes the skill files the catalog still references"
+        ],
         "conflict": false,
         "rollup": "pending",
         "reviewCycle": 1
       },
       "jira": {
         "status": "In Progress",
-        "lastCommentAt": "2026-10-07T18:30:28Z",
+        "lastCommentAt": "2026-10-07T18:46:32Z",
         "externalId": "K-001",
         "id": "10299",
         "cloudId": "0a6a166e-8729-44fb-8ee6-7fcf65dd9ebe",
@@ -7861,6 +7863,10 @@
           "bugbot": {
             "at": "2026-10-07T18:30:28Z",
             "id": "10529"
+          },
+          "bugbot-rerun": {
+            "at": "2026-10-07T18:46:32Z",
+            "id": "10551"
           }
         }
       },
@@ -7875,11 +7881,11 @@
         "lastActive": "2026-10-07T18:29:16Z"
       },
       "shuttle": {
-        "pending": false,
+        "pending": true,
         "step": "fix",
         "hadPr": true
       },
-      "phase": "reviewing",
+      "phase": "fixing",
       "stalled": false,
       "worktree": ".warp/worktrees/K-001",
       "checkout": "worktree",
@@ -7893,6 +7899,11 @@
           {
             "attempt": 1,
             "output": "bugbot fail | bugbot: pkg/lib/skills/dbstore.go:117-128 PutProjectSkill maps only a visible row collision to ErrConflict; a cross-tenant unique violation stays a raw database error",
+            "parked": false
+          },
+          {
+            "attempt": 2,
+            "output": "pkg/lib/skills/install.go:160-167 replaceDir deletes the install directory before rename succeeds, so a failed reimport removes the skill files the catalog still references",
             "parked": false
           }
         ],
@@ -8904,7 +8915,7 @@
       "acs": null,
       "plannedStart": null,
       "plannedMerge": null,
-      "status": "fix",
+      "status": "bugbot_running",
       "agent": "subagent:A-024",
       "branch": "warp/A-024-FQA-278",
       "attempts": 2,
@@ -8915,14 +8926,14 @@
         "id": null,
         "openedAt": "2026-10-07T18:14:45Z",
         "reviewedAt": null,
-        "bugbot": "fail",
-        "bugbotEvidence": "api/openapi/merge/breaking.go:219-222 empty properties with additionalProperties skips removed fields | api/openapi/merge/breaking.go:88-93 a new required request body is not reported",
+        "bugbot": "",
+        "bugbotEvidence": "Fix 023925e is MERGEABLE. Previous breaking-change findings addressed. CI in progress. New Bugbot requested.",
         "ci": "pending",
         "approvedAt": null,
         "mergedAt": null,
         "agentFinished": true,
         "opened": true,
-        "sha": "0f2d9c7a6f4d83895a23aa6b6033c400235b85e2",
+        "sha": "023925e9957e22777e9ad8cb73bc696e8774aa1f",
         "comments": {
           "pr-opened": {
             "at": "2026-10-07T18:16:59Z",
@@ -8930,14 +8941,11 @@
           }
         },
         "bugbotRequested": true,
-        "bugbotRequestedCycle": 1,
-        "bugbotFindings": [
-          "api/openapi/merge/breaking.go:219-222 empty properties plus additionalProperties hides removed response fields",
-          "api/openapi/merge/breaking.go:88-93 adding a required request body to a bodyless operation is not reported"
-        ],
+        "bugbotRequestedCycle": 2,
+        "bugbotFindings": [],
         "conflict": false,
         "rollup": "pending",
-        "reviewCycle": 1
+        "reviewCycle": 2
       },
       "jira": {
         "status": "In Progress",
@@ -8992,11 +9000,11 @@
         "lastActive": "2026-10-07T18:29:16Z"
       },
       "shuttle": {
-        "pending": true,
+        "pending": false,
         "step": "fix",
         "hadPr": true
       },
-      "phase": "fixing",
+      "phase": "reviewing",
       "stalled": false,
       "worktree": ".warp/worktrees/A-024",
       "checkout": "worktree",
@@ -9126,10 +9134,10 @@
       "acs": null,
       "plannedStart": null,
       "plannedMerge": null,
-      "status": "bugbot_running",
+      "status": "fix",
       "agent": "subagent:W-013",
       "branch": "warp/W-013-FQA-287",
-      "attempts": 1,
+      "attempts": 2,
       "minutes": 0,
       "alarm": null,
       "pr": {
@@ -9137,8 +9145,8 @@
         "id": null,
         "openedAt": "2026-10-07T18:14:45Z",
         "reviewedAt": null,
-        "bugbot": "",
-        "bugbotEvidence": "pkg/lib/stages/s06plan/stage.go:44-58 a persist retry drops saved.CostUsdMicros and returns cost 0",
+        "bugbot": "fail",
+        "bugbotEvidence": "pkg/lib/stages/s06plan/stage.go:164-167 a failed Plans.Save after Approvals.Request causes the retry to request a second plan approval",
         "ci": "pending",
         "approvedAt": null,
         "mergedAt": null,
@@ -9153,14 +9161,16 @@
         },
         "bugbotRequested": true,
         "bugbotRequestedCycle": 1,
-        "bugbotFindings": [],
+        "bugbotFindings": [
+          "pkg/lib/stages/s06plan/stage.go:164-167 a failed Plans.Save after Approvals.Request causes the retry to request a second plan approval"
+        ],
         "conflict": false,
         "rollup": "pending",
         "reviewCycle": 1
       },
       "jira": {
         "status": "In Progress",
-        "lastCommentAt": "2026-10-07T18:30:28Z",
+        "lastCommentAt": "2026-10-07T18:46:32Z",
         "externalId": "W-013",
         "id": "10318",
         "cloudId": "0a6a166e-8729-44fb-8ee6-7fcf65dd9ebe",
@@ -9193,6 +9203,10 @@
           "bugbot": {
             "at": "2026-10-07T18:30:28Z",
             "id": "10526"
+          },
+          "bugbot-rerun": {
+            "at": "2026-10-07T18:46:32Z",
+            "id": "10553"
           }
         }
       },
@@ -9207,11 +9221,11 @@
         "lastActive": "2026-10-07T18:29:16Z"
       },
       "shuttle": {
-        "pending": false,
+        "pending": true,
         "step": "fix",
         "hadPr": true
       },
-      "phase": "reviewing",
+      "phase": "fixing",
       "stalled": false,
       "worktree": ".warp/worktrees/W-013",
       "checkout": "worktree",
@@ -9225,6 +9239,11 @@
           {
             "attempt": 1,
             "output": "bugbot fail | bugbot: pkg/lib/stages/s06plan/stage.go:44-58 a persist retry drops saved.CostUsdMicros and returns cost 0",
+            "parked": false
+          },
+          {
+            "attempt": 2,
+            "output": "pkg/lib/stages/s06plan/stage.go:164-167 a failed Plans.Save after Approvals.Request causes the retry to request a second plan approval",
             "parked": false
           }
         ],
@@ -9266,7 +9285,7 @@
       "acs": null,
       "plannedStart": null,
       "plannedMerge": null,
-      "status": "fix",
+      "status": "bugbot_running",
       "agent": "subagent:W-009",
       "branch": "warp/W-009-FQA-286",
       "attempts": 2,
@@ -9277,14 +9296,14 @@
         "id": null,
         "openedAt": "2026-10-07T18:14:45Z",
         "reviewedAt": null,
-        "bugbot": "fail",
-        "bugbotEvidence": "pkg/lib/inventory/build.go:556 file-header @ac annotations are not merged into Entry.ACRefs",
+        "bugbot": "",
+        "bugbotEvidence": "Fix 0b64b72 is MERGEABLE. File-header @ac is merged. CI in progress. New Bugbot requested.",
         "ci": "pending",
         "approvedAt": null,
         "mergedAt": null,
         "agentFinished": true,
         "opened": true,
-        "sha": "040137fc7dcd12c2843295a2af9eef8f75bcc377",
+        "sha": "0b64b7297e302c3623f43172d5c68c19f2896399",
         "comments": {
           "pr-opened": {
             "at": "2026-10-07T18:16:59Z",
@@ -9292,13 +9311,11 @@
           }
         },
         "bugbotRequested": true,
-        "bugbotRequestedCycle": 1,
-        "bugbotFindings": [
-          "pkg/lib/inventory/build.go:556 file-header @ac values are never merged into Entry.ACRefs"
-        ],
+        "bugbotRequestedCycle": 2,
+        "bugbotFindings": [],
         "conflict": false,
         "rollup": "pending",
-        "reviewCycle": 1
+        "reviewCycle": 2
       },
       "jira": {
         "status": "In Progress",
@@ -9353,11 +9370,11 @@
         "lastActive": "2026-10-07T18:29:16Z"
       },
       "shuttle": {
-        "pending": true,
+        "pending": false,
         "step": "fix",
         "hadPr": true
       },
-      "phase": "fixing",
+      "phase": "reviewing",
       "stalled": false,
       "worktree": ".warp/worktrees/W-009",
       "checkout": "worktree",
@@ -9717,7 +9734,7 @@
       "acs": null,
       "plannedStart": null,
       "plannedMerge": null,
-      "status": "bugbot_running",
+      "status": "review",
       "agent": "subagent:W-015",
       "branch": "warp/W-015-FQA-288",
       "attempts": 1,
@@ -9729,7 +9746,7 @@
         "openedAt": "2026-10-07T17:58:14Z",
         "reviewedAt": null,
         "bugbot": "",
-        "bugbotEvidence": "pkg/lib/clarify/engine.go:181-187 a MEMORY hit can leave the previous open clarification row open and create a second one | pkg/lib/clarify/assume.go:39-45 assume_and_flag still publishes clarification.requested",
+        "bugbotEvidence": "Bugbot reported 2 findings and the validator removed all of them, so the review was not clean. No surviving defect. Held. Not merged.",
         "ci": "pending",
         "approvedAt": null,
         "mergedAt": null,
@@ -9751,7 +9768,7 @@
       },
       "jira": {
         "status": "To Do",
-        "lastCommentAt": "2026-10-07T18:30:28Z",
+        "lastCommentAt": "2026-10-07T18:46:32Z",
         "externalId": "W-015",
         "id": "10319",
         "cloudId": "0a6a166e-8729-44fb-8ee6-7fcf65dd9ebe",
@@ -9763,6 +9780,10 @@
           "bugbot": {
             "at": "2026-10-07T18:30:28Z",
             "id": "10523"
+          },
+          "bugbot-rerun": {
+            "at": "2026-10-07T18:46:32Z",
+            "id": "10554"
           }
         }
       },
@@ -9842,7 +9863,7 @@
       "acs": null,
       "plannedStart": null,
       "plannedMerge": null,
-      "status": "fix",
+      "status": "bugbot_running",
       "agent": "subagent:P-015",
       "branch": "warp/P-015-FQA-281",
       "attempts": 2,
@@ -9853,14 +9874,14 @@
         "id": null,
         "openedAt": "2026-10-07T18:09:05Z",
         "reviewedAt": null,
-        "bugbot": "fail",
-        "bugbotEvidence": "cmd/qa-api/handlers/config/config.go:177-185 putHandler and rollbackHandler call EffectiveKind outside the write lock, so the response can mix this revision with a newer concurrent write",
+        "bugbot": "",
+        "bugbotEvidence": "Fix e791b47 is MERGEABLE. Response view is read inside the write lock and both route sides were kept. CI in progress. New Bugbot requested.",
         "ci": "pending",
         "approvedAt": null,
         "mergedAt": null,
         "agentFinished": true,
         "opened": true,
-        "sha": "988b0e5c81b5cf25735a41a1b78af8f2d2c92f4b",
+        "sha": "e791b471c03ba19f5085b4ebc8cffc65dad11b86",
         "comments": {
           "pr-opened": {
             "at": "2026-10-07T18:10:01Z",
@@ -9868,13 +9889,11 @@
           }
         },
         "bugbotRequested": true,
-        "bugbotRequestedCycle": 1,
-        "bugbotFindings": [
-          "cmd/qa-api/handlers/config/config.go:177-185 EffectiveKind runs outside the write lock after Put and Rollback"
-        ],
-        "conflict": true,
+        "bugbotRequestedCycle": 2,
+        "bugbotFindings": [],
+        "conflict": false,
         "rollup": "pending",
-        "reviewCycle": 1,
+        "reviewCycle": 2,
         "mergeable": "CONFLICTING"
       },
       "jira": {
@@ -9930,11 +9949,11 @@
         "lastActive": "2026-10-07T18:29:16Z"
       },
       "shuttle": {
-        "pending": true,
+        "pending": false,
         "step": "fix",
         "hadPr": true
       },
-      "phase": "fixing",
+      "phase": "reviewing",
       "stalled": false,
       "worktree": ".warp/worktrees/P-015",
       "checkout": "worktree",
@@ -10364,7 +10383,7 @@
       "acs": null,
       "plannedStart": null,
       "plannedMerge": null,
-      "status": "bugbot_running",
+      "status": "review",
       "agent": "subagent:W-005",
       "branch": "warp/W-005-FQA-284",
       "attempts": 1,
@@ -10376,7 +10395,7 @@
         "openedAt": "2026-10-07T18:02:36Z",
         "reviewedAt": null,
         "bugbot": "",
-        "bugbotEvidence": "pkg/lib/stages/s02judge/stage.go:464-474 autoApply rewrites split verdicts as a single line",
+        "bugbotEvidence": "Bugbot reported 1 finding and the validator removed it, so the review was not clean. No surviving defect. Held. Not merged.",
         "ci": "pending",
         "approvedAt": null,
         "mergedAt": null,
@@ -10398,7 +10417,7 @@
       },
       "jira": {
         "status": "To Do",
-        "lastCommentAt": "2026-10-07T18:30:28Z",
+        "lastCommentAt": "2026-10-07T18:46:32Z",
         "externalId": "W-005",
         "id": "10315",
         "cloudId": "0a6a166e-8729-44fb-8ee6-7fcf65dd9ebe",
@@ -10410,6 +10429,10 @@
           "bugbot": {
             "at": "2026-10-07T18:30:28Z",
             "id": "10528"
+          },
+          "bugbot-rerun": {
+            "at": "2026-10-07T18:46:32Z",
+            "id": "10555"
           }
         }
       },
@@ -12137,7 +12160,7 @@
       "acs": null,
       "plannedStart": null,
       "plannedMerge": null,
-      "status": "bugbot_running",
+      "status": "fix",
       "agent": null,
       "branch": "warp/W-008-FQA-296",
       "attempts": 4,
@@ -12148,8 +12171,8 @@
         "id": null,
         "openedAt": "2026-10-07T15:20:17Z",
         "reviewedAt": null,
-        "bugbot": "",
-        "bugbotEvidence": "pkg/lib/stages/s04scores/rationale.go:45-53 MentionedFactors uses strings.Contains after stripping word boundaries, so dataState matches inside unrelated prose",
+        "bugbot": "fail",
+        "bugbotEvidence": "pkg/lib/stages/s04scores/factors.go:300-306 evalNonDeterminism counts timing words inside testing risks twice",
         "ci": "pending",
         "approvedAt": null,
         "mergedAt": null,
@@ -12224,14 +12247,16 @@
         "ciRetries": 1,
         "bugbotRequested": true,
         "bugbotRequestedCycle": 1,
-        "bugbotFindings": [],
+        "bugbotFindings": [
+          "pkg/lib/stages/s04scores/factors.go:300-306 evalNonDeterminism counts timing words inside testing risks twice"
+        ],
         "sha": "9cf5d10f3520313f2c68542270395b386225dbed",
         "conflict": false,
         "reviewCycle": 1
       },
       "jira": {
         "status": "In Progress",
-        "lastCommentAt": "2026-10-07T18:30:28Z",
+        "lastCommentAt": "2026-10-07T18:46:32Z",
         "externalId": "W-008",
         "id": "10327",
         "cloudId": "0a6a166e-8729-44fb-8ee6-7fcf65dd9ebe",
@@ -12264,6 +12289,10 @@
           "bugbot": {
             "at": "2026-10-07T18:30:28Z",
             "id": "10525"
+          },
+          "bugbot-rerun": {
+            "at": "2026-10-07T18:46:32Z",
+            "id": "10549"
           }
         }
       },
@@ -12374,10 +12403,10 @@
       },
       "recoveryPriorStatus": "fix",
       "recoveredAt": "2026-10-07T17:43:06Z",
-      "phase": "reviewing",
+      "phase": "fixing",
       "adopted": true,
       "shuttle": {
-        "pending": false,
+        "pending": true,
         "step": "fix",
         "hadPr": true
       },

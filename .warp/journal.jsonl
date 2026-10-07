@@ -1923,3 +1923,9 @@
 {"commentId": "10545", "event": "ci", "id": "A-002", "ts": "2026-10-07T18:43:57Z", "type": "jira-comment", "where": "jira"}
 {"ts": "2026-10-07T18:43:57Z", "type": "subagent-stop"}
 {"commentId": "10548", "event": "ci", "id": "P-012", "ts": "2026-10-07T18:44:03Z", "type": "jira-comment", "where": "jira"}
+{"commentId": "10549", "event": "bugbot-rerun", "id": "W-008", "ts": "2026-10-07T18:46:32Z", "type": "jira-comment", "where": "jira"}
+{"commentId": "10551", "event": "bugbot-rerun", "id": "K-001", "ts": "2026-10-07T18:46:32Z", "type": "jira-comment", "where": "jira"}
+{"commentId": "10553", "event": "bugbot-rerun", "id": "W-013", "ts": "2026-10-07T18:46:32Z", "type": "jira-comment", "where": "jira"}
+{"commentId": "10554", "event": "bugbot-rerun", "id": "W-015", "ts": "2026-10-07T18:46:32Z", "type": "jira-comment", "where": "jira"}
+{"commentId": "10555", "event": "bugbot-rerun", "id": "W-005", "ts": "2026-10-07T18:46:32Z", "type": "jira-comment", "where": "jira"}
+{"ts": "2026-10-07T18:46:32Z", "type": "subagent-stop"}
