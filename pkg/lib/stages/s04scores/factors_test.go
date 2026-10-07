@@ -106,6 +106,17 @@ func TestS04_AC5_factorNormalization(t *testing.T) {
 	}
 }
 
+func TestS04_AC5_nonDeterminismDoesNotDoubleCountTestingRisks(t *testing.T) {
+	in := Input{Brief: &common.CodeBrief{TestingRisks: []string{"retry timeout on the websocket"}}}
+	if got := factorValue(t, KindTesting, FactorNonDeterminism, in); math.Abs(got-0.25) > 1e-4 {
+		t.Errorf("risk with timing words scored %v, want 0.25 (one risk, no timing terms from the ticket)", got)
+	}
+	in.Ticket = common.Ticket{What: "retry with backoff"}
+	if got := factorValue(t, KindTesting, FactorNonDeterminism, in); math.Abs(got-0.75) > 1e-4 {
+		t.Errorf("2 ticket timing terms + 1 risk scored %v, want 0.75", got)
+	}
+}
+
 func TestS04_AC5_defaultWeightsMatchThePublishedTable(t *testing.T) {
 	want := map[string]map[string]float64{
 		KindTask:        {"filesServices": .2, "integrations": .15, "dataState": .15, "concurrency": .15, "uiVoice": .15, "envNeeds": .1, "novelty": .1},

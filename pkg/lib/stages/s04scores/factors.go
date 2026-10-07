@@ -164,6 +164,12 @@ var nonDeterminismWords = []string{"async", "backoff", "eventually", "polling", 
 var realtimeWords = []string{"real-time", "realtime", "sip", "stream", "telephony", "webrtc", "websocket"}
 
 func ticketText(in *Input) string {
+	return ticketBody(in, true)
+}
+
+// ticketBody is the ticket text with the brief's testing risks optional, for
+// factors that count those risks separately.
+func ticketBody(in *Input, withRisks bool) string {
 	t := &in.Ticket
 	var b strings.Builder
 	b.WriteString(t.Summary + " " + t.Why + " " + t.What + " " + t.Notes)
@@ -180,7 +186,9 @@ func ticketText(in *Input) string {
 		for _, w := range in.Brief.Workflows {
 			b.WriteString(" " + w.Name)
 		}
-		b.WriteString(" " + strings.Join(in.Brief.TestingRisks, " "))
+		if withRisks {
+			b.WriteString(" " + strings.Join(in.Brief.TestingRisks, " "))
+		}
 	}
 	return strings.ToLower(b.String())
 }
@@ -298,7 +306,7 @@ func evalDataSetup(in *Input) (float64, string) {
 }
 
 func evalNonDeterminism(in *Input) (float64, string) {
-	h := hits(ticketText(in), nonDeterminismWords)
+	h := hits(ticketBody(in, false), nonDeterminismWords)
 	risks := 0
 	if in.Brief != nil {
 		risks = len(in.Brief.TestingRisks)
