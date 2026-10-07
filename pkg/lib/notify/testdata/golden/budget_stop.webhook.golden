@@ -1,0 +1,11 @@
+{
+  "event": "budget_stop",
+  "title": "Run stopped at its budget",
+  "project": "p-hos",
+  "link": "https://console.example.test/qa/runs/01RUN",
+  "data": {
+    "ticketRef": "FQA-12",
+    "spentUsdMicros": 25000000,
+    "budgetUsdMicros": 25000000
+  }
+}

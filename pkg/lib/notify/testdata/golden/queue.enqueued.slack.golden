@@ -1,0 +1,47 @@
+{
+  "text": "Item added to the manual QA queue",
+  "blocks": [
+    {
+      "type": "header",
+      "text": {
+        "type": "plain_text",
+        "text": "Item added to the manual QA queue"
+      }
+    },
+    {
+      "type": "section",
+      "fields": [
+        {
+          "type": "mrkdwn",
+          "text": "*Result*\nRISK"
+        },
+        {
+          "type": "mrkdwn",
+          "text": "*Due*\n2026-03-02T09:00:00Z"
+        }
+      ]
+    },
+    {
+      "type": "context",
+      "elements": [
+        {
+          "type": "mrkdwn",
+          "text": "Project p-hos"
+        }
+      ]
+    },
+    {
+      "type": "actions",
+      "elements": [
+        {
+          "type": "button",
+          "text": {
+            "type": "plain_text",
+            "text": "Open in console"
+          },
+          "url": "https://console.example.test/qa/queue/manual"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+<!doctype html>
+<html><body style="font-family:sans-serif">
+<h2>{{.title}}</h2>
+<table cellpadding="4">
+<tr><th align="left">Kind</th><td>{{(str .kind)}}</td></tr>
+<tr><th align="left">Decision</th><td>{{(str .state)}}</td></tr>
+<tr><th align="left">Decided by</th><td>{{(str .actor)}}</td></tr>
+<tr><th align="left">Project</th><td>{{.project}}</td></tr>
+</table>
+<p><a href="{{.link}}">Open in console</a></p>
+</body></html>

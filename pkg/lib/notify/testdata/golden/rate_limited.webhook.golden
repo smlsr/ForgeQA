@@ -1,0 +1,10 @@
+{
+  "event": "rate_limited",
+  "title": "Notifications dropped (rate limit)",
+  "project": "p-hos",
+  "link": "https://console.example.test/qa/config",
+  "data": {
+    "dropped": 3,
+    "windowStart": "2026-03-01T09:00:00Z"
+  }
+}

@@ -1,0 +1,52 @@
+{
+  "type": "message",
+  "attachments": [
+    {
+      "contentType": "application/vnd.microsoft.card.adaptive",
+      "content": {
+        "$schema": "http://adaptivecards.io/schemas/adaptive-card.json",
+        "type": "AdaptiveCard",
+        "version": "1.4",
+        "body": [
+          {
+            "type": "TextBlock",
+            "text": "QA run kicked back",
+            "weight": "Bolder",
+            "size": "Medium",
+            "wrap": true
+          },
+          {
+            "type": "FactSet",
+            "facts": [
+              {
+                "title": "Ticket",
+                "value": "FQA-12"
+              },
+              {
+                "title": "Reason",
+                "value": "missing acceptance criteria"
+              },
+              {
+                "title": "Missing",
+                "value": "AC list, owner"
+              }
+            ]
+          },
+          {
+            "type": "TextBlock",
+            "text": "Project p-hos",
+            "isSubtle": true,
+            "wrap": true
+          }
+        ],
+        "actions": [
+          {
+            "type": "Action.OpenUrl",
+            "title": "Open in console",
+            "url": "https://console.example.test/qa/runs/01RUN"
+          }
+        ]
+      }
+    }
+  ]
+}

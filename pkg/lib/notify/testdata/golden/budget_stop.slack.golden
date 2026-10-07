@@ -1,0 +1,51 @@
+{
+  "text": "Run stopped at its budget",
+  "blocks": [
+    {
+      "type": "header",
+      "text": {
+        "type": "plain_text",
+        "text": "Run stopped at its budget"
+      }
+    },
+    {
+      "type": "section",
+      "fields": [
+        {
+          "type": "mrkdwn",
+          "text": "*Ticket*\nFQA-12"
+        },
+        {
+          "type": "mrkdwn",
+          "text": "*Spent*\n$25.00"
+        },
+        {
+          "type": "mrkdwn",
+          "text": "*Budget*\n$25.00"
+        }
+      ]
+    },
+    {
+      "type": "context",
+      "elements": [
+        {
+          "type": "mrkdwn",
+          "text": "Project p-hos"
+        }
+      ]
+    },
+    {
+      "type": "actions",
+      "elements": [
+        {
+          "type": "button",
+          "text": {
+            "type": "plain_text",
+            "text": "Open in console"
+          },
+          "url": "https://console.example.test/qa/runs/01RUN"
+        }
+      ]
+    }
+  ]
+}

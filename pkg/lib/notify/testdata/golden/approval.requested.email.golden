@@ -1,0 +1,10 @@
+<!doctype html>
+<html><body style="font-family:sans-serif">
+<h2>Approval requested</h2>
+<table cellpadding="4">
+<tr><th align="left">Kind</th><td>plan</td></tr>
+<tr><th align="left">Subject</th><td>Plan for FQA-12</td></tr>
+<tr><th align="left">Project</th><td>p-hos</td></tr>
+</table>
+<p><a href="https://console.example.test/qa/approvals">Open in console</a></p>
+</body></html>

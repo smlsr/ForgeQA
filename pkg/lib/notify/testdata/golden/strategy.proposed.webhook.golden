@@ -1,0 +1,10 @@
+{
+  "event": "strategy.proposed",
+  "title": "Strategy proposed",
+  "project": "p-hos",
+  "link": "https://console.example.test/qa/strategies",
+  "data": {
+    "kind": "plan",
+    "proposalId": "01PROP"
+  }
+}
