@@ -5851,10 +5851,10 @@
       "acs": null,
       "plannedStart": null,
       "plannedMerge": null,
-      "status": "review",
+      "status": "fix",
       "agent": "shuttle-C-003-r1",
       "branch": "warp/C-003-FQA-257",
-      "attempts": 0,
+      "attempts": 1,
       "minutes": 0,
       "alarm": null,
       "pr": {
@@ -6032,7 +6032,13 @@
       "lastSeenAt": "2026-10-07T14:10:18Z",
       "plan": {
         "body": "/workspace/.warp/worktrees/C-003/tasks/C-003/PLAN.md",
-        "blockers": [],
+        "blockers": [
+          {
+            "attempt": 1,
+            "output": "bugbot fail",
+            "parked": false
+          }
+        ],
         "decisions": []
       },
       "result": {
@@ -6063,15 +6069,19 @@
         "providerKey": "b7605ffd4d7f0523d9ba"
       },
       "watch": {
-        "state": "reviewing",
-        "since": "2026-10-07T17:45:16Z",
-        "progressAt": "2026-10-07T17:45:16Z",
+        "state": "fixing",
+        "since": "2026-10-07T18:16:59Z",
+        "progressAt": "2026-10-07T18:16:59Z",
         "stalled": false,
         "lastActive": "2026-10-07T14:10:18Z"
       },
-      "phase": "reviewing",
+      "phase": "fixing",
       "adopted": true,
-      "shuttle": {},
+      "shuttle": {
+        "pending": true,
+        "step": "fix",
+        "hadPr": true
+      },
       "stalled": false
     },
     "C-004": {
@@ -6955,11 +6965,7 @@
         "P-007"
       ],
       "unlocks": [],
-      "locks": [
-        "pkg/lib/learn",
-        "tasks/W-026",
-        "docs/technical/worker/learning-engine.md"
-      ],
+      "locks": [],
       "critical": false,
       "rankDays": 3.9444444444444446,
       "gate": "G5",
@@ -7247,7 +7253,7 @@
         "stalled": false,
         "lastActive": "2026-10-07T17:43:06Z"
       },
-      "phase": "reviewing",
+      "phase": "merged",
       "adopted": true,
       "shuttle": {},
       "stalled": false
@@ -7776,7 +7782,8 @@
         "skills/README.md",
         "schemas/skill",
         "tasks/K-001",
-        "docs/technical/skills/skill-registry-runtime.md"
+        "docs/technical/skills/skill-registry-runtime.md",
+        "docs/technical/contracts/CONFIG-KEYS.md"
       ],
       "critical": false,
       "rankDays": 6.222222222222222,
@@ -7785,50 +7792,99 @@
       "acs": null,
       "plannedStart": null,
       "plannedMerge": null,
-      "status": "coding",
+      "status": "bugbot_running",
       "agent": "subagent:K-001",
       "branch": "warp/K-001-FQA-268",
       "attempts": 0,
       "minutes": 0,
       "alarm": null,
       "pr": {
-        "url": null,
+        "url": "https://github.com/smlsr/ForgeQA/pull/100",
         "id": null,
-        "openedAt": null,
+        "openedAt": "2026-10-07T18:14:45Z",
         "reviewedAt": null,
         "bugbot": null,
         "bugbotEvidence": null,
         "ci": null,
         "approvedAt": null,
-        "mergedAt": null
+        "mergedAt": null,
+        "agentFinished": true,
+        "opened": true,
+        "sha": "5b57bf7f5b58ee99f98e05e5e9c4e12036628e47",
+        "comments": {
+          "pr-opened": {
+            "at": "2026-10-07T18:16:59Z",
+            "id": "6044037828"
+          }
+        },
+        "bugbotRequested": true,
+        "bugbotRequestedCycle": 0
       },
       "jira": {
-        "status": "To Do",
-        "lastCommentAt": null,
+        "status": "In Progress",
+        "lastCommentAt": "2026-10-07T18:16:23Z",
         "externalId": "K-001",
         "id": "10299",
-        "cloudId": "0a6a166e-8729-44fb-8ee6-7fcf65dd9ebe"
+        "cloudId": "0a6a166e-8729-44fb-8ee6-7fcf65dd9ebe",
+        "lastSync": {
+          "event": "claim",
+          "result": "moved",
+          "at": "2026-10-07T18:16:22Z",
+          "detail": null
+        },
+        "lastAttempt": {
+          "event": "claim",
+          "result": "moved",
+          "at": "2026-10-07T18:16:22Z",
+          "from": "To Do",
+          "to": "In Progress",
+          "error": null,
+          "detail": null
+        },
+        "startedAt": "2026-10-07T18:16:22Z",
+        "previousStatus": "To Do",
+        "comments": {
+          "claim": {
+            "at": "2026-10-07T18:16:22Z",
+            "id": "10516"
+          },
+          "pr-opened": {
+            "at": "2026-10-07T18:16:23Z",
+            "id": "10516"
+          }
+        }
       },
       "events": [],
-      "updatedAt": null,
+      "updatedAt": "2026-10-07T18:14:45Z",
       "jiraMapping": "mapped",
       "watch": {
-        "state": "implementing",
-        "since": "2026-10-07T17:45:16Z",
-        "progressAt": "2026-10-07T17:45:16Z",
+        "state": "reviewing",
+        "since": "2026-10-07T18:14:45Z",
+        "progressAt": "2026-10-07T18:14:45Z",
         "stalled": false,
-        "lastActive": "2026-10-07T17:45:16Z"
+        "lastActive": "2026-10-07T18:14:45Z"
       },
       "shuttle": {
-        "pending": true,
+        "pending": false,
         "step": "implement",
         "hadPr": false
       },
-      "phase": "implementing",
+      "phase": "reviewing",
       "stalled": false,
       "worktree": ".warp/worktrees/K-001",
       "checkout": "worktree",
-      "isolation": "worktree"
+      "isolation": "worktree",
+      "subagentResult": "K-001 ok: six ACs pass on warp/K-001-FQA-268",
+      "reportedHostname": "cursor",
+      "parentHostname": "cursor",
+      "plan": {
+        "body": "tasks/K-001/PLAN.md. Registry and runtime under pkg/lib/skills. selftest-redis target is missing from the fixture outside the locks.",
+        "blockers": [],
+        "decisions": []
+      },
+      "result": {
+        "body": "AC-1 through AC-6 pass. Head 5b57bf7f5b58ee99f98e05e5e9c4e12036628e47. PR https://github.com/smlsr/ForgeQA/pull/100. CONFIG-KEYS QA_SKILLS rows widened."
+      }
     },
     "W-030": {
       "id": "W-030",
@@ -8724,7 +8780,19 @@
         "cmd/qa-api/openapi",
         "api/openapi/merge",
         "tasks/A-024",
-        "docs/technical/api/merged-openapi-json-readiness-aggregation.md"
+        "docs/technical/api/merged-openapi-json-readiness-aggregation.md",
+        "api/openapi/forge-qa.yaml",
+        "cmd/qa-api/openapi_test.go",
+        "cmd/qa-api/ready.go",
+        "cmd/qa-api/ready_models_test.go",
+        "cmd/qa-api/router.go",
+        "cmd/qa-api/routes.go",
+        "cmd/qa-api/server.go",
+        "cmd/qa-api/server_test.go",
+        "go.mod",
+        "go.sum",
+        "mk/openapi.mk",
+        "pkg/lib/auth/routes.go"
       ],
       "critical": false,
       "rankDays": 6.666666666666667,
@@ -8733,50 +8801,99 @@
       "acs": null,
       "plannedStart": null,
       "plannedMerge": null,
-      "status": "coding",
+      "status": "bugbot_running",
       "agent": "subagent:A-024",
       "branch": "warp/A-024-FQA-278",
       "attempts": 0,
       "minutes": 0,
       "alarm": null,
       "pr": {
-        "url": null,
+        "url": "https://github.com/smlsr/ForgeQA/pull/99",
         "id": null,
-        "openedAt": null,
+        "openedAt": "2026-10-07T18:14:45Z",
         "reviewedAt": null,
         "bugbot": null,
         "bugbotEvidence": null,
         "ci": null,
         "approvedAt": null,
-        "mergedAt": null
+        "mergedAt": null,
+        "agentFinished": true,
+        "opened": true,
+        "sha": "87fb828682a312586b3554bb0a257d033fe02184",
+        "comments": {
+          "pr-opened": {
+            "at": "2026-10-07T18:16:59Z",
+            "id": "6044037810"
+          }
+        },
+        "bugbotRequested": true,
+        "bugbotRequestedCycle": 0
       },
       "jira": {
-        "status": "To Do",
-        "lastCommentAt": null,
+        "status": "In Progress",
+        "lastCommentAt": "2026-10-07T18:16:22Z",
         "externalId": "A-024",
         "id": "10309",
-        "cloudId": "0a6a166e-8729-44fb-8ee6-7fcf65dd9ebe"
+        "cloudId": "0a6a166e-8729-44fb-8ee6-7fcf65dd9ebe",
+        "lastSync": {
+          "event": "claim",
+          "result": "moved",
+          "at": "2026-10-07T18:16:22Z",
+          "detail": null
+        },
+        "lastAttempt": {
+          "event": "claim",
+          "result": "moved",
+          "at": "2026-10-07T18:16:22Z",
+          "from": "To Do",
+          "to": "In Progress",
+          "error": null,
+          "detail": null
+        },
+        "startedAt": "2026-10-07T18:16:22Z",
+        "previousStatus": "To Do",
+        "comments": {
+          "claim": {
+            "at": "2026-10-07T18:16:22Z",
+            "id": "10514"
+          },
+          "pr-opened": {
+            "at": "2026-10-07T18:16:22Z",
+            "id": "10514"
+          }
+        }
       },
       "events": [],
-      "updatedAt": null,
+      "updatedAt": "2026-10-07T18:14:45Z",
       "jiraMapping": "mapped",
       "watch": {
-        "state": "implementing",
-        "since": "2026-10-07T17:45:16Z",
-        "progressAt": "2026-10-07T17:45:16Z",
+        "state": "reviewing",
+        "since": "2026-10-07T18:14:45Z",
+        "progressAt": "2026-10-07T18:14:45Z",
         "stalled": false,
-        "lastActive": "2026-10-07T17:45:16Z"
+        "lastActive": "2026-10-07T18:14:45Z"
       },
       "shuttle": {
-        "pending": true,
+        "pending": false,
         "step": "implement",
         "hadPr": false
       },
-      "phase": "implementing",
+      "phase": "reviewing",
       "stalled": false,
       "worktree": ".warp/worktrees/A-024",
       "checkout": "worktree",
-      "isolation": "worktree"
+      "isolation": "worktree",
+      "subagentResult": "A-024 ok: five ACs pass on warp/A-024-FQA-278",
+      "reportedHostname": "cursor",
+      "parentHostname": "cursor",
+      "plan": {
+        "body": "tasks/A-024/PLAN.md. Merged OpenAPI, readiness aggregation, version and coverage. Readiness body, router, server, go.mod and openapi.mk are outside the original folders and are widened.",
+        "blockers": [],
+        "decisions": []
+      },
+      "result": {
+        "body": "AC-1 through AC-5 pass. Head 87fb828682a312586b3554bb0a257d033fe02184. PR https://github.com/smlsr/ForgeQA/pull/99. kin-openapi added. make check stopped at the frontend gate on the shuttle runner."
+      }
     },
     "A-007": {
       "id": "A-007",
@@ -8880,50 +8997,99 @@
       "acs": null,
       "plannedStart": null,
       "plannedMerge": null,
-      "status": "coding",
+      "status": "bugbot_running",
       "agent": "subagent:W-013",
       "branch": "warp/W-013-FQA-287",
       "attempts": 0,
       "minutes": 0,
       "alarm": null,
       "pr": {
-        "url": null,
+        "url": "https://github.com/smlsr/ForgeQA/pull/97",
         "id": null,
-        "openedAt": null,
+        "openedAt": "2026-10-07T18:14:45Z",
         "reviewedAt": null,
         "bugbot": null,
         "bugbotEvidence": null,
         "ci": null,
         "approvedAt": null,
-        "mergedAt": null
+        "mergedAt": null,
+        "agentFinished": true,
+        "opened": true,
+        "sha": "dac3da4af3c2327dac6fc1242cd3f8d40c0dc137",
+        "comments": {
+          "pr-opened": {
+            "at": "2026-10-07T18:16:59Z",
+            "id": "6044037844"
+          }
+        },
+        "bugbotRequested": true,
+        "bugbotRequestedCycle": 0
       },
       "jira": {
-        "status": "To Do",
-        "lastCommentAt": null,
+        "status": "In Progress",
+        "lastCommentAt": "2026-10-07T18:16:22Z",
         "externalId": "W-013",
         "id": "10318",
-        "cloudId": "0a6a166e-8729-44fb-8ee6-7fcf65dd9ebe"
+        "cloudId": "0a6a166e-8729-44fb-8ee6-7fcf65dd9ebe",
+        "lastSync": {
+          "event": "claim",
+          "result": "moved",
+          "at": "2026-10-07T18:16:22Z",
+          "detail": null
+        },
+        "lastAttempt": {
+          "event": "claim",
+          "result": "moved",
+          "at": "2026-10-07T18:16:22Z",
+          "from": "To Do",
+          "to": "In Progress",
+          "error": null,
+          "detail": null
+        },
+        "startedAt": "2026-10-07T18:16:22Z",
+        "previousStatus": "To Do",
+        "comments": {
+          "claim": {
+            "at": "2026-10-07T18:16:22Z",
+            "id": "10513"
+          },
+          "pr-opened": {
+            "at": "2026-10-07T18:16:22Z",
+            "id": "10513"
+          }
+        }
       },
       "events": [],
-      "updatedAt": null,
+      "updatedAt": "2026-10-07T18:14:45Z",
       "jiraMapping": "mapped",
       "watch": {
-        "state": "implementing",
-        "since": "2026-10-07T17:45:16Z",
-        "progressAt": "2026-10-07T17:45:16Z",
+        "state": "reviewing",
+        "since": "2026-10-07T18:14:45Z",
+        "progressAt": "2026-10-07T18:14:45Z",
         "stalled": false,
-        "lastActive": "2026-10-07T17:45:16Z"
+        "lastActive": "2026-10-07T18:14:45Z"
       },
       "shuttle": {
-        "pending": true,
+        "pending": false,
         "step": "implement",
         "hadPr": false
       },
-      "phase": "implementing",
+      "phase": "reviewing",
       "stalled": false,
       "worktree": ".warp/worktrees/W-013",
       "checkout": "worktree",
-      "isolation": "worktree"
+      "isolation": "worktree",
+      "subagentResult": "W-013 ok: five ACs pass on warp/W-013-FQA-287",
+      "reportedHostname": "cursor",
+      "parentHostname": "cursor",
+      "plan": {
+        "body": "tasks/W-013/PLAN.md. S06 plan stage inside pkg/lib/stages/s06plan. Worker registration is outside the locks.",
+        "blockers": [],
+        "decisions": []
+      },
+      "result": {
+        "body": "AC-1 through AC-5 pass. Head dac3da4af3c2327dac6fc1242cd3f8d40c0dc137. PR https://github.com/smlsr/ForgeQA/pull/97. Diff stays inside the locks."
+      }
     },
     "W-009": {
       "id": "W-009",
@@ -8957,50 +9123,99 @@
       "acs": null,
       "plannedStart": null,
       "plannedMerge": null,
-      "status": "coding",
+      "status": "bugbot_running",
       "agent": "subagent:W-009",
       "branch": "warp/W-009-FQA-286",
       "attempts": 0,
       "minutes": 0,
       "alarm": null,
       "pr": {
-        "url": null,
+        "url": "https://github.com/smlsr/ForgeQA/pull/101",
         "id": null,
-        "openedAt": null,
+        "openedAt": "2026-10-07T18:14:45Z",
         "reviewedAt": null,
         "bugbot": null,
         "bugbotEvidence": null,
         "ci": null,
         "approvedAt": null,
-        "mergedAt": null
+        "mergedAt": null,
+        "agentFinished": true,
+        "opened": true,
+        "sha": "f23d13ffd097cde1705b0ff9986ab36e88f48a8a",
+        "comments": {
+          "pr-opened": {
+            "at": "2026-10-07T18:16:59Z",
+            "id": "6044037812"
+          }
+        },
+        "bugbotRequested": true,
+        "bugbotRequestedCycle": 0
       },
       "jira": {
-        "status": "To Do",
-        "lastCommentAt": null,
+        "status": "In Progress",
+        "lastCommentAt": "2026-10-07T18:16:22Z",
         "externalId": "W-009",
         "id": "10317",
-        "cloudId": "0a6a166e-8729-44fb-8ee6-7fcf65dd9ebe"
+        "cloudId": "0a6a166e-8729-44fb-8ee6-7fcf65dd9ebe",
+        "lastSync": {
+          "event": "claim",
+          "result": "moved",
+          "at": "2026-10-07T18:16:22Z",
+          "detail": null
+        },
+        "lastAttempt": {
+          "event": "claim",
+          "result": "moved",
+          "at": "2026-10-07T18:16:22Z",
+          "from": "To Do",
+          "to": "In Progress",
+          "error": null,
+          "detail": null
+        },
+        "startedAt": "2026-10-07T18:16:22Z",
+        "previousStatus": "To Do",
+        "comments": {
+          "claim": {
+            "at": "2026-10-07T18:16:22Z",
+            "id": "10515"
+          },
+          "pr-opened": {
+            "at": "2026-10-07T18:16:22Z",
+            "id": "10515"
+          }
+        }
       },
       "events": [],
-      "updatedAt": null,
+      "updatedAt": "2026-10-07T18:14:45Z",
       "jiraMapping": "mapped",
       "watch": {
-        "state": "implementing",
-        "since": "2026-10-07T17:45:16Z",
-        "progressAt": "2026-10-07T17:45:16Z",
+        "state": "reviewing",
+        "since": "2026-10-07T18:14:45Z",
+        "progressAt": "2026-10-07T18:14:45Z",
         "stalled": false,
-        "lastActive": "2026-10-07T17:45:16Z"
+        "lastActive": "2026-10-07T18:14:45Z"
       },
       "shuttle": {
-        "pending": true,
+        "pending": false,
         "step": "implement",
         "hadPr": false
       },
-      "phase": "implementing",
+      "phase": "reviewing",
       "stalled": false,
       "worktree": ".warp/worktrees/W-009",
       "checkout": "worktree",
-      "isolation": "worktree"
+      "isolation": "worktree",
+      "subagentResult": "W-009 ok: five ACs pass on warp/W-009-FQA-286",
+      "reportedHostname": "cursor",
+      "parentHostname": "cursor",
+      "plan": {
+        "body": "tasks/W-009/PLAN.md. Lexical parser behind inventory.Parser. Tree-sitter left as an open question because go.mod is outside the locks.",
+        "blockers": [],
+        "decisions": []
+      },
+      "result": {
+        "body": "AC-1 through AC-5 pass. Head f23d13ffd097cde1705b0ff9986ab36e88f48a8a. PR https://github.com/smlsr/ForgeQA/pull/101. inventory.requested is not in the bus catalog yet."
+      }
     },
     "U-017": {
       "id": "U-017",
@@ -9265,7 +9480,7 @@
       "acs": null,
       "plannedStart": null,
       "plannedMerge": null,
-      "status": "review",
+      "status": "bugbot_running",
       "agent": "subagent:W-015",
       "branch": "warp/W-015-FQA-288",
       "attempts": 0,
@@ -9288,7 +9503,9 @@
             "at": "2026-10-07T17:58:24Z",
             "id": "6043730632"
           }
-        }
+        },
+        "bugbotRequested": true,
+        "bugbotRequestedCycle": 0
       },
       "jira": {
         "status": "To Do",
@@ -9373,7 +9590,7 @@
       "acs": null,
       "plannedStart": null,
       "plannedMerge": null,
-      "status": "review",
+      "status": "bugbot_running",
       "agent": "subagent:P-015",
       "branch": "warp/P-015-FQA-281",
       "attempts": 0,
@@ -9397,7 +9614,9 @@
             "at": "2026-10-07T18:10:01Z",
             "id": "6043927359"
           }
-        }
+        },
+        "bugbotRequested": true,
+        "bugbotRequestedCycle": 0
       },
       "jira": {
         "status": "In Progress",
@@ -9637,7 +9856,10 @@
       "locks": [
         "cmd/qa-api/handlers/steps",
         "tasks/A-012",
-        "docs/technical/api/test-steps-api.md"
+        "docs/technical/api/test-steps-api.md",
+        "cmd/qa-api/routes.go",
+        "pkg/lib/auth/routes.go",
+        "api/openapi/forge-qa.yaml"
       ],
       "critical": false,
       "rankDays": 5.777777777777778,
@@ -9646,50 +9868,99 @@
       "acs": null,
       "plannedStart": null,
       "plannedMerge": null,
-      "status": "coding",
+      "status": "bugbot_running",
       "agent": "subagent:A-012",
       "branch": "warp/A-012-FQA-276",
       "attempts": 0,
       "minutes": 0,
       "alarm": null,
       "pr": {
-        "url": null,
+        "url": "https://github.com/smlsr/ForgeQA/pull/98",
         "id": null,
-        "openedAt": null,
+        "openedAt": "2026-10-07T18:14:45Z",
         "reviewedAt": null,
         "bugbot": null,
         "bugbotEvidence": null,
         "ci": null,
         "approvedAt": null,
-        "mergedAt": null
+        "mergedAt": null,
+        "agentFinished": true,
+        "opened": true,
+        "sha": "db40c8ba5dde2caa8e011e4a7fbd4c66c7f3c01d",
+        "comments": {
+          "pr-opened": {
+            "at": "2026-10-07T18:16:59Z",
+            "id": "6044037813"
+          }
+        },
+        "bugbotRequested": true,
+        "bugbotRequestedCycle": 0
       },
       "jira": {
-        "status": "To Do",
-        "lastCommentAt": null,
+        "status": "In Progress",
+        "lastCommentAt": "2026-10-07T18:16:22Z",
         "externalId": "A-012",
         "id": "10307",
-        "cloudId": "0a6a166e-8729-44fb-8ee6-7fcf65dd9ebe"
+        "cloudId": "0a6a166e-8729-44fb-8ee6-7fcf65dd9ebe",
+        "lastSync": {
+          "event": "claim",
+          "result": "moved",
+          "at": "2026-10-07T18:16:22Z",
+          "detail": null
+        },
+        "lastAttempt": {
+          "event": "claim",
+          "result": "moved",
+          "at": "2026-10-07T18:16:22Z",
+          "from": "To Do",
+          "to": "In Progress",
+          "error": null,
+          "detail": null
+        },
+        "startedAt": "2026-10-07T18:16:22Z",
+        "previousStatus": "To Do",
+        "comments": {
+          "claim": {
+            "at": "2026-10-07T18:16:22Z",
+            "id": "10512"
+          },
+          "pr-opened": {
+            "at": "2026-10-07T18:16:22Z",
+            "id": "10512"
+          }
+        }
       },
       "events": [],
-      "updatedAt": null,
+      "updatedAt": "2026-10-07T18:14:45Z",
       "jiraMapping": "mapped",
       "watch": {
-        "state": "implementing",
-        "since": "2026-10-07T17:45:16Z",
-        "progressAt": "2026-10-07T17:45:16Z",
+        "state": "reviewing",
+        "since": "2026-10-07T18:14:45Z",
+        "progressAt": "2026-10-07T18:14:45Z",
         "stalled": false,
-        "lastActive": "2026-10-07T17:45:16Z"
+        "lastActive": "2026-10-07T18:14:45Z"
       },
       "shuttle": {
-        "pending": true,
+        "pending": false,
         "step": "implement",
         "hadPr": false
       },
-      "phase": "implementing",
+      "phase": "reviewing",
       "stalled": false,
       "worktree": ".warp/worktrees/A-012",
       "checkout": "worktree",
-      "isolation": "worktree"
+      "isolation": "worktree",
+      "subagentResult": "A-012 ok: six ACs pass on warp/A-012-FQA-276",
+      "reportedHostname": "cursor",
+      "parentHostname": "cursor",
+      "plan": {
+        "body": "tasks/A-012/PLAN.md. Steps API on ports.Steps until W-014. Rework options echoed until RunOptions grows fields. Phase C through PhaseGate.",
+        "blockers": [],
+        "decisions": []
+      },
+      "result": {
+        "body": "AC-1 through AC-6 pass. Head db40c8ba5dde2caa8e011e4a7fbd4c66c7f3c01d. PR https://github.com/smlsr/ForgeQA/pull/98. Routes, auth rules and OpenAPI are append-only."
+      }
     },
     "W-005": {
       "id": "W-005",
@@ -9724,7 +9995,7 @@
       "acs": null,
       "plannedStart": null,
       "plannedMerge": null,
-      "status": "review",
+      "status": "bugbot_running",
       "agent": "subagent:W-005",
       "branch": "warp/W-005-FQA-284",
       "attempts": 0,
@@ -9747,7 +10018,9 @@
             "at": "2026-10-07T18:02:44Z",
             "id": "6043807554"
           }
-        }
+        },
+        "bugbotRequested": true,
+        "bugbotRequestedCycle": 0
       },
       "jira": {
         "status": "To Do",
@@ -9813,13 +10086,7 @@
         "W-001"
       ],
       "unlocks": [],
-      "locks": [
-        "pkg/lib/stages/s03bbrief",
-        "pkg/lib/brief",
-        "skills/roles/qa/s03b",
-        "tasks/W-007",
-        "docs/technical/worker/s03b-code-brief.md"
-      ],
+      "locks": [],
       "critical": false,
       "rankDays": 5.777777777777778,
       "gate": "G4",
@@ -10033,7 +10300,7 @@
         "stalled": false,
         "lastActive": "2026-10-07T17:43:06Z"
       },
-      "phase": "reviewing",
+      "phase": "merged",
       "adopted": true,
       "shuttle": {},
       "stalled": false
@@ -10070,7 +10337,7 @@
       "acs": null,
       "plannedStart": null,
       "plannedMerge": null,
-      "status": "review",
+      "status": "bugbot_running",
       "agent": "subagent:W-016",
       "branch": "warp/W-016-FQA-290",
       "attempts": 0,
@@ -10093,7 +10360,9 @@
             "at": "2026-10-07T18:01:11Z",
             "id": "6043777480"
           }
-        }
+        },
+        "bugbotRequested": true,
+        "bugbotRequestedCycle": 0
       },
       "jira": {
         "status": "To Do",
@@ -10381,9 +10650,9 @@
       "watch": {
         "state": "reviewing",
         "since": "2026-10-07T17:45:16Z",
-        "progressAt": "2026-10-07T17:45:16Z",
+        "progressAt": "2026-10-07T17:55:11Z",
         "stalled": false,
-        "lastActive": "2026-10-07T17:43:06Z"
+        "lastActive": "2026-10-07T17:55:11Z"
       },
       "recoveryPriorStatus": "coding",
       "recoveredAt": "2026-10-07T17:43:06Z",
@@ -10632,7 +10901,7 @@
       "acs": null,
       "plannedStart": null,
       "plannedMerge": null,
-      "status": "review",
+      "status": "bugbot_running",
       "agent": "shuttle-W-019",
       "branch": "warp/W-019-FQA-300",
       "attempts": 0,
@@ -11197,10 +11466,10 @@
       "acs": null,
       "plannedStart": null,
       "plannedMerge": null,
-      "status": "review",
+      "status": "fix",
       "agent": "shuttle-A-011",
       "branch": "warp/A-011-FQA-292",
-      "attempts": 1,
+      "attempts": 2,
       "minutes": 0,
       "alarm": null,
       "pr": {
@@ -11376,7 +11645,13 @@
       "parentHostname": "cursor",
       "plan": {
         "body": "tasks/A-011/PLAN.md",
-        "blockers": [],
+        "blockers": [
+          {
+            "attempt": 2,
+            "output": "bugbot fail",
+            "parked": false
+          }
+        ],
         "decisions": []
       },
       "result": {
@@ -11394,15 +11669,19 @@
       },
       "lastSeenAt": "2026-10-07T15:22:28Z",
       "watch": {
-        "state": "reviewing",
-        "since": "2026-10-07T17:45:16Z",
-        "progressAt": "2026-10-07T17:45:16Z",
+        "state": "fixing",
+        "since": "2026-10-07T18:16:59Z",
+        "progressAt": "2026-10-07T18:16:59Z",
         "stalled": false,
         "lastActive": "2026-10-07T15:22:28Z"
       },
-      "phase": "reviewing",
+      "phase": "fixing",
       "adopted": true,
-      "shuttle": {},
+      "shuttle": {
+        "pending": true,
+        "step": "fix",
+        "hadPr": true
+      },
       "stalled": false
     },
     "W-008": {
@@ -11436,7 +11715,7 @@
       "acs": null,
       "plannedStart": null,
       "plannedMerge": null,
-      "status": "review",
+      "status": "bugbot_running",
       "agent": null,
       "branch": "warp/W-008-FQA-296",
       "attempts": 3,
@@ -11520,7 +11799,9 @@
         "checkName": "make ci",
         "check": "red",
         "checkLog": "make ci red",
-        "ciRetries": 1
+        "ciRetries": 1,
+        "bugbotRequested": true,
+        "bugbotRequestedCycle": 0
       },
       "jira": {
         "status": "In Progress",
@@ -12811,13 +13092,7 @@
         "W-001"
       ],
       "unlocks": [],
-      "locks": [
-        "pkg/lib/stages/s11dispose",
-        "pkg/lib/render",
-        "templates/render",
-        "tasks/W-021",
-        "docs/technical/worker/s11-dispose.md"
-      ],
+      "locks": [],
       "critical": false,
       "rankDays": 4.388888888888889,
       "gate": "G5",
@@ -13120,7 +13395,7 @@
         "stalled": false,
         "lastActive": "2026-10-07T17:43:06Z"
       },
-      "phase": "reviewing",
+      "phase": "merged",
       "adopted": true,
       "shuttle": {},
       "stalled": false
@@ -13678,9 +13953,9 @@
       "watch": {
         "state": "reviewing",
         "since": "2026-10-07T17:45:16Z",
-        "progressAt": "2026-10-07T17:45:16Z",
+        "progressAt": "2026-10-07T17:48:48Z",
         "stalled": false,
-        "lastActive": "2026-10-07T17:43:06Z"
+        "lastActive": "2026-10-07T17:48:48Z"
       },
       "phase": "reviewing",
       "adopted": true,
@@ -14972,7 +15247,7 @@
       "acs": null,
       "plannedStart": null,
       "plannedMerge": null,
-      "status": "review",
+      "status": "bugbot_running",
       "agent": null,
       "branch": "warp/A-003-FQA-325",
       "attempts": 3,
@@ -15056,7 +15331,9 @@
         "checkName": "make ci",
         "check": "red",
         "checkLog": "make ci red",
-        "ciRetries": 1
+        "ciRetries": 1,
+        "bugbotRequested": true,
+        "bugbotRequestedCycle": 0
       },
       "jira": {
         "status": "In Progress",
@@ -15271,13 +15548,7 @@
         "P-018"
       ],
       "unlocks": [],
-      "locks": [
-        "cmd/qa-api/handlers/repo",
-        "tasks/A-019",
-        "docs/technical/api/repository-api.md",
-        "cmd/qa-api/routes.go",
-        "pkg/lib/auth/routes.go"
-      ],
+      "locks": [],
       "critical": false,
       "rankDays": 3.6666666666666665,
       "gate": "G3",
@@ -15581,7 +15852,7 @@
         "stalled": false,
         "lastActive": "2026-10-07T17:43:06Z"
       },
-      "phase": "reviewing",
+      "phase": "merged",
       "adopted": true,
       "shuttle": {},
       "stalled": false
@@ -16297,14 +16568,7 @@
         "C-001"
       ],
       "unlocks": [],
-      "locks": [
-        "pkg/lib/git",
-        "pkg/lib/connectors/localfs",
-        "tasks/C-006",
-        "docs/technical/connectors/git-operations-library-local-fs.md",
-        "docs/technical/contracts/CONFIG-KEYS.md",
-        "tasks/lessons/general--C-006--git-helper-gets-get-appended.md"
-      ],
+      "locks": [],
       "critical": false,
       "rankDays": 3.1666666666666665,
       "gate": "G3",
@@ -16604,7 +16868,7 @@
         "stalled": false,
         "lastActive": "2026-10-07T17:43:06Z"
       },
-      "phase": "reviewing",
+      "phase": "merged",
       "adopted": true,
       "shuttle": {},
       "stalled": false
@@ -16956,10 +17220,10 @@
       "acs": null,
       "plannedStart": null,
       "plannedMerge": null,
-      "status": "review",
+      "status": "fix",
       "agent": "repair-U-010-2",
       "branch": "warp/U-010-FQA-344",
-      "attempts": 0,
+      "attempts": 1,
       "minutes": 0,
       "alarm": null,
       "pr": {
@@ -17204,7 +17468,13 @@
       "isolation": "worktree",
       "plan": {
         "body": "tasks/U-010/PLAN.md",
-        "blockers": [],
+        "blockers": [
+          {
+            "attempt": 1,
+            "output": "ci red | rollup red",
+            "parked": false
+          }
+        ],
         "decisions": []
       },
       "result": {
@@ -17249,19 +17519,19 @@
       },
       "watch": {
         "seenAlarm": "lock-escape",
-        "state": "reviewing",
-        "since": "2026-10-07T18:10:56Z",
-        "progressAt": "2026-10-07T18:10:56Z",
+        "state": "fixing",
+        "since": "2026-10-07T18:16:59Z",
+        "progressAt": "2026-10-07T18:16:59Z",
         "stalled": false,
         "lastActive": "2026-10-07T17:52:48Z"
       },
       "shuttle": {
-        "pending": false,
-        "step": "repair",
+        "pending": true,
+        "step": "fix",
         "hadPr": true
       },
       "stalled": false,
-      "phase": "reviewing"
+      "phase": "fixing"
     },
     "U-002": {
       "id": "U-002",
@@ -19670,7 +19940,7 @@
     "pid": null,
     "startedAt": "2026-10-07T17:43:32Z",
     "stoppedAt": null,
-    "lastSeenAt": "2026-10-07T18:06:05Z",
+    "lastSeenAt": "2026-10-07T18:16:25Z",
     "turn": "turn-20261007-1743"
   },
   "runStartedAt": "2026-10-06T17:45:47Z",
@@ -19687,20 +19957,21 @@
   "reportGeneratedAt": "2026-10-07T16:12:31Z",
   "runEndedAt": "2026-10-07T16:12:31Z",
   "openWork": {
-    "at": "2026-10-07T18:10:57Z",
+    "at": "2026-10-07T18:16:59Z",
     "alarms": [],
     "stalls": [],
     "counts": {
-      "reviewing": 17,
-      "implementing": 8,
-      "queued": 65
+      "reviewing": 19,
+      "implementing": 3,
+      "queued": 65,
+      "fixing": 3
     },
     "tickets": [
       {
         "id": "A-001",
         "state": "reviewing",
         "step": "reviewing",
-        "age": "25m",
+        "age": "31m",
         "last": "2026-10-07T14:15:55Z",
         "pr": "https://github.com/smlsr/ForgeQA/pull/82",
         "bugbot": "pass",
@@ -19715,7 +19986,7 @@
         "id": "A-002",
         "state": "implementing",
         "step": "implement",
-        "age": "25m",
+        "age": "31m",
         "last": "2026-10-07T17:45:16Z",
         "pr": "none",
         "bugbot": "none",
@@ -19730,7 +20001,7 @@
         "id": "A-003",
         "state": "reviewing",
         "step": "fix",
-        "age": "0m",
+        "age": "6m",
         "last": "2026-10-07T17:48:49Z",
         "pr": "https://github.com/smlsr/ForgeQA/pull/84",
         "bugbot": "none",
@@ -19745,7 +20016,7 @@
         "id": "A-004",
         "state": "reviewing",
         "step": "reviewing",
-        "age": "25m",
+        "age": "31m",
         "last": "2026-10-07T14:19:49Z",
         "pr": "https://github.com/smlsr/ForgeQA/pull/83",
         "bugbot": "pass",
@@ -19760,7 +20031,7 @@
         "id": "A-007",
         "state": "queued",
         "step": "queued",
-        "age": "25m",
+        "age": "31m",
         "last": "2026-10-07T17:45:16Z",
         "pr": "none",
         "bugbot": "none",
@@ -19775,7 +20046,7 @@
         "id": "A-008",
         "state": "queued",
         "step": "queued",
-        "age": "25m",
+        "age": "31m",
         "last": "2026-10-07T17:45:16Z",
         "pr": "none",
         "bugbot": "none",
@@ -19790,7 +20061,7 @@
         "id": "A-009",
         "state": "queued",
         "step": "queued",
-        "age": "25m",
+        "age": "31m",
         "last": "2026-10-07T17:45:16Z",
         "pr": "none",
         "bugbot": "none",
@@ -19805,7 +20076,7 @@
         "id": "A-010",
         "state": "queued",
         "step": "queued",
-        "age": "25m",
+        "age": "31m",
         "last": "2026-10-07T17:45:16Z",
         "pr": "none",
         "bugbot": "none",
@@ -19818,40 +20089,40 @@
       },
       {
         "id": "A-011",
-        "state": "reviewing",
-        "step": "reviewing",
-        "age": "25m",
+        "state": "fixing",
+        "step": "fix",
+        "age": "0m",
         "last": "2026-10-07T15:22:28Z",
         "pr": "https://github.com/smlsr/ForgeQA/pull/87",
         "bugbot": "fail",
         "ci": "pending",
         "ac": "unknown",
         "stalled": "no",
-        "retries": 1,
+        "retries": 2,
         "alarm": "none",
-        "next": "wait for CI"
+        "next": "wait for the Shuttle"
       },
       {
         "id": "A-012",
-        "state": "implementing",
+        "state": "reviewing",
         "step": "implement",
-        "age": "25m",
-        "last": "2026-10-07T17:45:16Z",
-        "pr": "none",
+        "age": "2m",
+        "last": "2026-10-07T18:14:45Z",
+        "pr": "https://github.com/smlsr/ForgeQA/pull/98",
         "bugbot": "none",
         "ci": "none",
         "ac": "unknown",
         "stalled": "no",
         "retries": 0,
         "alarm": "none",
-        "next": "wait for the Shuttle"
+        "next": "wait for Bugbot"
       },
       {
         "id": "A-013",
         "state": "reviewing",
         "step": "reviewing",
-        "age": "25m",
-        "last": "2026-10-07T17:43:06Z",
+        "age": "31m",
+        "last": "2026-10-07T17:55:11Z",
         "pr": "https://github.com/smlsr/ForgeQA/pull/90",
         "bugbot": "pass",
         "ci": "pending",
@@ -19865,7 +20136,7 @@
         "id": "A-014",
         "state": "queued",
         "step": "queued",
-        "age": "25m",
+        "age": "31m",
         "last": "2026-10-07T17:45:16Z",
         "pr": "none",
         "bugbot": "none",
@@ -19880,8 +20151,8 @@
         "id": "A-015",
         "state": "reviewing",
         "step": "reviewing",
-        "age": "25m",
-        "last": "2026-10-07T17:43:06Z",
+        "age": "31m",
+        "last": "2026-10-07T17:48:48Z",
         "pr": "https://github.com/smlsr/ForgeQA/pull/72",
         "bugbot": "pass",
         "ci": "pending",
@@ -19895,7 +20166,7 @@
         "id": "A-016",
         "state": "queued",
         "step": "queued",
-        "age": "25m",
+        "age": "31m",
         "last": "2026-10-07T17:45:16Z",
         "pr": "none",
         "bugbot": "none",
@@ -19910,7 +20181,7 @@
         "id": "A-017",
         "state": "queued",
         "step": "queued",
-        "age": "25m",
+        "age": "31m",
         "last": "2026-10-07T17:45:16Z",
         "pr": "none",
         "bugbot": "none",
@@ -19925,7 +20196,7 @@
         "id": "A-020",
         "state": "queued",
         "step": "queued",
-        "age": "25m",
+        "age": "31m",
         "last": "2026-10-07T17:45:16Z",
         "pr": "none",
         "bugbot": "none",
@@ -19940,7 +20211,7 @@
         "id": "A-021",
         "state": "queued",
         "step": "queued",
-        "age": "25m",
+        "age": "31m",
         "last": "2026-10-07T17:45:16Z",
         "pr": "none",
         "bugbot": "none",
@@ -19955,7 +20226,7 @@
         "id": "A-022",
         "state": "reviewing",
         "step": "reviewing",
-        "age": "25m",
+        "age": "31m",
         "last": "2026-10-07T14:10:22Z",
         "pr": "https://github.com/smlsr/ForgeQA/pull/78",
         "bugbot": "pass",
@@ -19970,7 +20241,7 @@
         "id": "A-023",
         "state": "queued",
         "step": "queued",
-        "age": "25m",
+        "age": "31m",
         "last": "2026-10-07T17:45:16Z",
         "pr": "none",
         "bugbot": "none",
@@ -19983,24 +20254,24 @@
       },
       {
         "id": "A-024",
-        "state": "implementing",
+        "state": "reviewing",
         "step": "implement",
-        "age": "25m",
-        "last": "2026-10-07T17:45:16Z",
-        "pr": "none",
+        "age": "2m",
+        "last": "2026-10-07T18:14:45Z",
+        "pr": "https://github.com/smlsr/ForgeQA/pull/99",
         "bugbot": "none",
         "ci": "none",
         "ac": "unknown",
         "stalled": "no",
         "retries": 0,
         "alarm": "none",
-        "next": "wait for the Shuttle"
+        "next": "wait for Bugbot"
       },
       {
         "id": "C-002",
         "state": "queued",
         "step": "queued",
-        "age": "25m",
+        "age": "31m",
         "last": "2026-10-07T17:45:16Z",
         "pr": "none",
         "bugbot": "none",
@@ -20013,24 +20284,24 @@
       },
       {
         "id": "C-003",
-        "state": "reviewing",
-        "step": "reviewing",
-        "age": "25m",
+        "state": "fixing",
+        "step": "fix",
+        "age": "0m",
         "last": "2026-10-07T14:10:18Z",
         "pr": "https://github.com/smlsr/ForgeQA/pull/76",
         "bugbot": "fail",
         "ci": "green",
         "ac": "unknown",
         "stalled": "no",
-        "retries": 0,
+        "retries": 1,
         "alarm": "none",
-        "next": "continue reviewing"
+        "next": "wait for the Shuttle"
       },
       {
         "id": "C-007",
         "state": "queued",
         "step": "queued",
-        "age": "25m",
+        "age": "31m",
         "last": "2026-10-07T17:45:16Z",
         "pr": "none",
         "bugbot": "none",
@@ -20045,7 +20316,7 @@
         "id": "C-009",
         "state": "queued",
         "step": "queued",
-        "age": "25m",
+        "age": "31m",
         "last": "2026-10-07T17:45:16Z",
         "pr": "none",
         "bugbot": "none",
@@ -20060,7 +20331,7 @@
         "id": "C-010",
         "state": "queued",
         "step": "queued",
-        "age": "25m",
+        "age": "31m",
         "last": "2026-10-07T17:45:16Z",
         "pr": "none",
         "bugbot": "none",
@@ -20075,7 +20346,7 @@
         "id": "C-012",
         "state": "queued",
         "step": "queued",
-        "age": "25m",
+        "age": "31m",
         "last": "2026-10-07T17:45:16Z",
         "pr": "none",
         "bugbot": "none",
@@ -20090,7 +20361,7 @@
         "id": "E-001",
         "state": "queued",
         "step": "queued",
-        "age": "25m",
+        "age": "31m",
         "last": "2026-10-07T17:45:16Z",
         "pr": "none",
         "bugbot": "none",
@@ -20105,7 +20376,7 @@
         "id": "E-002",
         "state": "queued",
         "step": "queued",
-        "age": "25m",
+        "age": "31m",
         "last": "2026-10-07T17:45:16Z",
         "pr": "none",
         "bugbot": "none",
@@ -20120,7 +20391,7 @@
         "id": "E-003",
         "state": "queued",
         "step": "queued",
-        "age": "25m",
+        "age": "31m",
         "last": "2026-10-07T17:45:16Z",
         "pr": "none",
         "bugbot": "none",
@@ -20135,7 +20406,7 @@
         "id": "E-004",
         "state": "queued",
         "step": "queued",
-        "age": "25m",
+        "age": "31m",
         "last": "2026-10-07T17:45:16Z",
         "pr": "none",
         "bugbot": "none",
@@ -20150,7 +20421,7 @@
         "id": "E-005",
         "state": "queued",
         "step": "queued",
-        "age": "25m",
+        "age": "31m",
         "last": "2026-10-07T17:45:16Z",
         "pr": "none",
         "bugbot": "none",
@@ -20165,7 +20436,7 @@
         "id": "E-006",
         "state": "queued",
         "step": "queued",
-        "age": "25m",
+        "age": "31m",
         "last": "2026-10-07T17:45:16Z",
         "pr": "none",
         "bugbot": "none",
@@ -20180,7 +20451,7 @@
         "id": "F-001",
         "state": "queued",
         "step": "queued",
-        "age": "25m",
+        "age": "31m",
         "last": "2026-10-07T17:45:16Z",
         "pr": "none",
         "bugbot": "none",
@@ -20195,7 +20466,7 @@
         "id": "F-002",
         "state": "queued",
         "step": "queued",
-        "age": "25m",
+        "age": "31m",
         "last": "2026-10-07T17:45:16Z",
         "pr": "none",
         "bugbot": "none",
@@ -20210,7 +20481,7 @@
         "id": "F-003",
         "state": "queued",
         "step": "queued",
-        "age": "25m",
+        "age": "31m",
         "last": "2026-10-07T17:45:16Z",
         "pr": "none",
         "bugbot": "none",
@@ -20225,7 +20496,7 @@
         "id": "I-001",
         "state": "queued",
         "step": "queued",
-        "age": "25m",
+        "age": "31m",
         "last": "2026-10-07T17:45:16Z",
         "pr": "none",
         "bugbot": "none",
@@ -20240,7 +20511,7 @@
         "id": "I-002",
         "state": "queued",
         "step": "queued",
-        "age": "25m",
+        "age": "31m",
         "last": "2026-10-07T17:45:16Z",
         "pr": "none",
         "bugbot": "none",
@@ -20255,7 +20526,7 @@
         "id": "I-003",
         "state": "queued",
         "step": "queued",
-        "age": "25m",
+        "age": "31m",
         "last": "2026-10-07T17:45:16Z",
         "pr": "none",
         "bugbot": "none",
@@ -20270,7 +20541,7 @@
         "id": "I-004",
         "state": "queued",
         "step": "queued",
-        "age": "25m",
+        "age": "31m",
         "last": "2026-10-07T17:45:16Z",
         "pr": "none",
         "bugbot": "none",
@@ -20285,7 +20556,7 @@
         "id": "I-005",
         "state": "queued",
         "step": "queued",
-        "age": "25m",
+        "age": "31m",
         "last": "2026-10-07T17:45:16Z",
         "pr": "none",
         "bugbot": "none",
@@ -20300,7 +20571,7 @@
         "id": "I-006",
         "state": "queued",
         "step": "queued",
-        "age": "25m",
+        "age": "31m",
         "last": "2026-10-07T17:45:16Z",
         "pr": "none",
         "bugbot": "none",
@@ -20315,7 +20586,7 @@
         "id": "I-007",
         "state": "queued",
         "step": "queued",
-        "age": "25m",
+        "age": "31m",
         "last": "2026-10-07T17:45:16Z",
         "pr": "none",
         "bugbot": "none",
@@ -20328,24 +20599,24 @@
       },
       {
         "id": "K-001",
-        "state": "implementing",
+        "state": "reviewing",
         "step": "implement",
-        "age": "25m",
-        "last": "2026-10-07T17:45:16Z",
-        "pr": "none",
+        "age": "2m",
+        "last": "2026-10-07T18:14:45Z",
+        "pr": "https://github.com/smlsr/ForgeQA/pull/100",
         "bugbot": "none",
         "ci": "none",
         "ac": "unknown",
         "stalled": "no",
         "retries": 0,
         "alarm": "none",
-        "next": "wait for the Shuttle"
+        "next": "wait for Bugbot"
       },
       {
         "id": "K-002",
         "state": "queued",
         "step": "queued",
-        "age": "25m",
+        "age": "31m",
         "last": "2026-10-07T17:45:16Z",
         "pr": "none",
         "bugbot": "none",
@@ -20360,7 +20631,7 @@
         "id": "K-003",
         "state": "queued",
         "step": "queued",
-        "age": "25m",
+        "age": "31m",
         "last": "2026-10-07T17:45:16Z",
         "pr": "none",
         "bugbot": "none",
@@ -20375,7 +20646,7 @@
         "id": "K-004",
         "state": "queued",
         "step": "queued",
-        "age": "25m",
+        "age": "31m",
         "last": "2026-10-07T17:45:16Z",
         "pr": "none",
         "bugbot": "none",
@@ -20390,7 +20661,7 @@
         "id": "K-005",
         "state": "queued",
         "step": "queued",
-        "age": "25m",
+        "age": "31m",
         "last": "2026-10-07T17:45:16Z",
         "pr": "none",
         "bugbot": "none",
@@ -20405,7 +20676,7 @@
         "id": "K-006",
         "state": "queued",
         "step": "queued",
-        "age": "25m",
+        "age": "31m",
         "last": "2026-10-07T17:45:16Z",
         "pr": "none",
         "bugbot": "none",
@@ -20420,7 +20691,7 @@
         "id": "K-007",
         "state": "queued",
         "step": "queued",
-        "age": "25m",
+        "age": "31m",
         "last": "2026-10-07T17:45:16Z",
         "pr": "none",
         "bugbot": "none",
@@ -20435,7 +20706,7 @@
         "id": "K-008",
         "state": "queued",
         "step": "queued",
-        "age": "25m",
+        "age": "31m",
         "last": "2026-10-07T17:45:16Z",
         "pr": "none",
         "bugbot": "none",
@@ -20450,7 +20721,7 @@
         "id": "K-009",
         "state": "queued",
         "step": "queued",
-        "age": "25m",
+        "age": "31m",
         "last": "2026-10-07T17:45:16Z",
         "pr": "none",
         "bugbot": "none",
@@ -20465,7 +20736,7 @@
         "id": "K-010",
         "state": "queued",
         "step": "queued",
-        "age": "25m",
+        "age": "31m",
         "last": "2026-10-07T17:45:16Z",
         "pr": "none",
         "bugbot": "none",
@@ -20480,7 +20751,7 @@
         "id": "K-011",
         "state": "queued",
         "step": "queued",
-        "age": "25m",
+        "age": "31m",
         "last": "2026-10-07T17:45:16Z",
         "pr": "none",
         "bugbot": "none",
@@ -20495,7 +20766,7 @@
         "id": "K-012",
         "state": "queued",
         "step": "queued",
-        "age": "25m",
+        "age": "31m",
         "last": "2026-10-07T17:45:16Z",
         "pr": "none",
         "bugbot": "none",
@@ -20510,7 +20781,7 @@
         "id": "P-009",
         "state": "queued",
         "step": "queued",
-        "age": "25m",
+        "age": "31m",
         "last": "2026-10-07T17:45:16Z",
         "pr": "none",
         "bugbot": "none",
@@ -20525,7 +20796,7 @@
         "id": "P-011",
         "state": "reviewing",
         "step": "reviewing",
-        "age": "25m",
+        "age": "31m",
         "last": "2026-10-07T17:43:06Z",
         "pr": "https://github.com/smlsr/ForgeQA/pull/86",
         "bugbot": "pass",
@@ -20540,7 +20811,7 @@
         "id": "P-012",
         "state": "implementing",
         "step": "implement",
-        "age": "25m",
+        "age": "31m",
         "last": "2026-10-07T17:45:16Z",
         "pr": "none",
         "bugbot": "none",
@@ -20555,7 +20826,7 @@
         "id": "P-015",
         "state": "reviewing",
         "step": "implement",
-        "age": "1m",
+        "age": "7m",
         "last": "2026-10-07T18:09:05Z",
         "pr": "https://github.com/smlsr/ForgeQA/pull/96",
         "bugbot": "none",
@@ -20570,7 +20841,7 @@
         "id": "U-002",
         "state": "queued",
         "step": "queued",
-        "age": "25m",
+        "age": "31m",
         "last": "2026-10-07T17:45:16Z",
         "pr": "none",
         "bugbot": "none",
@@ -20585,7 +20856,7 @@
         "id": "U-003",
         "state": "queued",
         "step": "queued",
-        "age": "25m",
+        "age": "31m",
         "last": "2026-10-07T17:45:16Z",
         "pr": "none",
         "bugbot": "none",
@@ -20600,7 +20871,7 @@
         "id": "U-004",
         "state": "queued",
         "step": "queued",
-        "age": "25m",
+        "age": "31m",
         "last": "2026-10-07T17:45:16Z",
         "pr": "none",
         "bugbot": "none",
@@ -20615,7 +20886,7 @@
         "id": "U-005",
         "state": "queued",
         "step": "queued",
-        "age": "25m",
+        "age": "31m",
         "last": "2026-10-07T17:45:16Z",
         "pr": "none",
         "bugbot": "none",
@@ -20630,7 +20901,7 @@
         "id": "U-006",
         "state": "queued",
         "step": "queued",
-        "age": "25m",
+        "age": "31m",
         "last": "2026-10-07T17:45:16Z",
         "pr": "none",
         "bugbot": "none",
@@ -20645,7 +20916,7 @@
         "id": "U-007",
         "state": "queued",
         "step": "queued",
-        "age": "25m",
+        "age": "31m",
         "last": "2026-10-07T17:45:16Z",
         "pr": "none",
         "bugbot": "none",
@@ -20660,7 +20931,7 @@
         "id": "U-008",
         "state": "queued",
         "step": "queued",
-        "age": "25m",
+        "age": "31m",
         "last": "2026-10-07T17:45:16Z",
         "pr": "none",
         "bugbot": "none",
@@ -20675,7 +20946,7 @@
         "id": "U-009",
         "state": "queued",
         "step": "queued",
-        "age": "25m",
+        "age": "31m",
         "last": "2026-10-07T17:45:16Z",
         "pr": "none",
         "bugbot": "none",
@@ -20688,8 +20959,8 @@
       },
       {
         "id": "U-010",
-        "state": "reviewing",
-        "step": "repair",
+        "state": "fixing",
+        "step": "fix",
         "age": "0m",
         "last": "2026-10-07T17:52:48Z",
         "pr": "https://github.com/smlsr/ForgeQA/pull/89",
@@ -20697,15 +20968,15 @@
         "ci": "red",
         "ac": "unknown",
         "stalled": "no",
-        "retries": 0,
+        "retries": 1,
         "alarm": "none",
-        "next": "wait for Bugbot"
+        "next": "wait for the Shuttle"
       },
       {
         "id": "U-011",
         "state": "queued",
         "step": "queued",
-        "age": "25m",
+        "age": "31m",
         "last": "2026-10-07T17:45:16Z",
         "pr": "none",
         "bugbot": "none",
@@ -20720,7 +20991,7 @@
         "id": "U-012",
         "state": "queued",
         "step": "queued",
-        "age": "25m",
+        "age": "31m",
         "last": "2026-10-07T17:45:16Z",
         "pr": "none",
         "bugbot": "none",
@@ -20735,7 +21006,7 @@
         "id": "U-013",
         "state": "queued",
         "step": "queued",
-        "age": "25m",
+        "age": "31m",
         "last": "2026-10-07T17:45:16Z",
         "pr": "none",
         "bugbot": "none",
@@ -20750,7 +21021,7 @@
         "id": "U-014",
         "state": "queued",
         "step": "queued",
-        "age": "25m",
+        "age": "31m",
         "last": "2026-10-07T17:45:16Z",
         "pr": "none",
         "bugbot": "none",
@@ -20765,7 +21036,7 @@
         "id": "V-008",
         "state": "queued",
         "step": "queued",
-        "age": "25m",
+        "age": "31m",
         "last": "2026-10-07T17:45:16Z",
         "pr": "none",
         "bugbot": "none",
@@ -20780,7 +21051,7 @@
         "id": "V-009",
         "state": "queued",
         "step": "queued",
-        "age": "25m",
+        "age": "31m",
         "last": "2026-10-07T17:45:16Z",
         "pr": "none",
         "bugbot": "none",
@@ -20795,7 +21066,7 @@
         "id": "W-002",
         "state": "queued",
         "step": "queued",
-        "age": "25m",
+        "age": "31m",
         "last": "2026-10-07T17:45:16Z",
         "pr": "none",
         "bugbot": "none",
@@ -20810,7 +21081,7 @@
         "id": "W-003",
         "state": "queued",
         "step": "queued",
-        "age": "25m",
+        "age": "31m",
         "last": "2026-10-07T17:45:16Z",
         "pr": "none",
         "bugbot": "none",
@@ -20825,7 +21096,7 @@
         "id": "W-004",
         "state": "queued",
         "step": "queued",
-        "age": "25m",
+        "age": "31m",
         "last": "2026-10-07T17:45:16Z",
         "pr": "none",
         "bugbot": "none",
@@ -20840,7 +21111,7 @@
         "id": "W-005",
         "state": "reviewing",
         "step": "implement",
-        "age": "0m",
+        "age": "6m",
         "last": "2026-10-07T18:10:56Z",
         "pr": "https://github.com/smlsr/ForgeQA/pull/95",
         "bugbot": "none",
@@ -20855,7 +21126,7 @@
         "id": "W-006",
         "state": "implementing",
         "step": "implement",
-        "age": "25m",
+        "age": "31m",
         "last": "2026-10-07T17:45:16Z",
         "pr": "none",
         "bugbot": "none",
@@ -20870,7 +21141,7 @@
         "id": "W-008",
         "state": "reviewing",
         "step": "fix",
-        "age": "0m",
+        "age": "6m",
         "last": "2026-10-07T17:48:49Z",
         "pr": "https://github.com/smlsr/ForgeQA/pull/85",
         "bugbot": "none",
@@ -20883,24 +21154,24 @@
       },
       {
         "id": "W-009",
-        "state": "implementing",
+        "state": "reviewing",
         "step": "implement",
-        "age": "25m",
-        "last": "2026-10-07T17:45:16Z",
-        "pr": "none",
+        "age": "2m",
+        "last": "2026-10-07T18:14:45Z",
+        "pr": "https://github.com/smlsr/ForgeQA/pull/101",
         "bugbot": "none",
         "ci": "none",
         "ac": "unknown",
         "stalled": "no",
         "retries": 0,
         "alarm": "none",
-        "next": "wait for the Shuttle"
+        "next": "wait for Bugbot"
       },
       {
         "id": "W-010",
         "state": "queued",
         "step": "queued",
-        "age": "25m",
+        "age": "31m",
         "last": "2026-10-07T17:45:16Z",
         "pr": "none",
         "bugbot": "none",
@@ -20913,24 +21184,24 @@
       },
       {
         "id": "W-013",
-        "state": "implementing",
+        "state": "reviewing",
         "step": "implement",
-        "age": "25m",
-        "last": "2026-10-07T17:45:16Z",
-        "pr": "none",
+        "age": "2m",
+        "last": "2026-10-07T18:14:45Z",
+        "pr": "https://github.com/smlsr/ForgeQA/pull/97",
         "bugbot": "none",
         "ci": "none",
         "ac": "unknown",
         "stalled": "no",
         "retries": 0,
         "alarm": "none",
-        "next": "wait for the Shuttle"
+        "next": "wait for Bugbot"
       },
       {
         "id": "W-014",
         "state": "queued",
         "step": "queued",
-        "age": "25m",
+        "age": "31m",
         "last": "2026-10-07T17:45:16Z",
         "pr": "none",
         "bugbot": "none",
@@ -20945,7 +21216,7 @@
         "id": "W-015",
         "state": "reviewing",
         "step": "implement",
-        "age": "0m",
+        "age": "6m",
         "last": "2026-10-07T18:10:56Z",
         "pr": "https://github.com/smlsr/ForgeQA/pull/93",
         "bugbot": "none",
@@ -20960,7 +21231,7 @@
         "id": "W-016",
         "state": "reviewing",
         "step": "implement",
-        "age": "0m",
+        "age": "6m",
         "last": "2026-10-07T18:10:56Z",
         "pr": "https://github.com/smlsr/ForgeQA/pull/94",
         "bugbot": "none",
@@ -20975,7 +21246,7 @@
         "id": "W-017",
         "state": "reviewing",
         "step": "fix",
-        "age": "0m",
+        "age": "6m",
         "last": "2026-10-07T15:30:57Z",
         "pr": "https://github.com/smlsr/ForgeQA/pull/88",
         "bugbot": "pass",
@@ -20990,7 +21261,7 @@
         "id": "W-019",
         "state": "reviewing",
         "step": "reviewing",
-        "age": "25m",
+        "age": "31m",
         "last": "2026-10-07T17:43:06Z",
         "pr": "https://github.com/smlsr/ForgeQA/pull/92",
         "bugbot": "none",
@@ -21005,7 +21276,7 @@
         "id": "W-022",
         "state": "queued",
         "step": "queued",
-        "age": "25m",
+        "age": "31m",
         "last": "2026-10-07T17:45:16Z",
         "pr": "none",
         "bugbot": "none",
@@ -21020,7 +21291,7 @@
         "id": "W-023",
         "state": "queued",
         "step": "queued",
-        "age": "25m",
+        "age": "31m",
         "last": "2026-10-07T17:45:16Z",
         "pr": "none",
         "bugbot": "none",
@@ -21035,7 +21306,7 @@
         "id": "W-032",
         "state": "queued",
         "step": "queued",
-        "age": "25m",
+        "age": "31m",
         "last": "2026-10-07T17:45:16Z",
         "pr": "none",
         "bugbot": "none",
@@ -21048,256 +21319,31 @@
       }
     ],
     "sweep": {
-      "at": "2026-10-07T17:45:16Z",
+      "at": "2026-10-07T18:16:59Z",
       "findings": [
         {
           "kind": "lock",
-          "id": "P-001",
+          "id": "W-026",
           "detail": "orphaned lock"
         },
         {
           "kind": "lock",
-          "id": "U-020",
+          "id": "W-007",
           "detail": "orphaned lock"
         },
         {
           "kind": "lock",
-          "id": "P-003",
+          "id": "W-021",
           "detail": "orphaned lock"
         },
         {
           "kind": "lock",
-          "id": "P-004",
+          "id": "A-019",
           "detail": "orphaned lock"
         },
         {
           "kind": "lock",
-          "id": "P-006",
-          "detail": "orphaned lock"
-        },
-        {
-          "kind": "lock",
-          "id": "P-002",
-          "detail": "orphaned lock"
-        },
-        {
-          "kind": "lock",
-          "id": "P-019",
-          "detail": "orphaned lock"
-        },
-        {
-          "kind": "lock",
-          "id": "K-013",
-          "detail": "orphaned lock"
-        },
-        {
-          "kind": "lock",
-          "id": "U-018",
-          "detail": "orphaned lock"
-        },
-        {
-          "kind": "lock",
-          "id": "U-015",
-          "detail": "orphaned lock"
-        },
-        {
-          "kind": "lock",
-          "id": "P-018",
-          "detail": "orphaned lock"
-        },
-        {
-          "kind": "lock",
-          "id": "P-007",
-          "detail": "orphaned lock"
-        },
-        {
-          "kind": "lock",
-          "id": "P-010",
-          "detail": "orphaned lock"
-        },
-        {
-          "kind": "lock",
-          "id": "P-005",
-          "detail": "orphaned lock"
-        },
-        {
-          "kind": "lock",
-          "id": "U-016",
-          "detail": "orphaned lock"
-        },
-        {
-          "kind": "lock",
-          "id": "C-001",
-          "detail": "orphaned lock"
-        },
-        {
-          "kind": "lock",
-          "id": "C-008",
-          "detail": "orphaned lock"
-        },
-        {
-          "kind": "lock",
-          "id": "W-028",
-          "detail": "orphaned lock"
-        },
-        {
-          "kind": "lock",
-          "id": "V-001",
-          "detail": "orphaned lock"
-        },
-        {
-          "kind": "lock",
-          "id": "W-001",
-          "detail": "orphaned lock"
-        },
-        {
-          "kind": "lock",
-          "id": "W-018",
-          "detail": "orphaned lock"
-        },
-        {
-          "kind": "lock",
-          "id": "W-011",
-          "detail": "orphaned lock"
-        },
-        {
-          "kind": "lock",
-          "id": "W-024",
-          "detail": "orphaned lock"
-        },
-        {
-          "kind": "lock",
-          "id": "W-012",
-          "detail": "orphaned lock"
-        },
-        {
-          "kind": "lock",
-          "id": "W-027",
-          "detail": "orphaned lock"
-        },
-        {
-          "kind": "lock",
-          "id": "P-008",
-          "detail": "orphaned lock"
-        },
-        {
-          "kind": "lock",
-          "id": "P-014",
-          "detail": "orphaned lock"
-        },
-        {
-          "kind": "lock",
-          "id": "P-017",
-          "detail": "orphaned lock"
-        },
-        {
-          "kind": "lock",
-          "id": "P-016",
-          "detail": "orphaned lock"
-        },
-        {
-          "kind": "lock",
-          "id": "V-004",
-          "detail": "orphaned lock"
-        },
-        {
-          "kind": "lock",
-          "id": "U-019",
-          "detail": "orphaned lock"
-        },
-        {
-          "kind": "lock",
-          "id": "V-002",
-          "detail": "orphaned lock"
-        },
-        {
-          "kind": "lock",
-          "id": "V-003",
-          "detail": "orphaned lock"
-        },
-        {
-          "kind": "lock",
-          "id": "C-004",
-          "detail": "orphaned lock"
-        },
-        {
-          "kind": "lock",
-          "id": "C-011",
-          "detail": "orphaned lock"
-        },
-        {
-          "kind": "lock",
-          "id": "V-005",
-          "detail": "orphaned lock"
-        },
-        {
-          "kind": "lock",
-          "id": "V-007",
-          "detail": "orphaned lock"
-        },
-        {
-          "kind": "lock",
-          "id": "V-006",
-          "detail": "orphaned lock"
-        },
-        {
-          "kind": "lock",
-          "id": "C-005",
-          "detail": "orphaned lock"
-        },
-        {
-          "kind": "lock",
-          "id": "W-025",
-          "detail": "orphaned lock"
-        },
-        {
-          "kind": "lock",
-          "id": "W-029",
-          "detail": "orphaned lock"
-        },
-        {
-          "kind": "lock",
-          "id": "W-030",
-          "detail": "orphaned lock"
-        },
-        {
-          "kind": "lock",
-          "id": "W-031",
-          "detail": "orphaned lock"
-        },
-        {
-          "kind": "lock",
-          "id": "U-001",
-          "detail": "orphaned lock"
-        },
-        {
-          "kind": "lock",
-          "id": "U-017",
-          "detail": "orphaned lock"
-        },
-        {
-          "kind": "lock",
-          "id": "W-020",
-          "detail": "orphaned lock"
-        },
-        {
-          "kind": "lock",
-          "id": "A-005",
-          "detail": "orphaned lock"
-        },
-        {
-          "kind": "lock",
-          "id": "A-006",
-          "detail": "orphaned lock"
-        },
-        {
-          "kind": "lock",
-          "id": "A-018",
-          "detail": "orphaned lock"
-        },
-        {
-          "kind": "lock",
-          "id": "P-013",
+          "id": "C-006",
           "detail": "orphaned lock"
         },
         {
@@ -21336,24 +21382,19 @@
           "detail": "stuck"
         },
         {
-          "kind": "ci",
-          "id": "A-003",
-          "detail": "ci red"
-        },
-        {
           "kind": "fix",
           "id": "A-004",
           "detail": "bugbot findings"
         },
         {
           "kind": "fix",
-          "id": "A-019",
+          "id": "A-011",
           "detail": "bugbot findings"
         },
         {
           "kind": "fix",
-          "id": "C-006",
-          "detail": "bugbot findings"
+          "id": "C-003",
+          "detail": "bugbot fail"
         },
         {
           "kind": "fix",
@@ -21366,234 +21407,34 @@
           "detail": "ci red"
         },
         {
-          "kind": "ci",
-          "id": "W-008",
-          "detail": "ci red"
-        },
-        {
           "kind": "fix",
           "id": "W-017",
-          "detail": "bugbot findings"
-        },
-        {
-          "kind": "fix",
-          "id": "W-021",
-          "detail": "bugbot findings"
-        },
-        {
-          "kind": "fix",
-          "id": "W-026",
           "detail": "bugbot findings"
         }
       ],
       "actions": [
         {
           "kind": "lock",
-          "id": "P-001"
+          "id": "W-026"
         },
         {
           "kind": "lock",
-          "id": "U-020"
+          "id": "W-007"
         },
         {
           "kind": "lock",
-          "id": "P-003"
+          "id": "W-021"
         },
         {
           "kind": "lock",
-          "id": "P-004"
+          "id": "A-019"
         },
         {
           "kind": "lock",
-          "id": "P-006"
-        },
-        {
-          "kind": "lock",
-          "id": "P-002"
-        },
-        {
-          "kind": "lock",
-          "id": "P-019"
-        },
-        {
-          "kind": "lock",
-          "id": "K-013"
-        },
-        {
-          "kind": "lock",
-          "id": "U-018"
-        },
-        {
-          "kind": "lock",
-          "id": "U-015"
-        },
-        {
-          "kind": "lock",
-          "id": "P-018"
-        },
-        {
-          "kind": "lock",
-          "id": "P-007"
-        },
-        {
-          "kind": "lock",
-          "id": "P-010"
-        },
-        {
-          "kind": "lock",
-          "id": "P-005"
-        },
-        {
-          "kind": "lock",
-          "id": "U-016"
-        },
-        {
-          "kind": "lock",
-          "id": "C-001"
-        },
-        {
-          "kind": "lock",
-          "id": "C-008"
-        },
-        {
-          "kind": "lock",
-          "id": "W-028"
-        },
-        {
-          "kind": "lock",
-          "id": "V-001"
-        },
-        {
-          "kind": "lock",
-          "id": "W-001"
-        },
-        {
-          "kind": "lock",
-          "id": "W-018"
-        },
-        {
-          "kind": "lock",
-          "id": "W-011"
-        },
-        {
-          "kind": "lock",
-          "id": "W-024"
-        },
-        {
-          "kind": "lock",
-          "id": "W-012"
-        },
-        {
-          "kind": "lock",
-          "id": "W-027"
-        },
-        {
-          "kind": "lock",
-          "id": "P-008"
-        },
-        {
-          "kind": "lock",
-          "id": "P-014"
-        },
-        {
-          "kind": "lock",
-          "id": "P-017"
-        },
-        {
-          "kind": "lock",
-          "id": "P-016"
-        },
-        {
-          "kind": "lock",
-          "id": "V-004"
-        },
-        {
-          "kind": "lock",
-          "id": "U-019"
-        },
-        {
-          "kind": "lock",
-          "id": "V-002"
-        },
-        {
-          "kind": "lock",
-          "id": "V-003"
-        },
-        {
-          "kind": "lock",
-          "id": "C-004"
-        },
-        {
-          "kind": "lock",
-          "id": "C-011"
-        },
-        {
-          "kind": "lock",
-          "id": "V-005"
-        },
-        {
-          "kind": "lock",
-          "id": "V-007"
-        },
-        {
-          "kind": "lock",
-          "id": "V-006"
-        },
-        {
-          "kind": "lock",
-          "id": "C-005"
-        },
-        {
-          "kind": "lock",
-          "id": "W-025"
-        },
-        {
-          "kind": "lock",
-          "id": "W-029"
-        },
-        {
-          "kind": "lock",
-          "id": "W-030"
-        },
-        {
-          "kind": "lock",
-          "id": "W-031"
-        },
-        {
-          "kind": "lock",
-          "id": "U-001"
-        },
-        {
-          "kind": "lock",
-          "id": "U-017"
-        },
-        {
-          "kind": "lock",
-          "id": "W-020"
-        },
-        {
-          "kind": "lock",
-          "id": "A-005"
-        },
-        {
-          "kind": "lock",
-          "id": "A-006"
-        },
-        {
-          "kind": "lock",
-          "id": "A-018"
-        },
-        {
-          "kind": "lock",
-          "id": "P-013"
+          "id": "C-006"
         }
       ],
       "skipped": [
-        {
-          "kind": "ci",
-          "id": "A-003",
-          "reason": "running"
-        },
         {
           "kind": "fix",
           "id": "A-004",
@@ -21601,13 +21442,13 @@
         },
         {
           "kind": "fix",
-          "id": "A-019",
-          "reason": "slot"
+          "id": "A-011",
+          "reason": "running"
         },
         {
           "kind": "fix",
-          "id": "C-006",
-          "reason": "slot"
+          "id": "C-003",
+          "reason": "running"
         },
         {
           "kind": "fix",
@@ -21620,27 +21461,48 @@
           "reason": "running"
         },
         {
-          "kind": "ci",
-          "id": "W-008",
-          "reason": "running"
-        },
-        {
           "kind": "fix",
           "id": "W-017",
-          "reason": "running"
-        },
-        {
-          "kind": "fix",
-          "id": "W-021",
-          "reason": "slot"
-        },
-        {
-          "kind": "fix",
-          "id": "W-026",
           "reason": "slot"
         }
       ],
-      "escalated": [],
+      "escalated": [
+        {
+          "kind": "gate",
+          "id": "G2",
+          "detail": "stuck"
+        },
+        {
+          "kind": "gate",
+          "id": "G3",
+          "detail": "stuck"
+        },
+        {
+          "kind": "gate",
+          "id": "G4",
+          "detail": "stuck"
+        },
+        {
+          "kind": "gate",
+          "id": "G5",
+          "detail": "stuck"
+        },
+        {
+          "kind": "gate",
+          "id": "G6",
+          "detail": "stuck"
+        },
+        {
+          "kind": "gate",
+          "id": "G7",
+          "detail": "stuck"
+        },
+        {
+          "kind": "gate",
+          "id": "G8",
+          "detail": "stuck"
+        }
+      ],
       "pending": {},
       "stuckGates": [
         "G2",
@@ -21654,263 +21516,45 @@
     }
   },
   "postedAlarms": [
-    "U-010:alarm lock-escape"
+    "U-010:alarm lock-escape",
+    "gate:G2",
+    "gate:G3",
+    "gate:G4",
+    "gate:G5",
+    "gate:G6",
+    "gate:G7",
+    "gate:G8"
   ],
   "watch": {},
   "statusDigest": {
     "at": "2026-10-07T17:45:16Z"
   },
   "repairSweep": {
-    "at": "2026-10-07T17:45:16Z",
+    "at": "2026-10-07T18:16:59Z",
     "findings": [
       {
         "kind": "lock",
-        "id": "P-001",
+        "id": "W-026",
         "detail": "orphaned lock"
       },
       {
         "kind": "lock",
-        "id": "U-020",
+        "id": "W-007",
         "detail": "orphaned lock"
       },
       {
         "kind": "lock",
-        "id": "P-003",
+        "id": "W-021",
         "detail": "orphaned lock"
       },
       {
         "kind": "lock",
-        "id": "P-004",
+        "id": "A-019",
         "detail": "orphaned lock"
       },
       {
         "kind": "lock",
-        "id": "P-006",
-        "detail": "orphaned lock"
-      },
-      {
-        "kind": "lock",
-        "id": "P-002",
-        "detail": "orphaned lock"
-      },
-      {
-        "kind": "lock",
-        "id": "P-019",
-        "detail": "orphaned lock"
-      },
-      {
-        "kind": "lock",
-        "id": "K-013",
-        "detail": "orphaned lock"
-      },
-      {
-        "kind": "lock",
-        "id": "U-018",
-        "detail": "orphaned lock"
-      },
-      {
-        "kind": "lock",
-        "id": "U-015",
-        "detail": "orphaned lock"
-      },
-      {
-        "kind": "lock",
-        "id": "P-018",
-        "detail": "orphaned lock"
-      },
-      {
-        "kind": "lock",
-        "id": "P-007",
-        "detail": "orphaned lock"
-      },
-      {
-        "kind": "lock",
-        "id": "P-010",
-        "detail": "orphaned lock"
-      },
-      {
-        "kind": "lock",
-        "id": "P-005",
-        "detail": "orphaned lock"
-      },
-      {
-        "kind": "lock",
-        "id": "U-016",
-        "detail": "orphaned lock"
-      },
-      {
-        "kind": "lock",
-        "id": "C-001",
-        "detail": "orphaned lock"
-      },
-      {
-        "kind": "lock",
-        "id": "C-008",
-        "detail": "orphaned lock"
-      },
-      {
-        "kind": "lock",
-        "id": "W-028",
-        "detail": "orphaned lock"
-      },
-      {
-        "kind": "lock",
-        "id": "V-001",
-        "detail": "orphaned lock"
-      },
-      {
-        "kind": "lock",
-        "id": "W-001",
-        "detail": "orphaned lock"
-      },
-      {
-        "kind": "lock",
-        "id": "W-018",
-        "detail": "orphaned lock"
-      },
-      {
-        "kind": "lock",
-        "id": "W-011",
-        "detail": "orphaned lock"
-      },
-      {
-        "kind": "lock",
-        "id": "W-024",
-        "detail": "orphaned lock"
-      },
-      {
-        "kind": "lock",
-        "id": "W-012",
-        "detail": "orphaned lock"
-      },
-      {
-        "kind": "lock",
-        "id": "W-027",
-        "detail": "orphaned lock"
-      },
-      {
-        "kind": "lock",
-        "id": "P-008",
-        "detail": "orphaned lock"
-      },
-      {
-        "kind": "lock",
-        "id": "P-014",
-        "detail": "orphaned lock"
-      },
-      {
-        "kind": "lock",
-        "id": "P-017",
-        "detail": "orphaned lock"
-      },
-      {
-        "kind": "lock",
-        "id": "P-016",
-        "detail": "orphaned lock"
-      },
-      {
-        "kind": "lock",
-        "id": "V-004",
-        "detail": "orphaned lock"
-      },
-      {
-        "kind": "lock",
-        "id": "U-019",
-        "detail": "orphaned lock"
-      },
-      {
-        "kind": "lock",
-        "id": "V-002",
-        "detail": "orphaned lock"
-      },
-      {
-        "kind": "lock",
-        "id": "V-003",
-        "detail": "orphaned lock"
-      },
-      {
-        "kind": "lock",
-        "id": "C-004",
-        "detail": "orphaned lock"
-      },
-      {
-        "kind": "lock",
-        "id": "C-011",
-        "detail": "orphaned lock"
-      },
-      {
-        "kind": "lock",
-        "id": "V-005",
-        "detail": "orphaned lock"
-      },
-      {
-        "kind": "lock",
-        "id": "V-007",
-        "detail": "orphaned lock"
-      },
-      {
-        "kind": "lock",
-        "id": "V-006",
-        "detail": "orphaned lock"
-      },
-      {
-        "kind": "lock",
-        "id": "C-005",
-        "detail": "orphaned lock"
-      },
-      {
-        "kind": "lock",
-        "id": "W-025",
-        "detail": "orphaned lock"
-      },
-      {
-        "kind": "lock",
-        "id": "W-029",
-        "detail": "orphaned lock"
-      },
-      {
-        "kind": "lock",
-        "id": "W-030",
-        "detail": "orphaned lock"
-      },
-      {
-        "kind": "lock",
-        "id": "W-031",
-        "detail": "orphaned lock"
-      },
-      {
-        "kind": "lock",
-        "id": "U-001",
-        "detail": "orphaned lock"
-      },
-      {
-        "kind": "lock",
-        "id": "U-017",
-        "detail": "orphaned lock"
-      },
-      {
-        "kind": "lock",
-        "id": "W-020",
-        "detail": "orphaned lock"
-      },
-      {
-        "kind": "lock",
-        "id": "A-005",
-        "detail": "orphaned lock"
-      },
-      {
-        "kind": "lock",
-        "id": "A-006",
-        "detail": "orphaned lock"
-      },
-      {
-        "kind": "lock",
-        "id": "A-018",
-        "detail": "orphaned lock"
-      },
-      {
-        "kind": "lock",
-        "id": "P-013",
+        "id": "C-006",
         "detail": "orphaned lock"
       },
       {
@@ -21949,24 +21593,19 @@
         "detail": "stuck"
       },
       {
-        "kind": "ci",
-        "id": "A-003",
-        "detail": "ci red"
-      },
-      {
         "kind": "fix",
         "id": "A-004",
         "detail": "bugbot findings"
       },
       {
         "kind": "fix",
-        "id": "A-019",
+        "id": "A-011",
         "detail": "bugbot findings"
       },
       {
         "kind": "fix",
-        "id": "C-006",
-        "detail": "bugbot findings"
+        "id": "C-003",
+        "detail": "bugbot fail"
       },
       {
         "kind": "fix",
@@ -21979,234 +21618,34 @@
         "detail": "ci red"
       },
       {
-        "kind": "ci",
-        "id": "W-008",
-        "detail": "ci red"
-      },
-      {
         "kind": "fix",
         "id": "W-017",
-        "detail": "bugbot findings"
-      },
-      {
-        "kind": "fix",
-        "id": "W-021",
-        "detail": "bugbot findings"
-      },
-      {
-        "kind": "fix",
-        "id": "W-026",
         "detail": "bugbot findings"
       }
     ],
     "actions": [
       {
         "kind": "lock",
-        "id": "P-001"
+        "id": "W-026"
       },
       {
         "kind": "lock",
-        "id": "U-020"
+        "id": "W-007"
       },
       {
         "kind": "lock",
-        "id": "P-003"
+        "id": "W-021"
       },
       {
         "kind": "lock",
-        "id": "P-004"
+        "id": "A-019"
       },
       {
         "kind": "lock",
-        "id": "P-006"
-      },
-      {
-        "kind": "lock",
-        "id": "P-002"
-      },
-      {
-        "kind": "lock",
-        "id": "P-019"
-      },
-      {
-        "kind": "lock",
-        "id": "K-013"
-      },
-      {
-        "kind": "lock",
-        "id": "U-018"
-      },
-      {
-        "kind": "lock",
-        "id": "U-015"
-      },
-      {
-        "kind": "lock",
-        "id": "P-018"
-      },
-      {
-        "kind": "lock",
-        "id": "P-007"
-      },
-      {
-        "kind": "lock",
-        "id": "P-010"
-      },
-      {
-        "kind": "lock",
-        "id": "P-005"
-      },
-      {
-        "kind": "lock",
-        "id": "U-016"
-      },
-      {
-        "kind": "lock",
-        "id": "C-001"
-      },
-      {
-        "kind": "lock",
-        "id": "C-008"
-      },
-      {
-        "kind": "lock",
-        "id": "W-028"
-      },
-      {
-        "kind": "lock",
-        "id": "V-001"
-      },
-      {
-        "kind": "lock",
-        "id": "W-001"
-      },
-      {
-        "kind": "lock",
-        "id": "W-018"
-      },
-      {
-        "kind": "lock",
-        "id": "W-011"
-      },
-      {
-        "kind": "lock",
-        "id": "W-024"
-      },
-      {
-        "kind": "lock",
-        "id": "W-012"
-      },
-      {
-        "kind": "lock",
-        "id": "W-027"
-      },
-      {
-        "kind": "lock",
-        "id": "P-008"
-      },
-      {
-        "kind": "lock",
-        "id": "P-014"
-      },
-      {
-        "kind": "lock",
-        "id": "P-017"
-      },
-      {
-        "kind": "lock",
-        "id": "P-016"
-      },
-      {
-        "kind": "lock",
-        "id": "V-004"
-      },
-      {
-        "kind": "lock",
-        "id": "U-019"
-      },
-      {
-        "kind": "lock",
-        "id": "V-002"
-      },
-      {
-        "kind": "lock",
-        "id": "V-003"
-      },
-      {
-        "kind": "lock",
-        "id": "C-004"
-      },
-      {
-        "kind": "lock",
-        "id": "C-011"
-      },
-      {
-        "kind": "lock",
-        "id": "V-005"
-      },
-      {
-        "kind": "lock",
-        "id": "V-007"
-      },
-      {
-        "kind": "lock",
-        "id": "V-006"
-      },
-      {
-        "kind": "lock",
-        "id": "C-005"
-      },
-      {
-        "kind": "lock",
-        "id": "W-025"
-      },
-      {
-        "kind": "lock",
-        "id": "W-029"
-      },
-      {
-        "kind": "lock",
-        "id": "W-030"
-      },
-      {
-        "kind": "lock",
-        "id": "W-031"
-      },
-      {
-        "kind": "lock",
-        "id": "U-001"
-      },
-      {
-        "kind": "lock",
-        "id": "U-017"
-      },
-      {
-        "kind": "lock",
-        "id": "W-020"
-      },
-      {
-        "kind": "lock",
-        "id": "A-005"
-      },
-      {
-        "kind": "lock",
-        "id": "A-006"
-      },
-      {
-        "kind": "lock",
-        "id": "A-018"
-      },
-      {
-        "kind": "lock",
-        "id": "P-013"
+        "id": "C-006"
       }
     ],
     "skipped": [
-      {
-        "kind": "ci",
-        "id": "A-003",
-        "reason": "running"
-      },
       {
         "kind": "fix",
         "id": "A-004",
@@ -22214,13 +21653,13 @@
       },
       {
         "kind": "fix",
-        "id": "A-019",
-        "reason": "slot"
+        "id": "A-011",
+        "reason": "running"
       },
       {
         "kind": "fix",
-        "id": "C-006",
-        "reason": "slot"
+        "id": "C-003",
+        "reason": "running"
       },
       {
         "kind": "fix",
@@ -22233,27 +21672,48 @@
         "reason": "running"
       },
       {
-        "kind": "ci",
-        "id": "W-008",
-        "reason": "running"
-      },
-      {
         "kind": "fix",
         "id": "W-017",
-        "reason": "running"
-      },
-      {
-        "kind": "fix",
-        "id": "W-021",
-        "reason": "slot"
-      },
-      {
-        "kind": "fix",
-        "id": "W-026",
         "reason": "slot"
       }
     ],
-    "escalated": [],
+    "escalated": [
+      {
+        "kind": "gate",
+        "id": "G2",
+        "detail": "stuck"
+      },
+      {
+        "kind": "gate",
+        "id": "G3",
+        "detail": "stuck"
+      },
+      {
+        "kind": "gate",
+        "id": "G4",
+        "detail": "stuck"
+      },
+      {
+        "kind": "gate",
+        "id": "G5",
+        "detail": "stuck"
+      },
+      {
+        "kind": "gate",
+        "id": "G6",
+        "detail": "stuck"
+      },
+      {
+        "kind": "gate",
+        "id": "G7",
+        "detail": "stuck"
+      },
+      {
+        "kind": "gate",
+        "id": "G8",
+        "detail": "stuck"
+      }
+    ],
     "pending": {},
     "stuckGates": [
       "G2",
