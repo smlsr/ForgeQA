@@ -1,0 +1,99 @@
+{
+  "tempId": "P-011",
+  "summary": "Secret vault: pkg/lib/vault (AES-256-GCM store, store/env/gcpsm/vault resolvers, 5 min cache, redactor registration, rotation, delete guard, readiness check), 007_secrets.sql, and write-only GET/POST/DELETE /v1/secrets for project_admin and above.",
+  "acs": [
+    {
+      "id": "AC-1",
+      "status": "pass",
+      "test": "TestSecrets_AC1_PostStoresAnEncryptedValueAndNeverEchoesIt, TestVault_AC1_StoreSealsTheValueAndResolveReturnsIt, TestDBStore_AC1_RowHoldsCiphertextAndResolveReturnsThePlaintext",
+      "evidence": "POST {name:jira,value:s3cr3t} gives 201 with exactly {name, createdAt}; row ciphertext does not contain the value, nonce is 12 bytes; Resolve('store:jira') returns s3cr3t (memory and Postgres)"
+    },
+    {
+      "id": "AC-2",
+      "status": "pass",
+      "test": "TestSecrets_AC2_NoResponseOrLogHoldsTheValue, TestVault_AC2_NoLogLineHoldsTheValue, TestSecrets_AC2_ListShowsNamesAndTimesOnly",
+      "evidence": "redact.Test_NoLeak over every response body, vault and request log, audit event and denial of the HTTP flow, and over debug logs of every Resolve scheme: no value found. /v1/connectors belongs to another ticket; connectors hold only secret_ref names"
+    },
+    {
+      "id": "AC-3",
+      "status": "pass",
+      "test": "TestSecrets_AC3_DeleteIs409WhileAConnectorUsesTheSecret, TestDBStore_AC3_DeleteIsRefusedWhileAConnectorOrNotificationUsesTheSecret",
+      "evidence": "409 {code:conflict, message:'secret jira is used by connector jira-prod'}, secret still resolves; after the connector is removed DELETE is 204, a second DELETE is 404"
+    },
+    {
+      "id": "AC-4",
+      "status": "pass",
+      "test": "TestVault_AC4_RotateReEncryptsEverySecretUnderTheNewKey, TestVault_AC4_RotateIsAllOrNothing, TestDBStore_AC4_RotateRewritesEveryRowInOneTransaction",
+      "evidence": "3 secrets rotated, all resolve with key_version 2, a vault holding the old key gets ErrDecrypt for each; a corrupt row aborts the rotation with nothing changed"
+    },
+    {
+      "id": "AC-5",
+      "status": "pass",
+      "test": "go test ./pkg/lib/vault/... (TestVault_AC5_*)",
+      "evidence": "ok: store, resolve, env, cache TTL and invalidate, rotate, delete guard, gcpsm and vault resolvers against fakes and httptest, NewFromEnv, readiness check, SecretResolver conformance suite"
+    }
+  ],
+  "filesChanged": [
+    "cmd/qa-api/routes.go",
+    "pkg/lib/auth/routes.go",
+    "docs/technical/contracts/CONFIG-KEYS.md",
+    "docs/technical/contracts/SCHEMA-ADDENDUM-2.md",
+    "pkg/lib/db/models/all.go",
+    "pkg/lib/db/models/models_test.go",
+    "pkg/lib/db/schema_test.go",
+    "db/migrations/README.md"
+  ],
+  "filesAdded": [
+    "pkg/lib/vault/doc.go",
+    "pkg/lib/vault/errors.go",
+    "pkg/lib/vault/crypto.go",
+    "pkg/lib/vault/store.go",
+    "pkg/lib/vault/dbstore.go",
+    "pkg/lib/vault/vault.go",
+    "pkg/lib/vault/backends.go",
+    "pkg/lib/vault/fake.go",
+    "pkg/lib/vault/helpers_test.go",
+    "pkg/lib/vault/vault_test.go",
+    "pkg/lib/vault/backends_test.go",
+    "pkg/lib/vault/dbstore_integration_test.go",
+    "cmd/qa-api/handlers/secrets/secrets.go",
+    "cmd/qa-api/handlers/secrets/secrets_test.go",
+    "db/migrations/007_secrets.sql",
+    "docs/technical/platform/secret-vault.md",
+    "pkg/lib/db/models/secrets.go",
+    "tasks/P-011/PLAN.md",
+    "tasks/P-011/RESULT.json"
+  ],
+  "docs": [
+    "docs/technical/platform/secret-vault.md"
+  ],
+  "migrations": [
+    "db/migrations/007_secrets.sql"
+  ],
+  "openapiChanged": false,
+  "busEventsChanged": false,
+  "configKeysAdded": [
+    "QA_VAULT_KEY_VERSION"
+  ],
+  "assumptions": [
+    "No Secret Manager SDK: GCPSMHTTP uses the REST :access endpoint with a TokenSource (go.mod is outside the lock).",
+    "store: references need a project: vault.WithProject(ctx, id) or Config.Project.",
+    "QA_VAULT_KEY_VERSION carries the key version across restarts after a rotation; decryption does not depend on it.",
+    "The readiness canary is sealed in memory at startup plus the store Ping; a database canary row would need a project and tenant.",
+    "Rewrap runs on the owner connection of the operator CLI because RLS hides all rows from a service connection without a tenant.",
+    "The live api/openapi has no forge-qa-ext.yaml and the frozen baseline already lists /v1/secrets, so there is no OpenAPI change."
+  ],
+  "openQuestions": [],
+  "blockers": [
+    "Lock escape forced by migration 007: pkg/lib/db/models/secrets.go and all.go, models_test.go count, schema_test.go version list, db/migrations/README.md row (same pattern as P-008 for 006).",
+    "cmd/qa-api/router.go is outside the lock: routeDeps.Secrets and the 'vault' readiness check must be set by the composition root before the routes are mounted."
+  ],
+  "lessons": [],
+  "commands": [
+    "go test -race -cover ./pkg/lib/vault/ ./cmd/qa-api/handlers/secrets/",
+    "DATABASE_URL=postgres://.../p011_scratch go test -tags integration -race -cover ./pkg/lib/vault/",
+    "go test -tags integration ./pkg/lib/db/",
+    "go test ./cmd/... ./pkg/...",
+    "make fmt-check vet forbidden; golangci-lint run; go run ./cmd/docs-check"
+  ]
+}
