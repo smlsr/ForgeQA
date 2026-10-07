@@ -159,6 +159,17 @@ func (s *GormStore) Update(ctx context.Context, projectID, ref string, ifMatch *
 		if err := mutate(&next); err != nil {
 			return err
 		}
+		if next.JiraKey != "" && next.JiraKey != cur.JiraKey {
+			var taken int64
+			if err := tx.Model(&models.TicketLocal{}).
+				Where("project_id = ? AND id <> ? AND (temp_or_key = ? OR jira_key = ?)", projectID, row.ID, next.JiraKey, next.JiraKey).
+				Count(&taken).Error; err != nil {
+				return err
+			}
+			if taken > 0 {
+				return fmt.Errorf("%w: %s is already used by another ticket", ports.ErrConflict, next.JiraKey)
+			}
+		}
 		if err := fillRow(&row, next); err != nil {
 			return err
 		}
