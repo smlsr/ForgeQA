@@ -194,6 +194,99 @@
     ]
   },
   {
+    "operationId": "getRepoTree",
+    "method": "GET",
+    "path": "/v1/repo/tree",
+    "resource": "repo",
+    "successStatus": "200",
+    "nonJson": false,
+    "exports": [
+      "getRepoTreeHeader",
+      "getRepoTreeQueryParams",
+      "getRepoTreeResponse"
+    ]
+  },
+  {
+    "operationId": "getRepoFile",
+    "method": "GET",
+    "path": "/v1/repo/file",
+    "resource": "repo",
+    "successStatus": "200",
+    "nonJson": false,
+    "exports": [
+      "getRepoFileHeader",
+      "getRepoFileQueryParams",
+      "getRepoFileResponse"
+    ]
+  },
+  {
+    "operationId": "getRepoBlame",
+    "method": "GET",
+    "path": "/v1/repo/blame",
+    "resource": "repo",
+    "successStatus": "200",
+    "nonJson": false,
+    "exports": [
+      "getRepoBlameHeader",
+      "getRepoBlameQueryParams",
+      "getRepoBlameResponse"
+    ]
+  },
+  {
+    "operationId": "listRepoPullRequests",
+    "method": "GET",
+    "path": "/v1/repo/prs",
+    "resource": "repo",
+    "successStatus": "200",
+    "nonJson": false,
+    "exports": [
+      "listRepoPullRequestsHeader",
+      "listRepoPullRequestsQueryParams",
+      "listRepoPullRequestsResponse"
+    ]
+  },
+  {
+    "operationId": "getRepoPullRequest",
+    "method": "GET",
+    "path": "/v1/repo/pr/{id}",
+    "resource": "repo",
+    "successStatus": "200",
+    "nonJson": false,
+    "exports": [
+      "getRepoPullRequestHeader",
+      "getRepoPullRequestParams",
+      "getRepoPullRequestQueryParams",
+      "getRepoPullRequestResponse"
+    ]
+  },
+  {
+    "operationId": "searchRepo",
+    "method": "GET",
+    "path": "/v1/repo/search",
+    "resource": "repo",
+    "successStatus": "200",
+    "nonJson": false,
+    "exports": [
+      "searchRepoHeader",
+      "searchRepoQueryParams",
+      "searchRepoResponse"
+    ]
+  },
+  {
+    "operationId": "proposeRepoPatch",
+    "method": "POST",
+    "path": "/v1/repo/propose",
+    "resource": "repo",
+    "successStatus": "201",
+    "nonJson": false,
+    "exports": [
+      "proposeRepoPatchHeader",
+      "proposeRepoPatchQueryParams",
+      "proposeRepoPatchBody",
+      "proposeRepoPatchResponse"
+    ]
+  },
+  {
     "operationId": "getQueueWork",
     "method": "GET",
     "path": "/v1/queue/work",
@@ -419,30 +512,6 @@
     "exports": [
       "postVoiceScenariosByIdRunParams",
       "postVoiceScenariosByIdRunResponse"
-    ]
-  },
-  {
-    "operationId": "getRepoTree",
-    "method": "GET",
-    "path": "/v1/repo/tree",
-    "resource": "repo",
-    "successStatus": "200",
-    "nonJson": false,
-    "exports": [
-      "getRepoTreeHeader",
-      "getRepoTreeResponse"
-    ]
-  },
-  {
-    "operationId": "postRepoPropose",
-    "method": "POST",
-    "path": "/v1/repo/propose",
-    "resource": "repo",
-    "successStatus": "201",
-    "nonJson": false,
-    "exports": [
-      "postRepoProposeBody",
-      "postRepoProposeResponse"
     ]
   },
   {

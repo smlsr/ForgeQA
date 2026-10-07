@@ -262,6 +262,133 @@ paths:
         "403": { $ref: "#/components/responses/Forbidden" }
         "404": { $ref: "#/components/responses/NotFound" }
         "409": { $ref: "#/components/responses/Conflict" }
+  /v1/repo/tree:
+    get:
+      operationId: getRepoTree
+      summary: Entries of a repository folder (default branch when ref is omitted)
+      parameters:
+        - $ref: "#/components/parameters/ProjectHeader"
+        - $ref: "#/components/parameters/RepoName"
+        - { name: ref, in: query, required: false, schema: { type: string } }
+        - { name: path, in: query, required: false, schema: { type: string } }
+      responses:
+        "200":
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/RepoTree" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound" }
+  /v1/repo/file:
+    get:
+      operationId: getRepoFile
+      summary: File content (first 1 MiB), binary flag, language guess; masked paths return the redaction marker
+      parameters:
+        - $ref: "#/components/parameters/ProjectHeader"
+        - $ref: "#/components/parameters/RepoName"
+        - { name: ref, in: query, required: false, schema: { type: string } }
+        - { name: path, in: query, required: true, schema: { type: string } }
+      responses:
+        "200":
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/RepoFile" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound" }
+  /v1/repo/blame:
+    get:
+      operationId: getRepoBlame
+      summary: Commit and author per line; 403 masked for a path hidden by policy
+      parameters:
+        - $ref: "#/components/parameters/ProjectHeader"
+        - $ref: "#/components/parameters/RepoName"
+        - { name: ref, in: query, required: false, schema: { type: string } }
+        - { name: path, in: query, required: true, schema: { type: string } }
+      responses:
+        "200":
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/RepoBlame" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+  /v1/repo/prs:
+    get:
+      operationId: listRepoPullRequests
+      summary: Open pull requests with the forge-qa check status
+      parameters:
+        - $ref: "#/components/parameters/ProjectHeader"
+        - $ref: "#/components/parameters/RepoName"
+      responses:
+        "200":
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/RepoPullRequestList" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound" }
+  /v1/repo/pr/{id}:
+    get:
+      operationId: getRepoPullRequest
+      summary: One pull request with its changed files and the comments forge-qa wrote
+      parameters:
+        - $ref: "#/components/parameters/Id"
+        - $ref: "#/components/parameters/ProjectHeader"
+        - $ref: "#/components/parameters/RepoName"
+      responses:
+        "200":
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/RepoPullRequestDetail" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound" }
+  /v1/repo/search:
+    get:
+      operationId: searchRepo
+      summary: Code search through the connector or a cached shallow clone, at most 200 hits
+      parameters:
+        - $ref: "#/components/parameters/ProjectHeader"
+        - $ref: "#/components/parameters/RepoName"
+        - { name: q, in: query, required: true, schema: { type: string } }
+      responses:
+        "200":
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/RepoSearch" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound" }
+  /v1/repo/propose:
+    post:
+      operationId: proposeRepoPatch
+      summary: Open a pull request on branch qa/propose/<ulid> with files that satisfy the policy write scope
+      description: >-
+        Every path must be allowed for writing by policy and the total content must not exceed 2 MiB.
+        A refused path is 422 outside_write_scope with the path named in the body, and no branch is created.
+        ticketRef becomes the commit trailer Forge-Ticket.
+      parameters:
+        - $ref: "#/components/parameters/ProjectHeader"
+        - $ref: "#/components/parameters/IdempotencyKey"
+        - $ref: "#/components/parameters/RepoName"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/RepoProposeRequest" }
+      responses:
+        "201":
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/RepoProposeResult" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "422":
+          description: 422 outside_write_scope (path named), invalid_path, too_large, nothing_to_commit or unprocessable
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/RepoScopeError" }
 components:
   securitySchemes:
     bearerAuth:
@@ -292,6 +419,12 @@ components:
         returns the stored first 2xx response with the header Idempotent-Replayed true; the same key with a
         different request is 409 idempotency_conflict.
       schema: { type: string, maxLength: 255 }
+    RepoName:
+      name: repo
+      in: query
+      required: false
+      description: Repository of a multi-repo project; the first repository of the project settings when omitted.
+      schema: { type: string }
     Limit:
       name: limit
       in: query
@@ -416,3 +549,153 @@ components:
         version: { type: string }
         enabled: { type: boolean }
         origin: { type: string }
+    RepoEntry:
+      type: object
+      required: [name, path, type]
+      properties:
+        name: { type: string }
+        path: { type: string }
+        type: { type: string, enum: [file, dir] }
+        size: { type: integer, format: int64 }
+    RepoTree:
+      type: object
+      required: [repo, ref, path, entries]
+      properties:
+        repo: { type: string }
+        ref: { type: string }
+        path: { type: string }
+        entries:
+          type: array
+          items: { $ref: "#/components/schemas/RepoEntry" }
+    RepoFile:
+      type: object
+      required: [repo, ref, path, size, binary, truncated, masked]
+      properties:
+        repo: { type: string }
+        ref: { type: string }
+        path: { type: string }
+        language: { type: string }
+        size: { type: integer, format: int64 }
+        content: { type: string, description: "Absent for a binary file; the first 1 MiB when truncated; '[redacted by policy]' when masked." }
+        binary: { type: boolean }
+        truncated: { type: boolean }
+        masked: { type: boolean }
+    RepoBlameLine:
+      type: object
+      required: [line, author, commit]
+      properties:
+        line: { type: integer }
+        author: { type: string }
+        commit: { type: string }
+    RepoBlame:
+      type: object
+      required: [repo, ref, path, lines]
+      properties:
+        repo: { type: string }
+        ref: { type: string }
+        path: { type: string }
+        lines:
+          type: array
+          items: { $ref: "#/components/schemas/RepoBlameLine" }
+    RepoPullRequest:
+      type: object
+      required: [id, title, head, base]
+      properties:
+        id: { type: string }
+        title: { type: string }
+        head: { type: string }
+        base: { type: string }
+        headSha: { type: string }
+        url: { type: string }
+        state: { type: string }
+    RepoPullRequestSummary:
+      allOf:
+        - $ref: "#/components/schemas/RepoPullRequest"
+        - type: object
+          required: [checkStatus]
+          properties:
+            checkStatus: { type: string, enum: [success, failure, pending, error, unknown] }
+    RepoPullRequestList:
+      type: object
+      required: [repo, items]
+      properties:
+        repo: { type: string }
+        items:
+          type: array
+          items: { $ref: "#/components/schemas/RepoPullRequestSummary" }
+    RepoChangedFile:
+      type: object
+      required: [path, status]
+      properties:
+        path: { type: string }
+        oldPath: { type: string }
+        status: { type: string, enum: [added, modified, deleted, renamed] }
+    RepoComment:
+      type: object
+      required: [id, body]
+      properties:
+        id: { type: string }
+        body: { type: string }
+    RepoPullRequestDetail:
+      type: object
+      required: [repo, pr, checkStatus, files, comments]
+      properties:
+        repo: { type: string }
+        pr: { $ref: "#/components/schemas/RepoPullRequest" }
+        checkStatus: { type: string, enum: [success, failure, pending, error, unknown] }
+        files:
+          type: array
+          items: { $ref: "#/components/schemas/RepoChangedFile" }
+        comments:
+          type: array
+          items: { $ref: "#/components/schemas/RepoComment" }
+    RepoHit:
+      type: object
+      required: [path]
+      properties:
+        path: { type: string }
+        line: { type: integer }
+        text: { type: string }
+    RepoSearch:
+      type: object
+      required: [repo, query, hits, truncated]
+      properties:
+        repo: { type: string }
+        query: { type: string }
+        hits:
+          type: array
+          maxItems: 200
+          items: { $ref: "#/components/schemas/RepoHit" }
+        truncated: { type: boolean }
+    RepoProposeFile:
+      type: object
+      required: [path, content]
+      properties:
+        path: { type: string }
+        content: { type: string }
+    RepoProposeRequest:
+      type: object
+      required: [paths, message]
+      properties:
+        paths:
+          type: array
+          minItems: 1
+          items: { $ref: "#/components/schemas/RepoProposeFile" }
+        message: { type: string }
+        base: { type: string }
+        ticketRef: { type: string }
+    RepoProposeResult:
+      type: object
+      required: [prUrl, prId, branch, commit]
+      properties:
+        prUrl: { type: string }
+        prId: { type: string }
+        branch: { type: string, description: "qa/propose/<ulid>" }
+        commit: { type: string }
+    RepoScopeError:
+      type: object
+      required: [code, message]
+      properties:
+        code: { type: string }
+        message: { type: string }
+        path: { type: string, description: "The refused path of an outside_write_scope or invalid_path error." }

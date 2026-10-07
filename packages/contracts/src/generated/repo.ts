@@ -8,16 +8,198 @@ import zod from 'zod';
 
 
 
+/**
+ * @summary Entries of a repository folder (default branch when ref is omitted)
+ */
+export const getRepoTreeQueryParams = zod.object({
+  "repo": zod.string().optional().describe('Repository of a multi-repo project; the first repository of the project settings when omitted.'),
+  "ref": zod.string().optional(),
+  "path": zod.string().optional()
+})
+
 export const getRepoTreeHeader = zod.object({
   "X-Forge-Project": zod.string()
 })
 
-export const getRepoTreeResponse = zod.any()
-
-export const postRepoProposeBody = zod.object({
-  "paths": zod.array(zod.string()),
-  "message": zod.string()
+export const getRepoTreeResponse = zod.object({
+  "repo": zod.string(),
+  "ref": zod.string(),
+  "path": zod.string(),
+  "entries": zod.array(zod.object({
+  "name": zod.string(),
+  "path": zod.string(),
+  "type": zod.enum(['file', 'dir']),
+  "size": zod.number().optional()
+}))
 })
 
-export const postRepoProposeResponse = zod.any()
+/**
+ * @summary File content (first 1 MiB), binary flag, language guess; masked paths return the redaction marker
+ */
+export const getRepoFileQueryParams = zod.object({
+  "repo": zod.string().optional().describe('Repository of a multi-repo project; the first repository of the project settings when omitted.'),
+  "ref": zod.string().optional(),
+  "path": zod.string()
+})
+
+export const getRepoFileHeader = zod.object({
+  "X-Forge-Project": zod.string()
+})
+
+export const getRepoFileResponse = zod.object({
+  "repo": zod.string(),
+  "ref": zod.string(),
+  "path": zod.string(),
+  "language": zod.string().optional(),
+  "size": zod.number(),
+  "content": zod.string().optional().describe('Absent for a binary file; the first 1 MiB when truncated; \'[redacted by policy]\' when masked.'),
+  "binary": zod.boolean(),
+  "truncated": zod.boolean(),
+  "masked": zod.boolean()
+})
+
+/**
+ * @summary Commit and author per line; 403 masked for a path hidden by policy
+ */
+export const getRepoBlameQueryParams = zod.object({
+  "repo": zod.string().optional().describe('Repository of a multi-repo project; the first repository of the project settings when omitted.'),
+  "ref": zod.string().optional(),
+  "path": zod.string()
+})
+
+export const getRepoBlameHeader = zod.object({
+  "X-Forge-Project": zod.string()
+})
+
+export const getRepoBlameResponse = zod.object({
+  "repo": zod.string(),
+  "ref": zod.string(),
+  "path": zod.string(),
+  "lines": zod.array(zod.object({
+  "line": zod.number(),
+  "author": zod.string(),
+  "commit": zod.string()
+}))
+})
+
+/**
+ * @summary Open pull requests with the forge-qa check status
+ */
+export const listRepoPullRequestsQueryParams = zod.object({
+  "repo": zod.string().optional().describe('Repository of a multi-repo project; the first repository of the project settings when omitted.')
+})
+
+export const listRepoPullRequestsHeader = zod.object({
+  "X-Forge-Project": zod.string()
+})
+
+export const listRepoPullRequestsResponse = zod.object({
+  "repo": zod.string(),
+  "items": zod.array(zod.object({
+  "id": zod.string(),
+  "title": zod.string(),
+  "head": zod.string(),
+  "base": zod.string(),
+  "headSha": zod.string().optional(),
+  "url": zod.string().optional(),
+  "state": zod.string().optional()
+}).and(zod.object({
+  "checkStatus": zod.enum(['success', 'failure', 'pending', 'error', 'unknown'])
+})))
+})
+
+/**
+ * @summary One pull request with its changed files and the comments forge-qa wrote
+ */
+export const getRepoPullRequestParams = zod.object({
+  "id": zod.string()
+})
+
+export const getRepoPullRequestQueryParams = zod.object({
+  "repo": zod.string().optional().describe('Repository of a multi-repo project; the first repository of the project settings when omitted.')
+})
+
+export const getRepoPullRequestHeader = zod.object({
+  "X-Forge-Project": zod.string()
+})
+
+export const getRepoPullRequestResponse = zod.object({
+  "repo": zod.string(),
+  "pr": zod.object({
+  "id": zod.string(),
+  "title": zod.string(),
+  "head": zod.string(),
+  "base": zod.string(),
+  "headSha": zod.string().optional(),
+  "url": zod.string().optional(),
+  "state": zod.string().optional()
+}),
+  "checkStatus": zod.enum(['success', 'failure', 'pending', 'error', 'unknown']),
+  "files": zod.array(zod.object({
+  "path": zod.string(),
+  "oldPath": zod.string().optional(),
+  "status": zod.enum(['added', 'modified', 'deleted', 'renamed'])
+})),
+  "comments": zod.array(zod.object({
+  "id": zod.string(),
+  "body": zod.string()
+}))
+})
+
+/**
+ * @summary Code search through the connector or a cached shallow clone, at most 200 hits
+ */
+export const searchRepoQueryParams = zod.object({
+  "repo": zod.string().optional().describe('Repository of a multi-repo project; the first repository of the project settings when omitted.'),
+  "q": zod.string()
+})
+
+export const searchRepoHeader = zod.object({
+  "X-Forge-Project": zod.string()
+})
+
+export const searchRepoResponseHitsMax = 200;
+
+export const searchRepoResponse = zod.object({
+  "repo": zod.string(),
+  "query": zod.string(),
+  "hits": zod.array(zod.object({
+  "path": zod.string(),
+  "line": zod.number().optional(),
+  "text": zod.string().optional()
+})).max(searchRepoResponseHitsMax),
+  "truncated": zod.boolean()
+})
+
+/**
+ * Every path must be allowed for writing by policy and the total content must not exceed 2 MiB. A refused path is 422 outside_write_scope with the path named in the body, and no branch is created. ticketRef becomes the commit trailer Forge-Ticket.
+ * @summary Open a pull request on branch qa/propose/<ulid> with files that satisfy the policy write scope
+ */
+export const proposeRepoPatchQueryParams = zod.object({
+  "repo": zod.string().optional().describe('Repository of a multi-repo project; the first repository of the project settings when omitted.')
+})
+
+export const proposeRepoPatchHeaderIdempotencyKeyMax = 255;
+
+export const proposeRepoPatchHeader = zod.object({
+  "X-Forge-Project": zod.string(),
+  "Idempotency-Key": zod.string().max(proposeRepoPatchHeaderIdempotencyKeyMax).optional().describe('Creating POSTs inside a project. The same key with the same method, path and body, within 24 hours, returns the stored first 2xx response with the header Idempotent-Replayed true; the same key with a different request is 409 idempotency_conflict.')
+})
+
+export const proposeRepoPatchBody = zod.object({
+  "paths": zod.array(zod.object({
+  "path": zod.string(),
+  "content": zod.string()
+})).min(1),
+  "message": zod.string(),
+  "base": zod.string().optional(),
+  "ticketRef": zod.string().optional()
+})
+
+export const proposeRepoPatchResponse = zod.object({
+  "prUrl": zod.string(),
+  "prId": zod.string(),
+  "branch": zod.string().describe('qa/propose/<ulid>'),
+  "commit": zod.string()
+})
 
