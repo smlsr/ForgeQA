@@ -1980,3 +1980,27 @@
 {"line": "W-008 check-green", "ts": "2026-10-07T20:51:30Z", "type": "remote"}
 {"line": "W-013 check-green", "ts": "2026-10-07T20:51:30Z", "type": "remote"}
 {"pulled": ["beam origin/main", ".warp/tickets/A-003/ review -> parked", ".warp/tickets/A-012/ coding -> fix", ".warp/tickets/P-015/ coding -> fix"], "ts": "2026-10-07T20:51:30Z", "type": "update-state", "won": []}
+{"agent": null, "from": "parked", "id": "A-003", "to": "queued", "ts": "2026-10-07T20:57:48Z", "type": "set"}
+{"partial": true, "path": ".warp/warp-complete.html", "ts": "2026-10-07T20:57:49Z", "type": "report"}
+{"attempts": 0, "id": "A-003", "note": "retry count reset", "ts": "2026-10-07T20:57:49Z", "type": "set"}
+{"reason": null, "ts": "2026-10-07T20:58:01Z", "type": "running"}
+{"agent": "shuttle-A-002-r1", "branch": "warp/A-002-FQA-273", "from": "fix", "id": "A-002", "recoveries": 1, "ts": "2026-10-07T20:58:13Z", "type": "shuttle-recover"}
+{"agent": "shuttle-A-011-r1", "branch": "warp/A-011-FQA-292", "from": "coding", "id": "A-011", "recoveries": 1, "ts": "2026-10-07T20:58:13Z", "type": "shuttle-recover"}
+{"agent": "shuttle-A-013-r2", "branch": "warp/A-013-FQA-293", "from": "coding", "id": "A-013", "recoveries": 2, "ts": "2026-10-07T20:58:13Z", "type": "shuttle-recover"}
+{"agent": "shuttle-A-015-r3", "branch": "warp/A-015-FQA-316", "from": "coding", "id": "A-015", "recoveries": 3, "ts": "2026-10-07T20:58:13Z", "type": "shuttle-recover"}
+{"agent": "shuttle-A-024-r1", "branch": "warp/A-024-FQA-278", "from": "fix", "id": "A-024", "recoveries": 1, "ts": "2026-10-07T20:58:13Z", "type": "shuttle-recover"}
+{"agent": "shuttle-C-003-r2", "branch": "warp/C-003-FQA-257", "from": "fix", "id": "C-003", "recoveries": 2, "ts": "2026-10-07T20:58:13Z", "type": "shuttle-recover"}
+{"agent": "shuttle-P-012-r1", "branch": "warp/P-012-FQA-280", "from": "fix", "id": "P-012", "recoveries": 1, "ts": "2026-10-07T20:58:13Z", "type": "shuttle-recover"}
+{"agent": "shuttle-U-010-r1", "branch": "warp/U-010-FQA-344", "from": "coding", "id": "U-010", "recoveries": 1, "ts": "2026-10-07T20:58:13Z", "type": "shuttle-recover"}
+{"agent": "shuttle-W-005-r1", "branch": "warp/W-005-FQA-284", "from": "fix", "id": "W-005", "recoveries": 1, "ts": "2026-10-07T20:58:13Z", "type": "shuttle-recover"}
+{"agent": "shuttle-W-008-r2", "branch": "warp/W-008-FQA-296", "from": "coding", "id": "W-008", "recoveries": 2, "ts": "2026-10-07T20:58:13Z", "type": "shuttle-recover"}
+{"agent": "shuttle-W-009-r1", "branch": "warp/W-009-FQA-286", "from": "coding", "id": "W-009", "recoveries": 1, "ts": "2026-10-07T20:58:13Z", "type": "shuttle-recover"}
+{"agent": "shuttle-W-015-r1", "branch": "warp/W-015-FQA-288", "from": "coding", "id": "W-015", "recoveries": 1, "ts": "2026-10-07T20:58:13Z", "type": "shuttle-recover"}
+{"agent": "shuttle-W-016-r1", "branch": "warp/W-016-FQA-290", "from": "coding", "id": "W-016", "recoveries": 1, "ts": "2026-10-07T20:58:13Z", "type": "shuttle-recover"}
+{"agent": "shuttle-W-017-r1", "branch": "warp/W-017-FQA-299", "from": "coding", "id": "W-017", "recoveries": 1, "ts": "2026-10-07T20:58:13Z", "type": "shuttle-recover"}
+{"agent": null, "from": "queued", "id": "A-003", "to": "fix", "ts": "2026-10-07T20:59:24Z", "type": "set"}
+{"attempts": 0, "id": "A-003", "note": "retry count reset after send-back", "status": "fix", "ts": "2026-10-07T21:00:28Z", "type": "set"}
+{"agentId": "listener-warp-start", "pid": null, "ts": "2026-10-07T21:00:28Z", "turn": "warp-start-20261007", "type": "listener-start"}
+{"reason": "stop", "ts": "2026-10-07T21:11:56Z", "type": "stopped"}
+{"agentId": "listener-warp-start", "ts": "2026-10-07T21:11:56Z", "type": "listener-stop"}
+{"ts": "2026-10-07T21:11:56Z", "type": "session-stop"}
