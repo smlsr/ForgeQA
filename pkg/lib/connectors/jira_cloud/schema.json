@@ -1,0 +1,11 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "jira_cloud connector config",
+  "type": "object",
+  "required": ["baseUrl"],
+  "properties": {
+    "baseUrl": {"type": "string", "format": "uri", "pattern": "^https?://", "description": "Site URL, for example https://acme.atlassian.net."},
+    "email": {"type": "string", "description": "Account the API token belongs to."},
+    "projectKey": {"type": "string", "description": "Default Jira project key for created issues."}
+  }
+}
