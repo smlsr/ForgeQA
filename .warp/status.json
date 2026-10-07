@@ -1,7 +1,7 @@
 {
-  "updatedAt": "2026-10-07T16:11:11Z",
-  "runState": "running",
-  "paused": false,
+  "updatedAt": "2026-10-07T16:21:56Z",
+  "runState": "stopped",
+  "paused": true,
   "done": [
     {
       "id": "A-005",
@@ -823,7 +823,7 @@
     },
     {
       "id": "A-003",
-      "status": "review",
+      "status": "fix",
       "summary": "Work queue API and dashboard counters",
       "size": "S",
       "autoMerge": true,
@@ -834,7 +834,7 @@
       "sha": null,
       "via": null,
       "jiraDone": false,
-      "agent": "shuttle-A-003-r1",
+      "agent": null,
       "minutes": 0
     },
     {
@@ -871,7 +871,7 @@
     },
     {
       "id": "A-013",
-      "status": "review",
+      "status": "coding",
       "summary": "Clarifications API: list, answer, resume run, memory qa_answers",
       "size": "S",
       "autoMerge": true,
@@ -887,7 +887,7 @@
     },
     {
       "id": "A-015",
-      "status": "review",
+      "status": "planning",
       "summary": "Memory and Scout API: entries, confirm/reject, render, import, scout run/apply",
       "size": "M",
       "autoMerge": true,
@@ -903,7 +903,7 @@
     },
     {
       "id": "A-019",
-      "status": "review",
+      "status": "fix",
       "summary": "Repository API: tree, file, blame, PRs, search, propose test-path patch",
       "size": "S",
       "autoMerge": true,
@@ -951,7 +951,7 @@
     },
     {
       "id": "C-006",
-      "status": "review",
+      "status": "fix",
       "summary": "Git operations library and local_fs SCM: clone, branch, commit trailers, push",
       "size": "M",
       "autoMerge": true,
@@ -982,22 +982,6 @@
       "minutes": 0
     },
     {
-      "id": "U-010",
-      "status": "review",
-      "summary": "Voice Scenario Studio: timeline, compile lint, run, replay, routes, artifacts",
-      "size": "XL",
-      "autoMerge": true,
-      "pr": "https://github.com/smlsr/ForgeQA/pull/89",
-      "bugbot": null,
-      "ci": null,
-      "bugbotFixed": 0,
-      "sha": null,
-      "via": null,
-      "jiraDone": false,
-      "agent": "repair-U-010-1",
-      "minutes": 0
-    },
-    {
       "id": "W-007",
       "status": "review",
       "summary": "S03b code brief: read-only whole-repo research worker with budget",
@@ -1015,7 +999,7 @@
     },
     {
       "id": "W-008",
-      "status": "review",
+      "status": "fix",
       "summary": "S04 complexity scores and blast radius: deterministic factors, Jira fields",
       "size": "S",
       "autoMerge": true,
@@ -1026,7 +1010,7 @@
       "sha": null,
       "via": null,
       "jiraDone": false,
-      "agent": "shuttle-W-008",
+      "agent": null,
       "minutes": 0
     },
     {
@@ -1047,11 +1031,11 @@
     },
     {
       "id": "W-019",
-      "status": "claimed",
+      "status": "review",
       "summary": "S09 execute and capture: skill runners, evidence rules, probes, retries, budget",
       "size": "XL",
       "autoMerge": true,
-      "pr": null,
+      "pr": "https://github.com/smlsr/ForgeQA/pull/92",
       "bugbot": null,
       "ci": null,
       "bugbotFixed": 0,
@@ -1063,7 +1047,7 @@
     },
     {
       "id": "W-021",
-      "status": "review",
+      "status": "fix",
       "summary": "S11 dispose: render engine, Jira/PR write plan, queue XOR kick-back, assets",
       "size": "L",
       "autoMerge": true,
@@ -1079,7 +1063,7 @@
     },
     {
       "id": "W-026",
-      "status": "review",
+      "status": "fix",
       "summary": "Learning engine: proposals from gaps, verifiers, patterns, failures, humans",
       "size": "M",
       "autoMerge": true,
@@ -2008,6 +1992,22 @@
       "minutes": 0
     },
     {
+      "id": "U-010",
+      "status": "alarm",
+      "summary": "Voice Scenario Studio: timeline, compile lint, run, replay, routes, artifacts",
+      "size": "XL",
+      "autoMerge": true,
+      "pr": "https://github.com/smlsr/ForgeQA/pull/89",
+      "bugbot": null,
+      "ci": null,
+      "bugbotFixed": 0,
+      "sha": null,
+      "via": null,
+      "jiraDone": false,
+      "agent": "repair-U-010-1",
+      "minutes": 0
+    },
+    {
       "id": "U-011",
       "status": "queued",
       "summary": "Repository browser: tree, file viewer, blame, PRs, search, propose patch",
@@ -2330,16 +2330,19 @@
   ],
   "counts": {
     "done": 50,
-    "working": 18,
-    "left": 77
+    "working": 17,
+    "left": 78
   },
   "metrics": {
     "total": 145,
     "byStatus": {
       "merged": 50,
-      "review": 17,
+      "review": 9,
+      "fix": 6,
       "queued": 77,
-      "claimed": 1,
+      "coding": 1,
+      "planning": 1,
+      "alarm": 1,
       "done": 0
     },
     "done": 50,
@@ -2357,6 +2360,6 @@
     "byModule": {
       "null": 145
     },
-    "computedAt": "2026-10-07T16:11:11Z"
+    "computedAt": "2026-10-07T16:21:56Z"
   }
 }

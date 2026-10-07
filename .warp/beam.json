@@ -10307,7 +10307,10 @@
         "pkg/lib/stages/s09execute",
         "pkg/lib/runners",
         "tasks/W-019",
-        "docs/technical/worker/s09-execute-capture.md"
+        "docs/technical/worker/s09-execute-capture.md",
+        "tasks/lessons/worker--W-019--create-the-out-dir-before-a-runner-writes-there.md",
+        "tasks/lessons/worker--W-019--otel-metrics-must-be-in-the-catalog.md",
+        "tasks/lessons/worker--W-019--sandbox-env-names-must-not-look-like-secrets.md"
       ],
       "critical": false,
       "rankDays": 5.5,
@@ -10316,26 +10319,34 @@
       "acs": null,
       "plannedStart": null,
       "plannedMerge": null,
-      "status": "coding",
+      "status": "review",
       "agent": "shuttle-W-019",
       "branch": "warp/W-019-FQA-300",
       "attempts": 0,
       "minutes": 0,
       "alarm": null,
       "pr": {
-        "url": null,
+        "url": "https://github.com/smlsr/ForgeQA/pull/92",
         "id": null,
-        "openedAt": null,
+        "openedAt": "2026-10-07T16:21:40Z",
         "reviewedAt": null,
         "bugbot": null,
         "bugbotEvidence": null,
         "ci": null,
         "approvedAt": null,
-        "mergedAt": null
+        "mergedAt": null,
+        "agentFinished": true,
+        "opened": true,
+        "comments": {
+          "pr-opened": {
+            "at": "2026-10-07T16:21:56Z",
+            "id": "6042079585"
+          }
+        }
       },
       "jira": {
         "status": "In Progress",
-        "lastCommentAt": "2026-10-07T15:49:36Z",
+        "lastCommentAt": "2026-10-07T16:21:56Z",
         "externalId": "W-019",
         "id": "10331",
         "cloudId": "0a6a166e-8729-44fb-8ee6-7fcf65dd9ebe",
@@ -10360,6 +10371,10 @@
           "claim": {
             "at": "2026-10-07T15:49:36Z",
             "id": "10478"
+          },
+          "pr-opened": {
+            "at": "2026-10-07T16:21:56Z",
+            "id": "10493"
           }
         }
       },
@@ -10391,6 +10406,17 @@
         ],
         "state": "coding",
         "stateKey": "77b7f16480d24ec9011f"
+      },
+      "subagentResult": "result: W-019 ok hostname=cursor branch=warp/W-019-FQA-300 cwd=/workspace/.warp/worktrees/W-019 memory=7",
+      "reportedHostname": "cursor",
+      "parentHostname": "cursor",
+      "plan": {
+        "body": "tasks/W-019/PLAN.md",
+        "blockers": [],
+        "decisions": []
+      },
+      "result": {
+        "body": "S09 execute and capture. Host sandbox because the skill-go image is not published. Stage is not wired in cmd/qa-worker. NFR-1 matrix time was not measured."
       }
     },
     "I-001": {
@@ -18398,7 +18424,7 @@
     },
     "computedAt": "2026-10-07T16:12:30Z"
   },
-  "runComplete": false,
+  "runComplete": true,
   "stoppedAt": "2026-10-07T16:12:20Z",
   "listener": {
     "state": "stopped",
@@ -18418,6 +18444,6 @@
     "active": null,
     "naming": null
   },
-  "reportGeneratedAt": "2026-10-07T12:29:17Z",
-  "runEndedAt": "2026-10-07T12:29:17Z"
+  "reportGeneratedAt": "2026-10-07T16:12:31Z",
+  "runEndedAt": "2026-10-07T16:12:31Z"
 }
