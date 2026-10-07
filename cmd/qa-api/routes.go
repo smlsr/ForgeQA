@@ -5,6 +5,7 @@ import (
 
 	"github.com/go-chi/chi/v5"
 
+	artifactsapi "bitbucket.org/ttec-digital-ip/hos-forgeqa/cmd/qa-api/handlers/artifacts"
 	"bitbucket.org/ttec-digital-ip/hos-forgeqa/cmd/qa-api/handlers/debug"
 	libraryapi "bitbucket.org/ttec-digital-ip/hos-forgeqa/cmd/qa-api/handlers/library"
 	modelsapi "bitbucket.org/ttec-digital-ip/hos-forgeqa/cmd/qa-api/handlers/models"
@@ -39,6 +40,11 @@ type routeDeps struct {
 	ModelRoutes models.Resolver
 	// ModelProber serves POST /v1/models/probe; nil leaves it unmounted.
 	ModelProber modelsapi.Prober
+	// Artifacts serves GET /v1/artifacts/{id} and GET /v1/runs/{id}/artifacts.
+	// Without an Index, Store and Directory its routes are not mounted. The fs
+	// store's public GET /v1/objects/{token} is mounted by the composition
+	// root through artifactsapi.MountPublic, outside the bearer group.
+	Artifacts artifactsapi.Config
 }
 
 // registerRoutes mounts the /v1 routes of qa-api on r, which must already sit
@@ -52,4 +58,5 @@ func registerRoutes(r chi.Router, d routeDeps) {
 	}
 	libraryapi.Mount(r, d.Library)
 	modelsapi.Mount(r, modelsapi.Config{Resolver: d.ModelRoutes, Prober: d.ModelProber, Project: auth.ProjectFrom})
+	artifactsapi.Mount(r, d.Artifacts)
 }

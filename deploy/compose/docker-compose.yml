@@ -5,6 +5,7 @@ name: forge-qa
 
 include:
   - path: dapr/docker-compose.dapr.yml
+  - path: minio/docker-compose.minio.yml
 
 networks:
   forge-qa:

@@ -5,6 +5,7 @@ import (
 
 	"github.com/rs/zerolog"
 
+	"bitbucket.org/ttec-digital-ip/hos-forgeqa/pkg/lib/objstore"
 	"bitbucket.org/ttec-digital-ip/hos-forgeqa/pkg/lib/ports"
 	"bitbucket.org/ttec-digital-ip/hos-forgeqa/pkg/lib/ports/wiring"
 )
@@ -46,4 +47,10 @@ func buildDepsFrom(ctx context.Context, reg *ports.Registry, getenv func(string)
 			ev.Msg(event)
 		},
 	})
+}
+
+// registerObjectStore adds the "objstore" readiness check: a put, get and
+// delete of a canary object. /readyz is 503 while the bucket is unreachable.
+func registerObjectStore(reg *Registry, store objstore.Store) error {
+	return reg.Register("objstore", func(ctx context.Context) error { return objstore.Check(ctx, store) })
 }

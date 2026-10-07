@@ -104,4 +104,6 @@ var Routes = Rules{
 	{Method: "GET", Pattern: "/v1/models/routes", Roles: RolesRead, Project: true},
 	{Method: "PUT", Pattern: "/v1/models/routes", Roles: RolesProjectAdmin, Project: true},
 	{Method: "POST", Pattern: "/v1/models/probe", Roles: RolesProjectAdmin, Project: true},
+	{Method: "GET", Pattern: "/v1/artifacts/{id}", Roles: RolesRead},
+	{Method: "GET", Pattern: "/v1/runs/{id}/artifacts", Roles: RolesRead},
 }
