@@ -11,10 +11,11 @@ import (
 	"testing"
 	"time"
 
+	"github.com/rs/zerolog"
+
 	"bitbucket.org/ttec-digital-ip/hos-forgeqa/pkg/common"
 	"bitbucket.org/ttec-digital-ip/hos-forgeqa/pkg/lib/ports/fakes"
 	"bitbucket.org/ttec-digital-ip/hos-forgeqa/pkg/util/log"
-	"github.com/rs/zerolog"
 )
 
 var testRun = common.Run{ID: "01RUN00000000000000000000A", ProjectID: "p-hos", TicketRef: "HOS-1", Pass: 1}

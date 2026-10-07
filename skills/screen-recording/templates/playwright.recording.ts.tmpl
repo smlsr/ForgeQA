@@ -1,0 +1,12 @@
+// Rendered into playwright.config.ts by the playwright-ui skill. S09 starts the
+// runner with these variables when recording is on; without them nothing records.
+const recording = process.env.FORGE_QA_RECORDING === "on";
+
+export const recordingUse = recording
+  ? {
+      video: process.env.FORGE_QA_RECORD_VIDEO === "on" ? ("on" as const) : ("off" as const),
+      trace: process.env.FORGE_QA_RECORD_TRACE === "on" ? ("on" as const) : ("off" as const),
+    }
+  : {};
+
+export const recordingOutputDir = process.env.FORGE_QA_RECORD_DIR || undefined;

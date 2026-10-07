@@ -2,8 +2,8 @@
 ticket: W-029
 prompt: Implement W-029
 branch: warp/W-029-FQA-270
-status: planning             # planning | building | verifying | pr-open | partial (see Blockers)
-updated: 2026-10-07T00:35
+status: pr-open             # planning | building | verifying | pr-open | partial (see Blockers)
+updated: 2026-10-07T00:52
 ---
 # W-029 — Recording service: Playwright video, desktop ffmpeg capture, WebVTT chapters
 
@@ -13,11 +13,11 @@ updated: 2026-10-07T00:35
 ## Acceptance criteria → tests
 | AC | Test name | Command | Status |
 |---|---|---|---|
-| AC-1 | `TestRecording_AC1_browserClipsConcatWithChapters` | `go test ./pkg/lib/recording/... -run AC1` | todo |
-| AC-2 | `TestRecording_AC2_desktopXvfbCapture` (build tag `integration`) | `go test -tags integration ./pkg/lib/recording/... -run AC2` | todo |
-| AC-3 | `TestRecording_AC3_disabledProducesNothing` | `go test ./pkg/lib/recording/... -run AC3` | todo |
-| AC-4 | `TestRecording_AC4_capTruncatesAndUploads` (+ real capture variant under `integration`) | `go test ./pkg/lib/recording/... -run AC4` | todo |
-| AC-5 | `TestRecording_AC5_*` (WebVTT golden, upload and link, cap) and the integration suite | `go test -tags integration ./pkg/lib/recording/...` | todo |
+| AC-1 | `TestRecording_AC1_browserClipsConcatWithChapters` | `go test ./pkg/lib/recording/... -run AC1` | pass |
+| AC-2 | `TestRecording_AC2_desktopXvfbCapture` (build tag `integration`) | `go test -tags integration ./pkg/lib/recording/... -run AC2` | pass |
+| AC-3 | `TestRecording_AC3_disabledProducesNothing` | `go test ./pkg/lib/recording/... -run AC3` | pass |
+| AC-4 | `TestRecording_AC4_capTruncatesAndUploads` (+ real capture variant under `integration`) | `go test ./pkg/lib/recording/... -run AC4` | pass |
+| AC-5 | `TestRecording_AC5_*` (WebVTT golden, upload and link, cap) and the integration suite | `go test -tags integration ./pkg/lib/recording/...` | pass |
 
 ## Files (all inside my lock units)
 - `pkg/lib/recording/` — the package.
@@ -27,12 +27,12 @@ updated: 2026-10-07T00:35
 
 ## Steps
 - [x] 1. Plan.
-- [ ] 2. Types, config, clock, WebVTT writer + golden.
-- [ ] 3. Media (ffprobe, concat, waveform) and desktop capture (Xvfb + ffmpeg, per-OS args).
-- [ ] 4. Session: state machine, marks, browser clips, voice audio, cap, upload, store, bundle link.
-- [ ] 5. Skill folder.
-- [ ] 6. Docs page.
-- [ ] 7. Verify, RESULT.json, PR.
+- [x] 2. Types, config, clock, WebVTT writer + golden.
+- [x] 3. Media (ffprobe, concat, waveform) and desktop capture (Xvfb + ffmpeg, per-OS args).
+- [x] 4. Session: state machine, marks, browser clips, voice audio, cap, upload, store, bundle link.
+- [x] 5. Skill folder.
+- [x] 6. Docs page.
+- [x] 7. Verify, RESULT.json, PR.
 
 ## Decisions
 - **No new Go module.** Everything uses the standard library, ffmpeg and ffprobe as processes, and modules already in `go.mod` (GORM via `pkg/lib/db`).
@@ -52,7 +52,13 @@ updated: 2026-10-07T00:35
 <!-- none yet -->
 
 ## Verification
-<!-- filled before the PR -->
+- AC-1: `go test ./pkg/lib/recording/... -run AC1` pass (fake media: join order, cue offsets per clip, qa_recordings row, bundle event). Integration: three live-written webm clips (800x600, 1280x720, 640x480; no duration header) joined; ffprobe shows a video stream of about 4.6 s; `chapters.vtt` has 3 cues for AC-1..AC-3, increasing, inside the video; `qa_recordings` row read back under tenant claims: kind browser, duration_ms > 0, keys and bytes match.
+- AC-2: `go test -tags integration ./pkg/lib/recording/... -run AC2` pass: 10 s Xvfb session with `xmessage` windows and `xsetroot` colours; ffprobe: one video stream, 1280x800, duration within 1.5 s of 10 s; Xvfb and ffmpeg exited after `Finish`.
+- AC-3: `-run AC3` pass: no process, no ffmpeg/ffprobe call, no evidence, row, bundle event or temp file; note `recording_disabled`.
+- AC-4: `-run AC4` pass: fake clock to 60 min stops the capture once, late mark dropped, upload and note `recording_truncated`; browser and voice cut with `-t`. Integration: 2 s cap on a real capture gives a video of about 2 s.
+- AC-5: `go test -tags integration ./pkg/lib/recording/...` pass: 53 tests, none skipped (ffmpeg 6.1.1, Xvfb, Postgres 16.4 with `make schema` applied); also with `-race`. Golden file `testdata/chapters.golden.vtt` was written by hand before the first run.
+- Gates: `make fmt-check vet forbidden` exit 0; `golangci-lint run ./pkg/lib/recording/...` (with and without `-tags integration`) clean; `go test -race -count=1 ./pkg/... ./cmd/...` pass; `go run ./cmd/docs-check` ok; `gitleaks git --log-opts=origin/main..HEAD` no leaks; `git diff --stat origin/main -- go.mod go.sum` empty; `sh skills/screen-recording/selftest/selftest.sh` ok; `skill.yaml` validates against `schemas/skill.json`. No process left behind (`pgrep Xvfb ffmpeg` empty). `make check` also runs MkDocs through Docker and the frontend gates, which this ticket does not touch; the Go, forbidden, docs-check and gitleaks parts were run directly.
+- Behaviour diff vs `origin/main`: none; the package, skill folder and page are new.
 
 ## Review
-<!-- filled before the PR -->
+Self-review of the full diff: everything is inside the lock units; no module added; no secret or video bytes in logs; errors carry the file or tool name; every temp dir is removed on success, failure and `Abort`; process stop is idempotent so the cap timer and `Finish` can both stop a capture; marks never fail a run (late marks are dropped and counted). Simpler alternative considered and rejected: running ffmpeg through `ports.Session.Exec` (synchronous, cannot hold a background capture).
