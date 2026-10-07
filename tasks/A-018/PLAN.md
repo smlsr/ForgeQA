@@ -1,6 +1,6 @@
 ---
 ticket: A-018
-status: coding
+status: review
 branch: warp/A-018-FQA-326
 ---
 # A-018 Voice API: scenarios, compile/run/replay/promote, routes, artifacts, gating
@@ -25,16 +25,26 @@ over `pkg/lib/voice/*` through `pkg/lib/ports`.
 
 ## Steps
 - [x] read ticket, specs, ports, V-tickets on main
-- [ ] store + memory store + GORM store
-- [ ] skill gate with 30 s cache
-- [ ] scenarios CRUD, compile, run, replay, promote
-- [ ] routes, artifact sources, route requests
-- [ ] seed from voice.yaml
-- [ ] tests per AC, lint, vet
-- [ ] docs page, RESULT.json
+- [x] store + memory store + GORM store
+- [x] skill gate with 30 s cache
+- [x] scenarios CRUD, compile, run, replay, promote
+- [x] routes, artifact sources, route requests
+- [x] seed from voice.yaml
+- [x] tests per AC, lint, vet
+- [x] docs page, RESULT.json
 
 ## Decisions
 See RESULT.json `assumptions`.
 
 ## Blockers
 - `router.go` is outside the lock, so `routerOptions` does not yet carry a `voice.Config`; `routeDeps.Voice` is the hook.
+
+## Verification
+- `go test ./cmd/qa-api/... -run Voice`: ok
+- `go test -race -cover ./cmd/qa-api/handlers/voice/`: ok, 69%
+- `go test -tags integration -run DBStore ./cmd/qa-api/handlers/voice/`: ok against compose Postgres
+- `go test ./...` outside FORGEQA, `make fmt-check vet lint forbidden docs-check`, gitleaks: ok
+
+## Review
+Self-review: gate fails closed on a skill lookup error; seeding never overwrites; compile stores nothing on lint errors;
+caller text is flattened before it reaches the approval markdown; replay CSP has no unsafe-inline.
