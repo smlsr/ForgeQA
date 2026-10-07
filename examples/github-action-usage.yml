@@ -1,0 +1,27 @@
+# .github/workflows/qa-agent.yml in a target repo
+name: forge-qa
+on:
+  pull_request: { types: [opened, synchronize, reopened] }
+  issue_comment: { types: [created] }        # /forge-qa retest|fix|approve-plan|accept-risk
+jobs:
+  qa:
+    runs-on: ubuntu-latest
+    permissions: { contents: write, pull-requests: write, checks: write }
+    services:
+      minio: { image: minio/minio, ports: ["9000:9000"], env: { MINIO_ROOT_USER: qa, MINIO_ROOT_PASSWORD: qa-secret-12 } }
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: ttec/forge-qa-action@v1
+        with:
+          ticket: auto                          # from branch/PR title ^[A-Z]+-\d+
+          stages: S00-S11                       # or S00-S07 for plan-only on draft PRs
+          environment: preview
+          jira-base-url: https://ttec.atlassian.net
+          sandbox: host                         # runner is the sandbox; path policy still enforced
+        env:
+          JIRA_TOKEN: ${{ secrets.JIRA_TOKEN }}
+          FORGE_QA_MODEL_ENDPOINT: ${{ secrets.BIFROST_URL }}
+          FORGE_QA_MODEL_KEY: ${{ secrets.BIFROST_KEY }}
+          FORGE_QA_EVIDENCE_S3_ENDPOINT: http://localhost:9000
+          FORGE_QA_EVIDENCE_S3_CREDS: qa:qa-secret-12

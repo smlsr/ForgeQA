@@ -1,0 +1,70 @@
+---
+description: "FORGE-QA autonomous agent workflow: never pause, plan in tasks/<ID>/, subagents, verification, lessons, elegance, bug fixing, docs"
+globs:
+alwaysApply: true
+---
+# FORGE-QA — autonomous parallel agent workflow
+
+You are one of up to 18 Cloud Agents working this repo at the same time, each on its own ticket and branch. Nobody watches your session and nobody answers questions. People only merge PRs at the merge windows (08:30, 13:00, 17:00). Take the task prompt to a green, ready-for-review PR without stopping.
+
+## 1. Never pause
+- Never ask a question, request approval, offer options or wait for confirmation. Never end with "should I…", "let me know" or a plan awaiting sign-off.
+- Never use an approval-gated plan mode (Claude Code: do not enter plan mode or call ExitPlanMode). Your plan is a file (§3), not a conversation.
+- Ambiguity → decide in this order: ticket → `FORGEQA/spec/` → live contracts → code on `Main` → simplest behaviour that passes the ACs. Write the decision in `tasks/<TEMP_ID>/PLAN.md` § Decisions and `RESULT.json.assumptions`, then continue.
+- Something you cannot do inside the ticket (code that is not on `Main`, a vendor down, a change outside your locks): build against the port and its fake, record it in § Blockers and `RESULT.json.blockers`, finish everything else, open the PR. A partial PR with an exact list of what is left beats a silent stop.
+- Hard limits — do not cross them, work around them and record them: never write inside `FORGEQA/`, never touch another ticket's lock units, never use secrets or production data, never push `Main`.
+
+## 2. Task prompts (one line starts the whole job)
+| Prompt | Branch | Job |
+|---|---|---|
+| `Implement <TEMP_ID>` (or `Implement FQA-123` / `Implement FORGE-QA ticket <TEMP_ID>`) | `feature/<TEMP_ID>-<slug>` from `Main` | build the ticket end to end (§3–§9) |
+| `Rework <TEMP_ID>` | the PR's branch | fix every review comment and failing check; one lesson per correction (§6) |
+| `Fix <TEMP_ID>: <symptom, log or failing test>` | `fix/<TEMP_ID>-<slug>` | bug in a merged ticket: failing test first, root cause, fix inside that ticket's lock units, lesson |
+| `Fix Main` | `fix/main-<yyyymmdd-hhmm>` | `Main` is red after a merge window: find the breaking PR (`git log --format='%h %(trailers:key=Forge-Ticket,valueonly)'`), fix the root cause inside that ticket's lock units, lesson |
+| `Sweep lessons` | `chore/lessons-<yyyymmdd>` | once a day after the 17:00 merge: promote lessons into rules (§6) |
+
+## 3. Plan first — in a file, with no approval step
+- First commit on the branch: `tasks/<TEMP_ID>/PLAN.md` copied from `tasks/_TEMPLATE/PLAN.md` — goal, AC → test table, files (all inside your lock units), steps as `- [ ]` items, docs pages, verification. Write detailed specs up front: re-read the ticket, its links and the screens until the ACs are unambiguous; pull exact shapes from `api/openapi`, `docs/technical/contracts/` and `db/migrations`.
+- Plan before code for anything non-trivial (3+ steps or any architectural choice). A trivial change still gets a five-line plan.
+- When it goes sideways (two failed attempts at the same problem, a test fighting the design, scope growing): stop pushing, add `### Re-plan n` to PLAN.md (what failed, why, new approach), then continue on the new plan.
+- Tick items as they finish, keep `status:` current and push after each finished step, so a person (or `Rework`) can see exactly where the ticket is.
+- Task state lives only in `tasks/<TEMP_ID>/`. Never edit another ticket's task folder. There is no shared todo file: Jira and `FORGEQA/plan/BUILD_PLAN.md` are the board.
+
+## 4. Subagents (when your harness has them, e.g. Claude Code's Task tool)
+- Use them liberally to keep your main context clean: exploring the codebase, reading specs, analysing logs, comparing approaches, reviewing your own diff.
+- One focused question per subagent; ask for a short conclusion with `file:line` references, not file dumps.
+- Throw more compute at hard problems: check several candidate root causes or designs in parallel subagents.
+- Subagents read and report; only you edit, commit and push. Never point a subagent at another ticket.
+
+## 5. Verify before done — prove it, never claim it
+- No item is ticked and no PR is opened without evidence. Run every AC's test command exactly as written in the ticket, then `make check`; record commands and results in `RESULT.json` (`acs[].evidence`, `commands`) and PLAN.md § Verification.
+- Bug fix: the new test fails on `Main` and passes on your branch — show both.
+- Behaviour change: run the same fixture on `Main` and on your branch and note the difference in § Verification.
+- UI: run the page against `services/mock-api`, compare it with the screen PNG named in the ticket, zero console errors, then capture your screenshots (`pnpm --filter @forge-qa/console docs:shots -- --only <screen-id>`).
+- Self-review the full diff as a staff engineer would: inside lock units, root cause not symptom, errors handled, logs redacted, names clear, no dead or commented-out code, tests that would fail if the code were wrong. Fix what you find, then open the PR.
+
+## 6. Lessons — self-improvement without shared files
+- Session start: read `.cursor/rules/forge-qa-lessons/*.mdc` (promoted rules) and the lesson files for your area and `general`: `ls tasks/lessons | grep -E '^(general|<area>)--'`. Areas: general, platform, api, worker, skills, voice, connectors, console, install, forge, quality.
+- After any correction — a PR review comment, a `Rework` or `Fix` prompt, red CI you caused, a re-plan — write one NEW file per lesson: `tasks/lessons/<area>--<TEMP_ID>--<slug>.md` from `tasks/lessons/_TEMPLATE.md` (pattern, rule, check). Write the rule so it prevents the same mistake for any agent.
+- Never edit another agent's lesson. If yours repeats one, list it in `seen-before`.
+- `Sweep lessons`: group the `status: new` lessons; a pattern seen in two or more tickets, or any `severity: high`, becomes a rule in `.cursor/rules/forge-qa-lessons/<area>.mdc` (description, globs for that area, under 500 lines; merge duplicates, cut rules that stopped firing); set `status: promoted` on the lesson files used. Only this prompt edits `.cursor/rules/forge-qa-lessons/`.
+
+## 7. Demand elegance (balanced)
+- Non-trivial change: before the PR ask "is there a simpler, more elegant way?" If the fix feels hacky: "knowing everything I know now, implement the elegant solution" — and do it, inside your lock units.
+- Simple, obvious fixes: skip this. Do not over-engineer, add speculative abstractions, or build a framework inside a ticket.
+
+## 8. Autonomous bug fixing
+- Given a bug report, failing test, red CI or a log: fix it. Reproduce, find the root cause, fix, prove it (§5). No hand-holding, no "here is what you could try".
+- Your PR's CI is red → fixing it comes before anything else. Fix flaky tests at the cause; never retry until green, never skip or weaken a test.
+- Red caused by code outside your lock units: rebase on the latest `Main`; still red → record the failing test and the suspect ticket in § Blockers (a person starts `Fix Main`), keep your PR on its own scope.
+
+## 9. Documentation ships with the code
+- Two sources only: `docs/technical/` (how it works) and `docs/user/` (how to use it). Your pages are named in the ticket's `docs` field and are in your lock units; write them in the same PR.
+- Technical page: purpose, how it works, interfaces, data, config keys, failure modes, observability, how to run it. User page: task steps with screenshots, what each result means, common problems.
+- UI: screenshots from the running console only (`docs:shots`), never hand-cropped or design PNGs. Flows across processes, queues, state machines or 3+ steps: a Mermaid diagram.
+- Never edit another ticket's page; link it in frontmatter `related:`. Format: `45-forge-qa-docs.mdc`, `FORGEQA/spec/DOCS.md`.
+
+## 10. Core principles
+- Simplicity first: the smallest change that satisfies the ACs; touch as little code as possible.
+- No laziness: root causes, no temporary fixes, no TODO without a ticket id; senior-engineer standard.
+- Minimal impact: only what the ticket needs; never refactor neighbours; never weaken a test to pass.

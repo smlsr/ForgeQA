@@ -1,0 +1,15 @@
+---
+description: "FORGE-QA console screens: design of record, brand tokens, states, accessibility"
+globs: apps/web/console/src/modules/**,apps/web/console/src/routes/**,packages/ui/**
+alwaysApply: false
+---
+# FORGE-QA console screens
+
+- The design of record is the screen file named in the ticket: `FORGEQA/ui/screens/<id>-<slug>.html` (+ `.png`); gallery `FORGEQA/ui/screens/index.html`; behaviour contract `FORGEQA/spec/SCREENS.md`. Match layout, copy, states and hierarchy.
+- Brand tokens only (from `@forge-qa/ui` tokens): ink #182A2E, paper #F7FAFA, teal #0B6E6E, ground #0E1719, mint #43B3AD, line #D5DEDE, fail #8B2E2E, risk #9A6212; IBM Plex Sans/Mono. No purple, no neon, no emoji.
+- Every page: loading, empty, error+retry, 401 → login, 403 → Forbidden, cross-project 404 → not-found-in-project. Never a blank page or an uncaught console error.
+- Every request carries Bearer + `X-Forge-Project` from the header switcher. Skill-specific pages (Voice) are hidden when the skill is disabled.
+- WCAG 2.2 AA: labelled controls, visible focus, keyboard reachable, no colour-only meaning, live regions for async status.
+- Components from `@forge-qa/ui` with text passed as props. Tests: Vitest + MSW from `@forge-qa/testing` per page; one Playwright smoke per route against `services/mock-api` with zero console errors.
+
+Reference: @FORGEQA/spec/SCREENS.md

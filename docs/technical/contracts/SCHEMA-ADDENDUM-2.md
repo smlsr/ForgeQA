@@ -45,6 +45,7 @@ hold: masters carry `tenant_id`; child tables carry `project_id` / parent FK onl
 | qa_voice_routes | twoway route catalog | dest, features[], languages[], vendors[], required_secrets[], enabled_in[], cost_class, greeting_lead_in_ms |
 | qa_voice_artifact_sources | extensible twoway artifact registry | source, object_suffix, required, field_map, well_known_paths[], sample_key |
 | qa_api_keys | machine keys for CLI/CI | tenant_id, project_id, name, hash, roles[], expires_at |
+| qa_skill_selftests | one row per skill self-test run (009) | id, project_id, skill_key, version, status running/ok/failed/error, output JSONB, created_at |
 | qa_idempotency_keys | replayable first responses of creating POSTs (006, TTL 24 h) | project_id, key, body_sha, status, response, created_at |
 
 ## JSON Schemas (`schemas/`)
@@ -72,3 +73,7 @@ Go side: `pkg/lib/db` (`WithTenant`, `WithSystem`), `pkg/lib/db/models` (one mod
 ## Idempotency keys (006)
 
 `db/migrations/006_idempotency.sql` adds `qa_idempotency_keys (project_id, key, body_sha, status, response JSONB, created_at)` with primary key `(project_id, key)` and an index on `created_at` for the sweep `DELETE FROM qa_idempotency_keys WHERE created_at < now() - interval '24 hours'`. `pkg/lib/auth.Idempotency` stores the first 2xx response of a POST that carried an `Idempotency-Key`; `body_sha` is the SHA-256 of method, path and body. `response` is `{"headers":{"Content-Type":..,"Location":..},"body":"<base64>"}`. The table carries no `tenant_id`; the 005 pattern (the project belongs to the session tenant) is applied to it in the same migration, and `forgeqa_app` is granted the table.
+
+## Skill self-tests (009)
+
+`db/migrations/009_skills.sql` adds `qa_skill_selftests (id, project_id, skill_key, version, status, output JSONB, created_at)` with an index on `(project_id, skill_key, created_at DESC)` for the latest-result read. `cmd/qa-api/handlers/skills` inserts a `running` row on `POST /v1/skills/{skillKey}/selftest` and updates it to `ok`, `failed` or `error`; `output` is the `SuiteResult` JSON. The 005 isolation pattern (the project belongs to the session tenant) and the `forgeqa_app` grant are applied in the same migration. Migrations 007 and 008 are owned by other tickets.

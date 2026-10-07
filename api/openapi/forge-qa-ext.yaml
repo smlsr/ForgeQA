@@ -1,0 +1,374 @@
+openapi: 3.1.0
+info:
+  title: FORGE-QA API — pipeline, steps, memory, strategies, library, voice, intake, config (vFINAL-2 extensions)
+  version: 2.0.0
+  description: >
+    Extends forge-qa.yaml (core), forge-qa-console.yaml (console lists) and forge-qa-manual.yaml.
+    Every list endpoint is paginated (?limit=&cursor= → {items[], nextCursor}). Every error is
+    {code, message}. Cross-project reads are 404. All /v1 routes require Bearer; project scope via
+    X-Forge-Project unless the path carries the project. Tickets that implement a path MUST move its
+    full request/response schema into this file in the same PR.
+security: [{ bearerAuth: [] }]
+paths:
+  # ---------- tickets / phases / workbench ----------
+  /v1/tickets:
+    post:
+      summary: Create a local ticket from pasted markdown, JSON (expanded schema), or file
+      requestBody: { required: true, content: { application/json: { schema: { type: object, required: [source], properties: { source: { enum: [pasted, api, file] }, markdown: { type: string }, json: { type: object }, jiraKey: { type: string, nullable: true }, repos: { type: array, items: { type: string } } } } } } }
+      responses: { "201": { description: "Ticket normalized (gate not yet run)" }, "422": { description: "unparsable" } }
+    get:
+      summary: List local + linked tickets
+      responses: { "200": {} }
+  /v1/tickets/{ref}/link-jira:
+    post: { summary: "Link a local ticket to a Jira key or create the Jira issue", optionally replaying A/B outputs, requestBody: { content: { application/json: { schema: { type: object, properties: { jiraKey: { type: string }, create: { type: boolean }, writeBack: { type: boolean } } } } } }, responses: { "200": {}, "404": {}, "409": {} } }
+  /v1/tickets/{ref}/gate:
+    get: { summary: "Latest CompletenessReport + AcAssessment for the ticket", responses: { "200": {}, "404": {} } }
+  /v1/phases/run:
+    post:
+      summary: Run phase A, B or C for a ticket (creates a run with the right stage range)
+      requestBody: { required: true, content: { application/json: { schema: { type: object, required: [ticketRef, phase], properties: { ticketRef: { type: string }, phase: { enum: [A, B, C] }, ref: { type: object }, options: { type: object } } } } } }
+      responses: { "202": {}, "409": { description: "locked or steps not accepted when required" }, "422": {} }
+  /v1/runs/{id}/resume:
+    post: { summary: "Resume an awaiting run (after approval/answer)", requestBody: { content: { application/json: { schema: { type: object, properties: { fromStage: { type: string } } } } } }, responses: { "202": {}, "409": {} } }
+  /v1/runs/{id}/cancel:
+    post: { responses: { "200": {}, "409": {} } }
+  /v1/runs/{id}/bundle:
+    get: { summary: "RunBundle index (bundle.json)", responses: { "200": {}, "404": {} } }
+  /v1/runs/{id}/bundle/{file}:
+    get: { summary: "Stream one bundle file (302 to signed URL or proxy)", responses: { "200": {}, "302": {}, "404": {} } }
+  /v1/runs/{id}/export:
+    get: { summary: "Zip of the whole bundle", responses: { "200": { description: "application/zip" } } }
+  /v1/runs/{id}/stages:
+    get: { summary: "Stage results with outputs", responses: { "200": {} } }
+  /v1/runs/{id}/verdict:
+    get: { summary: "Verdict JSON (10-verdict.json)", responses: { "200": {}, "404": {} } }
+  /v1/runs/{id}/diff:
+    get: { summary: "Diff vs previous pass (tests newly failing/passing", coverage/cost delta), responses: { "200": {} } }
+  /v1/runs/{id}/applicability:
+    get: { responses: { "200": {} } }
+    put:
+      summary: Human override of a test-kind applicability decision
+      requestBody: { required: true, content: { application/json: { schema: { type: object, required: [kind, applicable, reason], properties: { kind: { type: string }, applicable: { type: boolean }, reason: { type: string } } } } } }
+      responses: { "200": {}, "403": {} }
+  /v1/runs/{id}/brief:
+    get: { summary: "CodeBrief for the run", responses: { "200": {}, "404": {} } }
+  /v1/runs/{id}/ledger:
+    get: { responses: { "200": {} } }
+  # ---------- test steps (reviewable artifact) ----------
+  /v1/steps:
+    get: { summary: "Step sets for a ticket (?ticketRef=)", responses: { "200": {} } }
+  /v1/steps/{id}:
+    get: { summary: "One revision with diff vs previous", responses: { "200": {}, "404": {} } }
+    put:
+      summary: Human edit → new revision (source=human)
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/TestStepSetBody" } } } }
+      responses: { "201": { description: "new revision" }, "409": { description: "accepted revisions are immutable" } }
+  /v1/steps/{id}/comments:
+    get: { responses: { "200": {} } }
+    post:
+      requestBody: { required: true, content: { application/json: { schema: { type: object, required: [body], properties: { stepId: { type: string, nullable: true }, body: { type: string } } } } } }
+      responses: { "201": {} }
+  /v1/steps/{id}/rework:
+    post:
+      summary: Ask the AI to rework the steps in English (creates run mode=steps_rework)
+      requestBody: { required: true, content: { application/json: { schema: { type: object, required: [instruction], properties: { instruction: { type: string, maxLength: 4000 }, scope: { type: object, properties: { acIds: { type: array, items: { type: string } }, stepIds: { type: array, items: { type: string } } } } } } } } }
+      responses: { "202": {}, "409": {} }
+  /v1/steps/{id}/accept:
+    post: { summary: "Approver accepts; writes to Jira per jira.stepsTarget; unlocks phase C", responses: { "200": {}, "403": {}, "409": {} } }
+  /v1/steps/{id}/reject:
+    post: { requestBody: { required: true, content: { application/json: { schema: { type: object, required: [reason], properties: { reason: { type: string } } } } } }, responses: { "200": {} } }
+  # ---------- clarifications / approvals ----------
+  /v1/clarifications:
+    get: { summary: "Open questions for the project (?status=)", responses: { "200": {} } }
+  /v1/clarifications/{id}/answers:
+    post:
+      requestBody: { required: true, content: { application/json: { schema: { type: object, required: [n, text], properties: { n: { type: integer }, text: { type: string } } } } } }
+      responses: { "200": { description: "answer stored", MEMORY qa_answers entry created, run resumed when all blocking answered }, "404": {}, "409": {} }
+  /v1/approvals:
+    get: { summary: "Approvals inbox (?kind=&state=)", responses: { "200": {} } }
+  /v1/approvals/{id}:
+    post:
+      requestBody: { required: true, content: { application/json: { schema: { type: object, required: [decision], properties: { decision: { enum: [approve, reject] }, reason: { type: string } } } } } }
+      responses: { "200": {}, "403": {}, "409": {} }
+  # ---------- memory / scout ----------
+  /v1/memory/entries:
+    get: { summary: "Entries (?section=&status=)", responses: { "200": {} } }
+    post: { summary: "Human adds an entry (status active", confidence 1.0), responses: { "201": {}, "422": {} } }
+  /v1/memory/entries/{id}:
+    put: { responses: { "200": {} } }
+    delete: { summary: "Retire (soft)", responses: { "204": {} } }
+  /v1/memory/entries/{id}/confirm:
+    post: { requestBody: { content: { application/json: { schema: { type: object, required: [decision], properties: { decision: { enum: [confirm, reject] } } } } } }, responses: { "200": {} } }
+  /v1/memory/render:
+    get: { summary: "MEMORY.md rendering (text/markdown)", responses: { "200": {} } }
+  /v1/memory/import:
+    post: { summary: "Import a MEMORY.md as proposals", requestBody: { content: { text/markdown: {} } }, responses: { "202": {} } }
+  /v1/scout/{id}:
+    get: { summary: "ScoutReport + proposals diff vs memory", responses: { "200": {}, "404": {} } }
+  /v1/scout/{id}/apply:
+    post: { summary: "Apply selected proposals (memory", areas, environments, skills, connectors), requestBody: { content: { application/json: { schema: { type: object, required: [proposalIds], properties: { proposalIds: { type: array, items: { type: string } } } } } } }, responses: { "200": {} } }
+  # ---------- skills / strategies / library ----------
+  /v1/skills/catalog:
+    get: { summary: "Platform catalog (all bundled + imported)", responses: { "200": {} } }
+  /v1/skills/import:
+    post: { summary: "Import a skill folder (zip) or git URL; validated; maturity=proposed", requestBody: { content: { multipart/form-data: {}, application/json: { schema: { type: object, properties: { gitUrl: { type: string }, ref: { type: string } } } } } }, responses: { "201": {}, "422": { description: "manifest invalid" } } }
+  /v1/skills/{skillKey}/selftest:
+    post: { responses: { "202": {} } }
+  /v1/skills/{skillKey}/manifest:
+    get: { responses: { "200": {} } }
+  /v1/skills/{skillKey}:
+    delete: { summary: "Delete imported/learned skill; 409 when referenced", responses: { "204": {}, "409": {} } }
+  /v1/strategies/{key}:
+    get: { responses: { "200": {}, "404": {} } }
+    put: { requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/StrategyBody" } } } }, responses: { "200": {}, "422": {} } }
+    delete: { responses: { "204": {}, "409": {} } }
+  /v1/strategies/{key}/versions:
+    get: { summary: "Config revisions of the strategy", responses: { "200": {} } }
+  /v1/strategies/proposals:
+    get: { responses: { "200": {} } }
+    post: { summary: "Human proposal ('/forge-qa strategy propose')", requestBody: { content: { application/json: { schema: { type: object, required: [text], properties: { text: { type: string } } } } } }, responses: { "201": {} } }
+  /v1/strategies/proposals/{id}:
+    get: { responses: { "200": {} } }
+    post:
+      requestBody: { required: true, content: { application/json: { schema: { type: object, required: [decision], properties: { decision: { enum: [approve, reject, request_changes] }, comment: { type: string } } } } } }
+      responses: { "200": {}, "403": {} }
+  /v1/strategies/selections:
+    get: { summary: "Selections for a run (?runId=)", responses: { "200": {} } }
+  /v1/library/{id}:
+    get: { responses: { "200": {}, "404": {} } }
+  /v1/library/{id}/approve:
+    post: { requestBody: { content: { application/json: { schema: { type: object, required: [approval], properties: { approval: { enum: [approved, retired, candidate] }, reason: { type: string } } } } } }, responses: { "200": {} } }
+  /v1/library/{id}/versions:
+    get: { responses: { "200": {} } }
+  /v1/library/search:
+    post: { summary: "Semantic search by AC text + filters", requestBody: { content: { application/json: { schema: { type: object, properties: { acText: { type: string }, areas: { type: array }, skillKey: { type: string } } } } } }, responses: { "200": {} } }
+  # ---------- inventory / areas / regression ----------
+  /v1/inventory/rebuild:
+    post: { responses: { "202": {} } }
+  /v1/inventory/{fileId}/acmap:
+    put: { requestBody: { content: { application/json: { schema: { type: object, required: [acId, ticketRef], properties: { acId: { type: string }, ticketRef: { type: string } } } } } }, responses: { "200": {} } }
+  /v1/areas:
+    post: { responses: { "201": {}, "422": {} } }
+  /v1/areas/{slug}:
+    put: { responses: { "200": {} } }
+    delete: { responses: { "204": {}, "409": {} } }
+  /v1/regression/plans/{id}:
+    get: { responses: { "200": {} } }
+    put: { responses: { "200": {} } }
+    delete: { responses: { "204": {} } }
+  /v1/schedules:
+    get: { responses: { "200": {} } }
+    post: { requestBody: { content: { application/json: { schema: { type: object, required: [kind, cron], properties: { kind: { enum: [regression, scout, inventory, changelog, sla_sweep] }, cron: { type: string }, targetId: { type: string } } } } } }, responses: { "201": {}, "422": {} } }
+  /v1/schedules/{id}:
+    put: { responses: { "200": {} } }
+    delete: { responses: { "204": {} } }
+  # ---------- voice ----------
+  /v1/voice/scenarios:
+    post: { summary: "Create scenario (403 when twoway skill disabled)", requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/VoiceScenario" } } } }, responses: { "201": {}, "403": {}, "422": {} } }
+  /v1/voice/scenarios/{id}:
+    get: { responses: { "200": {} } }
+    put: { responses: { "200": {} } }
+    delete: { responses: { "204": {} } }
+  /v1/voice/scenarios/{id}/compile:
+    post: { summary: "TTS + mix WAV + compile twoway template; returns lint results and keys", responses: { "200": {}, "422": { description: "lint errors (numeric != etc)" } } }
+  /v1/voice/scenarios/{id}/replay:
+    get: { summary: "Replay HTML (transcript both columns", timeline, audio), responses: { "200": {} } }
+  /v1/voice/scenarios/{id}/promote:
+    post: { summary: "Open suite-promotion PR into the ADDI repo (test paths only)", responses: { "201": {}, "403": {} } }
+  /v1/voice/routes:
+    get: { responses: { "200": {} } }
+    post: { responses: { "201": {} } }
+  /v1/voice/routes/{dest}:
+    put: { responses: { "200": {} } }
+  /v1/voice/artifact-sources:
+    get: { responses: { "200": {} } }
+    post: { summary: "Register a new twoway output (extensible registry)", responses: { "201": {} } }
+  /v1/voice/route-requests:
+    post: { summary: "Generated route request for the dev team (missing route/flag)", responses: { "201": {} } }
+  # ---------- datasets / recordings / verifiers / observations ----------
+  /v1/datasets:
+    get: { responses: { "200": {} } }
+    post: { summary: "Generate a synthetic dataset from a schema + seed", responses: { "201": {} } }
+  /v1/datasets/{id}:
+    get: { responses: { "200": {} } }
+  /v1/datasets/{id}/download:
+    get: { responses: { "302": {} } }
+  /v1/runs/{id}/recordings:
+    get: { summary: "Recordings with WebVTT chapter URLs", responses: { "200": {} } }
+  /v1/runs/{id}/observations:
+    get: { responses: { "200": {} } }
+  /v1/verifiers:
+    get: { responses: { "200": {} } }
+    post: { summary: "Register a custom verifier manifest (tests/tools/<name>/verifier.json)", responses: { "201": {}, "422": {} } }
+  /v1/verifiers/{id}/approve:
+    post: { responses: { "200": {} } }
+  # ---------- connectors / config / secrets / setup ----------
+  /v1/connectors:
+    get: { responses: { "200": {} } }
+    post: { summary: "Create connector (kind jira_cloud|jira_dc|bitbucket|bitbucket_dc|github|gitlab|local_fs|object_store|model_router|otel|slack|teams)", responses: { "201": {}, "422": {} } }
+  /v1/connectors/{id}:
+    put: { responses: { "200": {} } }
+    delete: { responses: { "204": {}, "409": {} } }
+  /v1/connectors/{id}/probe:
+    post: { summary: "Test connection; stores last_probe_ok/at", responses: { "200": { description: "{ok, details}" } } }
+  /v1/secrets:
+    get: { summary: "Names only", responses: { "200": {} } }
+    post: { summary: "Write-only; value never returned", requestBody: { required: true, content: { application/json: { schema: { type: object, required: [name, value], properties: { name: { type: string }, value: { type: string } } } } } }, responses: { "201": {} } }
+  /v1/secrets/{name}:
+    delete: { responses: { "204": {}, "409": { description: "referenced by a connector" } } }
+  /v1/config:
+    get: { summary: "Effective project config (merged) with source per key", responses: { "200": {} } }
+  /v1/config/{kind}:
+    get: { summary: "kind: qa | thresholds | environments | areas | template | voice | strategy | memory", responses: { "200": {} } }
+    put: { summary: "New revision; validated against schema; diff computed", responses: { "200": {}, "422": {} } }
+  /v1/config/revisions/{id}/rollback:
+    post: { responses: { "200": {} } }
+  /v1/config/sync:
+    post: { summary: "Push store config to repo .forge/qa via PR", or pull, requestBody: { content: { application/json: { schema: { type: object, required: [direction], properties: { direction: { enum: [push, pull] } } } } } }, responses: { "202": {} } }
+  /v1/environments:
+    get: { responses: { "200": {} } }
+    post: { responses: { "201": {} } }
+  /v1/environments/{name}/probe:
+    post: { responses: { "200": {} } }
+  /v1/setup/state:
+    get: { summary: "Wizard state per project (steps done)", responses: { "200": {} } }
+  /v1/setup/verify:
+    post: { summary: "Connection tests + dry-run gate on sample ticket", responses: { "200": {} } }
+  /v1/models/routes:
+    get: { responses: { "200": {} } }
+    put: { responses: { "200": {} } }
+  /v1/models/probe:
+    post: { responses: { "200": {} } }
+  # ---------- tenancy / admin ----------
+  /v1/projects/{id}/members:
+    get: { responses: { "200": {} } }
+    post: { requestBody: { content: { application/json: { schema: { type: object, required: [subject, role], properties: { subject: { type: string }, role: { enum: [project_admin, qa, approver, viewer] } } } } } }, responses: { "201": {}, "409": {} } }
+  /v1/projects/{id}/members/{subject}:
+    delete: { responses: { "204": {} } }
+  /v1/projects/{id}/archive:
+    post: { responses: { "200": {} } }
+  /v1/api-keys:
+    get: { responses: { "200": {} } }
+    post: { summary: "Create key; plaintext returned once", responses: { "201": {} } }
+  /v1/api-keys/{id}:
+    delete: { responses: { "204": {} } }
+  /v1/audit:
+    get: { summary: "Audit log (?actor=&action=&from=&to=)", responses: { "200": {} } }
+  /v1/tenants:
+    get: { summary: "platform_admin only", responses: { "200": {}, "403": {} } }
+    post: { responses: { "201": {} } }
+  # ---------- reports ----------
+  /v1/reports/changelog:
+    get: { parameters: [{ name: week, in: query, schema: { type: string } }, { name: audience, in: query, schema: { enum: [customer, internal, both] } }], responses: { "200": { description: "markdown + html" } } }
+  /v1/reports/export:
+    get: { parameters: [{ name: table, in: query, schema: { type: string } }], responses: { "200": { description: "text/csv" } } }
+  /v1/dashboard:
+    get: { summary: "Project health counters (in-flight", queue depth, last verdicts, cost today, integrity failures), responses: { "200": {} } }
+  # ---------- intake (webhooks; signature verified; unauthenticated Bearer, secret per source) ----------
+  /intake/jira:
+    post: { security: [], responses: { "202": {}, "401": { description: "bad signature" }, "200": { description: "ignored event" } } }
+  /intake/bitbucket:
+    post: { security: [], responses: { "202": {}, "401": {}, "200": {} } }
+  /intake/github:
+    post: { security: [], responses: { "202": {}, "401": {}, "200": {} } }
+  /intake/gitlab:
+    post: { security: [], responses: { "202": {}, "401": {}, "200": {} } }
+  /v1/intake/deliveries:
+    get: { summary: "Webhook delivery audit", responses: { "200": {} } }
+  /v1/intake/command:
+    post: { summary: "Execute a /forge-qa command string on behalf of the caller (console/CLI)", requestBody: { content: { application/json: { schema: { type: object, required: [ticketRef, command], properties: { ticketRef: { type: string }, command: { type: string } } } } } }, responses: { "202": {}, "422": {} } }
+  # ---------- misc added for completeness (P-009/P-010/P-012/A-014/A-015/A-021/A-024) ----------
+  /v1/artifacts/{id}:
+    get: { summary: "Evidence artifact by id → 302 signed URL (s3/gcs) or stream (fs); cross-project 404", responses: { "200": {}, "302": {}, "404": {} } }
+  /v1/runs/{id}/artifacts:
+    get: { summary: "Artifact index rows for a run", responses: { "200": {} } }
+  /v1/objects/{token}:
+    get: { security: [], summary: "fs object-store mode only — HMAC-token download", responses: { "200": {}, "403": {}, "404": {} } }
+  /v1/config/applicability:
+    get: { summary: "Project-level applicability defaults (kind → auto|always|never)", responses: { "200": {} } }
+    put: { responses: { "200": {}, "422": {} } }
+  /v1/memory/sync:
+    post: { requestBody: { content: { application/json: { schema: { type: object, required: [direction], properties: { direction: { enum: [push, pull] } } } } } }, responses: { "202": {}, "409": { description: "memory.sync is store_only" } } }
+  /v1/notifications:
+    get: { responses: { "200": {} } }
+    post: { summary: "channel slack|teams|email|webhook, events[], targetRef (secret name)", responses: { "201": {}, "422": {} } }
+  /v1/notifications/{id}:
+    put: { responses: { "200": {} } }
+    delete: { responses: { "204": {} } }
+  /v1/notifications/{id}/test:
+    post: { responses: { "200": {}, "502": { description: "channel rejected" } } }
+  /v1/version:
+    get: { security: [], summary: "{version, commit, buildTime, schemaVersion}", responses: { "200": {} } }
+  /v1/_debug/publish:
+    post: { summary: "dev-only (QA_ENV=dev", platform_admin) — publish a catalog event for testing, responses: { "202": {}, "403": {}, "404": { description: "not dev" } } }
+  /readyz:
+    get: { security: [], summary: "DB + bus + objstore reachable", responses: { "200": {}, "503": {} } }
+  /openapi.json:
+    get: { security: [], summary: "Merged OpenAPI of all yaml files", responses: { "200": {} } }
+components:
+  securitySchemes:
+    bearerAuth: { type: http, scheme: bearer }
+  schemas:
+    TestStepSetBody:
+      type: object
+      required: [steps]
+      properties:
+        steps:
+          type: array
+          items:
+            type: object
+            required: [id, acId, order, action, expected, kind]
+            properties:
+              id: { type: string }
+              acId: { type: string }
+              order: { type: integer }
+              preconditions: { type: array, items: { type: string } }
+              action: { type: string }
+              expected: { type: string }
+              data: { type: string }
+              environment: { type: string }
+              kind: { enum: [manual, automated, either] }
+              provedBy: { type: array, items: { type: string } }
+              automationRef: { type: string, nullable: true }
+        notes: { type: string }
+    StrategyBody:
+      type: object
+      required: [key, title, status]
+      properties:
+        key: { type: string }
+        title: { type: string }
+        status: { enum: [draft, active, retired] }
+        appliesWhen: { type: object }
+        weights: { type: object, additionalProperties: { type: number } }
+        pins: { type: array, items: { type: object } }
+        requireKinds: { type: array, items: { type: string } }
+        forbidKinds: { type: array, items: { type: string } }
+        minCasesPerAc: { type: integer }
+        regression: { type: object }
+        costCeiling: { enum: [low, medium, high] }
+    VoiceScenario:
+      type: object
+      required: [name, route, turns]
+      properties:
+        name: { type: string }
+        acIds: { type: array, items: { type: string } }
+        route: { type: string }
+        languages: { type: object, properties: { caller: { type: string }, agent: { type: string } } }
+        turns:
+          type: array
+          items:
+            type: object
+            required: [party, lang, text]
+            properties:
+              party: { enum: [caller, agent] }
+              lang: { type: string }
+              text: { type: string }
+              ssml: { type: string }
+              voice: { type: string }
+              startMs: { type: integer }
+              gapMs: { type: integer }
+              dtmf: { type: string }
+              overlap: { type: boolean }
+        expectations: { type: array, items: { type: object } }
+        agentAssertions: { type: array, items: { type: object } }
+        audio: { type: object }

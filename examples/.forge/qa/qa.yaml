@@ -1,0 +1,48 @@
+# .forge/qa/qa.yaml — QaProjectConfig overrides for this repo (tenant defaults fill everything else)
+key: HOS                                  # Jira project key
+repos:
+  - url: https://github.com/ttec/humanifyos-voice
+    defaultBranch: main
+    testRoots: [tests, e2e, perf, pact]
+    allowedWritePaths:                    # appended to the built-in default allowlist (design §6.1)
+      - "internal/**/*_test.go"
+      - "testdata/**"
+    frameworks: [gotest, playwright, k6]  # optional; auto-detected otherwise
+jira:
+  planTarget: attachment                  # attachment | description | comment
+  componentsFromAreas: true
+  commentPerPass: false
+  fieldMap: {}                            # "QA Blast Radius": customfield_10231
+scm: { kind: github, prCheckName: forge-qa/verdict }
+pipeline:
+  planApproval: false
+  order: impact_first
+  exploratory: { enabled: true, minutes: 8, fileBugs: false }
+authoring:
+  target: inline                          # inline (Forge default) | jira_subtasks (standalone default)
+  maxCasesPerTicket: 12
+  harness: opencode
+  allowDevDeps: false
+testTypes:
+  enabled: [unit, integration, e2e, api, contract, perf, security, a11y, visual, ai, voice, exploratory]
+models:
+  planner:     { logicalModel: qa-planner-200k,      contextClass: 200k }
+  judge:       { logicalModel: qa-judge-64k,         contextClass: 64k }
+  author:      { logicalModel: qa-author-200k,       contextClass: 200k }
+  analyst:     { logicalModel: qa-analyst-200k,      contextClass: 200k }
+  voiceWriter: { logicalModel: qa-voice-writer-200k, contextClass: 200k }
+  embed:       { logicalModel: qa-embed,             contextClass: 64k }
+evidence: { store: s3, bucket: forge-qa-evidence, prefix: qa/, signedUrlTtlMinutes: 720 }
+security: { zap: true, semgrep: true, gitleaks: true, trivy: true }
+ui: { har: true, visual: true, a11y: true }
+ai: { enabled: true, evalsPath: evals }
+notify: { slackChannel: "#hos-qa" }
+# v1.1
+recording: { scope: run, types: [e2e, visual, a11y, voice, exploratory], fps: 15, resolution: 1920x1080 }
+datasets: { commitManifests: true, path: fixtures/qa/datasets }
+customTools: { enabled: true, path: tests/tools }
+ledger: { postToPr: true, postToJira: true }
+# v1.2
+phases: { autoContinue: { AtoB: true, BtoC: false } }     # B→C waits for accepted steps and a PR/ref
+pipeline_v12: { requireAcceptedSteps: true }
+jira_v12: { stepsTarget: description_section }             # description_section | attachment | comment | xray | zephyr

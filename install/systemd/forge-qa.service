@@ -1,0 +1,13 @@
+[Unit]
+Description=Forge QA Agent
+Requires=docker.service
+After=docker.service network-online.target
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+WorkingDirectory=__DIR__
+ExecStart=/usr/bin/docker compose --env-file config/.env up -d --remove-orphans
+ExecStop=/usr/bin/docker compose --env-file config/.env down
+TimeoutStartSec=600
+[Install]
+WantedBy=multi-user.target

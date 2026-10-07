@@ -1,0 +1,15 @@
+project_id     = "forge-qa-123456"
+mode           = "compose"           # all-in-one | compose
+machine_type   = "n2-standard-16"
+domain         = "qa.forge.ttec.internal"
+tls            = true
+allowed_cidrs  = ["203.0.113.0/24"]
+jira_base_url  = "https://ttec.atlassian.net"
+jira_user      = "forge-qa@ttec.com"
+jira_token     = "..."               # or TF_VAR_jira_token
+github_token   = "..."
+model_endpoint = "https://bifrost.forge.ttec.internal/v1"
+model_key      = "..."
+project_key    = "HOS"
+repo_url       = "https://github.com/ttec/humanifyos-voice"
+admin_email    = "shawn@ttec.com"
