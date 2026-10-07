@@ -33,6 +33,7 @@ COPY --from=gotestsum /out/gotestsum /usr/local/bin/gotestsum
 RUN groupadd --gid 10001 skill \
  && useradd --uid 10001 --gid 10001 --no-create-home --home-dir /tmp --shell /bin/sh skill \
  && mkdir -p /workspace && chown 10001:10001 /workspace && chmod 1777 /tmp
-ENV HOME=/tmp
+ENV HOME=/tmp \
+    QA_TWOWAY_BIN=/usr/local/bin/twoway
 USER 10001:10001
 WORKDIR /workspace
