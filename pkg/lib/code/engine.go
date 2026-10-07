@@ -12,27 +12,23 @@ import (
 // Engine serves an [Index] as the ports.CodeIndex port.
 type Engine struct {
 	idx    *Index
-	commit string
 	remote Remote
 }
 
 var _ ports.CodeIndex = (*Engine)(nil)
 
-// NewEngine wraps idx, which was built at commit. remote may be nil.
-func NewEngine(idx *Index, commit string, remote Remote) *Engine {
-	return &Engine{idx: idx, commit: commit, remote: remote}
+// NewEngine wraps idx. remote may be nil.
+func NewEngine(idx *Index, remote Remote) *Engine {
+	return &Engine{idx: idx, remote: remote}
 }
 
 func toCommon(s Symbol) common.CodeSymbol {
 	return common.CodeSymbol{Name: s.Qualified(), Kind: s.Kind, File: s.File, Line: s.Line}
 }
 
-// Symbols implements ports.CodeIndex. The engine holds one commit; another ref
-// returns ErrNotFound.
-func (e *Engine) Symbols(_ context.Context, ref string) ([]common.CodeSymbol, error) {
-	if ref != "" && e.commit != "" && ref != e.commit {
-		return nil, fmt.Errorf("%w: index is for %s, not %s", ports.ErrNotFound, e.commit, ref)
-	}
+// Symbols implements ports.CodeIndex. The engine holds the one tree it was
+// built from, so ref only names it: any ref returns the same symbols.
+func (e *Engine) Symbols(_ context.Context, _ string) ([]common.CodeSymbol, error) {
 	var out []common.CodeSymbol
 	for _, s := range e.idx.Symbols() {
 		out = append(out, toCommon(s))

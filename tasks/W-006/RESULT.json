@@ -1,0 +1,93 @@
+{
+ "tempId": "W-006",
+ "summary": "pkg/lib/code indexes Go, TypeScript, JavaScript, Python and Java (Go AST and a lexical parser by default, tree-sitter under the integration tag), walks a call and import graph to depth 2, caches the symbol index per commit in the object store, wraps ripgrep and has a remote-symbol seam. pkg/lib/stages/s03impact is stage S03: seeds from ticket text (regex, optional qa-planner), changed lines mapped to symbols, OpenAPI base-vs-head with oasdiff or a built-in differ and breaking detection, schema entities, config keys, integrations, UI routes, voice surfaces, services and shared modules, area tagging by qa_areas rules then qa-planner with area:<slug> labels, and bundle files 03-impact.json and 03-areas.json.",
+ "acs": [
+  {
+   "id": "AC-1",
+   "status": "pass",
+   "test": "TestS03_AC1_goServiceApiChange, TestS03_AC1_modifiedOperationIsChanged, TestS03_AC1_bundleFilesAreWritten",
+   "evidence": "go test ./pkg/lib/stages/s03impact/... -run AC1: ok. On branch bug/api-change GET /orders/{id} is breaking (response field removed) and changed for a description edit; symbols GetOrder, routes, Serve (handler and 2 callers) and Total; sharedModules [pkg/common]."
+  },
+  {
+   "id": "AC-2",
+   "status": "pass",
+   "test": "TestS03_AC2_webAppSharedComponent, TestS03_AC2_aRouteIsListedOnlyWhenItsPageIsImpacted, TestS03_AC2_voiceSurfacesComeFromConfiguredPaths, TestS03_AC2_loggerServiceHasNoRoutesOrVoice",
+   "evidence": "go test ./pkg/lib/stages/s03impact/... -run AC2: ok. fixtures/qa/web-app Panel.jsx change lists /, /orders, /settings with empty voiceSurfaces; fixtures/qa/logger-service has empty uiRoutes and voiceSurfaces."
+  },
+  {
+   "id": "AC-3",
+   "status": "pass",
+   "test": "TestS03_AC3_areaRulesAndModelProposal, TestS03_AC3_aConfidentModelTagIsApplied, TestS03_AC3_labelsAreOnlyAddedAndRerunIsIdempotent, TestS03_AC3_dryRunWritesNothing, TestS03_AC3_rulesMatchSymbolsOpenAPITagsAndKeywords",
+   "evidence": "go test ./pkg/lib/stages/s03impact/... -run AC3: ok. billing applied (rule, 1.0), tracker fake has area:billing, model tag payments 0.4 only in proposed, invented slug dropped."
+  },
+  {
+   "id": "AC-4",
+   "status": "pass",
+   "test": "TestS03_AC4_phaseBWithoutDiff, TestS03_AC4_noSeedsAndNoDiffIsAnEmptyImpact, TestS03_AC4_modelSeedsRunOnlyForProse",
+   "evidence": "go test ./pkg/lib/stages/s03impact/... -run AC4: ok. Phase B with no ref: diffAvailable false, files and symbols from ticket seeds, no error."
+  },
+  {
+   "id": "AC-5",
+   "status": "pass",
+   "test": "TestS03_AC5_removedResponsePropertyIsBreaking, TestS03_AC5_apiBreakingReachesTheOutputAndTheBundle, TestS03_AC5_oasdiffCLI (integration), TestS03_AC5_oasdiffAndBuiltinAgree (integration), TestS03_AC5_stageUsesTheOasdiffBinary (integration)",
+   "evidence": "go test ./pkg/lib/stages/s03impact/... -run AC5: ok (built-in differ, 12 spec cases). PATH=<oasdiff v main build>:$PATH go test -tags integration -run AC5: ok, oasdiff and the built-in differ classify every case the same. apiBreaking=true in the output and in 03-impact.json."
+  },
+  {
+   "id": "AC-6",
+   "status": "pass",
+   "test": "TestCode_AC6_*, TestS03_AC6_*, TestS03_NFR1_fiftyThousandLines",
+   "evidence": "go test ./pkg/lib/code/... ./pkg/lib/stages/s03impact/...: ok; the same with -tags integration (tree-sitter for five languages, oasdiff): ok; -race ok. Covers parsing in five languages, call and import depth, OpenAPI discovery and diff, schema, config and integration detection, area rules and label side effects."
+  }
+ ],
+ "filesChanged": [
+  "go.mod",
+  "go.sum"
+ ],
+ "filesAdded": [
+  "pkg/lib/code/ (doc.go, types.go, parse_go.go, parse_lexical.go, parse_multi.go via parser_multi.go, parser_default.go, parse_treesitter.go, index.go, resolve.go, cache.go, ripgrep.go, remote.go, engine.go and tests, testdata/langs)",
+  "pkg/lib/stages/s03impact/ (patch.go, workspace.go, seeds.go, util.go, openapi.go, openapi_diff.go, openapi_cli.go, schema.go, detect.go, routes.go, areas.go, stage.go and tests, testdata/api-change)",
+  "images/qa-worker/code-tools/check.sh",
+  "docs/technical/worker/s03-impact-analysis-area-tagging.md",
+  "tasks/W-006/PLAN.md",
+  "tasks/W-006/RESULT.json"
+ ],
+ "docs": {
+  "technical": [
+   "docs/technical/worker/s03-impact-analysis-area-tagging.md"
+  ],
+  "user": [],
+  "screenshots": []
+ },
+ "migrations": [],
+ "openapiChanged": false,
+ "busEventsChanged": false,
+ "configKeysAdded": [],
+ "assumptions": [
+  "go.mod and go.sum are outside the lock units, but the ticket names github.com/smacker/go-tree-sitter. One direct require line was added; the code that imports it is behind //go:build integration && cgo so the default build and make check never compile C. Without the tag a Go AST parser and a lexical parser satisfy the same Parser interface.",
+  "The ticket's change value is modified; schemas/stage-S03.json and common.APIOperationChange allow added|changed|removed|breaking, so S03 writes changed for a non-breaking modification.",
+  "fixtures/qa/go-service has no openapi.yaml, no pkg/common and only one caller of its handler, so AC-1 runs on pkg/lib/stages/s03impact/testdata/api-change (a small Go service with the same shape, a real git repository built in the test). AC-2 uses fixtures/qa/web-app and fixtures/qa/logger-service as they are.",
+  "oasdiff runs when its binary is on PATH (or Options.OasdiffBin); otherwise a built-in differ classifies the same cases. Tests that need the binary skip when it is absent.",
+  "The output is common.ImpactOutput plus diffAvailable, apiBreaking, seeds and warnings; schemas/stage-S03.json allows extra properties, so P-003 files are untouched.",
+  "Keyword-only area rule matches have confidence 0.7 (applied); path, symbol-prefix and OpenAPI-tag matches 1.0.",
+  "The call graph is by name and a function passed as an argument counts as a reference in Go; JS, TS, Python and Java references through arguments are not seen by the lexical parser.",
+  "Options.SharedModuleGlobs, Options.Components, Options.DryRun and Options.Areas carry settings the composition root will fill; no config key or table is added here.",
+  "Live /openapi.json (Options.EnvURL and Fetch) is read only when the repository holds no spec, and only to find the tags of operations a ticket names; it is not diffed because there is no base to compare with."
+ ],
+ "openQuestions": [
+  "Ticket says change=modified; the P-003 enum says changed. S03 emits changed.",
+  "Who wires Options.Areas (qa_areas rows), Options.Components and Options.EnvURL into the worker is a composition-root ticket; S03 only exposes them."
+ ],
+ "blockers": [],
+ "lessons": [],
+ "commands": [
+  "go test ./pkg/lib/code/... ./pkg/lib/stages/s03impact/...",
+  "go test -tags integration ./pkg/lib/code/... ./pkg/lib/stages/s03impact/...",
+  "PATH=<dir with oasdiff>:$PATH go test -tags integration ./pkg/lib/stages/s03impact/...",
+  "go test -race ./pkg/lib/code/... ./pkg/lib/stages/s03impact/...",
+  "golangci-lint run ./... (also with --build-tags integration)",
+  "make fmt-check vet forbidden",
+  "go run ./cmd/docs-check",
+  "go test ./pkg/... ./cmd/... ./images/...",
+  "images/qa-worker/code-tools/check.sh"
+ ]
+}

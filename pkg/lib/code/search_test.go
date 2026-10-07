@@ -11,6 +11,7 @@ import (
 	"testing"
 
 	"bitbucket.org/ttec-digital-ip/hos-forgeqa/pkg/lib/ports"
+	"bitbucket.org/ttec-digital-ip/hos-forgeqa/pkg/lib/ports/portstest"
 )
 
 type scriptedRunner struct {
@@ -116,7 +117,7 @@ func TestCode_AC6_remoteReferencesMergeWithLocalCallers(t *testing.T) {
 			gotTool, gotArgs = tool, args
 			return json.RawMessage(`[{"name":"Generated.run","kind":"method","file":"gen/run.go","line":9},{"name":"C","kind":"function","file":"svc/chain.go","line":5}]`), nil
 		})}
-	e := NewEngine(ix, "abc", remote)
+	e := NewEngine(ix, remote)
 	refs, err := e.References(context.Background(), "D")
 	if err != nil {
 		t.Fatal(err)
@@ -138,14 +139,14 @@ func TestCode_remoteFailureKeepsLocalReferences(t *testing.T) {
 	bad := MCPReferences{Service: "codegraph", Tool: "callers", Caller: ToolCallerFunc(func(context.Context, string, map[string]any) (json.RawMessage, error) {
 		return json.RawMessage(`{"not":"an array"}`), nil
 	})}
-	refs, err := NewEngine(ix, "", bad).References(context.Background(), "D")
+	refs, err := NewEngine(ix, bad).References(context.Background(), "D")
 	if err == nil || len(refs) != 1 {
 		t.Errorf("refs = %v, err = %v", refs, err)
 	}
 	down := MCPReferences{Service: "codegraph", Tool: "callers", Caller: ToolCallerFunc(func(context.Context, string, map[string]any) (json.RawMessage, error) {
 		return nil, errors.New("down")
 	})}
-	if _, err := NewEngine(ix, "", down).References(context.Background(), "D"); err == nil {
+	if _, err := NewEngine(ix, down).References(context.Background(), "D"); err == nil {
 		t.Error("a failing remote reports its error")
 	}
 }
@@ -153,15 +154,12 @@ func TestCode_remoteFailureKeepsLocalReferences(t *testing.T) {
 func TestCode_AC6_engineImplementsTheCodeIndexPort(t *testing.T) {
 	var _ ports.CodeIndex = (*Engine)(nil)
 	ix := build(t, map[string]string{"svc/chain.go": chainGo})
-	e := NewEngine(ix, "abc", nil)
+	e := NewEngine(ix, nil)
 	ctx := context.Background()
 
 	syms, err := e.Symbols(ctx, "abc")
 	if err != nil || len(syms) != 5 {
 		t.Errorf("symbols = %v, %v", syms, err)
-	}
-	if _, err := e.Symbols(ctx, "other"); !errors.Is(err, ports.ErrNotFound) {
-		t.Errorf("another ref = %v, want ErrNotFound", err)
 	}
 	set, err := e.Impact(ctx, []string{"D"}, 2)
 	if err != nil {
@@ -177,4 +175,10 @@ func TestCode_AC6_engineImplementsTheCodeIndexPort(t *testing.T) {
 	if len(fileSet.Symbols) != 5 {
 		t.Errorf("a file seed seeds its symbols: %+v", fileSet)
 	}
+}
+
+func TestCode_engineConformsToTheCodeIndexPort(t *testing.T) {
+	portstest.CodeIndexSuite(t, func() ports.CodeIndex {
+		return NewEngine(build(t, map[string]string{"svc/chain.go": chainGo}), nil)
+	})
 }
