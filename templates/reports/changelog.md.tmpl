@@ -1,0 +1,16 @@
+# Changelog {{.Week}}
+{{range .Areas}}
+## {{.Area}}
+{{range .Entries}}
+### {{.Title}} ({{.Key}})
+
+{{.Description}}
+{{range .Impacts}}
+- {{.}}{{end}}
+{{end}}{{end}}{{if not .Areas}}
+No announced changes this week.
+{{end}}{{if .Missing}}
+## Missing release notes
+{{range .Missing}}
+- {{.Key}}{{end}}
+{{end}}
