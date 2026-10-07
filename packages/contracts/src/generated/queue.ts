@@ -8,9 +8,39 @@ import zod from 'zod';
 
 
 
+/**
+ * Read-only join of qa_work_queue and qa_runs for the project of X-Forge-Project. Items are ordered by updatedAt then id, newest first. A request for a project of another tenant is 404 not_found.
+ * @summary Agent work queue (not the manual inbox), newest update first
+ */
+export const getQueueWorkQueryLimitDefault = 50;export const getQueueWorkQueryCursorMax = 1024;
+
+export const getQueueWorkQueryParams = zod.object({
+  "state": zod.enum(['queued', 'running', 'awaiting_clarification', 'awaiting_plan_approval', 'awaiting_steps_accept', 'done', 'kicked-back', 'waiting-author', 'failed']).optional().describe('One work state. Any other value is 422 invalid_state.'),
+  "phase": zod.enum(['A', 'B', 'C']).optional().describe('One phase. Any other value is 422 invalid_phase.'),
+  "limit": zod.number().min(1).default(getQueueWorkQueryLimitDefault).describe('Page size of a list, default 50. A value above 500 is lowered to 500.'),
+  "cursor": zod.string().max(getQueueWorkQueryCursorMax).optional().describe('Opaque cursor from nextCursor of the previous page.')
+})
+
 export const getQueueWorkHeader = zod.object({
   "X-Forge-Project": zod.string()
 })
 
-export const getQueueWorkResponse = zod.any()
+export const getQueueWorkResponse = zod.object({
+  "items": zod.array(zod.object({
+  "id": zod.string().describe('qa_work_queue row id'),
+  "runId": zod.string().optional(),
+  "ticketRef": zod.string(),
+  "pass": zod.number().nullable().describe('pass number of the run'),
+  "mode": zod.string().nullable().describe('run mode'),
+  "phase": zod.enum(['A', 'B', 'C']).optional(),
+  "stage": zod.string().optional().describe('stage id such as S05'),
+  "state": zod.enum(['queued', 'running', 'awaiting_clarification', 'awaiting_plan_approval', 'awaiting_steps_accept', 'done', 'kicked-back', 'waiting-author', 'failed']).describe('qa_work_queue.state; the states of pkg/lib/workqueue.'),
+  "reason": zod.string().optional(),
+  "awaitingReason": zod.string().optional().describe('why a parked item waits; only for awaiting_* states'),
+  "clarificationId": zod.string().optional().describe('newest open clarification of an awaiting_clarification item'),
+  "approvalId": zod.string().optional().describe('newest pending approval of an awaiting_plan_approval or awaiting_steps_accept item'),
+  "updatedAt": zod.string().datetime({})
+})),
+  "nextCursor": zod.string().nullable()
+})
 

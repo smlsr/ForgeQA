@@ -9,7 +9,38 @@ import zod from 'zod';
 
 
 /**
- * @summary Project health counters (in-flight
+ * Read-only aggregations over indexed ranges; cost comes from the daily rollup qa_ledger_daily (UTC days). workQueue.byState counts live states in full and done, failed and kicked-back over the last 7 days. A request for a project of another tenant is 404 not_found and carries no counter.
+ * @summary Project health counters of screen 01
  */
-export const getDashboardResponse = zod.any()
+export const getDashboardHeader = zod.object({
+  "X-Forge-Project": zod.string()
+})
+
+export const getDashboardResponseLastVerdictsMax = 10;
+
+export const getDashboardResponse = zod.object({
+  "inFlight": zod.number().describe('items running or in an awaiting_* state'),
+  "workQueue": zod.object({
+  "byState": zod.record(zod.string(), zod.number()).describe('an entry for every work state')
+}),
+  "manualQueue": zod.object({
+  "pending": zod.number(),
+  "inReview": zod.number(),
+  "slaAtRisk": zod.number().describe('pending or in_review items whose SLA is due within 4 hours or past')
+}),
+  "lastVerdicts": zod.array(zod.object({
+  "ticketRef": zod.string(),
+  "pass": zod.number(),
+  "overall": zod.enum(['pass', 'fail', 'risk', 'kicked_back']),
+  "at": zod.string().datetime({}).describe('when the run ended')
+})).max(getDashboardResponseLastVerdictsMax),
+  "costTodayUsdMicros": zod.number().describe('UTC day of the request'),
+  "costMonthUsdMicros": zod.number().describe('UTC month of the request up to today'),
+  "budgetMonthUsdMicros": zod.number().describe('0 when the project has no budget'),
+  "integrityFailures7d": zod.number().describe('verdicts of runs ended in 7 days with a failed integrity check'),
+  "openClarifications": zod.number(),
+  "openApprovals": zod.number(),
+  "kickedBack7d": zod.number(),
+  "passRate30d": zod.number().nullable().describe('pass verdicts over final verdicts of runs ended in 30 days')
+})
 

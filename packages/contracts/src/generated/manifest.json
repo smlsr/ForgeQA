@@ -202,7 +202,20 @@
     "nonJson": false,
     "exports": [
       "getQueueWorkHeader",
+      "getQueueWorkQueryParams",
       "getQueueWorkResponse"
+    ]
+  },
+  {
+    "operationId": "getDashboard",
+    "method": "GET",
+    "path": "/v1/dashboard",
+    "resource": "dashboard",
+    "successStatus": "200",
+    "nonJson": false,
+    "exports": [
+      "getDashboardHeader",
+      "getDashboardResponse"
     ]
   },
   {
@@ -2006,17 +2019,6 @@
     "nonJson": true,
     "exports": [
       "getReportsExportQueryParams"
-    ]
-  },
-  {
-    "operationId": "getDashboard",
-    "method": "GET",
-    "path": "/v1/dashboard",
-    "resource": "dashboard",
-    "successStatus": "200",
-    "nonJson": false,
-    "exports": [
-      "getDashboardResponse"
     ]
   },
   {
