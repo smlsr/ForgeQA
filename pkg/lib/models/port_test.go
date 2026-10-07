@@ -7,13 +7,13 @@ import (
 	"strings"
 	"testing"
 
+	sdkmetric "go.opentelemetry.io/otel/sdk/metric"
+	"go.opentelemetry.io/otel/sdk/metric/metricdata"
+
 	"bitbucket.org/ttec-digital-ip/hos-forgeqa/pkg/common"
 	"bitbucket.org/ttec-digital-ip/hos-forgeqa/pkg/lib/models"
 	"bitbucket.org/ttec-digital-ip/hos-forgeqa/pkg/lib/ports"
 	"bitbucket.org/ttec-digital-ip/hos-forgeqa/pkg/lib/ports/portstest"
-	sdkmetric "go.opentelemetry.io/otel/sdk/metric"
-	"go.opentelemetry.io/otel/sdk/metric/metricdata"
-
 	"bitbucket.org/ttec-digital-ip/hos-forgeqa/pkg/util/otel"
 )
 

@@ -235,10 +235,10 @@ paths:
   /v1/setup/verify:
     post: { summary: "Connection tests + dry-run gate on sample ticket", responses: { "200": {} } }
   /v1/models/routes:
-    get: { responses: { "200": {} } }
-    put: { responses: { "200": {} } }
+    get: { summary: "Effective route of every logical model for the project (X-Forge-Project), each with its source: project, platform or env", responses: { "200": {} } }
+    put: { summary: "Replace the project's own routes; a logical model left out falls back to the platform default", requestBody: { required: true, content: { application/json: { schema: { type: object, required: [routes], properties: { routes: { type: array, items: { type: object, required: [logical, provider, model], properties: { logical: { enum: [qa-planner, qa-judge, qa-author, qa-analyst, qa-voice-writer, qa-researcher, qa-explorer, qa-embed] }, provider: { enum: [bifrost, openai, anthropic, vertex, azure, ollama, mock] }, model: { type: string }, maxTokens: { type: integer, minimum: 0 }, temperature: { type: number, minimum: 0, maximum: 2 }, priceInMicrosPer1k: { type: integer, minimum: 0 }, priceOutMicrosPer1k: { type: integer, minimum: 0 } } } } } } } } }, responses: { "200": {}, "400": {}, "422": {} } }
   /v1/models/probe:
-    post: { responses: { "200": {} } }
+    post: { summary: "One-token completion per logical model with latency; no ledger row, no event (body optional: logicals to probe)", requestBody: { required: false, content: { application/json: { schema: { type: object, properties: { logicals: { type: array, items: { type: string } } } } } } }, responses: { "200": {}, "422": {} } }
   # ---------- tenancy / admin ----------
   /v1/projects/{id}/members:
     get: { responses: { "200": {} } }

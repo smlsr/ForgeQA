@@ -8,9 +8,37 @@ import zod from 'zod';
 
 
 
+/**
+ * @summary Effective route of every logical model for the project (X-Forge-Project), each with its source: project, platform or env
+ */
 export const getModelsRoutesResponse = zod.any()
 
+/**
+ * @summary Replace the project's own routes; a logical model left out falls back to the platform default
+ */
+export const putModelsRoutesBodyRoutesItemMaxTokensMin = 0;export const putModelsRoutesBodyRoutesItemTemperatureMin = 0;
+export const putModelsRoutesBodyRoutesItemTemperatureMax = 2;export const putModelsRoutesBodyRoutesItemPriceInMicrosPer1kMin = 0;export const putModelsRoutesBodyRoutesItemPriceOutMicrosPer1kMin = 0;
+
+export const putModelsRoutesBody = zod.object({
+  "routes": zod.array(zod.object({
+  "logical": zod.enum(['qa-planner', 'qa-judge', 'qa-author', 'qa-analyst', 'qa-voice-writer', 'qa-researcher', 'qa-explorer', 'qa-embed']),
+  "provider": zod.enum(['bifrost', 'openai', 'anthropic', 'vertex', 'azure', 'ollama', 'mock']),
+  "model": zod.string(),
+  "maxTokens": zod.number().min(putModelsRoutesBodyRoutesItemMaxTokensMin).optional(),
+  "temperature": zod.number().min(putModelsRoutesBodyRoutesItemTemperatureMin).max(putModelsRoutesBodyRoutesItemTemperatureMax).optional(),
+  "priceInMicrosPer1k": zod.number().min(putModelsRoutesBodyRoutesItemPriceInMicrosPer1kMin).optional(),
+  "priceOutMicrosPer1k": zod.number().min(putModelsRoutesBodyRoutesItemPriceOutMicrosPer1kMin).optional()
+}))
+})
+
 export const putModelsRoutesResponse = zod.any()
+
+/**
+ * @summary One-token completion per logical model with latency; no ledger row, no event (body optional: logicals to probe)
+ */
+export const postModelsProbeBody = zod.object({
+  "logicals": zod.array(zod.string()).optional()
+})
 
 export const postModelsProbeResponse = zod.any()
 

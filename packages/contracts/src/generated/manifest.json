@@ -1857,6 +1857,7 @@
     "successStatus": "200",
     "nonJson": false,
     "exports": [
+      "putModelsRoutesBody",
       "putModelsRoutesResponse"
     ]
   },
@@ -1868,6 +1869,7 @@
     "successStatus": "200",
     "nonJson": false,
     "exports": [
+      "postModelsProbeBody",
       "postModelsProbeResponse"
     ]
   },
