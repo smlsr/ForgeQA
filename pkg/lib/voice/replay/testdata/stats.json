@@ -1,0 +1,20 @@
+{
+  "transaction_id": "CAmock0001",
+  "legs": 2,
+  "errors": 0,
+  "e2e_latency_ms": 940,
+  "sessions": {
+    "srv-0001@0.0.0.0": {
+      "session_id": "srv-0001@0.0.0.0",
+      "telephony": {"rtp_rx": 700, "rtp_tx": 650, "dtmf_count": 5, "is_agent": true},
+      "tts_ttfa_ms": 410,
+      "translation_time_max_ms": 220,
+      "asr_chunks": 12
+    },
+    "cli-0001@0.0.0.0": {
+      "session_id": "cli-0001@0.0.0.0",
+      "telephony": {"rtp_rx": 640, "rtp_tx": 702, "dtmf_count": 0, "is_agent": false},
+      "tts_ttfa_ms": 395
+    }
+  }
+}

@@ -1,0 +1,36 @@
+**Voice replay — {{line .Scenario.Name}}** · route {{code .Scenario.Route}} · **{{.Overall}}**
+
+Classification: **{{.Classification.Class}}**{{with .Classification.Reason}} — {{line .}}{{end}}
+Call: transaction {{code .IDs.TransactionID}}{{with .IDs.ServerCID}}, server {{code .}}{{end}}{{with .IDs.ClientCID}}, client {{code .}}{{end}}
+
+Acceptance criteria:
+{{range .Verdicts -}}
+- {{code .ACID}}: **{{.Status}}** ({{.Tests}} {{if eq .Tests 1}}test{{else}}tests{{end}}{{if .Failed}}, {{.Failed}} failed{{end}})
+{{else -}}
+- none named
+{{end}}
+Failed assertions:
+{{range .Failures -}}
+- {{.Line}}
+{{else -}}
+- none
+{{end}}
+{{- if .Panels.Score.Produced}}
+Scores: {{range $i, $r := .Panels.Score.Rows}}{{if $i}}, {{end}}{{$r.Label}} {{$r.Value}}{{end}}
+{{- else}}
+Scores: {{.Panels.Score.Message}}
+{{- end}}
+{{- if .Panels.QA.Produced}}
+QA: {{range $i, $r := .Panels.QA.Rows}}{{if $i}}, {{end}}{{$r.Label}} {{$r.Value}}{{end}}
+{{- else}}
+QA: {{.Panels.QA.Message}}
+{{- end}}
+{{- if .Panels.Stats.Produced}}
+Stats: {{range $i, $r := .Panels.Stats.Rows}}{{if $i}}, {{end}}{{$r.Label}} {{$r.Value}}{{end}}
+{{- else}}
+Stats: {{.Panels.Stats.Message}}
+{{- end}}
+{{- with .ReplayURL}}
+
+Replay: {{.}}
+{{- end}}

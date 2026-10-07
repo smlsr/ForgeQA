@@ -1,0 +1,40 @@
+{
+  "go_table_test.go": [
+    {"name": "TestTable", "assertions": 2, "lines": 9}
+  ],
+  "go_t_error_test.go": [
+    {"name": "TestErrors", "assertions": 2, "lines": 8},
+    {"name": "Test_second", "assertions": 1, "lines": 3}
+  ],
+  "go_helpers_test.go": [
+    {"name": "TestHelpers", "assertions": 2, "lines": 4}
+  ],
+  "go_comments_test.go": [
+    {"name": "TestComments", "assertions": 1, "lines": 5}
+  ],
+  "ts_expect.test.ts": [
+    {"name": "orders > places an order", "assertions": 2, "lines": 3},
+    {"name": "orders > rejects a negative quantity", "assertions": 1, "lines": 1}
+  ],
+  "ts_nested.test.ts": [
+    {"name": "outer > inner > handles strings", "assertions": 1, "lines": 3},
+    {"name": "outer > inner > is an expression body", "assertions": 1, "lines": 1}
+  ],
+  "ts_each_regex.spec.ts": [
+    {"name": "parser > matches quotes", "assertions": 3, "lines": 5},
+    {"name": "parser > adds %i", "assertions": 1, "lines": 1}
+  ],
+  "py_unittest_case.py": [
+    {"name": "OrderTests.test_places", "assertions": 2, "lines": 3},
+    {"name": "OrderTests.test_rejects", "assertions": 1, "lines": 2}
+  ],
+  "py_pytest_style.py": [
+    {"name": "test_total", "assertions": 2, "lines": 4},
+    {"name": "test_multiline", "assertions": 1, "lines": 2},
+    {"name": "TestGroup.test_nested", "assertions": 1, "lines": 1}
+  ],
+  "py_mock_style.py": [
+    {"name": "test_calls", "assertions": 2, "lines": 4},
+    {"name": "test_helper_style", "assertions": 1, "lines": 2}
+  ]
+}
