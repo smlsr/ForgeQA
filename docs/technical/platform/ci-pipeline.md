@@ -32,7 +32,7 @@ flowchart TD
 | 2 | `ci-mod-verify` | `go mod verify`. | a cached module differs from `go.sum` |
 | 3 | `ci-test` | `go test -json` through `gotestsum --raw-command`. Writes `reports/junit.xml`, `reports/go-test.json` and `coverage/coverage.out`. | a test fails; the JUnit file is still written and names the test |
 | 4 | `ci-gitleaks` | `gitleaks git` over the commits of this change, redacted, verbose. | a credential pattern is found; the output names the file and line |
-| 5 | `ci-frontend` | `pnpm install --frozen-lockfile`, `turbo run lint typecheck test build`, then `vitest run --reporter=junit` in every package that depends on Vitest, one file per package in `reports/vitest/`. Prints a notice and skips when the repository has no `package.json`. | any task fails |
+| 5 | `ci-frontend` | `pnpm install --frozen-lockfile`, `turbo run lint typecheck test build`, `pnpm --filter @forge-qa/console gen` (the route tree is gitignored and a Turborepo cache hit skips the script that makes it), then `vitest run --reporter=junit` in every package that depends on Vitest, one file per package in `reports/vitest/`. Prints a notice and skips when the repository has no `package.json`. | any task fails |
 
 `ci-test` and `ci-gitleaks` depend on `ci-tools`, which installs `gotestsum` and `gitleaks` into `GOPATH/bin` when they are missing (`go install`, versions in `GOTESTSUM_VERSION` and `GITLEAKS_VERSION`; a `versions.yaml` entry with the same name wins). `ci/setup-image.sh` also runs `make tools` for `golangci-lint`, installs Node 22 from nodejs.org when the image has an older one (no apt mirror needed), runs `pnpm install` and installs the Playwright Chromium build for every package that depends on `@playwright/test`.
 

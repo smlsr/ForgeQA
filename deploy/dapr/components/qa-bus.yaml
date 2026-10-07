@@ -1,0 +1,24 @@
+# qa-bus for local compose: Redis Streams. Every FORGE-QA process publishes and
+# subscribes through this component name (QA_BUS_COMPONENT, default qa-bus).
+# consumerID is the consumer group: one group per app, so each app sees every
+# event and replicas of one app share the work.
+apiVersion: dapr.io/v1alpha1
+kind: Component
+metadata:
+  name: qa-bus
+spec:
+  type: pubsub.redis
+  version: v1
+  metadata:
+    - name: redisHost
+      value: redis:6379
+    - name: redisPassword
+      value: ""
+    - name: enableTLS
+      value: "false"
+    - name: consumerID
+      value: "{appID}"
+scopes:
+  - qa-api
+  - qa-worker
+  - qa-poller

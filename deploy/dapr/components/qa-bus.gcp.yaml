@@ -1,0 +1,20 @@
+# qa-bus on GCP: Pub/Sub. Same component name as qa-bus.yaml, so exactly one of
+# the two files is mounted into a sidecar (compose: QA_BUS_COMPONENT_FILE).
+# GCP_PROJECT_ID is substituted by the deploy tooling before the file is applied;
+# credentials come from the workload identity of the pod, never from this file.
+apiVersion: dapr.io/v1alpha1
+kind: Component
+metadata:
+  name: qa-bus
+spec:
+  type: pubsub.gcp.pubsub
+  version: v1
+  metadata:
+    - name: projectId
+      value: "${GCP_PROJECT_ID}"
+    - name: enableMessageOrdering
+      value: "false"
+scopes:
+  - qa-api
+  - qa-worker
+  - qa-poller
