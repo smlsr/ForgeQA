@@ -2,8 +2,8 @@
 ticket: A-022
 prompt: IMPLEMENT A-022
 branch: cursor/a-022-datasets-verifiers-api-359b
-status: building            # planning | building | verifying | pr-open | partial (see Blockers)
-updated: 2026-10-07T01:50
+status: verifying           # planning | building | verifying | pr-open | partial (see Blockers)
+updated: 2026-10-07T02:40
 ---
 # A-022 — Datasets and custom verifiers API
 
@@ -13,11 +13,11 @@ updated: 2026-10-07T01:50
 ## Acceptance criteria → tests
 | AC | Test name | Command (exactly as in the ticket) | Status |
 |---|---|---|---|
-| AC-1 | `TestDatasets_AC1_generateIsIdempotentAndStored` | `go test ./cmd/qa-api/... -run Datasets\|Verifiers` | todo |
-| AC-2 | `TestDatasets_AC2_unknownGeneratorIs422`, `TestDatasets_AC2_tooManyRowsIs422` | same | todo |
-| AC-3 | `TestVerifiers_AC3_registerAndApprove` | same | todo |
-| AC-4 | `TestDatasets_AC4_regenerateKeepsOldVersionDownloadable` | same | todo |
-| AC-5 | `TestDatasets_AC5_*`, `TestVerifiers_AC5_*` (generate, idempotent, 422, download, regenerate, register, approve, delete guard) | same | todo |
+| AC-1 | `TestDatasets_AC1_generateIsIdempotentAndStored` | `go test ./cmd/qa-api/... -run Datasets\|Verifiers` | pass |
+| AC-2 | `TestDatasets_AC2_unknownGeneratorIs422`, `TestDatasets_AC2_tooManyRowsIs422` | same | pass |
+| AC-3 | `TestVerifiers_AC3_registerAndApprove` | same | pass |
+| AC-4 | `TestDatasets_AC4_regenerateKeepsOldVersionDownloadable` | same | pass |
+| AC-5 | `TestDatasets_AC5_*`, `TestVerifiers_AC5_*` (generate, idempotent, 422, download, regenerate, register, approve, delete guard) | same | pass |
 
 ## Files (all inside my lock units or the append-only list)
 - `cmd/qa-api/handlers/datasets/` — handlers, manifest reader, stores, tests
@@ -29,13 +29,13 @@ updated: 2026-10-07T01:50
 - `tasks/A-022/` — plan and result
 
 ## Steps
-- [ ] 1. Datasets handlers: POST/GET list/GET one/download/regenerate — proves AC-1, AC-2, AC-4
-- [ ] 2. Verifier handlers: register (from SCM), list, approve (+ audit), delete guard — proves AC-3
-- [ ] 3. Gorm stores (qa_custom_verifiers, qa_datasets listing, run-case usage) with integration tests against Postgres
-- [ ] 4. Route table, `Mount` line, OpenAPI paths, CONFIG-KEYS
-- [ ] Docs: technical page `docs/technical/api/datasets-custom-verifiers-api.md`
-- [ ] Verify: AC command, `make check`, self-review of the full diff
-- [ ] RESULT.json filled, PR opened
+- [x] 1. Datasets handlers: POST/GET list/GET one/download/regenerate — proves AC-1, AC-2, AC-4
+- [x] 2. Verifier handlers: register (from SCM), list, approve (+ audit), delete guard — proves AC-3
+- [x] 3. Gorm stores (qa_custom_verifiers, qa_datasets listing, run-case usage) with integration tests against Postgres
+- [x] 4. Route table, `Mount` line, CONFIG-KEYS
+- [x] Docs: technical page `docs/technical/api/datasets-custom-verifiers-api.md`
+- [x] Verify: AC command, `make check`, self-review of the full diff
+- [x] RESULT.json filled, branch pushed (PR is opened by the cloud-agent harness)
 
 ## Decisions
 - AC-1 names `examples/.forge/qa/datasets/orders-baseline.json`, which uses the older `entities` shape. W-028's engine takes `tables`/`columns`; the ticket's `what` and the engine win, and tests use `skills/synthetic-data/examples/orders-baseline.json` (same dataset, engine shape). Same conflict W-028 recorded.
@@ -50,10 +50,17 @@ updated: 2026-10-07T01:50
 - Branch name follows the cloud-agent rule (`cursor/…-359b`) instead of `feature/A-022-…`.
 
 ## Blockers
-<!-- none yet -->
+- `api/openapi/forge-qa-ext.yaml` is not tracked on `main` (it is a bootstrap seed in the working tree) and already declares the `/v1/datasets` and `/v1/verifiers` paths as stubs without schemas. Committing it from this PR would add the whole seed file and collide with every other API ticket, so the request and response shapes are in the technical page instead. `regenerate` and `DELETE /v1/verifiers/{id}` are not in the stub; whoever tracks the file adds them.
+- Live wiring: `routeDeps.Datasets` mounts the routes, but `routerOptions` and `newAPIRouter` live in `cmd/qa-api/router.go`, outside this ticket's lock units, and nothing in `main` builds `ports.Deps` yet. `datasets.NewConfig(deps, db, ref)` is the one call the composition root needs; plumbing `routerOptions.Datasets` into `routeDeps` is left to the ticket that wires `buildDeps` into `main`.
+- `datasets.maxRows` is not a field of `pkg/common.DatasetsConfig` (outside the lock units); `Config.MaxRows` carries it.
 
 ## Re-plans
 
 ## Verification
+- `go test ./cmd/qa-api/... -run 'Datasets|Verifiers' -count=1`: ok (22 tests, `-race` also ok).
+- `go test -tags integration ./cmd/qa-api/handlers/datasets/` against Postgres 16 with `scripts/install-schema.sh` applied: ok (Gorm verifier store, run-case usage, dataset flow with row level security and tenant isolation).
+- `make check`: fmt-check, vet, lint (golangci-lint), test (61 packages), forbidden all pass; the last gate `docs-check` passes `go run ./cmd/docs-check` and then needs Docker for the MkDocs build, which this runner lacks.
+- `golangci-lint run --build-tags integration ./cmd/qa-api/handlers/...`: clean.
 
 ## Review
+Adds `cmd/qa-api/handlers/datasets` (nine routes), nine rules in `pkg/lib/auth/routes.go`, one `Mount` block in `cmd/qa-api/routes.go`, the `datasets.maxRows` key and the technical page. Risks: the two accepted verifier manifest shapes (kept deliberately, see Decisions); approval is of the folder registered at the time of the call unless the body names a fingerprint. Follow-ups: plumb `routerOptions.Datasets`, track the ext OpenAPI file, add `maxRows` to `DatasetsConfig`. No lessons: no correction was needed.

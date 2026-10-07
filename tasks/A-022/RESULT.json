@@ -1,0 +1,92 @@
+{
+  "tempId": "A-022",
+  "summary": "qa-api serves /v1/datasets (generate idempotently from schema+seed, list, get, 302 download, regenerate as a new version, datasets.maxRows 422) and /v1/verifiers (register from tests/tools/<name>/verifier.json via the repository connector, validate against verifier-manifest.json, approve with audit, delete guarded by run cases) over pkg/lib/datasets and pkg/lib/verifiers, with Postgres stores and in-memory stores.",
+  "acs": [
+    {
+      "id": "AC-1",
+      "status": "pass",
+      "test": "TestDatasets_AC1_generateIsIdempotentAndStored",
+      "evidence": "go test ./cmd/qa-api/... -run 'Datasets|Verifiers': ok; two identical POSTs return version 1, same id and fingerprint; qa/t1/p-hos/datasets/orders-baseline/v1/data.json exists"
+    },
+    {
+      "id": "AC-2",
+      "status": "pass",
+      "test": "TestDatasets_AC2_unknownGeneratorIs422, TestDatasets_AC2_tooManyRowsIs422",
+      "evidence": "unicorn generator gives 422 invalid_schema naming orders.status; rows above 100000 (and above a configured limit) give 422 too_many_rows; rows equal to the limit pass"
+    },
+    {
+      "id": "AC-3",
+      "status": "pass",
+      "test": "TestVerifiers_AC3_registerAndApprove, TestVerifiers_AC3_authoringShapeMatchesTheLibraryFingerprint",
+      "evidence": "the pack sip-header-diff fixture registers 201 with manifest.name, inputs and outputs parsed, approved=false; approve as approver gives approved=true and a verifier.approved audit row; qa gets 403"
+    },
+    {
+      "id": "AC-4",
+      "status": "pass",
+      "test": "TestDatasets_AC4_regenerateKeepsOldVersionDownloadable",
+      "evidence": "regenerate with seed 43 gives version 2 with a different fingerprint; both versions answer 302 on download"
+    },
+    {
+      "id": "AC-5",
+      "status": "pass",
+      "test": "TestDatasets_AC5_*, TestVerifiers_AC5_* (generate, idempotent, 422, download, regenerate, register, approve, delete guard, pagination, isolation, roles) plus gorm_integration_test.go (integration tag)",
+      "evidence": "go test ./cmd/qa-api/... -run 'Datasets|Verifiers': ok, also with -race; go test -tags integration ./cmd/qa-api/handlers/datasets/ against Postgres 16: ok"
+    }
+  ],
+  "filesChanged": [
+    "cmd/qa-api/routes.go",
+    "pkg/lib/auth/routes.go",
+    "docs/technical/contracts/CONFIG-KEYS.md"
+  ],
+  "filesAdded": [
+    "cmd/qa-api/handlers/datasets/datasets.go",
+    "cmd/qa-api/handlers/datasets/dataset_routes.go",
+    "cmd/qa-api/handlers/datasets/verifier_routes.go",
+    "cmd/qa-api/handlers/datasets/manifest.go",
+    "cmd/qa-api/handlers/datasets/store.go",
+    "cmd/qa-api/handlers/datasets/gorm.go",
+    "cmd/qa-api/handlers/datasets/config.go",
+    "cmd/qa-api/handlers/datasets/*_test.go",
+    "cmd/qa-api/handlers/datasets/testdata/pack-sip-header-diff.json",
+    "docs/technical/api/datasets-custom-verifiers-api.md",
+    "tasks/A-022/PLAN.md",
+    "tasks/A-022/RESULT.json"
+  ],
+  "docs": {
+    "technical": [
+      "docs/technical/api/datasets-custom-verifiers-api.md"
+    ],
+    "user": [],
+    "screenshots": []
+  },
+  "migrations": [],
+  "openapiChanged": false,
+  "busEventsChanged": false,
+  "configKeysAdded": [
+    "datasets.maxRows"
+  ],
+  "assumptions": [
+    "AC-1 uses the tables/columns schema of skills/synthetic-data/examples/orders-baseline.json; the pack's examples/.forge/qa/datasets/orders-baseline.json uses an older entities shape the W-028 engine does not read.",
+    "rows in the POST body overrides the row count per table; name overrides schema.name; seed defaults to 0.",
+    "Both the W-031 authoring manifest and the pack's verifier.json shape are accepted and mapped to common.VerifierManifest.",
+    "A run case references a verifier when skill_key is custom-verifier and asset_id is the verifier id.",
+    "Approve and delete write audit rows verifier.approved and verifier.deleted; approve may carry the reviewed fingerprint (409 if it changed)."
+  ],
+  "openQuestions": [
+    "Ticket vs spec: the ticket's fixture verifier.json (runtime/command list) differs from W-031's manifest shape; both are accepted.",
+    "datasets.maxRows is documented in CONFIG-KEYS.md but pkg/common.DatasetsConfig (outside the lock units) has no field for it."
+  ],
+  "blockers": [
+    "api/openapi/forge-qa-ext.yaml is untracked on main, so the OpenAPI entries are not committed; shapes are in the technical page.",
+    "routerOptions/newAPIRouter in cmd/qa-api/router.go (outside the lock units) do not yet carry routeDeps.Datasets, and main does not build ports.Deps; datasets.NewConfig is the single call the composition root needs.",
+    "make check docs-check needs Docker for the MkDocs build; go run ./cmd/docs-check passes."
+  ],
+  "lessons": [],
+  "commands": [
+    "go test ./cmd/qa-api/... -run 'Datasets|Verifiers' -count=1",
+    "go test ./cmd/qa-api/... -run 'Datasets|Verifiers' -count=1 -race",
+    "DATABASE_URL=... go test -tags integration ./cmd/qa-api/handlers/datasets/",
+    "golangci-lint run ./cmd/qa-api/... ./pkg/lib/auth/...",
+    "make check (all gates before the Docker-based docs build pass)"
+  ]
+}
