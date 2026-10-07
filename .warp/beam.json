@@ -10536,8 +10536,8 @@
         "openedAt": "2026-10-07T15:36:25Z",
         "reviewedAt": null,
         "bugbot": "fail",
-        "bugbotEvidence": "Fix 525bc18 reuses the pass pull request when Continue is set. Re-review not finished. CI not green on that sha.",
-        "ci": "pending",
+        "bugbotEvidence": "Re-review of 525bc18 reported one finding and the validator removed it, so the review was not clean. No surviving defect to send back. CI is green on 525bc18. Held, not merged.",
+        "ci": "green",
         "approvedAt": null,
         "mergedAt": null,
         "agentFinished": true,
@@ -10638,9 +10638,14 @@
           "at": "2026-10-07T15:58:29Z",
           "type": "ci",
           "value": "pending"
+        },
+        {
+          "at": "2026-10-07T16:05:38Z",
+          "type": "ci",
+          "value": "green"
         }
       ],
-      "updatedAt": "2026-10-07T15:58:29Z",
+      "updatedAt": "2026-10-07T16:05:38Z",
       "jiraMapping": "mapped",
       "claimedAt": "2026-10-07T15:07:15Z",
       "workerStartedAt": "2026-10-07T15:07:15Z",
@@ -16904,9 +16909,9 @@
     "total": 145,
     "byStatus": {
       "merged": 50,
-      "review": 14,
+      "review": 15,
       "queued": 77,
-      "claimed": 3,
+      "claimed": 2,
       "fix": 1,
       "done": 0
     },
@@ -16925,7 +16930,7 @@
     "byModule": {
       "null": 145
     },
-    "computedAt": "2026-10-07T15:58:29Z"
+    "computedAt": "2026-10-07T16:05:38Z"
   },
   "runComplete": false,
   "stoppedAt": null,

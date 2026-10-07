@@ -1698,3 +1698,4 @@
 {"ts": "2026-10-07T15:59:42Z", "type": "subagent-stop"}
 {"commentId": "10488", "event": "pr-opened", "id": "A-013", "ts": "2026-10-07T16:00:17Z", "type": "jira-comment", "where": "jira"}
 {"commentId": "6041694840", "event": "pr-opened", "id": "A-013", "ts": "2026-10-07T16:00:17Z", "type": "jira-comment", "where": "pr"}
+{"agent": "shuttle-W-017", "from": "review", "id": "W-017", "to": "review", "ts": "2026-10-07T16:05:38Z", "type": "set"}
