@@ -423,6 +423,69 @@ paths:
               schema: { $ref: "#/components/schemas/SkillManifestText" }
         "401": { $ref: "#/components/responses/Unauthorized" }
         "404": { $ref: "#/components/responses/NotFound" }
+  /v1/artifacts/{id}:
+    get:
+      operationId: getArtifact
+      summary: Download one evidence artifact
+      description: >-
+        302 to a signed URL valid for 15 minutes, or 200 with the bytes when the object store is the fs kind.
+        An artifact of a project the caller may not use is 404, and no URL is signed for it.
+      parameters:
+        - $ref: "#/components/parameters/Id"
+        - $ref: "#/components/parameters/ProjectHeaderOptional"
+      responses:
+        "200":
+          description: fs store only; the artifact bytes with Content-Type from the extension allow-list and Content-Disposition attachment
+          content:
+            application/octet-stream:
+              schema: { type: string, format: binary }
+        "302":
+          description: Location is the signed URL; Cache-Control private, no-store
+          headers:
+            Location:
+              schema: { type: string }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound" }
+  /v1/runs/{id}/artifacts:
+    get:
+      operationId: listRunArtifacts
+      summary: Evidence artifacts of one run, in id order
+      parameters:
+        - $ref: "#/components/parameters/Id"
+        - $ref: "#/components/parameters/ProjectHeaderOptional"
+        - { name: kind, in: query, required: false, schema: { type: string } }
+        - $ref: "#/components/parameters/Limit"
+        - $ref: "#/components/parameters/Cursor"
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items, nextCursor]
+                properties:
+                  items:
+                    type: array
+                    items: { $ref: "#/components/schemas/Artifact" }
+                  nextCursor: { type: [string, "null"] }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound" }
+  /v1/objects/{token}:
+    get:
+      operationId: getSignedObject
+      security: []
+      summary: Bytes behind a signed URL of the fs object store; the token is the credential
+      description: Mounted only when QA_OBJSTORE_KIND is fs. A malformed, forged or expired token is 404.
+      parameters:
+        - { name: token, in: path, required: true, schema: { type: string } }
+      responses:
+        "200":
+          description: the object bytes
+          content:
+            application/octet-stream:
+              schema: { type: string, format: binary }
+        "404": { $ref: "#/components/responses/NotFound" }
 components:
   securitySchemes:
     bearerAuth:
@@ -647,3 +710,15 @@ components:
         version: { type: string }
         skillYaml: { type: string }
         skillMd: { type: string }
+    Artifact:
+      type: object
+      required: [id, runId, kind, key, bytes, contentType, createdAt]
+      properties:
+        id: { type: string }
+        runId: { type: string }
+        kind: { type: string, description: "junit, coverage, log, trace, video, har, report, manual and so on" }
+        key: { type: string, description: "qa/{tenant}/{project}/{ticket}/pass{N}/{name}" }
+        sha256: { type: string, pattern: "^[0-9a-f]{64}$" }
+        bytes: { type: integer, minimum: 0 }
+        contentType: { type: string }
+        createdAt: { type: string, format: date-time }

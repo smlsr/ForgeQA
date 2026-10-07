@@ -1,0 +1,95 @@
+{
+  "tempId": "P-012",
+  "summary": "pkg/lib/objstore gives one Store (the ports.ObjectStore port) with s3 (aws-sdk-go-v2, path-style, 5 MiB streamed parts), gcs (cloud.google.com/go/storage, ADC) and fs (atomic writes, HMAC signed URLs served at GET /v1/objects/{token}) implementations, ConfigFromEnv/New, a content-type allow-list, key validation and a put/get/delete readiness canary. pkg/lib/evidence adds Key/ManualKey, Service (ports.Evidence: Save/SaveManual/Open streaming through SHA-256, qa_artifacts upsert, no orphan objects), DBIndex/MemoryIndex and a Sweeper that expires evidence past evidence.ttlDays (project override) while keeping what approved library assets or accepted manual reviews reference. cmd/qa-api/handlers/artifacts serves GET /v1/artifacts/{id} (302 to a signed URL, or the bytes on fs; 404 across projects with no URL signed) and GET /v1/runs/{id}/artifacts. Migration 010 adds qa_artifacts.created_at, qa_artifacts_run_kind and a unique (run_id, object_key). Compose gets a minio-init bucket bootstrap.",
+  "acs": [
+    {
+      "id": "AC-1",
+      "status": "pass",
+      "test": "TestEvidence_AC1_saveWritesTheKeyedObjectAndTheIndexRow, TestEvidence_AC1_DBIndex_saveInsertsTheRowAndTenantsAreIsolated, TestArtifacts_AC1_getRedirectsToASignedURLThatDownloadsIdenticalBytes, TestArtifacts_AC1_endToEndOnMinIOAndPostgres",
+      "evidence": "go test -tags integration -run endToEnd ./cmd/qa-api/handlers/artifacts/: 2 MiB junit.xml saved on the compose MinIO at qa/t1/p-hos/HOS-1/pass1/junit.xml, qa_artifacts row with matching sha256 and bytes, GET /v1/artifacts/{id} answers 302 and the signed URL downloads identical bytes; the loom token gets 404"
+    },
+    {
+      "id": "AC-2",
+      "status": "pass",
+      "test": "TestArtifacts_AC2_anotherProjectsArtifactIsNotFoundAndNothingIsSigned, TestArtifacts_AC2_runArtifactsOfAnotherProjectAreNotFound, TestArtifacts_AC2_authenticationIsRequired",
+      "evidence": "go test ./cmd/qa-api/handlers/artifacts/ -run AC2: tok-t1-loom (with and without X-Forge-Project) gets 404 not_found for a p-hos artifact; the recording store saw zero SignedURL calls"
+    },
+    {
+      "id": "AC-3",
+      "status": "pass",
+      "test": "TestEvidence_AC3_aSixtyMiBUploadStreamsInUnderSixteenMiB, TestObjstore_AC5_s3UploadsInPartsAndKeepsMemoryFlat",
+      "evidence": "go test ./pkg/lib/evidence/ -run AC3: 60 MiB Save allocated under 16 MiB (TotalAlloc delta) and the digest equals the independent digest; s3 path: peak heap growth under 16 MiB over 12 parts of 5 MiB"
+    },
+    {
+      "id": "AC-4",
+      "status": "pass",
+      "test": "TestEvidence_AC4_anApprovedAssetKeepsItsEvidenceAndAnUnreferencedOneIsDeleted, TestEvidence_AC4_DBIndex_sweeperKeepsReferencedEvidenceAndDeletesTheRest",
+      "evidence": "go test ./pkg/lib/evidence/ -run AC4 (memory index) and -tags integration (Postgres): the 120 day old artifact of an approved qa_test_assets row and of an accepted manual review is kept; the unreferenced one is deleted from the store and the index"
+    },
+    {
+      "id": "AC-5",
+      "status": "pass",
+      "test": "TestObjstore_AC5_conformanceSuiteRunsOnEveryStore, TestObjstore_AC5_S3AgainstMinIO_conformanceAndSignedURL, TestObjstore_AC5_keyScheme, TestObjstore_AC5_streamingDigestMatchesOnEveryStore, TestObjstore_AC5_fsSignedURLTokenRoundTripExpiryAndTamper, TestObjstore_AC5_listPaginationIsOrderedAndCursorsResume, TestEvidence_AC5_portsEvidenceConformance",
+      "evidence": "go test ./pkg/lib/objstore/... ./pkg/lib/evidence/... ok; go test -tags integration ./pkg/lib/objstore/... ok against the compose MinIO"
+    }
+  ],
+  "filesChanged": [
+    "cmd/qa-api/routes.go (append: Artifacts field and Mount line)",
+    "cmd/qa-api/wire.go (append: registerObjectStore)",
+    "pkg/lib/auth/routes.go (append: two rules)",
+    "api/openapi/forge-qa.yaml (append: three paths, Artifact schema)",
+    "db/migrations/README.md (row for 010)",
+    "docs/technical/contracts/SCHEMA-ADDENDUM-2.md (section Evidence index (010))",
+    "deploy/compose/docker-compose.yml (include list)",
+    "go.mod",
+    "go.sum"
+  ],
+  "filesAdded": [
+    "pkg/lib/objstore/",
+    "pkg/lib/evidence/",
+    "cmd/qa-api/handlers/artifacts/",
+    "cmd/qa-api/objstore_test.go",
+    "db/migrations/010_artifacts.sql",
+    "deploy/compose/minio/docker-compose.minio.yml",
+    "deploy/compose/minio/init.sh",
+    "docs/technical/platform/object-store-adapter-s3-gcs.md",
+    "tasks/P-012/PLAN.md",
+    "tasks/P-012/RESULT.json"
+  ],
+  "docs": [
+    "docs/technical/platform/object-store-adapter-s3-gcs.md"
+  ],
+  "migrations": [
+    "db/migrations/010_artifacts.sql"
+  ],
+  "openapiChanged": true,
+  "busEventsChanged": false,
+  "configKeysAdded": [],
+  "assumptions": [
+    "SignedURL keeps the port's ctx argument.",
+    "common.ArtifactRef has no contentType field (P-003, outside the lock); the content type is derived from the extension.",
+    "qa_artifacts had no timestamp or uniqueness; migration 010 adds created_at and unique (run_id, object_key) so the sweeper can age rows and a repeated save updates one row.",
+    "Referenced evidence means an approved, not retired qa_test_assets.object_key or a qa_manual_evidence.object_key of a review whose queue item is accepted.",
+    "GET /v1/artifacts/{id} and GET /v1/runs/{id}/artifacts are not Project: true; the handler applies the project decision itself and answers every refusal with the same 404.",
+    "fs downloads are always attachments with nosniff and CSP sandbox.",
+    "The fs signing key is the secret behind QA_OBJSTORE_SECRET_KEY_REF, or random per process when unset."
+  ],
+  "openQuestions": [],
+  "blockers": [
+    "qa-api main/router do not yet build the object store, evidence.DBIndex or call artifacts.MountPublic (outside this lock); the pieces are ready and tested.",
+    "C-007 schedules Sweeper.Run as evidence_ttl and adds the kind to qa_schedules.",
+    "The gcs store is verified against an in-memory bucket only: no GCP credentials on the VM."
+  ],
+  "lessons": [],
+  "commands": [
+    "go test -race ./pkg/lib/objstore/... ./pkg/lib/evidence/... ./cmd/qa-api/...",
+    "go test ./...",
+    "DATABASE_URL=postgres://forgeqa:forgeqa@localhost:5432/p012_test?sslmode=disable go test -tags integration ./pkg/lib/objstore/... ./pkg/lib/evidence/... ./cmd/qa-api/handlers/artifacts/...",
+    "scripts/install-schema.sh && scripts/install-schema.sh --verify",
+    "make fmt-check vet forbidden",
+    "golangci-lint run --build-tags integration ./pkg/lib/objstore/... ./pkg/lib/evidence/... ./cmd/qa-api/...",
+    "gitleaks detect --log-opts origin/main..HEAD",
+    "go run ./cmd/docs-check",
+    "docker compose run --rm --no-deps minio-init"
+  ]
+}
