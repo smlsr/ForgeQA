@@ -1,0 +1,35 @@
+key: synthetic-data
+version: 1.0.0
+maturity: experimental
+title: Synthetic datasets
+summary: Deterministic, versioned test data from a table schema and a seed. Never real data.
+proves: [data]
+languages: [go, python, typescript]
+applicability:
+  signals:
+    - ac.mentions: [dataset, fixture, seed data, sample data, test data, bulk, pagination, volume]
+    - impact.integrations: [postgres, database]
+  vetoSignals:
+    - memory.do_not: [synthetic-data]
+  costClass: low
+requires:
+  env: [postgres]
+  tools: []
+  secrets: []
+  network: []
+outputPaths:
+  go: ["testdata/datasets/**"]
+  python: ["tests/datasets/**"]
+  typescript: ["e2e/fixtures/datasets/**", "tests/datasets/**"]
+execution:
+  runner: custom
+  timeoutMinutes: 5
+  parallelism: 1
+evidenceRules:
+  required: [logs]
+  optional: [observations]
+assertionVocabulary:
+  - "dataset <name> version <n> has <rows> rows in <table>"
+  - "every <child>.<column> references an existing <parent>.<column>"
+  - "dataset <name> fingerprint is <sha256>"
+memorySections: [data_and_fixtures, environments]
