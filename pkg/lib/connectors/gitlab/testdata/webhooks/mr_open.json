@@ -1,0 +1,30 @@
+{
+  "object_kind": "merge_request",
+  "event_type": "merge_request",
+  "user": {
+    "id": 7,
+    "username": "asmith",
+    "name": "asmith"
+  },
+  "project": {
+    "id": 42,
+    "name": "app",
+    "path_with_namespace": "acme/app",
+    "web_url": "https://gitlab.com/acme/app"
+  },
+  "object_attributes": {
+    "id": 906,
+    "iid": 6,
+    "title": "Fix rounding",
+    "description": "",
+    "source_branch": "fix/PAY-77-rounding",
+    "target_branch": "main",
+    "state": "opened",
+    "action": "open",
+    "last_commit": {
+      "id": "1111111111111111111111111111111111111111",
+      "message": "wip"
+    },
+    "url": "https://gitlab.com/acme/app/-/merge_requests/6"
+  }
+}

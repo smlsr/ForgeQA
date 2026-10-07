@@ -1,0 +1,50 @@
+# FORGE-QA job for GitLab CI. Include it from a project pipeline:
+#
+#   include:
+#     - remote: https://<forge-qa-host>/ci/gitlab-ci-template.yml
+#     # or, from a project that holds this file:
+#     - project: <group>/<project>
+#       file: /deploy/ci/gitlab/gitlab-ci-template.yml
+#
+# Set these as masked CI/CD variables (Settings > CI/CD > Variables):
+#   FORGE_QA_URL      base URL of the FORGE-QA API, for example https://qa.example.com
+#   FORGE_QA_API_KEY  API key of the project (masked, protected)
+#   FORGE_QA_PROJECT  FORGE-QA project id
+# Optional: FORGE_QA_TICKET overrides the ticket key, which is otherwise read
+# from the merge request branch name and title.
+#
+# forge-qa exit codes: 0 pass, 1 error, 2 fail, 3 risk, 4 awaiting. A risk
+# verdict is a warning (the job turns orange), everything else but 0 fails the job.
+forge-qa:
+  stage: test
+  image: $FORGE_QA_IMAGE
+  variables:
+    FORGE_QA_IMAGE: ghcr.io/forge-qa/forge-qa:latest
+    GIT_STRATEGY: none
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+  timeout: 1h
+  allow_failure:
+    exit_codes: 3
+  script:
+    - |
+      : "${FORGE_QA_URL:?set FORGE_QA_URL in the CI/CD variables}"
+      : "${FORGE_QA_API_KEY:?set FORGE_QA_API_KEY in the CI/CD variables}"
+      : "${FORGE_QA_PROJECT:?set FORGE_QA_PROJECT in the CI/CD variables}"
+      ticket="${FORGE_QA_TICKET:-}"
+      if [ -z "$ticket" ]; then
+        ticket=$(printf '%s\n%s\n' "${CI_MERGE_REQUEST_SOURCE_BRANCH_NAME:-}" "${CI_MERGE_REQUEST_TITLE:-}" | grep -oE '[A-Z][A-Z0-9_]+-[0-9]+' | head -n 1 || true)
+      fi
+      if [ -z "$ticket" ]; then
+        echo "forge-qa: no ticket key in the branch name or the merge request title; set FORGE_QA_TICKET" >&2
+        exit 1
+      fi
+      status=0
+      forge-qa run "$ticket" --ref "$CI_COMMIT_SHA" --wait --output json > forge-qa-verdict.json || status=$?
+      cat forge-qa-verdict.json
+      exit "$status"
+  artifacts:
+    when: always
+    expire_in: 30 days
+    paths:
+      - forge-qa-verdict.json

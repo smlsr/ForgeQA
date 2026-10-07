@@ -1,33 +1,34 @@
 # Warp status
 
-Warp v1.4.12
+Warp v1.4.14
 
-Updated 2026-10-07T11:51:16Z · runState=running
+effective: runner=cloud subagentVm=false memoryCheck=false maxLocalSubagents=18 launch=worktree
 
-Done 42 · working 18 · left 85
+Updated 2026-10-07T15:01:34Z · runState=running
+
+Done 43 · working 17 · left 85
 
 Estimate · agent 1421.5h · human 1.0h · elapsed 116.0h
 
 ## Working now
 
-- **A-001** claimed bugbot=none ci=none fixed=0 agent=shuttle-A-001 pr=— — Projects, members, tenants, archive and audit API with tenancy enforcement
-- **A-003** claimed bugbot=none ci=none fixed=0 agent=shuttle-A-003 pr=— — Work queue API and dashboard counters
-- **A-004** claimed bugbot=none ci=none fixed=0 agent=shuttle-A-004 pr=— — Tickets API: one parser (Jira/paste/JSON/file), workbench GET/PUT, gate, link
-- **A-005** claimed bugbot=none ci=none fixed=0 agent=shuttle-A-005 pr=— — Skills API: catalog, project pins, import, selftest, manifest, delete guard
-- **A-006** claimed bugbot=none ci=none fixed=0 agent=shuttle-A-006 pr=— — Library API: list, search by AC text, approve/retire, versions, provenance
-- **A-015** claimed bugbot=none ci=none fixed=0 agent=shuttle-A-015 pr=— — Memory and Scout API: entries, confirm/reject, render, import, scout run/apply
-- **A-018** claimed bugbot=none ci=none fixed=0 agent=shuttle-A-018 pr=— — Voice API: scenarios, compile/run/replay/promote, routes, artifacts, gating
-- **A-019** claimed bugbot=none ci=none fixed=0 agent=shuttle-A-019 pr=— — Repository API: tree, file, blame, PRs, search, propose test-path patch
-- **A-022** claimed bugbot=none ci=none fixed=0 agent=shuttle-A-022 pr=— — Datasets and custom verifiers API
-- **C-003** claimed bugbot=none ci=none fixed=0 agent=shuttle-C-003 pr=— — Bitbucket Cloud and DC SCM connector: PRs, comments, build status, webhooks
-- **C-004** claimed bugbot=none ci=none fixed=0 agent=shuttle-C-004 pr=— — GitHub SCM connector: App/PAT auth, check runs, comments, webhooks, Action
-- **C-005** claimed bugbot=none ci=none fixed=0 agent=shuttle-C-005 pr=— — GitLab SCM connector: MR notes, commit statuses, webhooks, browse, CI template
-- **C-006** claimed bugbot=none ci=none fixed=0 agent=shuttle-C-006 pr=— — Git operations library and local_fs SCM: clone, branch, commit trailers, push
-- **P-013** claimed bugbot=none ci=none fixed=0 agent=shuttle-P-013 pr=— — Model router: logical models, providers, JSON-mode, pricing, ledger, budgets
-- **V-005** claimed bugbot=none ci=none fixed=0 agent=shuttle-V-005 pr=— — twoway driver: route catalog, invocation, ports, bucket artifacts, ingestion
-- **W-020** claimed bugbot=none ci=none fixed=0 agent=shuttle-W-020 pr=— — S10 analyze: classification, per-AC verdict, gates, pass diff, analyst notes
-- **W-021** claimed bugbot=none ci=none fixed=0 agent=shuttle-W-021 pr=— — S11 dispose: render engine, Jira/PR write plan, queue XOR kick-back, assets
-- **W-026** claimed bugbot=none ci=none fixed=0 agent=shuttle-W-026 pr=— — Learning engine: proposals from gaps, verifiers, patterns, failures, humans
+- **A-001** review bugbot=none ci=none fixed=0 agent=shuttle-A-001-r1 pr=https://github.com/smlsr/ForgeQA/pull/82 — Projects, members, tenants, archive and audit API with tenancy enforcement
+- **A-003** review bugbot=none ci=none fixed=0 agent=shuttle-A-003-r1 pr=https://github.com/smlsr/ForgeQA/pull/84 — Work queue API and dashboard counters
+- **A-004** review bugbot=none ci=none fixed=0 agent=shuttle-A-004-r1 pr=https://github.com/smlsr/ForgeQA/pull/83 — Tickets API: one parser (Jira/paste/JSON/file), workbench GET/PUT, gate, link
+- **A-005** review bugbot=none ci=none fixed=0 agent=shuttle-A-005-r1 pr=https://github.com/smlsr/ForgeQA/pull/77 — Skills API: catalog, project pins, import, selftest, manifest, delete guard
+- **A-006** review bugbot=none ci=none fixed=0 agent=shuttle-A-006-r1 pr=https://github.com/smlsr/ForgeQA/pull/67 — Library API: list, search by AC text, approve/retire, versions, provenance
+- **A-015** review bugbot=none ci=none fixed=0 agent=shuttle-A-015-r1 pr=https://github.com/smlsr/ForgeQA/pull/72 — Memory and Scout API: entries, confirm/reject, render, import, scout run/apply
+- **A-018** review bugbot=none ci=none fixed=0 agent=shuttle-A-018-r1 pr=https://github.com/smlsr/ForgeQA/pull/75 — Voice API: scenarios, compile/run/replay/promote, routes, artifacts, gating
+- **A-019** review bugbot=none ci=none fixed=0 agent=shuttle-A-019-r1 pr=https://github.com/smlsr/ForgeQA/pull/68 — Repository API: tree, file, blame, PRs, search, propose test-path patch
+- **A-022** review bugbot=none ci=none fixed=0 agent=shuttle-A-022-r1 pr=https://github.com/smlsr/ForgeQA/pull/78 — Datasets and custom verifiers API
+- **C-003** review bugbot=none ci=none fixed=0 agent=shuttle-C-003-r1 pr=https://github.com/smlsr/ForgeQA/pull/76 — Bitbucket Cloud and DC SCM connector: PRs, comments, build status, webhooks
+- **C-004** review bugbot=none ci=none fixed=0 agent=shuttle-C-004-r1 pr=https://github.com/smlsr/ForgeQA/pull/71 — GitHub SCM connector: App/PAT auth, check runs, comments, webhooks, Action
+- **C-005** review bugbot=none ci=none fixed=0 agent=shuttle-C-005-r1 pr=https://github.com/smlsr/ForgeQA/pull/74 — GitLab SCM connector: MR notes, commit statuses, webhooks, browse, CI template
+- **C-006** review bugbot=none ci=none fixed=0 agent=shuttle-C-006-r1 pr=https://github.com/smlsr/ForgeQA/pull/70 — Git operations library and local_fs SCM: clone, branch, commit trailers, push
+- **P-013** review bugbot=none ci=none fixed=0 agent=shuttle-P-013-r1 pr=https://github.com/smlsr/ForgeQA/pull/80 — Model router: logical models, providers, JSON-mode, pricing, ledger, budgets
+- **W-020** review bugbot=none ci=none fixed=0 agent=shuttle-W-020-r1 pr=https://github.com/smlsr/ForgeQA/pull/81 — S10 analyze: classification, per-AC verdict, gates, pass diff, analyst notes
+- **W-021** review bugbot=none ci=none fixed=0 agent=shuttle-W-021-r1 pr=https://github.com/smlsr/ForgeQA/pull/73 — S11 dispose: render engine, Jira/PR write plan, queue XOR kick-back, assets
+- **W-026** review bugbot=none ci=none fixed=0 agent=shuttle-W-026-r1 pr=https://github.com/smlsr/ForgeQA/pull/79 — Learning engine: proposals from gaps, verifiers, patterns, failures, humans
 
 ## Done
 
@@ -60,6 +61,7 @@ Estimate · agent 1421.5h · human 1.0h · elapsed 116.0h
 - **V-002** merged sha=4d8838676548cb4d5ae4f9fba261f0e35204753a via=connected jira=Done — TTS adapters: Google, Deepgram, Azure and mock with caching and voice selection
 - **V-003** merged sha=9bfd509815dbc128d107506bae274500ae23a8aa via=connected jira=Done — WAV authoring for twoway: stereo 8 kHz, channel mapping, μ-law, DTMF, lead-in
 - **V-004** merged sha=00098e871a44635e5dd141f091f8c80accc82321 via=connected jira=Done — twoway template compiler and linter with the extensible artifact registry
+- **V-005** merged sha=af0125f8193dce2e27d7e8ee324e595d08500cf0 via=local jira=Done — twoway driver: route catalog, invocation, ports, bucket artifacts, ingestion
 - **V-006** merged sha=35c4e38232a3e1024f1fde407930220a782e24e8 via=connected jira=Done — Agent-side voice assertions: WER, chrF/judge, timing, trends; merged result
 - **V-007** merged sha=38c4cab993fa7832a0c69a8b1a17a55e04b9d19d via=connected jira=Done — Voice replay: two-column transcript HTML, timeline, audio, twoway-native results
 - **W-001** merged sha=8240a8e80dc67fc1a7704884646d73d7e71583b3 via=connected jira=Done — Worker skeleton: bus subscriber, pipeline runner, awaiting/resume, stub stages
@@ -70,8 +72,7 @@ Estimate · agent 1421.5h · human 1.0h · elapsed 116.0h
 - **W-025** merged sha=dca2e55363b1dd6bd8719103fbf362f538001f24 via=connected jira=Done — Scout engine: repository scan to ScoutReport and proposals; nightly propose-only
 - **W-027** merged sha=77234010555db9f27f83dca41be1064dcf3d0f28 via=connected jira=Done — Library engine: registration, fingerprints, approval, stats, retire, search
 - **W-028** merged sha=fa6a87d0d3cfe99aaa27a7a3b69369ba780f3aa3 via=connected jira=Done — Synthetic datasets engine: schema-driven generation, seeds, versions
-- **W-029** merged sha=01db4d0daf9643778838022d50d31130620802b4 via=connected jira=Done — Recording service: Playwright video, desktop ffmpeg capture, WebVTT chapters
-- … 2 more in status.json
+- … 3 more in status.json
 
 ## Left
 
@@ -117,4 +118,4 @@ Estimate · agent 1421.5h · human 1.0h · elapsed 116.0h
 - **K-004** queued S — API request skills: playwright-api and python-api-pytest with schema validation
 - … 45 more in status.json
 
-Report: warp-complete.html generated 2026-10-07T07:52:53Z
+Report: warp-complete.html generated 2026-10-07T12:29:17Z
