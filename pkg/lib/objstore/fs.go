@@ -142,38 +142,90 @@ func (s *FS) Put(ctx context.Context, key string, r io.Reader, size int64, conte
 	if err := os.MkdirAll(filepath.Dir(dst), 0o750); err != nil {
 		return Object{}, fmt.Errorf("%w: %v", ports.ErrInvalid, err)
 	}
-	if err := os.Rename(tmp.Name(), dst); err != nil {
-		return Object{}, fmt.Errorf("%w: %v", ports.ErrInvalid, err)
-	}
 	info := Object{Key: key, Size: h.Size(), ContentType: contentType, SHA256: h.SHA256()}
-	if err := s.writeMeta(key, fsMeta{ContentType: contentType, SHA256: info.SHA256}); err != nil {
+	metaTmp, err := s.stageMeta(fsMeta{ContentType: contentType, SHA256: info.SHA256})
+	if err != nil {
 		return Object{}, err
 	}
+	defer func() { _ = os.Remove(metaTmp) }()
+	restore, err := s.keepPrevious(dst)
+	if err != nil {
+		return Object{}, err
+	}
+	if err := os.Rename(tmp.Name(), dst); err != nil {
+		restore(false)
+		return Object{}, fmt.Errorf("%w: %v", ports.ErrInvalid, err)
+	}
+	if err := s.commitMeta(key, metaTmp); err != nil {
+		restore(true)
+		return Object{}, err
+	}
+	restore(false)
 	return info, nil
 }
 
-func (s *FS) writeMeta(key string, m fsMeta) error {
+// keepPrevious holds the object currently at dst under a second name so a
+// failed Put can put it back. The returned func either rolls dst back to that
+// object (or removes dst when there was none) or, with undo false, discards
+// the hold.
+func (s *FS) keepPrevious(dst string) (func(undo bool), error) {
+	held := ""
+	if _, err := os.Lstat(dst); err == nil {
+		f, err := os.CreateTemp(s.tmp, "prev-*")
+		if err != nil {
+			return nil, fmt.Errorf("objstore fs: %w", err)
+		}
+		held = f.Name()
+		_ = f.Close()
+		_ = os.Remove(held)
+		if err := os.Link(dst, held); err != nil {
+			return nil, fmt.Errorf("objstore fs: keep previous object: %w", err)
+		}
+	}
+	return func(undo bool) {
+		switch {
+		case !undo && held != "":
+			_ = os.Remove(held)
+		case undo && held != "":
+			if err := os.Rename(held, dst); err != nil {
+				_ = os.Remove(held)
+			}
+		case undo:
+			_ = os.Remove(dst)
+		}
+	}, nil
+}
+
+func (s *FS) stageMeta(m fsMeta) (string, error) {
 	raw, err := json.Marshal(m)
 	if err != nil {
-		return err
+		return "", err
 	}
+	tmp, err := os.CreateTemp(s.tmp, "meta-*")
+	if err != nil {
+		return "", fmt.Errorf("objstore fs: %w", err)
+	}
+	if _, err := tmp.Write(raw); err != nil {
+		_ = tmp.Close()
+		_ = os.Remove(tmp.Name())
+		return "", fmt.Errorf("objstore fs: %w", err)
+	}
+	if err := tmp.Close(); err != nil {
+		_ = os.Remove(tmp.Name())
+		return "", fmt.Errorf("objstore fs: %w", err)
+	}
+	return tmp.Name(), nil
+}
+
+func (s *FS) commitMeta(key, staged string) error {
 	dst := s.metaPath(key)
 	if err := os.MkdirAll(filepath.Dir(dst), 0o750); err != nil {
 		return fmt.Errorf("objstore fs: %w", err)
 	}
-	tmp, err := os.CreateTemp(s.tmp, "meta-*")
-	if err != nil {
+	if err := os.Rename(staged, dst); err != nil {
 		return fmt.Errorf("objstore fs: %w", err)
 	}
-	defer func() { _ = os.Remove(tmp.Name()) }()
-	if _, err := tmp.Write(raw); err != nil {
-		_ = tmp.Close()
-		return fmt.Errorf("objstore fs: %w", err)
-	}
-	if err := tmp.Close(); err != nil {
-		return fmt.Errorf("objstore fs: %w", err)
-	}
-	return os.Rename(tmp.Name(), dst)
+	return nil
 }
 
 func (s *FS) info(key string, st fs.FileInfo) Object {

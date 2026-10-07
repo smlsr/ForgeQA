@@ -354,6 +354,63 @@ func TestObjstore_AC5_fsWritesAreAtomicAndKeepMetadata(t *testing.T) {
 	}
 }
 
+func TestObjstore_AC5_fsFailedMetadataWriteLeavesNoNewObject(t *testing.T) {
+	root := t.TempDir()
+	s := testFS(t, func(c *FSConfig) { c.Root = root })
+	blockMeta := func(key string) {
+		t.Helper()
+		mp := s.metaPath(key)
+		if err := os.RemoveAll(mp); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.MkdirAll(filepath.Join(mp, "block"), 0o750); err != nil {
+			t.Fatal(err)
+		}
+	}
+	noTmp := func() {
+		t.Helper()
+		if leftovers, _ := os.ReadDir(filepath.Join(root, fsTmpDir)); len(leftovers) != 0 {
+			t.Errorf("temporary files left behind: %v", leftovers)
+		}
+	}
+
+	fresh := "qa/t/p/T/pass1/new.xml"
+	blockMeta(fresh)
+	if _, err := s.Put(bg, fresh, strings.NewReader("<new/>"), 6, ""); err == nil {
+		t.Fatal("Put succeeded although its metadata could not be written")
+	}
+	if _, err := s.Head(bg, fresh); !errors.Is(err, ports.ErrNotFound) {
+		t.Errorf("a failed Put left the new object in place: %v", err)
+	}
+	noTmp()
+
+	old := put(t, s, "qa/t/p/T/pass1/old.xml", "<old/>")
+	oldMeta, err := os.ReadFile(s.metaPath(old.Key))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Remove(s.metaPath(old.Key)); err != nil {
+		t.Fatal(err)
+	}
+	blockMeta(old.Key)
+	if _, err := s.Put(bg, old.Key, strings.NewReader("<replaced/>"), 11, "text/plain"); err == nil {
+		t.Fatal("overwrite succeeded although its metadata could not be written")
+	}
+	if body, _ := readAll(t, s, old.Key); string(body) != "<old/>" {
+		t.Errorf("a failed overwrite left %q, want the previous bytes", body)
+	}
+	if err := os.RemoveAll(s.metaPath(old.Key)); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(s.metaPath(old.Key), oldMeta, 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if head, err := s.Head(bg, old.Key); err != nil || head.SHA256 != old.SHA256 || head.Size != 6 {
+		t.Errorf("Head after a failed overwrite = %+v, %v; want the previous object %+v", head, err, old)
+	}
+	noTmp()
+}
+
 type failingReader struct{ err error }
 
 func (f *failingReader) Read([]byte) (int, error) { return 0, f.err }
