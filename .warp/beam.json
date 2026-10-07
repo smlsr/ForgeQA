@@ -16749,7 +16749,7 @@
       "acs": null,
       "plannedStart": null,
       "plannedMerge": null,
-      "status": "coding",
+      "status": "review",
       "agent": "shuttle-A-003-r1",
       "branch": "warp/A-003-FQA-325",
       "attempts": 4,
@@ -16760,8 +16760,8 @@
         "id": null,
         "openedAt": "2026-10-07T14:46:55Z",
         "reviewedAt": null,
-        "bugbot": "",
-        "bugbotEvidence": "Bugbot did not start (workflow execution already started). Review requested again on 580b7fd. Not merged.",
+        "bugbot": "pass",
+        "bugbotEvidence": "Bugbot found no bugs on 580b7fdbb790. MERGEABLE. make ci is still in progress. Run is stopped, so this is not merged.",
         "ci": "pending",
         "approvedAt": null,
         "mergedAt": null,
@@ -21483,7 +21483,7 @@
     },
     "computedAt": "2026-10-07T18:56:53Z"
   },
-  "runComplete": false,
+  "runComplete": true,
   "stoppedAt": "2026-10-07T18:56:40Z",
   "listener": {
     "state": "stopped",
@@ -21503,8 +21503,8 @@
     "active": null,
     "naming": null
   },
-  "reportGeneratedAt": "2026-10-07T16:12:31Z",
-  "runEndedAt": "2026-10-07T16:12:31Z",
+  "reportGeneratedAt": "2026-10-07T18:56:54Z",
+  "runEndedAt": "2026-10-07T18:56:54Z",
   "openWork": {
     "at": "2026-10-07T18:36:23Z",
     "alarms": [],
