@@ -114,7 +114,9 @@ func (s *Service) runSelfTest(ctx context.Context, t SelfTest, m common.SkillMan
 func (s *Service) execSelfTest(ctx context.Context, t SelfTest, m common.SkillManifest) (out SelfTest) {
 	defer func() {
 		if rec := recover(); rec != nil {
-			t.Status, t.Error, t.Output = SelfTestError, fmt.Sprintf("self-test panicked: %v", rec), nil
+			t.Status, t.Error, t.Output = SelfTestError, "self-test crashed", nil
+			l := log.FromCtx(ctx)
+			l.Error().Interface("panic", rec).Str("skill_key", t.SkillKey).Msg("skill_selftest_panicked")
 			out = t
 		}
 	}()
