@@ -7794,7 +7794,7 @@
       "acs": null,
       "plannedStart": null,
       "plannedMerge": null,
-      "status": "bugbot_running",
+      "status": "coding",
       "agent": "subagent:K-001",
       "branch": "warp/K-001-FQA-268",
       "attempts": 2,
@@ -7824,7 +7824,64 @@
         "bugbotFindings": [],
         "conflict": false,
         "rollup": "pending",
-        "reviewCycle": 2
+        "reviewCycle": 2,
+        "checks": [
+          {
+            "name": "skill image (skill-go)",
+            "conclusion": "success",
+            "log": "skill image (skill-go) green"
+          },
+          {
+            "name": "skill image (skill-node)",
+            "conclusion": "success",
+            "log": "skill image (skill-node) green"
+          },
+          {
+            "name": "skill image (skill-ui)",
+            "conclusion": "success",
+            "log": "skill image (skill-ui) green"
+          },
+          {
+            "name": "skill image (skill-python)",
+            "conclusion": "success",
+            "log": "skill image (skill-python) green"
+          },
+          {
+            "name": "skill image (skill-java)",
+            "conclusion": "success",
+            "log": "skill image (skill-java) green"
+          },
+          {
+            "name": "skill image (skill-k6)",
+            "conclusion": "success",
+            "log": "skill image (skill-k6) green"
+          },
+          {
+            "name": "skill image (skill-zap)",
+            "conclusion": "success",
+            "log": "skill image (skill-zap) green"
+          },
+          {
+            "name": "skill image (skill-sast)",
+            "conclusion": "success",
+            "log": "skill image (skill-sast) green"
+          },
+          {
+            "name": "skill image (skill-voice)",
+            "conclusion": "success",
+            "log": "skill image (skill-voice) green"
+          },
+          {
+            "name": "skill image (qa-worker)",
+            "conclusion": "success",
+            "log": "skill image (qa-worker) green"
+          },
+          {
+            "name": "trivy rejects a known-vulnerable image",
+            "conclusion": "success",
+            "log": "trivy rejects a known-vulnerable image green"
+          }
+        ]
       },
       "jira": {
         "status": "In Progress",
@@ -7868,8 +7925,15 @@
           }
         }
       },
-      "events": [],
-      "updatedAt": "2026-10-07T18:29:16Z",
+      "events": [
+        {
+          "at": "2026-10-07T17:47:15Z",
+          "type": "status",
+          "from": "bugbot_running",
+          "to": "coding"
+        }
+      ],
+      "updatedAt": "2026-10-07T18:56:42Z",
       "jiraMapping": "mapped",
       "watch": {
         "state": "reviewing",
@@ -7909,6 +7973,16 @@
       },
       "result": {
         "body": "AC-1 through AC-6 pass. Head 5b57bf7f5b58ee99f98e05e5e9c4e12036628e47. PR https://github.com/smlsr/ForgeQA/pull/100. CONFIG-KEYS QA_SKILLS rows widened."
+      },
+      "remote": {
+        "seen": [
+          "3990ca69be1bcab4fe5a",
+          "a590d8e6ec9b35172228",
+          "b75deb31543b3977ed4f"
+        ],
+        "state": "coding",
+        "stateKey": "a41d177b4e2c1499bc95",
+        "providerKey": "0ba58d92e6e220de5415"
       }
     },
     "W-030": {
@@ -8436,6 +8510,7 @@
       "parentHostname": "cursor",
       "remote": {
         "seen": [
+          "0f383a36fbae83b82fc5",
           "1849a5889d1720f75cde",
           "4ddd1c36ab7dcc452834",
           "50f49fb81d9c6ae0bd40",
@@ -8752,10 +8827,10 @@
       "acs": null,
       "plannedStart": null,
       "plannedMerge": null,
-      "status": "bugbot_running",
-      "agent": "subagent:A-002",
+      "status": "fix",
+      "agent": null,
       "branch": "warp/A-002-FQA-273",
-      "attempts": 2,
+      "attempts": 3,
       "minutes": 0,
       "alarm": null,
       "pr": {
@@ -8780,10 +8855,70 @@
           }
         },
         "bugbotFindings": [],
-        "rollup": "pending",
+        "rollup": "red",
         "conflict": false,
         "mergeable": "CONFLICTING",
-        "reviewCycle": 2
+        "reviewCycle": 2,
+        "checks": [
+          {
+            "name": "make ci",
+            "conclusion": "failure",
+            "log": "make ci red"
+          },
+          {
+            "name": "skill image (skill-go)",
+            "conclusion": "success",
+            "log": "skill image (skill-go) green"
+          },
+          {
+            "name": "skill image (skill-ui)",
+            "conclusion": "success",
+            "log": "skill image (skill-ui) green"
+          },
+          {
+            "name": "skill image (skill-python)",
+            "conclusion": "success",
+            "log": "skill image (skill-python) green"
+          },
+          {
+            "name": "skill image (skill-java)",
+            "conclusion": "success",
+            "log": "skill image (skill-java) green"
+          },
+          {
+            "name": "skill image (skill-k6)",
+            "conclusion": "success",
+            "log": "skill image (skill-k6) green"
+          },
+          {
+            "name": "skill image (skill-zap)",
+            "conclusion": "success",
+            "log": "skill image (skill-zap) green"
+          },
+          {
+            "name": "skill image (skill-sast)",
+            "conclusion": "success",
+            "log": "skill image (skill-sast) green"
+          },
+          {
+            "name": "skill image (skill-voice)",
+            "conclusion": "success",
+            "log": "skill image (skill-voice) green"
+          },
+          {
+            "name": "skill image (qa-worker)",
+            "conclusion": "success",
+            "log": "skill image (qa-worker) green"
+          },
+          {
+            "name": "trivy rejects a known-vulnerable image",
+            "conclusion": "success",
+            "log": "trivy rejects a known-vulnerable image green"
+          }
+        ],
+        "checkName": "make ci",
+        "check": "red",
+        "checkLog": "make ci red"
       },
       "jira": {
         "status": "In Progress",
@@ -8831,8 +8966,21 @@
           }
         }
       },
-      "events": [],
-      "updatedAt": "2026-10-07T18:26:18Z",
+      "events": [
+        {
+          "at": "2026-10-07T17:47:12Z",
+          "type": "status",
+          "from": "bugbot_running",
+          "to": "coding"
+        },
+        {
+          "at": "2026-10-07T18:56:42Z",
+          "type": "status",
+          "from": "coding",
+          "to": "review"
+        }
+      ],
+      "updatedAt": "2026-10-07T18:56:42Z",
       "jiraMapping": "mapped",
       "watch": {
         "state": "fixing",
@@ -8866,13 +9014,30 @@
             "attempt": 2,
             "output": "cmd/qa-api/handlers/runs/events.go:67-105 live stage.completed events are not suppressed after the backlog drain, so SSE replays duplicates",
             "parked": false
+          },
+          {
+            "attempt": 3,
+            "output": "make ci red",
+            "parked": false
           }
         ],
         "decisions": []
       },
       "result": {
         "body": "AC-1 through AC-7 pass. Head 42e89a9af3671da1282a7c1fcf5ce52ff2af8409. PR https://github.com/smlsr/ForgeQA/pull/102. Contracts regenerated."
-      }
+      },
+      "remote": {
+        "seen": [
+          "1bc381dcd4dd36cfb5b1",
+          "5a43128c059b9763e3d4",
+          "b0a371d134a7fcd27162",
+          "e9cc50df1578c9073ee1"
+        ],
+        "state": "coding",
+        "stateKey": "88b1f1f5928cb3766707",
+        "providerKey": "7d6abde82614fcf7d3e1"
+      },
+      "workerStartedAt": "2026-10-07T18:56:42Z"
     },
     "A-024": {
       "id": "A-024",
@@ -8918,10 +9083,10 @@
       "acs": null,
       "plannedStart": null,
       "plannedMerge": null,
-      "status": "bugbot_running",
-      "agent": "subagent:A-024",
+      "status": "fix",
+      "agent": null,
       "branch": "warp/A-024-FQA-278",
-      "attempts": 2,
+      "attempts": 3,
       "minutes": 0,
       "alarm": null,
       "pr": {
@@ -8947,8 +9112,73 @@
         "bugbotRequestedCycle": 2,
         "bugbotFindings": [],
         "conflict": false,
-        "rollup": "pending",
-        "reviewCycle": 2
+        "rollup": "red",
+        "reviewCycle": 2,
+        "checks": [
+          {
+            "name": "make ci",
+            "conclusion": "failure",
+            "log": "make ci red"
+          },
+          {
+            "name": "skill image (skill-go)",
+            "conclusion": "success",
+            "log": "skill image (skill-go) green"
+          },
+          {
+            "name": "skill image (skill-node)",
+            "conclusion": "success",
+            "log": "skill image (skill-node) green"
+          },
+          {
+            "name": "skill image (skill-ui)",
+            "conclusion": "success",
+            "log": "skill image (skill-ui) green"
+          },
+          {
+            "name": "skill image (skill-python)",
+            "conclusion": "success",
+            "log": "skill image (skill-python) green"
+          },
+          {
+            "name": "skill image (skill-java)",
+            "conclusion": "success",
+            "log": "skill image (skill-java) green"
+          },
+          {
+            "name": "skill image (skill-k6)",
+            "conclusion": "success",
+            "log": "skill image (skill-k6) green"
+          },
+          {
+            "name": "skill image (skill-zap)",
+            "conclusion": "success",
+            "log": "skill image (skill-zap) green"
+          },
+          {
+            "name": "skill image (skill-sast)",
+            "conclusion": "success",
+            "log": "skill image (skill-sast) green"
+          },
+          {
+            "name": "skill image (skill-voice)",
+            "conclusion": "success",
+            "log": "skill image (skill-voice) green"
+          },
+          {
+            "name": "skill image (qa-worker)",
+            "conclusion": "success",
+            "log": "skill image (qa-worker) green"
+          },
+          {
+            "name": "trivy rejects a known-vulnerable image",
+            "conclusion": "success",
+            "log": "trivy rejects a known-vulnerable image green"
+          }
+        ],
+        "checkName": "make ci",
+        "check": "red",
+        "checkLog": "make ci red"
       },
       "jira": {
         "status": "In Progress",
@@ -8992,8 +9222,33 @@
           }
         }
       },
-      "events": [],
-      "updatedAt": "2026-10-07T18:29:16Z",
+      "events": [
+        {
+          "at": "2026-10-07T17:47:10Z",
+          "type": "status",
+          "from": "bugbot_running",
+          "to": "coding"
+        },
+        {
+          "at": "2026-10-07T18:06:12Z",
+          "type": "status",
+          "from": "coding",
+          "to": "review"
+        },
+        {
+          "at": "2026-10-07T18:30:37Z",
+          "type": "status",
+          "from": "review",
+          "to": "coding"
+        },
+        {
+          "at": "2026-10-07T18:56:42Z",
+          "type": "status",
+          "from": "coding",
+          "to": "review"
+        }
+      ],
+      "updatedAt": "2026-10-07T18:56:42Z",
       "jiraMapping": "mapped",
       "watch": {
         "state": "reviewing",
@@ -9027,13 +9282,30 @@
             "attempt": 2,
             "output": "api/openapi/merge/breaking.go:219-222 empty properties with additionalProperties skips removed fields | api/openapi/merge/breaking.go:88-93 a new required request body is not reported",
             "parked": false
+          },
+          {
+            "attempt": 3,
+            "output": "make ci red",
+            "parked": false
           }
         ],
         "decisions": []
       },
       "result": {
         "body": "AC-1 through AC-5 pass. Head 87fb828682a312586b3554bb0a257d033fe02184. PR https://github.com/smlsr/ForgeQA/pull/99. kin-openapi added. make check stopped at the frontend gate on the shuttle runner."
-      }
+      },
+      "remote": {
+        "seen": [
+          "66d34cf24a7668d4ee7f",
+          "73571928f90c75906051",
+          "c766578b1e0f33827db6",
+          "cae3dbf1bd0876e5105a"
+        ],
+        "state": "coding",
+        "stateKey": "48648d27a00cdee6ea75",
+        "providerKey": "25f94efbcfcddf776138"
+      },
+      "workerStartedAt": "2026-10-07T18:56:42Z"
     },
     "A-007": {
       "id": "A-007",
@@ -9137,7 +9409,7 @@
       "acs": null,
       "plannedStart": null,
       "plannedMerge": null,
-      "status": "bugbot_running",
+      "status": "coding",
       "agent": "subagent:W-013",
       "branch": "warp/W-013-FQA-287",
       "attempts": 2,
@@ -9167,7 +9439,64 @@
         "bugbotFindings": [],
         "conflict": false,
         "rollup": "pending",
-        "reviewCycle": 2
+        "reviewCycle": 2,
+        "checks": [
+          {
+            "name": "skill image (skill-go)",
+            "conclusion": "success",
+            "log": "skill image (skill-go) green"
+          },
+          {
+            "name": "skill image (skill-node)",
+            "conclusion": "success",
+            "log": "skill image (skill-node) green"
+          },
+          {
+            "name": "skill image (skill-ui)",
+            "conclusion": "success",
+            "log": "skill image (skill-ui) green"
+          },
+          {
+            "name": "skill image (skill-python)",
+            "conclusion": "success",
+            "log": "skill image (skill-python) green"
+          },
+          {
+            "name": "skill image (skill-java)",
+            "conclusion": "success",
+            "log": "skill image (skill-java) green"
+          },
+          {
+            "name": "skill image (skill-k6)",
+            "conclusion": "success",
+            "log": "skill image (skill-k6) green"
+          },
+          {
+            "name": "skill image (skill-zap)",
+            "conclusion": "success",
+            "log": "skill image (skill-zap) green"
+          },
+          {
+            "name": "skill image (skill-sast)",
+            "conclusion": "success",
+            "log": "skill image (skill-sast) green"
+          },
+          {
+            "name": "skill image (skill-voice)",
+            "conclusion": "success",
+            "log": "skill image (skill-voice) green"
+          },
+          {
+            "name": "skill image (qa-worker)",
+            "conclusion": "success",
+            "log": "skill image (qa-worker) green"
+          },
+          {
+            "name": "trivy rejects a known-vulnerable image",
+            "conclusion": "success",
+            "log": "trivy rejects a known-vulnerable image green"
+          }
+        ]
       },
       "jira": {
         "status": "In Progress",
@@ -9211,8 +9540,15 @@
           }
         }
       },
-      "events": [],
-      "updatedAt": "2026-10-07T18:29:16Z",
+      "events": [
+        {
+          "at": "2026-10-07T17:47:16Z",
+          "type": "status",
+          "from": "bugbot_running",
+          "to": "coding"
+        }
+      ],
+      "updatedAt": "2026-10-07T18:56:42Z",
       "jiraMapping": "mapped",
       "watch": {
         "state": "reviewing",
@@ -9252,6 +9588,17 @@
       },
       "result": {
         "body": "AC-1 through AC-5 pass. Head dac3da4af3c2327dac6fc1242cd3f8d40c0dc137. PR https://github.com/smlsr/ForgeQA/pull/97. Diff stays inside the locks."
+      },
+      "remote": {
+        "seen": [
+          "2c89544fef3314902758",
+          "597d534a6d722df07188",
+          "e3cdb2404445f3031b20",
+          "f72e92b04a6461e7b606"
+        ],
+        "state": "coding",
+        "stateKey": "6631d9d8746d26f59272",
+        "providerKey": "0ba58d92e6e220de5415"
       }
     },
     "W-009": {
@@ -9286,7 +9633,7 @@
       "acs": null,
       "plannedStart": null,
       "plannedMerge": null,
-      "status": "bugbot_running",
+      "status": "coding",
       "agent": "subagent:W-009",
       "branch": "warp/W-009-FQA-286",
       "attempts": 2,
@@ -9315,8 +9662,72 @@
         "bugbotRequestedCycle": 2,
         "bugbotFindings": [],
         "conflict": false,
-        "rollup": "pending",
-        "reviewCycle": 2
+        "rollup": "green",
+        "reviewCycle": 2,
+        "checks": [
+          {
+            "name": "make ci",
+            "conclusion": "success",
+            "log": "make ci green"
+          },
+          {
+            "name": "skill image (skill-go)",
+            "conclusion": "success",
+            "log": "skill image (skill-go) green"
+          },
+          {
+            "name": "skill image (skill-node)",
+            "conclusion": "success",
+            "log": "skill image (skill-node) green"
+          },
+          {
+            "name": "skill image (skill-ui)",
+            "conclusion": "success",
+            "log": "skill image (skill-ui) green"
+          },
+          {
+            "name": "skill image (skill-python)",
+            "conclusion": "success",
+            "log": "skill image (skill-python) green"
+          },
+          {
+            "name": "skill image (skill-java)",
+            "conclusion": "success",
+            "log": "skill image (skill-java) green"
+          },
+          {
+            "name": "skill image (skill-k6)",
+            "conclusion": "success",
+            "log": "skill image (skill-k6) green"
+          },
+          {
+            "name": "skill image (skill-zap)",
+            "conclusion": "success",
+            "log": "skill image (skill-zap) green"
+          },
+          {
+            "name": "skill image (skill-sast)",
+            "conclusion": "success",
+            "log": "skill image (skill-sast) green"
+          },
+          {
+            "name": "skill image (skill-voice)",
+            "conclusion": "success",
+            "log": "skill image (skill-voice) green"
+          },
+          {
+            "name": "skill image (qa-worker)",
+            "conclusion": "success",
+            "log": "skill image (qa-worker) green"
+          },
+          {
+            "name": "trivy rejects a known-vulnerable image",
+            "conclusion": "success",
+            "log": "trivy rejects a known-vulnerable image green"
+          }
+        ],
+        "check": "green",
+        "checkName": "make ci"
       },
       "jira": {
         "status": "In Progress",
@@ -9360,8 +9771,27 @@
           }
         }
       },
-      "events": [],
-      "updatedAt": "2026-10-07T18:29:16Z",
+      "events": [
+        {
+          "at": "2026-10-07T17:47:07Z",
+          "type": "status",
+          "from": "bugbot_running",
+          "to": "coding"
+        },
+        {
+          "at": "2026-10-07T18:08:19Z",
+          "type": "status",
+          "from": "coding",
+          "to": "review"
+        },
+        {
+          "at": "2026-10-07T18:32:06Z",
+          "type": "status",
+          "from": "review",
+          "to": "coding"
+        }
+      ],
+      "updatedAt": "2026-10-07T18:56:42Z",
       "jiraMapping": "mapped",
       "watch": {
         "state": "reviewing",
@@ -9401,6 +9831,17 @@
       },
       "result": {
         "body": "AC-1 through AC-5 pass. Head f23d13ffd097cde1705b0ff9986ab36e88f48a8a. PR https://github.com/smlsr/ForgeQA/pull/101. inventory.requested is not in the bus catalog yet."
+      },
+      "remote": {
+        "seen": [
+          "3e2ca33b65ebd2fcd4c3",
+          "3e9b2a738fe0b5723066",
+          "4d55a87787329f47702c",
+          "8e2c03626d675806300b"
+        ],
+        "state": "coding",
+        "stateKey": "08348161bb971a979911",
+        "providerKey": "b7605ffd4d7f0523d9ba"
       }
     },
     "U-017": {
@@ -9591,7 +10032,7 @@
       "acs": null,
       "plannedStart": null,
       "plannedMerge": null,
-      "status": "bugbot_running",
+      "status": "coding",
       "agent": "subagent:W-006",
       "branch": "warp/W-006-FQA-285",
       "attempts": 2,
@@ -9621,7 +10062,64 @@
         "bugbotFindings": [],
         "rollup": "pending",
         "conflict": false,
-        "reviewCycle": 2
+        "reviewCycle": 2,
+        "checks": [
+          {
+            "name": "skill image (skill-go)",
+            "conclusion": "success",
+            "log": "skill image (skill-go) green"
+          },
+          {
+            "name": "skill image (skill-node)",
+            "conclusion": "success",
+            "log": "skill image (skill-node) green"
+          },
+          {
+            "name": "skill image (skill-ui)",
+            "conclusion": "success",
+            "log": "skill image (skill-ui) green"
+          },
+          {
+            "name": "skill image (skill-python)",
+            "conclusion": "success",
+            "log": "skill image (skill-python) green"
+          },
+          {
+            "name": "skill image (skill-java)",
+            "conclusion": "success",
+            "log": "skill image (skill-java) green"
+          },
+          {
+            "name": "skill image (skill-k6)",
+            "conclusion": "success",
+            "log": "skill image (skill-k6) green"
+          },
+          {
+            "name": "skill image (skill-zap)",
+            "conclusion": "success",
+            "log": "skill image (skill-zap) green"
+          },
+          {
+            "name": "skill image (skill-sast)",
+            "conclusion": "success",
+            "log": "skill image (skill-sast) green"
+          },
+          {
+            "name": "skill image (skill-voice)",
+            "conclusion": "success",
+            "log": "skill image (skill-voice) green"
+          },
+          {
+            "name": "skill image (qa-worker)",
+            "conclusion": "success",
+            "log": "skill image (qa-worker) green"
+          },
+          {
+            "name": "trivy rejects a known-vulnerable image",
+            "conclusion": "success",
+            "log": "trivy rejects a known-vulnerable image green"
+          }
+        ]
       },
       "jira": {
         "status": "In Progress",
@@ -9669,8 +10167,15 @@
           }
         }
       },
-      "events": [],
-      "updatedAt": "2026-10-07T18:26:18Z",
+      "events": [
+        {
+          "at": "2026-10-07T17:47:12Z",
+          "type": "status",
+          "from": "bugbot_running",
+          "to": "coding"
+        }
+      ],
+      "updatedAt": "2026-10-07T18:56:42Z",
       "jiraMapping": "mapped",
       "watch": {
         "state": "fixing",
@@ -9710,6 +10215,16 @@
       },
       "result": {
         "body": "AC-1 through AC-6 pass. Head 01fa82cf60bd68e4e6839cccd4ced5ec3cd0f1b1. PR https://github.com/smlsr/ForgeQA/pull/104. go.mod adds smacker/go-tree-sitter."
+      },
+      "remote": {
+        "seen": [
+          "9af70b6d55ed4d215397",
+          "e23306dd073789aa984a",
+          "f35344ab67c858daa058"
+        ],
+        "state": "coding",
+        "stateKey": "88b1f1f5928cb3766707",
+        "providerKey": "0ba58d92e6e220de5415"
       }
     },
     "W-015": {
@@ -9744,7 +10259,7 @@
       "acs": null,
       "plannedStart": null,
       "plannedMerge": null,
-      "status": "review",
+      "status": "coding",
       "agent": "subagent:W-015",
       "branch": "warp/W-015-FQA-288",
       "attempts": 1,
@@ -9773,8 +10288,72 @@
         "bugbotFindings": [],
         "sha": "c18dc281a7e01d95e1e3b39489e182c7f0bc519a",
         "conflict": false,
-        "rollup": "pending",
-        "reviewCycle": 1
+        "rollup": "green",
+        "reviewCycle": 1,
+        "checks": [
+          {
+            "name": "make ci",
+            "conclusion": "success",
+            "log": "make ci green"
+          },
+          {
+            "name": "skill image (skill-go)",
+            "conclusion": "success",
+            "log": "skill image (skill-go) green"
+          },
+          {
+            "name": "skill image (skill-node)",
+            "conclusion": "success",
+            "log": "skill image (skill-node) green"
+          },
+          {
+            "name": "skill image (skill-ui)",
+            "conclusion": "success",
+            "log": "skill image (skill-ui) green"
+          },
+          {
+            "name": "skill image (skill-python)",
+            "conclusion": "success",
+            "log": "skill image (skill-python) green"
+          },
+          {
+            "name": "skill image (skill-java)",
+            "conclusion": "success",
+            "log": "skill image (skill-java) green"
+          },
+          {
+            "name": "skill image (skill-k6)",
+            "conclusion": "success",
+            "log": "skill image (skill-k6) green"
+          },
+          {
+            "name": "skill image (skill-zap)",
+            "conclusion": "success",
+            "log": "skill image (skill-zap) green"
+          },
+          {
+            "name": "skill image (skill-sast)",
+            "conclusion": "success",
+            "log": "skill image (skill-sast) green"
+          },
+          {
+            "name": "skill image (skill-voice)",
+            "conclusion": "success",
+            "log": "skill image (skill-voice) green"
+          },
+          {
+            "name": "skill image (qa-worker)",
+            "conclusion": "success",
+            "log": "skill image (qa-worker) green"
+          },
+          {
+            "name": "trivy rejects a known-vulnerable image",
+            "conclusion": "success",
+            "log": "trivy rejects a known-vulnerable image green"
+          }
+        ],
+        "check": "green",
+        "checkName": "make ci"
       },
       "jira": {
         "status": "To Do",
@@ -9797,8 +10376,15 @@
           }
         }
       },
-      "events": [],
-      "updatedAt": "2026-10-07T18:29:16Z",
+      "events": [
+        {
+          "at": "2026-10-07T17:47:06Z",
+          "type": "status",
+          "from": "review",
+          "to": "coding"
+        }
+      ],
+      "updatedAt": "2026-10-07T18:56:42Z",
       "jiraMapping": "mapped",
       "watch": {
         "state": "reviewing",
@@ -9833,6 +10419,15 @@
       },
       "result": {
         "body": "Clarification engine with an in-memory store. No qa_clarifications database store. Memory answers have no run id."
+      },
+      "remote": {
+        "seen": [
+          "05b32e560cb635ca3900",
+          "e0b42749bd68534fe1b6"
+        ],
+        "state": "coding",
+        "stateKey": "c7f24c426fe23a2fbc13",
+        "providerKey": "b7605ffd4d7f0523d9ba"
       }
     },
     "P-015": {
@@ -9873,7 +10468,7 @@
       "acs": null,
       "plannedStart": null,
       "plannedMerge": null,
-      "status": "review",
+      "status": "coding",
       "agent": "subagent:P-015",
       "branch": "warp/P-015-FQA-281",
       "attempts": 2,
@@ -9904,7 +10499,64 @@
         "conflict": false,
         "rollup": "pending",
         "reviewCycle": 2,
-        "mergeable": "CONFLICTING"
+        "mergeable": "CONFLICTING",
+        "checks": [
+          {
+            "name": "skill image (skill-go)",
+            "conclusion": "success",
+            "log": "skill image (skill-go) green"
+          },
+          {
+            "name": "skill image (skill-node)",
+            "conclusion": "success",
+            "log": "skill image (skill-node) green"
+          },
+          {
+            "name": "skill image (skill-ui)",
+            "conclusion": "success",
+            "log": "skill image (skill-ui) green"
+          },
+          {
+            "name": "skill image (skill-python)",
+            "conclusion": "success",
+            "log": "skill image (skill-python) green"
+          },
+          {
+            "name": "skill image (skill-java)",
+            "conclusion": "success",
+            "log": "skill image (skill-java) green"
+          },
+          {
+            "name": "skill image (skill-k6)",
+            "conclusion": "success",
+            "log": "skill image (skill-k6) green"
+          },
+          {
+            "name": "skill image (skill-zap)",
+            "conclusion": "success",
+            "log": "skill image (skill-zap) green"
+          },
+          {
+            "name": "skill image (skill-sast)",
+            "conclusion": "success",
+            "log": "skill image (skill-sast) green"
+          },
+          {
+            "name": "skill image (skill-voice)",
+            "conclusion": "success",
+            "log": "skill image (skill-voice) green"
+          },
+          {
+            "name": "skill image (qa-worker)",
+            "conclusion": "success",
+            "log": "skill image (qa-worker) green"
+          },
+          {
+            "name": "trivy rejects a known-vulnerable image",
+            "conclusion": "success",
+            "log": "trivy rejects a known-vulnerable image green"
+          }
+        ]
       },
       "jira": {
         "status": "In Progress",
@@ -9952,8 +10604,15 @@
           }
         }
       },
-      "events": [],
-      "updatedAt": "2026-10-07T18:29:16Z",
+      "events": [
+        {
+          "at": "2026-10-07T17:49:46Z",
+          "type": "status",
+          "from": "review",
+          "to": "coding"
+        }
+      ],
+      "updatedAt": "2026-10-07T18:56:42Z",
       "jiraMapping": "mapped",
       "watch": {
         "state": "reviewing",
@@ -9993,6 +10652,16 @@
       },
       "result": {
         "body": "Six ACs pass. /v1/config stays unmounted until routeDeps.Config is set. PUT replaces the previous override. Rollback target is stored in the actor column because qa_config_revisions has no target column. go.mod and go.sum are unchanged. Head 8bf687aa6653add72778000ff001c0e9cce9fed6."
+      },
+      "remote": {
+        "seen": [
+          "ad7bb298f8da2390c971",
+          "ef2f48445fe879749b9a",
+          "fc45610f3f34cc6ccb01"
+        ],
+        "state": "coding",
+        "stateKey": "1b2d486c9e2de90f517c",
+        "providerKey": "0ba58d92e6e220de5415"
       }
     },
     "P-009": {
@@ -10110,10 +10779,10 @@
       "acs": null,
       "plannedStart": null,
       "plannedMerge": null,
-      "status": "review",
-      "agent": "subagent:P-012",
+      "status": "fix",
+      "agent": null,
       "branch": "warp/P-012-FQA-280",
-      "attempts": 1,
+      "attempts": 2,
       "minutes": 0,
       "alarm": null,
       "pr": {
@@ -10138,10 +10807,75 @@
           }
         },
         "bugbotFindings": [],
-        "rollup": "pending",
+        "rollup": "red",
         "conflict": false,
         "mergeable": "CONFLICTING",
-        "reviewCycle": 1
+        "reviewCycle": 1,
+        "checks": [
+          {
+            "name": "make ci",
+            "conclusion": "failure",
+            "log": "make ci red"
+          },
+          {
+            "name": "skill image (skill-go)",
+            "conclusion": "success",
+            "log": "skill image (skill-go) green"
+          },
+          {
+            "name": "skill image (skill-node)",
+            "conclusion": "success",
+            "log": "skill image (skill-node) green"
+          },
+          {
+            "name": "skill image (skill-ui)",
+            "conclusion": "success",
+            "log": "skill image (skill-ui) green"
+          },
+          {
+            "name": "skill image (skill-python)",
+            "conclusion": "success",
+            "log": "skill image (skill-python) green"
+          },
+          {
+            "name": "skill image (skill-java)",
+            "conclusion": "success",
+            "log": "skill image (skill-java) green"
+          },
+          {
+            "name": "skill image (skill-k6)",
+            "conclusion": "success",
+            "log": "skill image (skill-k6) green"
+          },
+          {
+            "name": "skill image (skill-zap)",
+            "conclusion": "success",
+            "log": "skill image (skill-zap) green"
+          },
+          {
+            "name": "skill image (skill-sast)",
+            "conclusion": "success",
+            "log": "skill image (skill-sast) green"
+          },
+          {
+            "name": "skill image (skill-voice)",
+            "conclusion": "success",
+            "log": "skill image (skill-voice) green"
+          },
+          {
+            "name": "skill image (qa-worker)",
+            "conclusion": "success",
+            "log": "skill image (qa-worker) green"
+          },
+          {
+            "name": "trivy rejects a known-vulnerable image",
+            "conclusion": "success",
+            "log": "trivy rejects a known-vulnerable image green"
+          }
+        ],
+        "checkName": "make ci",
+        "check": "red",
+        "checkLog": "make ci red"
       },
       "jira": {
         "status": "In Progress",
@@ -10189,8 +10923,21 @@
           }
         }
       },
-      "events": [],
-      "updatedAt": "2026-10-07T18:26:18Z",
+      "events": [
+        {
+          "at": "2026-10-07T17:47:21Z",
+          "type": "status",
+          "from": "review",
+          "to": "coding"
+        },
+        {
+          "at": "2026-10-07T18:56:42Z",
+          "type": "status",
+          "from": "coding",
+          "to": "review"
+        }
+      ],
+      "updatedAt": "2026-10-07T18:56:42Z",
       "jiraMapping": "mapped",
       "watch": {
         "state": "fixing",
@@ -10219,13 +10966,31 @@
             "attempt": 1,
             "output": "bugbot fail | bugbot: pkg/lib/objstore/fs.go:145-151 Put can leave the new object and stale metadata on disk when writeMeta fails",
             "parked": false
+          },
+          {
+            "attempt": 2,
+            "output": "make ci red",
+            "parked": false
           }
         ],
         "decisions": []
       },
       "result": {
         "body": "AC-1 through AC-5 pass. Head 13981fbf07a674e5c37307d134b5f9cfaf51b22e. PR https://github.com/smlsr/ForgeQA/pull/103. Migration 010 adds created_at and unique (run_id, object_key)."
-      }
+      },
+      "remote": {
+        "seen": [
+          "2a241526c08abea2d7e2",
+          "3f4ef08f6dde0d67597f",
+          "6c01e1acb853f98e7345",
+          "742a33af7896f9310861",
+          "e43a6d9b1d0b79fcdf99"
+        ],
+        "state": "coding",
+        "stateKey": "f818f8efe606cd0213e1",
+        "providerKey": "25f94efbcfcddf776138"
+      },
+      "workerStartedAt": "2026-10-07T18:56:42Z"
     },
     "A-012": {
       "id": "A-012",
@@ -10262,7 +11027,7 @@
       "acs": null,
       "plannedStart": null,
       "plannedMerge": null,
-      "status": "bugbot_running",
+      "status": "coding",
       "agent": "subagent:A-012",
       "branch": "warp/A-012-FQA-276",
       "attempts": 0,
@@ -10332,8 +11097,15 @@
           }
         }
       },
-      "events": [],
-      "updatedAt": "2026-10-07T18:14:45Z",
+      "events": [
+        {
+          "at": "2026-10-07T17:47:11Z",
+          "type": "status",
+          "from": "bugbot_running",
+          "to": "coding"
+        }
+      ],
+      "updatedAt": "2026-10-07T17:47:11Z",
       "jiraMapping": "mapped",
       "watch": {
         "state": "reviewing",
@@ -10362,6 +11134,13 @@
       },
       "result": {
         "body": "AC-1 through AC-6 pass. Head db40c8ba5dde2caa8e011e4a7fbd4c66c7f3c01d. PR https://github.com/smlsr/ForgeQA/pull/98. Routes, auth rules and OpenAPI are append-only."
+      },
+      "remote": {
+        "seen": [
+          "9cb0b3919b85632b12c8"
+        ],
+        "state": "coding",
+        "stateKey": "684573bfa37afb5068cc"
       }
     },
     "W-005": {
@@ -10397,10 +11176,10 @@
       "acs": null,
       "plannedStart": null,
       "plannedMerge": null,
-      "status": "review",
-      "agent": "subagent:W-005",
+      "status": "fix",
+      "agent": null,
       "branch": "warp/W-005-FQA-284",
-      "attempts": 1,
+      "attempts": 2,
       "minutes": 0,
       "alarm": null,
       "pr": {
@@ -10426,8 +11205,73 @@
         "bugbotFindings": [],
         "sha": "38c4a22129251e61f30500937ef155f9472d7f2b",
         "conflict": false,
-        "rollup": "pending",
-        "reviewCycle": 1
+        "rollup": "red",
+        "reviewCycle": 1,
+        "checks": [
+          {
+            "name": "make ci",
+            "conclusion": "failure",
+            "log": "make ci red"
+          },
+          {
+            "name": "skill image (skill-go)",
+            "conclusion": "success",
+            "log": "skill image (skill-go) green"
+          },
+          {
+            "name": "skill image (skill-node)",
+            "conclusion": "success",
+            "log": "skill image (skill-node) green"
+          },
+          {
+            "name": "skill image (skill-ui)",
+            "conclusion": "success",
+            "log": "skill image (skill-ui) green"
+          },
+          {
+            "name": "skill image (skill-python)",
+            "conclusion": "success",
+            "log": "skill image (skill-python) green"
+          },
+          {
+            "name": "skill image (skill-java)",
+            "conclusion": "success",
+            "log": "skill image (skill-java) green"
+          },
+          {
+            "name": "skill image (skill-k6)",
+            "conclusion": "success",
+            "log": "skill image (skill-k6) green"
+          },
+          {
+            "name": "skill image (skill-zap)",
+            "conclusion": "success",
+            "log": "skill image (skill-zap) green"
+          },
+          {
+            "name": "skill image (skill-sast)",
+            "conclusion": "success",
+            "log": "skill image (skill-sast) green"
+          },
+          {
+            "name": "skill image (skill-voice)",
+            "conclusion": "success",
+            "log": "skill image (skill-voice) green"
+          },
+          {
+            "name": "skill image (qa-worker)",
+            "conclusion": "success",
+            "log": "skill image (qa-worker) green"
+          },
+          {
+            "name": "trivy rejects a known-vulnerable image",
+            "conclusion": "success",
+            "log": "trivy rejects a known-vulnerable image green"
+          }
+        ],
+        "checkName": "make ci",
+        "check": "red",
+        "checkLog": "make ci red"
       },
       "jira": {
         "status": "To Do",
@@ -10450,8 +11294,21 @@
           }
         }
       },
-      "events": [],
-      "updatedAt": "2026-10-07T18:29:16Z",
+      "events": [
+        {
+          "at": "2026-10-07T17:47:09Z",
+          "type": "status",
+          "from": "review",
+          "to": "coding"
+        },
+        {
+          "at": "2026-10-07T18:56:42Z",
+          "type": "status",
+          "from": "coding",
+          "to": "review"
+        }
+      ],
+      "updatedAt": "2026-10-07T18:56:42Z",
       "jiraMapping": "mapped",
       "watch": {
         "state": "reviewing",
@@ -10480,13 +11337,28 @@
             "attempt": 1,
             "output": "bugbot fail | bugbot: pkg/lib/stages/s02judge/stage.go:464-474 autoApply rewrites split verdicts as a single line",
             "parked": false
+          },
+          {
+            "attempt": 2,
+            "output": "make ci red",
+            "parked": false
           }
         ],
         "decisions": []
       },
       "result": {
         "body": "S02 AC sufficiency judge. security proposals stored as negative and a11y as nfr. S02 is not wired in cmd/qa-worker. W-033 real-model eval is not built."
-      }
+      },
+      "remote": {
+        "seen": [
+          "88a741683820eaf0ab2f",
+          "c0f824afc49b5f659b45"
+        ],
+        "state": "coding",
+        "stateKey": "2ef35fee0dd8c45c13a7",
+        "providerKey": "1fa4ca6a5c0d586fc459"
+      },
+      "workerStartedAt": "2026-10-07T18:56:42Z"
     },
     "W-007": {
       "id": "W-007",
@@ -10758,7 +11630,7 @@
       "acs": null,
       "plannedStart": null,
       "plannedMerge": null,
-      "status": "review",
+      "status": "coding",
       "agent": "subagent:W-016",
       "branch": "warp/W-016-FQA-290",
       "attempts": 1,
@@ -10787,8 +11659,72 @@
         "bugbotFindings": [],
         "sha": "e8c2bfa610025ead659cac1b1d33d9a85faef81f",
         "conflict": false,
-        "rollup": "pending",
-        "reviewCycle": 1
+        "rollup": "green",
+        "reviewCycle": 1,
+        "checks": [
+          {
+            "name": "make ci",
+            "conclusion": "success",
+            "log": "make ci green"
+          },
+          {
+            "name": "skill image (skill-go)",
+            "conclusion": "success",
+            "log": "skill image (skill-go) green"
+          },
+          {
+            "name": "skill image (skill-node)",
+            "conclusion": "success",
+            "log": "skill image (skill-node) green"
+          },
+          {
+            "name": "skill image (skill-ui)",
+            "conclusion": "success",
+            "log": "skill image (skill-ui) green"
+          },
+          {
+            "name": "skill image (skill-python)",
+            "conclusion": "success",
+            "log": "skill image (skill-python) green"
+          },
+          {
+            "name": "skill image (skill-java)",
+            "conclusion": "success",
+            "log": "skill image (skill-java) green"
+          },
+          {
+            "name": "skill image (skill-k6)",
+            "conclusion": "success",
+            "log": "skill image (skill-k6) green"
+          },
+          {
+            "name": "skill image (skill-zap)",
+            "conclusion": "success",
+            "log": "skill image (skill-zap) green"
+          },
+          {
+            "name": "skill image (skill-sast)",
+            "conclusion": "success",
+            "log": "skill image (skill-sast) green"
+          },
+          {
+            "name": "skill image (skill-voice)",
+            "conclusion": "success",
+            "log": "skill image (skill-voice) green"
+          },
+          {
+            "name": "skill image (qa-worker)",
+            "conclusion": "success",
+            "log": "skill image (qa-worker) green"
+          },
+          {
+            "name": "trivy rejects a known-vulnerable image",
+            "conclusion": "success",
+            "log": "trivy rejects a known-vulnerable image green"
+          }
+        ],
+        "check": "green",
+        "checkName": "make ci"
       },
       "jira": {
         "status": "To Do",
@@ -10811,8 +11747,27 @@
           }
         }
       },
-      "events": [],
-      "updatedAt": "2026-10-07T18:29:16Z",
+      "events": [
+        {
+          "at": "2026-10-07T17:47:08Z",
+          "type": "status",
+          "from": "review",
+          "to": "coding"
+        },
+        {
+          "at": "2026-10-07T17:58:09Z",
+          "type": "status",
+          "from": "coding",
+          "to": "review"
+        },
+        {
+          "at": "2026-10-07T18:30:37Z",
+          "type": "status",
+          "from": "review",
+          "to": "coding"
+        }
+      ],
+      "updatedAt": "2026-10-07T18:56:42Z",
       "jiraMapping": "mapped",
       "watch": {
         "state": "reviewing",
@@ -10847,6 +11802,16 @@
       },
       "result": {
         "body": "S07 authoring tickets. Output validates against schemas/stage-S07.json. Tracker has no link call, so Forge fields and the is-tested-by link are passed as issue fields."
+      },
+      "remote": {
+        "seen": [
+          "2ce103891070a45d9f9e",
+          "3ff288e9556ab5087a7a",
+          "9a3ba284e367cab28150"
+        ],
+        "state": "coding",
+        "stateKey": "52cc32b943a85228744c",
+        "providerKey": "b7605ffd4d7f0523d9ba"
       }
     },
     "A-013": {
@@ -10883,7 +11848,7 @@
       "acs": null,
       "plannedStart": null,
       "plannedMerge": null,
-      "status": "review",
+      "status": "coding",
       "agent": "shuttle-A-013-r1",
       "branch": "warp/A-013-FQA-293",
       "attempts": 0,
@@ -11060,9 +12025,15 @@
           "at": "2026-10-07T17:55:11Z",
           "type": "ci",
           "value": "pending"
+        },
+        {
+          "at": "2026-10-07T17:44:48Z",
+          "type": "status",
+          "from": "review",
+          "to": "coding"
         }
       ],
-      "updatedAt": "2026-10-07T17:55:11Z",
+      "updatedAt": "2026-10-07T17:44:48Z",
       "jiraMapping": "mapped",
       "claimedAt": "2026-10-07T15:48:50Z",
       "workerStartedAt": "2026-10-07T17:43:06Z",
@@ -11083,7 +12054,8 @@
       },
       "remote": {
         "seen": [
-          "3ccf67158cc9ace4854b"
+          "3ccf67158cc9ace4854b",
+          "dd180505cf939a3c2912"
         ],
         "state": "coding",
         "stateKey": "87d1c14851edb10a80e8",
@@ -11496,7 +12468,8 @@
       "isolation": "worktree",
       "remote": {
         "seen": [
-          "faafd47d29fe6ee5e05c"
+          "faafd47d29fe6ee5e05c",
+          "fdbffab6afa7db84b141"
         ],
         "state": "coding",
         "stateKey": "77b7f16480d24ec9011f",
@@ -11864,6 +12837,7 @@
       },
       "remote": {
         "seen": [
+          "513a5e45fc5a88d1fdfe",
           "644f54cd31f9f6ce434a",
           "7d39cced8bd2b798c9a4"
         ],
@@ -11922,7 +12896,7 @@
       "acs": null,
       "plannedStart": null,
       "plannedMerge": null,
-      "status": "fix",
+      "status": "coding",
       "agent": "shuttle-A-011",
       "branch": "warp/A-011-FQA-292",
       "attempts": 2,
@@ -12089,9 +13063,15 @@
           "at": "2026-10-07T17:55:11Z",
           "type": "bugbot",
           "value": "fail"
+        },
+        {
+          "at": "2026-10-07T17:55:21Z",
+          "type": "status",
+          "from": "fix",
+          "to": "coding"
         }
       ],
-      "updatedAt": "2026-10-07T17:55:11Z",
+      "updatedAt": "2026-10-07T17:55:21Z",
       "jiraMapping": "mapped",
       "claimedAt": "2026-10-07T15:07:15Z",
       "workerStartedAt": "2026-10-07T15:07:15Z",
@@ -12118,12 +13098,13 @@
       },
       "remote": {
         "seen": [
+          "53fbdc9797628d109dd1",
           "82c9e416c7f8afdf9d19",
           "aa5dc17a30d4a7eaa27b",
           "da36622073233fd2e864"
         ],
-        "state": "review",
-        "stateKey": "4b3fd5f1763302a610ec",
+        "state": "coding",
+        "stateKey": "9920e72aa5ed6e27028d",
         "providerKey": "b7605ffd4d7f0523d9ba"
       },
       "lastSeenAt": "2026-10-07T15:22:28Z",
@@ -12174,8 +13155,8 @@
       "acs": null,
       "plannedStart": null,
       "plannedMerge": null,
-      "status": "review",
-      "agent": null,
+      "status": "coding",
+      "agent": "shuttle-W-008",
       "branch": "warp/W-008-FQA-296",
       "attempts": 4,
       "minutes": 0,
@@ -12358,9 +13339,15 @@
           "at": "2026-10-07T17:48:49Z",
           "type": "alarm",
           "value": "parked"
+        },
+        {
+          "at": "2026-10-07T17:46:23Z",
+          "type": "status",
+          "from": "review",
+          "to": "coding"
         }
       ],
-      "updatedAt": "2026-10-07T18:29:16Z",
+      "updatedAt": "2026-10-07T18:56:42Z",
       "jiraMapping": "mapped",
       "claimedAt": "2026-10-07T15:07:16Z",
       "workerStartedAt": "2026-10-07T17:43:06Z",
@@ -12402,13 +13389,16 @@
       },
       "remote": {
         "seen": [
+          "04f24eb63f37102b63eb",
+          "21ee242e5964bff18a4d",
           "5c75d3af263baa014877",
           "6f6353101e4406e1cee4",
-          "b63e66096b63e5780ed9"
+          "b63e66096b63e5780ed9",
+          "f3a9325b21f73a46f95f"
         ],
-        "state": "review",
-        "stateKey": "8ae6035c072f8e5665fc",
-        "providerKey": "25f94efbcfcddf776138"
+        "state": "coding",
+        "stateKey": "de9db505f921da328b1f",
+        "providerKey": "0ba58d92e6e220de5415"
       },
       "watch": {
         "state": "reviewing",
@@ -12463,7 +13453,7 @@
       "acs": null,
       "plannedStart": null,
       "plannedMerge": null,
-      "status": "review",
+      "status": "coding",
       "agent": "shuttle-W-017",
       "branch": "warp/W-017-FQA-299",
       "attempts": 2,
@@ -12672,9 +13662,15 @@
           "at": "2026-10-07T17:56:47Z",
           "type": "bugbot",
           "value": "pass"
+        },
+        {
+          "at": "2026-10-07T17:48:05Z",
+          "type": "status",
+          "from": "review",
+          "to": "coding"
         }
       ],
-      "updatedAt": "2026-10-07T17:56:47Z",
+      "updatedAt": "2026-10-07T17:48:05Z",
       "jiraMapping": "mapped",
       "claimedAt": "2026-10-07T15:07:15Z",
       "workerStartedAt": "2026-10-07T15:07:15Z",
@@ -12701,6 +13697,7 @@
       "parentHostname": "cursor",
       "remote": {
         "seen": [
+          "08311b2f72b022dba033",
           "17beb63355761c375833",
           "68bf6a16b1c13bde469b",
           "7c70ee752abbd828a2d3",
@@ -12708,8 +13705,8 @@
           "a261bde60e20bd504fe6",
           "ba9cb2e8749271ddec08"
         ],
-        "state": "review",
-        "stateKey": "4ecbfaf67e600665e24d",
+        "state": "coding",
+        "stateKey": "1d0cc827b3d87b2ad4b3",
         "providerKey": "b7605ffd4d7f0523d9ba"
       },
       "lastSeenAt": "2026-10-07T15:30:57Z",
@@ -14265,7 +15262,7 @@
       "acs": null,
       "plannedStart": null,
       "plannedMerge": null,
-      "status": "review",
+      "status": "coding",
       "agent": "shuttle-A-015-r2",
       "branch": "warp/A-015-FQA-316",
       "attempts": 0,
@@ -14392,9 +15389,15 @@
           "type": "status",
           "from": "recovering",
           "to": "review"
+        },
+        {
+          "at": "2026-10-07T17:44:45Z",
+          "type": "status",
+          "from": "review",
+          "to": "coding"
         }
       ],
-      "updatedAt": "2026-10-07T17:48:48Z",
+      "updatedAt": "2026-10-07T17:44:45Z",
       "jiraMapping": "mapped",
       "recoveries": 2,
       "claimedAt": "2026-10-07T12:27:12Z",
@@ -14426,14 +15429,16 @@
         "seen": [
           "02d5fb6a89dafc33b114",
           "1b6e4bd5eedc166ba7da",
+          "2c6b894ac3d1a902fd6f",
           "61b2c05554e21bc4d425",
           "79184f49124c7af193df",
           "93b4f0c1a38f49f6f96f",
+          "cd0280d82680d9eab8a9",
           "e1a238781d3013fd7bfe"
         ],
         "startedAt": "2026-10-07T13:49:17Z",
-        "state": "planning",
-        "stateKey": "827e1f916847a193e549"
+        "state": "coding",
+        "stateKey": "81fc705222faeb945da6"
       },
       "watch": {
         "state": "reviewing",
@@ -15660,6 +16665,7 @@
           "0d676a1eb7bdca4e55b6",
           "1f84deaec5a73dc17c9a",
           "449d3a55ff70c3d01fbf",
+          "6b858fc2e9877f153c5a",
           "80be135501c0cf1c0c79",
           "85a2e0ad1731055f1907",
           "8bbf1aa23aa6ebcaf5df",
@@ -15743,8 +16749,8 @@
       "acs": null,
       "plannedStart": null,
       "plannedMerge": null,
-      "status": "bugbot_running",
-      "agent": null,
+      "status": "coding",
+      "agent": "shuttle-A-003-r1",
       "branch": "warp/A-003-FQA-325",
       "attempts": 4,
       "minutes": 0,
@@ -15962,9 +16968,15 @@
           "at": "2026-10-07T17:48:49Z",
           "type": "alarm",
           "value": "parked"
+        },
+        {
+          "at": "2026-10-07T17:46:39Z",
+          "type": "status",
+          "from": "bugbot_running",
+          "to": "coding"
         }
       ],
-      "updatedAt": "2026-10-07T17:48:49Z",
+      "updatedAt": "2026-10-07T18:56:42Z",
       "jiraMapping": "mapped",
       "recoveries": 2,
       "claimedAt": "2026-10-07T12:27:06Z",
@@ -16013,18 +17025,21 @@
           "1a7b59041b4ea3b0167c",
           "24030ef52aca839fca6b",
           "27f0ea90a37b86c0ef66",
+          "2801ccf84e0c413ded67",
           "34c0450b7fabb7c19446",
+          "454b46f7fbd81654dbe3",
           "56e6ffa2b74044df81af",
           "9fa8e9db98c093cba5f0",
           "a3f80b692317fd4ffabe",
+          "af527d9f91de4b1d35d0",
           "b090495a3d366de1e910",
           "c78a594216f4888af5a3",
           "f73b5b06c3d0f5122b46"
         ],
         "startedAt": "2026-10-07T13:48:56Z",
-        "state": "review",
-        "stateKey": "80c7c5dc87de328e2782",
-        "providerKey": "25f94efbcfcddf776138"
+        "state": "coding",
+        "stateKey": "4136578e80493f2d8218",
+        "providerKey": "0ba58d92e6e220de5415"
       },
       "watch": {
         "state": "reviewing",
@@ -17737,7 +18752,7 @@
       "acs": null,
       "plannedStart": null,
       "plannedMerge": null,
-      "status": "fix",
+      "status": "coding",
       "agent": "repair-U-010-2",
       "branch": "warp/U-010-FQA-344",
       "attempts": 1,
@@ -17975,9 +18990,15 @@
           "type": "alarm-repair",
           "value": "passed",
           "attempts": 2
+        },
+        {
+          "at": "2026-10-07T17:47:25Z",
+          "type": "status",
+          "from": "fix",
+          "to": "coding"
         }
       ],
-      "updatedAt": "2026-10-07T17:52:48Z",
+      "updatedAt": "2026-10-07T17:47:25Z",
       "jiraMapping": "mapped",
       "claimedAt": "2026-10-07T15:07:14Z",
       "workerStartedAt": "2026-10-07T17:45:16Z",
@@ -18024,6 +19045,7 @@
         "seen": [
           "025e9957c810c59af919",
           "07e09ef723886785f0b3",
+          "21f4dc2289e130b0416c",
           "57aa85836d6d9a65ca4f",
           "5e49abdfc30a430ad070",
           "825c71854ed018d4d29a",
@@ -18032,7 +19054,7 @@
           "c2d73d64872ea05586ce"
         ],
         "startedAt": "2026-10-07T15:07:54Z",
-        "state": "lock-escape",
+        "state": "coding",
         "stateKey": "31876bb5ebf9cb906392",
         "providerKey": "4a6f1d3b67a3dd84a46c"
       },
@@ -18646,7 +19668,8 @@
           "35e15f94bfa0572806dc",
           "5f8d25590962e64998e8",
           "8069e292da4670f05d15",
-          "862e3c6dae90f404f6f7"
+          "862e3c6dae90f404f6f7",
+          "b0a76366e9e089555804"
         ],
         "startedAt": "2026-10-07T13:49:04Z",
         "state": "review",
@@ -20436,10 +21459,11 @@
     "total": 145,
     "byStatus": {
       "merged": 55,
-      "fix": 6,
-      "bugbot_running": 12,
-      "review": 7,
+      "fix": 5,
+      "coding": 15,
+      "review": 4,
       "queued": 65,
+      "bugbot_running": 1,
       "done": 0
     },
     "done": 55,
@@ -20457,7 +21481,7 @@
     "byModule": {
       "null": 145
     },
-    "computedAt": "2026-10-07T18:36:23Z"
+    "computedAt": "2026-10-07T18:56:53Z"
   },
   "runComplete": false,
   "stoppedAt": "2026-10-07T18:56:40Z",
