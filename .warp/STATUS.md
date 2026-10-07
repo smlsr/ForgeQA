@@ -4,7 +4,7 @@ Warp v1.4.14
 
 effective: runner=cloud subagentVm=false memoryCheck=false maxLocalSubagents=18 launch=worktree
 
-Updated 2026-10-07T15:49:36Z · runState=running
+Updated 2026-10-07T15:51:44Z · runState=running
 
 Done 50 · working 18 · left 77
 
@@ -23,7 +23,7 @@ Estimate · agent 1421.5h · human 1.0h · elapsed 116.0h
 - **C-003** review bugbot=none ci=none fixed=0 agent=shuttle-C-003-r1 pr=https://github.com/smlsr/ForgeQA/pull/76 — Bitbucket Cloud and DC SCM connector: PRs, comments, build status, webhooks
 - **C-006** fix bugbot=fail ci=green fixed=0 agent=shuttle-C-006-r1 pr=https://github.com/smlsr/ForgeQA/pull/70 — Git operations library and local_fs SCM: clone, branch, commit trailers, push
 - **P-011** review bugbot=none ci=none fixed=0 agent=shuttle-P-011 pr=https://github.com/smlsr/ForgeQA/pull/86 — Secret vault: AES-GCM store, secret_ref resolver, write-only API
-- **U-010** claimed bugbot=none ci=none fixed=0 agent=shuttle-U-010 pr=— — Voice Scenario Studio: timeline, compile lint, run, replay, routes, artifacts
+- **U-010** claimed bugbot=none ci=none fixed=0 agent=repair-U-010-1 pr=— — Voice Scenario Studio: timeline, compile lint, run, replay, routes, artifacts
 - **W-007** claimed bugbot=none ci=none fixed=0 agent=shuttle-W-007 pr=— — S03b code brief: read-only whole-repo research worker with budget
 - **W-008** review bugbot=none ci=none fixed=0 agent=shuttle-W-008 pr=https://github.com/smlsr/ForgeQA/pull/85 — S04 complexity scores and blast radius: deterministic factors, Jira fields
 - **W-017** review bugbot=none ci=none fixed=0 agent=shuttle-W-017 pr=https://github.com/smlsr/ForgeQA/pull/88 — S08 authoring worker: harness adapter, skill injection, RESULT.json, commit, PR

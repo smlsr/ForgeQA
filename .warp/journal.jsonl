@@ -1660,3 +1660,9 @@
 {"commentId": "10478", "event": "claim", "id": "W-019", "ts": "2026-10-07T15:49:36Z", "type": "jira-comment", "where": "jira"}
 {"commentId": "10479", "event": "claim", "id": "A-013", "ts": "2026-10-07T15:49:36Z", "type": "jira-comment", "where": "jira"}
 {"commentId": "10480", "event": "claim", "id": "W-007", "ts": "2026-10-07T15:49:36Z", "type": "jira-comment", "where": "jira"}
+{"ts": "2026-10-07T15:50:39Z", "type": "subagent-stop"}
+{"agent": "shuttle-U-010", "from": "claimed", "id": "U-010", "to": "alarm", "ts": "2026-10-07T15:51:09Z", "type": "set"}
+{"actions": ["alarm"], "id": "U-010", "ts": "2026-10-07T15:51:09Z", "type": "jira-intent"}
+{"action": "paths", "escaped": ["apps/web/console/src/app/coming-soon.test.tsx", "apps/web/console/e2e/smoke.spec.ts", "apps/web/console/e2e/tasks.mjs", "apps/web/console/e2e/voice-studio.spec.ts"], "id": "U-010", "ts": "2026-10-07T15:51:09Z", "type": "alarm-repair"}
+{"action": "start", "added": ["apps/web/console/src/app/coming-soon.test.tsx", "apps/web/console/e2e/smoke.spec.ts", "apps/web/console/e2e/tasks.mjs", "apps/web/console/e2e/voice-studio.spec.ts"], "agent": "repair-U-010-1", "attempts": 1, "id": "U-010", "ts": "2026-10-07T15:51:09Z", "type": "alarm-repair"}
+{"commentId": "10481", "event": "alarm", "id": "U-010", "ts": "2026-10-07T15:51:44Z", "type": "jira-comment", "where": "jira"}

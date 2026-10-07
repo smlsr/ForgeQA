@@ -14542,7 +14542,11 @@
         "tasks/U-010",
         "docs/technical/console/voice-scenario-studio.md",
         "docs/user/console/voice-scenario-studio.md",
-        "docs/user/img/07-voice-studio.png"
+        "docs/user/img/07-voice-studio.png",
+        "apps/web/console/src/app/coming-soon.test.tsx",
+        "apps/web/console/e2e/smoke.spec.ts",
+        "apps/web/console/e2e/tasks.mjs",
+        "apps/web/console/e2e/voice-studio.spec.ts"
       ],
       "critical": false,
       "rankDays": 3.7222222222222223,
@@ -14552,11 +14556,11 @@
       "plannedStart": null,
       "plannedMerge": null,
       "status": "claimed",
-      "agent": "shuttle-U-010",
+      "agent": "repair-U-010-1",
       "branch": "warp/U-010-FQA-344",
       "attempts": 0,
       "minutes": 0,
-      "alarm": null,
+      "alarm": "lock-escape",
       "pr": {
         "url": null,
         "id": null,
@@ -14570,7 +14574,7 @@
       },
       "jira": {
         "status": "In Progress",
-        "lastCommentAt": "2026-10-07T15:08:15Z",
+        "lastCommentAt": "2026-10-07T15:51:44Z",
         "externalId": "U-010",
         "id": "10375",
         "cloudId": "0a6a166e-8729-44fb-8ee6-7fcf65dd9ebe",
@@ -14595,6 +14599,10 @@
           "claim": {
             "at": "2026-10-07T15:08:15Z",
             "id": "10447"
+          },
+          "alarm": {
+            "at": "2026-10-07T15:51:44Z",
+            "id": "10481"
           }
         }
       },
@@ -14604,12 +14612,42 @@
           "type": "status",
           "from": "queued",
           "to": "claimed"
+        },
+        {
+          "at": "2026-10-07T15:51:09Z",
+          "type": "status",
+          "from": "claimed",
+          "to": "alarm"
+        },
+        {
+          "at": "2026-10-07T15:51:09Z",
+          "type": "alarm",
+          "value": "lock-escape"
+        },
+        {
+          "at": "2026-10-07T15:51:09Z",
+          "type": "status",
+          "from": "alarm",
+          "to": "claimed"
+        },
+        {
+          "at": "2026-10-07T15:51:09Z",
+          "type": "alarm-repair",
+          "value": "started",
+          "attempts": 1,
+          "agent": "repair-U-010-1",
+          "added": [
+            "apps/web/console/src/app/coming-soon.test.tsx",
+            "apps/web/console/e2e/smoke.spec.ts",
+            "apps/web/console/e2e/tasks.mjs",
+            "apps/web/console/e2e/voice-studio.spec.ts"
+          ]
         }
       ],
-      "updatedAt": "2026-10-07T15:07:14Z",
+      "updatedAt": "2026-10-07T15:51:09Z",
       "jiraMapping": "mapped",
       "claimedAt": "2026-10-07T15:07:14Z",
-      "workerStartedAt": "2026-10-07T15:07:14Z",
+      "workerStartedAt": "2026-10-07T15:51:09Z",
       "recoveries": 0,
       "worktree": ".warp/worktrees/U-010",
       "checkout": "worktree",
@@ -14621,7 +14659,35 @@
       },
       "result": {
         "body": "tasks/U-010/RESULT.json"
-      }
+      },
+      "escaped": [
+        "apps/web/console/src/app/coming-soon.test.tsx",
+        "apps/web/console/e2e/smoke.spec.ts",
+        "apps/web/console/e2e/tasks.mjs",
+        "apps/web/console/e2e/voice-studio.spec.ts"
+      ],
+      "addedLocks": [
+        "apps/web/console/src/app/coming-soon.test.tsx",
+        "apps/web/console/e2e/smoke.spec.ts",
+        "apps/web/console/e2e/tasks.mjs",
+        "apps/web/console/e2e/voice-studio.spec.ts"
+      ],
+      "alarmRepairs": 1,
+      "alarmRepair": {
+        "state": "working",
+        "attempts": 1,
+        "startedAt": "2026-10-07T15:51:09Z",
+        "agent": "repair-U-010-1",
+        "gaveUp": false,
+        "added": [
+          "apps/web/console/src/app/coming-soon.test.tsx",
+          "apps/web/console/e2e/smoke.spec.ts",
+          "apps/web/console/e2e/tasks.mjs",
+          "apps/web/console/e2e/voice-studio.spec.ts"
+        ]
+      },
+      "subagentResult": "result: U-010 failed lock-escape (no PR open, 4 paths outside the locks) hostname=cursor branch=warp/U-010-FQA-344 cwd=/workspace/.warp/worktrees/U-010 memory=7GiB",
+      "repairAgentId": "bc-8fe0ac7b-5749-51f9-84d6-c2a04ff2308d"
     },
     "U-002": {
       "id": "U-002",
@@ -16683,7 +16749,7 @@
     "byModule": {
       "null": 145
     },
-    "computedAt": "2026-10-07T15:48:51Z"
+    "computedAt": "2026-10-07T15:51:09Z"
   },
   "runComplete": false,
   "stoppedAt": null,
@@ -16698,11 +16764,13 @@
   },
   "runStartedAt": "2026-10-06T17:45:47Z",
   "alarmRepair": {
-    "tried": [],
-    "passOpen": false,
-    "passStartedAt": "2026-10-07T13:54:09Z",
-    "checkedAt": "2026-10-07T13:54:09Z",
-    "active": null,
+    "tried": [
+      "U-010"
+    ],
+    "passOpen": true,
+    "passStartedAt": "2026-10-07T15:51:09Z",
+    "checkedAt": "2026-10-07T15:51:09Z",
+    "active": "U-010",
     "naming": null
   },
   "reportGeneratedAt": "2026-10-07T12:29:17Z",
