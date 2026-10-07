@@ -1,0 +1,77 @@
+{
+  "tempId": "A-019",
+  "summary": "Handlers for GET /v1/repo/tree|file|blame|prs|pr/{id}|search and POST /v1/repo/propose over ports.Scm and ports.Policy, with a 60 s per-(tenant,project,repo,ref,path) read cache, 1 MiB file truncation with binary detection and language guess, mask globs, a 200-hit search cap, and propose that refuses any path outside the write scope with 422 outside_write_scope before creating qa/propose/<ulid>, commits with a Forge-Ticket trailer and opens the PR.",
+  "acs": [
+    {
+      "id": "AC-1",
+      "status": "pass",
+      "test": "TestRepo_AC1_treeAndFileOverLocalFS",
+      "evidence": "go test ./cmd/qa-api/handlers/repo/ -run Repo_AC1: tree?path=cmd lists api and worker as dir; file?path=go.mod returns language go"
+    },
+    {
+      "id": "AC-2",
+      "status": "pass",
+      "test": "TestRepo_AC2_proposeOutsideScopeIsRefused",
+      "evidence": "422 outside_write_scope with path cmd/qa-api/main.go; fake Scm saw no CreateBranch or OpenPR; no commit recorded"
+    },
+    {
+      "id": "AC-3",
+      "status": "pass",
+      "test": "TestRepo_AC3_proposeOpensPRWithTrailer",
+      "evidence": "201 with prUrl; branch qa/propose/<id> holds the file; one commit with trailer Forge-Ticket=FQA-77; no trailer without ticketRef"
+    },
+    {
+      "id": "AC-4",
+      "status": "pass",
+      "test": "TestRepo_AC4_largeFileTruncatedAndBinaryFlagged",
+      "evidence": "3 MiB file: truncated=true, content equals the first 1 MiB, size 3 MiB; PNG: binary=true, no content"
+    },
+    {
+      "id": "AC-5",
+      "status": "pass",
+      "test": "TestRepo_AC5_* (blame, prsAndPRDetail, prWithoutStatusReportsNone, searchCapsHitsAndHidesMaskedFiles, searchPrefersTheRepoSearcher, maskedFilesAreRedacted, proposeScopeCases, proposeValidation, proposeFailuresMapToStatuses, readsAreCachedForSixtySeconds, cacheIsPerRefAndPath, proposeRefreshesCachedPRList, multiRepoSelectionAndResolverErrors, requestPreconditions, scmFailureIsA502WithoutDetails, helpers)",
+      "evidence": "go test ./cmd/qa-api/... -run Repo: ok; go test -race ok"
+    }
+  ],
+  "filesChanged": [
+    "cmd/qa-api/routes.go (Repos field, one repo.Mount line)",
+    "pkg/lib/auth/routes.go (seven route lines)"
+  ],
+  "filesAdded": [
+    "cmd/qa-api/handlers/repo/ (repo.go, read.go, propose.go, cache.go, glob.go, lang.go, tests)",
+    "docs/technical/api/repository-api.md",
+    "tasks/A-019/PLAN.md",
+    "tasks/A-019/RESULT.json"
+  ],
+  "docs": [
+    "docs/technical/api/repository-api.md"
+  ],
+  "migrations": [],
+  "openapiChanged": false,
+  "busEventsChanged": false,
+  "configKeysAdded": [
+    "QA_REPO_CACHE_DIR"
+  ],
+  "assumptions": [
+    "pkg/lib/repo (C-010) is not on main: the handler declares Resolver, Writer, Searcher and PRMeta and builds on ports.Scm and ports.Policy.",
+    "fixtures/qa/go-service has no cmd/ folder, so AC-1 uses a temporary folder with cmd subfolders served through a test-only folder-backed ports.Scm.",
+    "Built-in mask globs .env, .env.*, *.pem apply in addition to repo.maskGlobs.",
+    "A non-clean or absolute propose path is reported as outside_write_scope.",
+    "Propose needs the qa role; reads need viewer."
+  ],
+  "openQuestions": [
+    "api/openapi/forge-qa.yaml has no /v1/repo paths and the OpenAPI file is outside this ticket's lock units, so the contract is described in docs/technical/api/repository-api.md only."
+  ],
+  "blockers": [
+    "C-010 pkg/lib/repo and the local_fs Scm adapter are not on main; routes answer 503 repo_unavailable until a Resolver is wired into routeDeps.Repos."
+  ],
+  "lessons": [],
+  "commands": [
+    "go test -count=1 -race ./cmd/qa-api/handlers/repo/",
+    "go test ./cmd/qa-api/... -run Repo",
+    "go test -count=1 ./cmd/qa-api/... ./pkg/lib/auth/...",
+    "make fmt-check vet forbidden",
+    "golangci-lint run ./cmd/qa-api/... ./pkg/lib/auth/...",
+    "go run ./cmd/docs-check"
+  ]
+}
