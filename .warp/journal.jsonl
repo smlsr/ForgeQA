@@ -1432,3 +1432,7 @@
 {"actions": ["claim", "claim"], "id": "V-005", "ts": "2026-10-07T12:27:14Z", "type": "jira-intent"}
 {"agent": "shuttle-W-020", "from": "queued", "id": "W-020", "to": "claimed", "ts": "2026-10-07T12:27:14Z", "type": "set"}
 {"actions": ["claim", "claim"], "id": "W-020", "ts": "2026-10-07T12:27:14Z", "type": "jira-intent"}
+{"ts": "2026-10-07T12:28:16Z", "type": "subagent-stop"}
+{"reason": "user requested /warp-stop", "ts": "2026-10-07T12:29:09Z", "type": "stopped"}
+{"agentId": "listener-20261007-1225", "ts": "2026-10-07T12:29:09Z", "type": "listener-stop"}
+{"ts": "2026-10-07T12:29:09Z", "type": "session-stop"}

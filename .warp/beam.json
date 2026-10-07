@@ -115,9 +115,9 @@
     "reportPath": ".warp/warp-complete.html",
     "baseBranch": "main"
   },
-  "paused": false,
-  "pauseReason": null,
-  "runState": "running",
+  "paused": true,
+  "pauseReason": "user requested /warp-stop",
+  "runState": "stopped",
   "gates": [
     {
       "key": "G0",
@@ -14652,15 +14652,13 @@
     "computedAt": "2026-10-07T12:27:14Z"
   },
   "runComplete": false,
-  "stoppedAt": null,
+  "stoppedAt": "2026-10-07T12:29:09Z",
   "listener": {
-    "state": "running",
+    "state": "stopped",
     "agentId": "listener-20261007-1225",
     "pid": null,
     "startedAt": "2026-10-07T12:26:39Z",
-    "stoppedAt": null,
-    "lastSeenAt": "2026-10-07T12:27:11Z",
-    "turn": "turn-20261007-1225"
+    "stoppedAt": "2026-10-07T12:29:09Z"
   },
   "runStartedAt": "2026-10-06T17:45:47Z",
   "alarmRepair": {
