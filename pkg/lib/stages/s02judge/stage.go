@@ -467,7 +467,7 @@ func (s *Stage) autoApply(ctx context.Context, rc *pipeline.RunContext, out *Out
 	}
 	rewrites := map[int]string{}
 	for _, it := range bad {
-		if it.Rewrite == "" {
+		if it.Rewrite == "" || it.Verdict == common.AcVerdictSplit {
 			return false, nil
 		}
 		rewrites[acNumberOfID(it.ACID)] = bodyOf(it.Rewrite)

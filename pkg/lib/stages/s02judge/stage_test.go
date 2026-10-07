@@ -264,6 +264,37 @@ func TestS02Judge_AC3_belowTrustL3OrSwitchOffKicksBackAndLeavesTheDescription(t 
 	}
 }
 
+func TestS02Judge_AC3_aSplitVerdictIsNeverAutoAppliedAsASingleRewrite(t *testing.T) {
+	acs := []common.AcceptanceCriterion{
+		ac(1, common.AcKindHappy, "Given 3 runs, when the list opens, then 3 rows are shown."),
+		ac(2, common.AcKindHappy, "Given a token, when the list opens and a run is deleted, then 3 rows are shown and the run is gone."),
+		ac(3, common.AcKindNegative, "Given no token, when the list is requested, then 401 is returned."),
+		ac(4, common.AcKindEdge, "Given 0 runs, when the list opens, then the empty state is shown."),
+	}
+	m := newMock()
+	split := good()
+	split.Scores.Bounded, split.Verdict = 1, "split"
+	split.Rewrite = "Given a token, when the list opens, then 3 rows are shown."
+	m.byText[acs[1].Text] = split
+	e := run(t, scenario{
+		ticket: newTicket(acs...), models: m, desc: description(acs...),
+		opts: s02judge.Options{AutoApply: func(context.Context, string) (s02judge.AutoApply, error) {
+			return s02judge.AutoApply{Rewrites: true, TrustLevel: 5}, nil
+		}},
+	})
+	status, out, _ := e.output(t)
+	if len(out.PerAC) < 2 || out.PerAC[1].Verdict != common.AcVerdictSplit {
+		t.Fatalf("perAc = %+v, want AC-2 judged split", out.PerAC)
+	}
+	if status != common.StageStatusKickedBack || len(out.RewritesApplied) != 0 {
+		t.Fatalf("status = %s applied = %v, want kicked_back and nothing applied", status, out.RewritesApplied)
+	}
+	issue := e.issue(t)
+	if strings.Contains(issue.Description, split.Rewrite) || has(issue.Labels, "qa:ac-rewritten") {
+		t.Errorf("the split AC was rewritten in place: %q %v", issue.Description, issue.Labels)
+	}
+}
+
 func TestS02Judge_AC3_aSetIssueRewritesCannotFixStillKicksBack(t *testing.T) {
 	acs := []common.AcceptanceCriterion{
 		ac(1, common.AcKindHappy, "The list works correctly."),
