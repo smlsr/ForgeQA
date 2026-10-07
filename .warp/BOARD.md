@@ -1,6 +1,6 @@
 # Warp board
 
-Updated 2026-10-07T01:24:51Z · paused=False
+Updated 2026-10-07T11:59:58Z · paused=True
 
 - Tickets: **42/145** (29.0%)
 - Tokens: **0** · agent minutes: **762**
@@ -64,17 +64,6 @@ None.
 - **U-015** sha=c7fcf2f4788c2cd1f2ff5b763f8dc6d5f5f8ad85 via=connected jira=Done — packages/ui: tokens, vendored shadcn on Base UI, Tailwind v4 preset, patterns
 - … 22 more
 
-## Next ready (critical first)
+## Next ready (starred, then rank)
 
-- **A-004** L/HIGH AUTO — Tickets API: one parser (Jira/paste/JSON/file), workbench GET/PUT, gate, link
-- **A-023** L/HIGH AUTO — Intake webhooks (signed, audited) and the /forge-qa command endpoint
-- **W-009** M/MEDIUM AUTO — S05 inventory indexer: frameworks, test parsing, incremental cache, flake scores
-- **W-013** M/MEDIUM AUTO — S06 plan generator: cases, RTM, environments, data needs, gates, Jira attachment
-- **A-002** XL/CRITICAL AUTO — Runs API: start (lock, pass, idempotency), list, detail, SSE, cancel, resume
-- **A-024** M/MEDIUM AUTO — Merged /openapi.json, readiness aggregation, docs page, route coverage test
-- **P-009** S/LOW AUTO — API keys for CLI/CI: create-once keys, hashing, roles, expiry, revocation
-- **A-007** M/MEDIUM AUTO — Manual queue API: enqueue rule (FAIL never), list, accept/reject, SLA
-- **K-001** L/HIGH AUTO — Skill registry and runtime: manifests, loader, project pins, selftest, Q8 guard
-- **W-006** L/HIGH AUTO — S03 impact analysis and area tagging (symbols, diff, OpenAPI, schema)
-- **W-015** L/HIGH AUTO — Clarification engine: questions, delivery, parking, answers, assume mode
-- **P-011** M/MEDIUM AUTO — Secret vault: AES-GCM store, secret_ref resolver, write-only API
+None — paused, capped, gated, or lock-blocked.
