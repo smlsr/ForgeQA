@@ -8,6 +8,7 @@ Versioned SQL for the FORGE-QA system of record. These files are the only schema
 | `002_screens.sql` | tables for the console screens |
 | `003_manual_qa.sql` | manual QA reviews, AC results, evidence |
 | `004_full_pipeline.sql` | full pipeline tables and columns (idempotent) |
+| `006_idempotency.sql` | `qa_idempotency_keys`: stored first responses of creating POSTs, TTL 24 h |
 
 ## Apply
 

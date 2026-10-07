@@ -1,0 +1,125 @@
+{
+  "tempId": "P-008",
+  "summary": "Chi middleware chain for every /v1 route: Bearer/UnpackToken (stub, module, jwks-url), project membership (403/404), per-route role table, Idempotency (qa_idempotency_keys, 006), RateLimit, CORS, Recoverer, httpx helpers (errors, JSON, pages, DecodeJSON that drops tenant/project keys), qa-api router wiring and cmd/unpack-stub.",
+  "acs": [
+    {
+      "id": "AC-1",
+      "status": "pass",
+      "test": "TestAuth_AC1_BearerPutsClaimsOnTheContext",
+      "evidence": "go test ./pkg/lib/auth: tok-t1-qa gives TenantID t1, Roles [qa], ProjectIDs [p-hos], 200"
+    },
+    {
+      "id": "AC-2",
+      "status": "pass",
+      "test": "TestAuth_AC2_MissingMalformedAndExpiredTokensAre401, TestAuth_AC2_ReasonsAreDistinctAndHealthzStaysOpen, TestAuth_AC2_TokenWithoutTenantIs401, TestRouter_AC2_V1Is401WithoutAValidTokenAndHealthStays200, TestRouter_AC2_RouterWithoutAnUnpackerRefusesEveryV1Request",
+      "evidence": "no header, bare Bearer and tok-expired are 401 {code:unauthorized,message}; /healthz 200"
+    },
+    {
+      "id": "AC-3",
+      "status": "pass",
+      "test": "TestAuth_AC3_ProjectOutsideTheTokenIs403AndOtherTenantIs404, TestAuth_AC3_GrantedProjectReachesTheHandler, TestAuth_ProjectEdgeCases",
+      "evidence": "tok-t1-loom + p-hos is 403; tok-t2-qa + p-hos is 404 byte-identical to an unknown project, no project name in the body"
+    },
+    {
+      "id": "AC-4",
+      "status": "pass",
+      "test": "TestHTTPX_AC4_DecodeJSONIgnoresTenantAndProjectKeys",
+      "evidence": "decoded struct has no tenant_id/projectId; debug log ignored_body_tenant_fields lists keys [projectId tenant_id] and no values"
+    },
+    {
+      "id": "AC-5",
+      "status": "pass",
+      "test": "TestAuth_AC5_SameKeyAndBodyReplaysTheFirstResponse, TestAuth_AC5_SameKeyWithAnotherBodyIs409, TestDBStore_ChainOverPostgres",
+      "evidence": "second POST returns the stored 201 with Idempotent-Replayed: true, handler ran once; other body is 409 idempotency_conflict; also over Postgres (integration tag)"
+    },
+    {
+      "id": "AC-6",
+      "status": "pass",
+      "test": "TestAuth_AC6_RoleOutsideTheAllowListIs403AndAudited, TestDBStore_AuditorWritesTheDeniedAction",
+      "evidence": "tok-t1-viewer on a [qa, approver] route is 403 forbidden, handler not run, audit event auth.denied with action 'POST /v1/runs'; DBAuditor writes the qa_audit row"
+    },
+    {
+      "id": "AC-7",
+      "status": "pass",
+      "test": "TestRouter_AC7_EveryV1RouteHasARule",
+      "evidence": "go test ./pkg/lib/auth/... ./cmd/qa-api/... ok; chi.Walk over the router finds a rule in auth.Routes for every /v1 route"
+    }
+  ],
+  "filesChanged": [
+    "api/openapi/forge-qa.yaml",
+    "cmd/qa-api/main.go",
+    "cmd/qa-api/server.go",
+    "db/migrations/README.md",
+    "docs/technical/contracts/CONFIG-KEYS.md",
+    "docs/technical/contracts/SCHEMA-ADDENDUM-2.md",
+    "pkg/lib/db/models/all.go",
+    "pkg/lib/db/models/models_test.go",
+    "pkg/lib/db/schema_test.go"
+  ],
+  "filesAdded": [
+    "cmd/qa-api/router.go",
+    "cmd/qa-api/router_test.go",
+    "cmd/unpack-stub/main.go",
+    "cmd/unpack-stub/main_test.go",
+    "db/migrations/006_idempotency.sql",
+    "docs/technical/platform/chi-middleware.md",
+    "pkg/lib/auth/audit.go",
+    "pkg/lib/auth/auth_test.go",
+    "pkg/lib/auth/authtest/authtest.go",
+    "pkg/lib/auth/context.go",
+    "pkg/lib/auth/db_integration_test.go",
+    "pkg/lib/auth/directory.go",
+    "pkg/lib/auth/doc.go",
+    "pkg/lib/auth/errors.go",
+    "pkg/lib/auth/helpers_test.go",
+    "pkg/lib/auth/idempotency.go",
+    "pkg/lib/auth/idempotency_test.go",
+    "pkg/lib/auth/middleware.go",
+    "pkg/lib/auth/ratelimit.go",
+    "pkg/lib/auth/ratelimit_test.go",
+    "pkg/lib/auth/routes.go",
+    "pkg/lib/auth/unpacker.go",
+    "pkg/lib/auth/unpacker_test.go",
+    "pkg/lib/db/models/idempotency.go",
+    "pkg/lib/httpx/cors.go",
+    "pkg/lib/httpx/decode.go",
+    "pkg/lib/httpx/doc.go",
+    "pkg/lib/httpx/errors.go",
+    "pkg/lib/httpx/httpx_test.go",
+    "pkg/lib/httpx/page.go",
+    "pkg/lib/httpx/recover.go",
+    "tasks/P-008/PLAN.md"
+  ],
+  "docs": [
+    "docs/technical/platform/chi-middleware.md"
+  ],
+  "migrations": [
+    "db/migrations/006_idempotency.sql"
+  ],
+  "openapiChanged": true,
+  "busEventsChanged": false,
+  "configKeysAdded": [
+    "QA_UNPACK_STUB_ADDR"
+  ],
+  "assumptions": [
+    "The post-routing chain makes a path that matches no route a plain 404 (existing TestRouting_AC4 expects not_found); every registered /v1 route is 401 without a token.",
+    "Idempotency fingerprint is SHA-256 of method, path and body (ticket: body) so a key reused on another route cannot replay the wrong response; only 2xx is stored; no-op outside a project.",
+    "tenant_admin and platform_admin must still own the project through the same tenant (ticket wording); membership rows and token projectIds grant the rest.",
+    "ModuleUnpacker is registered by a deployment build-tagged file through auth.RegisterModule: the company module is not in this repository.",
+    "fixtures/data/tokens.json is not tracked on main; tests read it through authtest with the FORGEQA/spec/fixtures fallback.",
+    "Without DATABASE_URL outside QA_ENV=dev, or without the default token file, qa-api starts and fails closed (project routes 404, /v1 401) so the compose stack stays healthy."
+  ],
+  "openQuestions": [],
+  "blockers": [
+    "forgeqa_auth_denied_total is not in the P-005 metric catalog (otel.Counter panics for unknown names outside prod); denials are logged as auth.denied and counted by status class in forgeqa_http_requests_total.",
+    "deploy/compose/docker-compose.yml still runs the placeholder unpack-stub; switching to cmd/unpack-stub needs an image outside the locks.",
+    "Edits outside the lock units forced by qa_idempotency_keys: pkg/lib/db/models (model, All()), models_test.go (58 tables), schema_test.go (006), cmd/qa-api/server.go and main.go (router moved to router.go)."
+  ],
+  "lessons": [],
+  "commands": [
+    "go test ./pkg/lib/auth/... ./pkg/lib/httpx/... ./cmd/qa-api/... ./cmd/unpack-stub/... -race -count=1",
+    "DATABASE_URL=<scratch db with 001-006> go test -tags integration ./pkg/lib/auth/... ./pkg/lib/db/... -count=1",
+    "make check (Node 22.22.2)",
+    "gitleaks detect --log-opts origin/main..HEAD"
+  ]
+}

@@ -69,5 +69,6 @@ func All() []schema.Tabler {
 		&WebhookDelivery{},
 		&BusDedupe{},
 		&ChangelogEntry{},
+		&IdempotencyKey{},
 	}
 }

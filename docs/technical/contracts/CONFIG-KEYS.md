@@ -25,6 +25,7 @@ Secrets are never values here: a key marked **secret** holds a `secret_ref` name
 | QA_VAULT_KEY_REF | env:QA_VAULT_MASTER_KEY | all | yes (AES-GCM master key) |
 | QA_UNPACK_TOKEN_MODE | stub | all | |  (stub \| module \| jwks-url)
 | QA_UNPACK_STUB_FILE | fixtures/data/tokens.json | dev | |
+| QA_UNPACK_STUB_ADDR | :8099 | unpack-stub | |
 | QA_API_KEYS_ENABLED | true | qa-api | |
 | QA_CORS_ORIGINS | http://localhost:3100 | qa-api | |
 | QA_RATE_LIMIT_RPS | 50 | qa-api | |
