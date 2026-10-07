@@ -52,7 +52,7 @@ updated: 2026-10-07T00:40
 - A pull request could not be opened by this agent (GitHub MCP write calls need approval and `gh` is read-only here); the branch is pushed.
 
 ## Verification
-- `go test ./pkg/lib/reports/... -count=1` (DATABASE_URL set to a database with db/migrations applied): ok; `-race` ok; 44 tests.
+- `go test ./pkg/lib/reports/... -count=1` (DATABASE_URL set to a database with db/migrations applied): ok; `-race` ok; 46 tests.
 - `go test ./... -count=1`: every package ok. `make fmt-check vet lint forbidden`: exit 0. `go run ./cmd/docs-check`: ok. `gitleaks git --log-opts=origin/main..HEAD`: no leaks.
 - `docker build -f images/qa-worker/pdf/Dockerfile .` then `forge-qa-pdf` on the golden report: a 2 page PDF (`%PDF-1.4`, 85726 bytes) rendered by Chromium 154.
 - Mutation check: removing the silent filter fails AC2 tests (unit and Postgres).
