@@ -42,7 +42,7 @@
       "id": "AC-7",
       "status": "pass",
       "test": "every TestRuns_* case",
-      "evidence": "go test ./pkg/lib/runs/... ./cmd/qa-api/... -run Runs: ok; covers start, lock, pass numbering, idempotency key, 404 IDOR, list filters and cursor, SSE replay, cancel and resume with FakeBus and dbtest"
+      "evidence": "go test -tags integration ./pkg/lib/runs/... ./cmd/qa-api/... -run Runs: ok; covers start, lock, pass numbering, idempotency key, 404 IDOR, list filters and cursor, SSE replay, cancel and resume with FakeBus and dbtest"
     }
   ],
   "filesChanged": [
@@ -88,7 +88,7 @@
     "tasks/lessons/api--A-002--openapi-query-key-from-trips-contracts-scan.md"
   ],
   "commands": [
-    "DATABASE_URL=postgres://forgeqa:forgeqa@localhost:5433/forgeqa_a002?sslmode=disable go test -count=1 ./pkg/lib/runs/... ./cmd/qa-api/... -run Runs",
+    "DATABASE_URL=postgres://forgeqa:forgeqa@localhost:5433/forgeqa_a002?sslmode=disable go test -tags integration -count=1 ./pkg/lib/runs/... ./cmd/qa-api/... -run Runs",
     "go test -race -count=1 ./cmd/... ./pkg/lib/auth/... ./pkg/lib/runs/... ./pkg/lib/httpx/...",
     "golangci-lint run ./pkg/lib/runs/... ./cmd/qa-api/... ./pkg/lib/auth/...",
     "go run ./cmd/docs-check",

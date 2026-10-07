@@ -13,13 +13,13 @@ updated: 2026-10-07T18:00
 ## Acceptance criteria → tests
 | AC | Test name | Command | Status |
 |---|---|---|---|
-| AC-1 | `TestRuns_AC1_startCreatesQueuedRunLockAndEvent` | `go test ./pkg/lib/runs/... ./cmd/qa-api/... -run Runs_AC1` | pass |
+| AC-1 | `TestRuns_AC1_startCreatesQueuedRunLockAndEvent` | `go test -tags integration ./pkg/lib/runs/... ./cmd/qa-api/... -run Runs_AC1` | pass |
 | AC-2 | `TestRuns_AC2_lockedIs409AndMissingProjectIs422` | `-run Runs_AC2` | pass |
 | AC-3 | `TestRuns_AC3_otherProjectRunIs404WithoutLeak` | `-run Runs_AC3` | pass |
 | AC-4 | `TestRuns_AC4_detailMatchesRunPassFixture` | `-run Runs_AC4` | pass |
 | AC-5 | `TestRuns_AC5_sseReplaysHeartbeatsAndEndsOnFinished` | `-run Runs_AC5` | pass |
 | AC-6 | `TestRuns_AC6_phaseCNeedsAcceptedSteps` | `-run Runs_AC6` | pass |
-| AC-7 | every `TestRuns_*` case | `go test ./pkg/lib/runs/... ./cmd/qa-api/... -run Runs` | pass |
+| AC-7 | every `TestRuns_*` case | `go test -tags integration ./pkg/lib/runs/... ./cmd/qa-api/... -run Runs` | pass |
 
 ## Files (inside the lock units or the append-only list)
 - `pkg/lib/runs/` — service, hub, errors, types, tests.
@@ -58,7 +58,7 @@ updated: 2026-10-07T18:00
 <!-- none yet -->
 
 ## Verification
-- AC-1..AC-7: `go test -count=1 ./pkg/lib/runs/... ./cmd/qa-api/... -run Runs` pass (36 service and hub tests, 15 handler tests, one real-connection concurrency test); `go test -race -count=1 ./cmd/... ./pkg/lib/auth/... ./pkg/lib/runs/... ./pkg/lib/httpx/...` pass; coverage 89.8 % (`pkg/lib/runs`) and 83.9 % (`handlers/runs`).
+- AC-1..AC-7: `go test -tags integration -count=1 ./pkg/lib/runs/... ./cmd/qa-api/... -run Runs` pass (36 service and hub tests, 15 handler tests, one real-connection concurrency test); `go test -race -count=1 ./cmd/... ./pkg/lib/auth/... ./pkg/lib/runs/... ./pkg/lib/httpx/...` pass; coverage 89.8 % (`pkg/lib/runs`) and 83.9 % (`handlers/runs`).
 - Mutation check: removing the membership check in `Service.visible` makes `TestRuns_AC3_otherProjectRunIs404WithoutLeak` fail with a 200 that leaks the run.
 - `make fmt-check vet forbidden` equivalents exit 0; `golangci-lint run ./pkg/lib/runs/... ./cmd/qa-api/... ./pkg/lib/auth/...` no findings; `go run ./cmd/docs-check` ok.
 - Contracts: `pnpm gen` then `pnpm test` (41 tests), `pnpm typecheck` and `pnpm turbo run lint --filter=@forge-qa/contracts` pass.

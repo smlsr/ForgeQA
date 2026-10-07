@@ -134,7 +134,7 @@ Logs carry `service`, `module`, `req_id`, `tenant_id` and `project_id`; no token
 
 ```bash
 make compose-up schema
-go test ./pkg/lib/runs/... ./cmd/qa-api/... -run Runs
+go test -tags integration ./pkg/lib/runs/... ./cmd/qa-api/... -run Runs
 ```
 
-The tests use `dbtest` (a rolled-back transaction under the `forgeqa_app` role, so row level security applies) and `FakeBus`. `pkg/lib/runs/runstest` arranges tickets, seeded runs and step sets. The routes mount when `routeDeps.Runs` is set in `cmd/qa-api`; the composition root builds `runs.New(runs.Config{DB, Bus, Tracker})`, creates a `runs.NewHub()` and binds it to the bus subscriber.
+The tests carry the `integration` build tag, so `make ci` (which has no database) skips them; the hub tests in `pkg/lib/runs/hub_test.go` run in `make ci`. The tests use `dbtest` (a rolled-back transaction under the `forgeqa_app` role, so row level security applies) and `FakeBus`. `pkg/lib/runs/runstest` arranges tickets, seeded runs and step sets. The routes mount when `routeDeps.Runs` is set in `cmd/qa-api`; the composition root builds `runs.New(runs.Config{DB, Bus, Tracker})`, creates a `runs.NewHub()` and binds it to the bus subscriber.
