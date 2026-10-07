@@ -6,8 +6,10 @@ import (
 	"encoding/json"
 	"fmt"
 	"io/fs"
+	"net/url"
 	"strings"
 	"text/template"
+	"time"
 
 	"bitbucket.org/ttec-digital-ip/hos-forgeqa/pkg/common"
 	"bitbucket.org/ttec-digital-ip/hos-forgeqa/pkg/lib/ports"
@@ -89,6 +91,9 @@ type Input struct {
 	History []PassRecord
 	// Clarifications are the clarification questions still open.
 	Clarifications []string
+	// Elapsed is the run's wall time. It is shown only when the stages of the
+	// bundle carry no start and end times.
+	Elapsed time.Duration
 	// Ticketless marks a run with no tracker ticket: the output carries the
 	// "would write" notice.
 	Ticketless bool
@@ -160,4 +165,9 @@ func renderVerdictJSON(in Input) (string, error) {
 		return "", fmt.Errorf("render: encode verdict: %w", err)
 	}
 	return string(b) + "\n", nil
+}
+
+// ConsoleRunURL is the console page of a run under base.
+func ConsoleRunURL(base, runID string) string {
+	return strings.TrimRight(base, "/") + "/qa/runs/" + url.PathEscape(runID)
 }

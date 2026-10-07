@@ -92,7 +92,7 @@ func (e *Engine) buildView(ctx context.Context, in Input) (view, error) {
 	out := view{
 		TicketRef: ref, Marker: "forge:qa:" + ref, PRMarker: "forge:qa:" + ref + ":pr", Pass: v.Pass,
 		Overall: string(v.Overall), OverallText: OverallText(v.Overall), Label: label,
-		Commit: none, Duration: duration(in.Bundle.Stages), Cost: usd(v.CostUsdMicros),
+		Commit: none, Duration: duration(in.Bundle.Stages, in.Elapsed), Cost: usd(v.CostUsdMicros),
 		WouldWrite: in.Ticketless, CheckName: CheckName, CheckState: CheckState(v.Overall),
 		ConsoleLink: e.consolePath(v.RunID, ""), StepsRevision: none,
 	}
@@ -179,7 +179,7 @@ func dedupePass(rows []PassRecord) []PassRecord {
 }
 
 func (e *Engine) consolePath(runID, suffix string) string {
-	return e.opts.ConsoleURL + "/qa/runs/" + url.PathEscape(runID) + suffix
+	return ConsoleRunURL(e.opts.ConsoleURL, runID) + suffix
 }
 
 func (e *Engine) evidence(ctx context.Context, runID string, keys []string) string {
@@ -254,7 +254,7 @@ func stageOutput(stages []common.StageResult, id common.StageID) (json.RawMessag
 
 // duration is the time the stages of the bundle took: the sum of the stages
 // that recorded a start and an end. Time spent waiting for a person is not in it.
-func duration(stages []common.StageResult) string {
+func duration(stages []common.StageResult, elapsed time.Duration) string {
 	var total time.Duration
 	for _, s := range stages {
 		if s.StartedAt != nil && s.EndedAt != nil && s.EndedAt.After(s.StartedAt.Time) {
@@ -262,6 +262,9 @@ func duration(stages []common.StageResult) string {
 		}
 	}
 	if total == 0 {
+		total = elapsed
+	}
+	if total <= 0 {
 		return none
 	}
 	return total.Round(time.Second).String()
