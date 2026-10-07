@@ -1915,7 +1915,7 @@
  "projects": [
   {
    "name": "FORGE-QA",
-   "key": "FORGEQA",
+   "key": "FQA",
    "type": "software",
    "description": "FORGE-QA (repo ADDI/HOS-FORGEQA; spec pack FORGEQA/). Generated from FORGEQA/tickets/forge-qa-tickets.json; plan in FORGEQA/plan/BUILD_PLAN.md.",
    "components": [
