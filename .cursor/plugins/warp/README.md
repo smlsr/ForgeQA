@@ -2,9 +2,9 @@
 
 Warp is a Cursor plugin that scans a repo for a plan, builds a schedule, and dispatches workers under dependency, lock, and gate rules. It is not tied to one product. A third party can point it at their own specs.
 
-Shuttle workers implement one ticket each. Reed reviews and merges, or holds a large ticket for approval. Herald posts to Slack and Teams. The beam survives a stop.
+Shuttle workers implement one ticket each. Reed reviews. The orchestrator is the only merger: the Warp master loop dispatches, merges, and tracks, and it writes no ticket product code. Herald posts to Slack and Teams. The beam survives a stop.
 
-There is no per-person cap. The only concurrency cap is `maxAgents`.
+There is no per-person cap. The only concurrency cap is `maxAgents`. A project may set 18. The orchestrator reads that config value.
 
 ## Quick start
 
@@ -39,7 +39,29 @@ Then, in the repo you want Warp to build, type `/warp-init`. It does the manual 
 | Copy the plugin to `.cursor/plugins/warp` | every plugin file is already there. Existing files are never overwritten. |
 | Copy `assets/config.example.yaml` to `.warp/config.yaml` | the file exists and already has every key. A re-run appends missing keys (with their defaults and comments) and names them. Values you set are not changed. |
 | Set `slackChannel` and `teamsChannel` to `warp` | the channel already has a value. Only an empty channel (or the old `Warp` default) is filled; a custom name is kept. |
-| Append `assets/gitignore-snippet.txt` to `.gitignore` | `.gitignore` already ignores `.warp/`, so the snippet is never added twice |
+| Append `assets/gitignore-snippet.txt` to `.gitignore` | the snippet is already there. An old `.warp/` line that ignores the whole directory is replaced. Other lines stay. |
+
+### Update
+
+`/warp-upgrade` replaces an installed copy. Run it in the repo that has Warp installed.
+
+1. Run `/warp-upgrade` in the repo that has Warp installed.
+2. It replaces `.cursor/plugins/warp` with the plugin this command is running from.
+3. It fetches the default branch when the source is a git checkout, and copies that tree.
+4. It does not overwrite `.warp/config.yaml` or the beam.
+5. It prints `Warp vX.Y.Z`.
+6. Reload Cursor after (Developer: Reload Window).
+7. Confirm the version with `/warp-version`. That prints the installed copy (`.cursor/plugins/warp`), the source copy, and `.warp/version`.
+8. If the fetch fails, it prints `fetch failed` and `keeping the installed copy`. The installed copy stays.
+9. `/warp-init` does not upgrade an existing copy. This command does.
+
+`--force` is not an upgrade flag. `python3 <plugin>/scripts/upgrade.py ?` prints `--root` and `--source`.
+
+```bash
+python3 <plugin>/scripts/upgrade.py ?
+python3 <plugin>/scripts/upgrade.py --root .
+python3 <plugin>/scripts/upgrade.py --root . --source /path/to/warp
+```
 
 After install, these entries belong in the Cursor MCP allow list (`mcpAllowlist` in `.cursor/permissions.json`). Run Mode must be Auto-review, Allowlist, or Run Everything, then reload Cursor. `/warp-init` and `/warp-allow-notify` write them. The globs are what to add because Cursor names the server differently per machine.
 
@@ -79,9 +101,10 @@ Every chat command. Common flags only. The full list, including `jira_sync.py` s
 
 | Command | What it does | Common flags |
 |---|---|---|
-| `/warp-init` | Copy the plugin, backfill missing config keys, gitignore `.warp/`, allow Warp's MCP tools | `--channel`, `--dry-run`, `--no-allow` |
+| `/warp-init` | Copy missing plugin files, backfill config, commit-safe gitignore, allow Warp's MCP tools | `--channel`, `--dry-run`, `--no-allow` |
+| `/warp-upgrade` | Replace `.cursor/plugins/warp` with the current plugin. Does not touch config or the beam | `--root`, `--source` |
 | `/warp-scan` | Read a plan into the beam and resolve Jira keys | `--folder` |
-| `/warp-start` | Start dispatch, run the watchdog, and start the one channel listener | `--reason` |
+| `/warp-start` | Start dispatch. A cloud run refuses when Jira or Slack tools are missing from the allow list | `--reason`, `--force` |
 | `/warp-pause` | Stop new claims and the listener. In-flight work finishes its step | `--reason` |
 | `/warp-resume` | Resume a paused beam, run the watchdog, and start the listener unless one is already running | `--reason` |
 | `/warp-stop` | Stay stopped until the next start. The listener stops | `--reason` |
@@ -138,7 +161,7 @@ Gates: 2
 Run: stopped
 Estimate: agent 60.0h, human 2.5h, elapsed 43.5h
 - Plan used: spec/CURSOR_PLAN.md (https://github.com/acme/Demo-App/blob/main/spec/CURSOR_PLAN.md)
-Links point at branch main; they work once it is pushed. Warp v<version>. Next: /warp-start. Status files are in .warp/ (not committed).
+Links point at branch main; they work once it is pushed. Warp v<version>. Next: /warp-start. The beam, journal, and board are committed. .warp/config.yaml stays gitignored.
 ```
 
 - `/warp-init` posts only if it changed something. A second run posts nothing.
@@ -232,9 +255,21 @@ A dead listener, while the run is running, is cleared and exactly one replacemen
 
 A dead Shuttle stays on the same branch, pull request, `jira.startedAt`, and locks. Status becomes `recovering`, and exactly one new Shuttle is dispatched for that same ticket. Herald posts `<id> worker died. A new Shuttle started.` It is not released, so another ticket cannot take the files. Past `maxRecoveries` (default 3) the ticket is `alarm` / `worker-died` and no new Shuttle starts.
 
+## Alarms
+
+The one `warp-listen` listener repairs `lock-escape` and no other alarm. It checks while the run is running, on the cadence of `alarmRepairMinutes` (default 15). Pause and stop stop the listener, so they do not repair. Plugin hooks do not run on cloud runners. The listener calls `scripts/alarm_repair.py next`. A second call in the same moment does not start a second repair.
+
+The Shuttle that hits the alarm stores each path outside the lock with `beam.py set --alarm lock-escape --escaped <path>`. Those paths live on the ticket as `escaped`. The repair widens that ticket's locks to those paths, records them on `addedLocks`, and says which paths it added in the Herald line. It does not take a path an in-flight ticket currently holds. It waits, then widens and starts after that holder finishes. A queued ticket's overlapping lock can be widened. An older alarm with no path list prints `alarm-repair: name <id>`. That Shuttle names the paths with `alarm_repair.py paths` before any edit.
+
+One repair runs at a time, one ticket at a time, in plan order. If it alarms `lock-escape` again, or errors, the alarm stays, the attempt is recorded, and the next lock-escape ticket starts in that same call. The one that just failed is not retried in that pass. If it returns the ticket to the normal path with the alarm cleared, or the ticket merges, the listener waits for that completion, then starts the next. `maxAlarmRepairs` (default 3) leaves the alarm in place and later passes skip it. Herald posts one line when a repair starts, when a failure takes the next ticket, and when a ticket is given up. `bugbot-failed`, `stuck`, `worker-died`, `ci-red`, and `gate-red` are left alone.
+
+`/warp-init` backfills `alarmRepairMinutes` and `maxAlarmRepairs` when `.warp/config.yaml` does not have them yet.
+
+When that pass opens and the ready set is empty, the listener recomputes every pending gate, and a red gate whose failure the beam can already disprove. A red `make ci` on a ticket is sent back in that pass (`send-back <id> fix` and a `start` line) even when other work is ready. The command is the full string `make ci`. The result is stored on `pr.check`. The third red parks the ticket. The name alone is not a red check. Launch that Shuttle with the log. A second pass does not start it again while it is in `fix`. A pending gate, or a stale red gate, turns green when every member is merged or done and no check is actually red, or when every ticket on the beam is merged or done. Then that pass runs the tick. G1 with members P-002, P-003, P-004, and P-018 stores evidence `members merged: P-002, P-003, P-004, P-018` and the board is rewritten. Herald posts `G1 pending cleared. Members merged. Tick ran.` A member that is not merged, a ticket that is still alarmed or parked, or a check that is actually red leaves the gate as it is. A recovered ticket that is merged counts. A ticket that is still alarmed does not. A green gate stays green. Every tick recomputes before `beam.py ready` and before `orchestrator.py dispatch`, so a merge does not wait for this pass. The pass is the backstop when no tick is running. Pause and stop do not recompute.
+
 ## Version
 
-The version lives in `VERSION`. `.cursor-plugin/plugin.json` carries the same number. What changed in each version is [CHANGELOG.md](CHANGELOG.md). `/warp-version` prints the installed copy (`.cursor/plugins/warp`) and the source copy this plugin was loaded from. `/warp-init` and `/warp-status` print it too. Init writes the installed version to `.warp/version`. When the project copy is older, init says `plugin is vOLD, repo copy is vNEW: run /warp-uninstall then /warp-init`.
+The version lives in `VERSION`. `.cursor-plugin/plugin.json` carries the same number. What changed in each version is [CHANGELOG.md](CHANGELOG.md). `/warp-version` prints the installed copy (`.cursor/plugins/warp`) and the source copy this plugin was loaded from. `/warp-init` and `/warp-status` print it too. Init writes the installed version to `.warp/version`. When the project copy is older, init says `plugin is vOLD, repo copy is vNEW: run /warp-upgrade`. Init does not replace plugin files. `/warp-upgrade` does.
 
 ```bash
 python3 <plugin>/scripts/version.py
@@ -244,17 +279,16 @@ Every change bumps the patch version and adds a `CHANGELOG.md` entry. `python3 s
 
 ## Upgrade
 
-`/warp-init` does not overwrite plugin files or config values you already set. It does append config keys that are missing, with the defaults and comments from `assets/config.example.yaml`.
+The steps are in [Install](#install), under Update. `/warp-upgrade` replaces `.cursor/plugins/warp`. When the source is a git checkout, it fetches the default branch and copies that tree. If the fetch fails, it prints `fetch failed` and `keeping the installed copy`. It does not overwrite `.warp/config.yaml` or the beam. It prints `Warp vX.Y.Z`. Reload Cursor, then confirm with `/warp-version`. `--force` is not an upgrade flag. The flags are `--root` and `--source`. Running it again is safe.
 
-When `/warp-version` or init says the project copy is older than the source copy:
+```bash
+python3 <plugin>/scripts/upgrade.py ?
+python3 <plugin>/scripts/upgrade.py --root .
+```
 
-1. `/warp-stop` if a beam is running.
-2. Copy `.warp/` aside if you need the journal. Uninstall deletes it.
-3. `/warp-uninstall`, read the list, then run it again with `--yes`. That deletes `.cursor/plugins/warp` and `.warp/`.
-4. Reload Cursor.
-5. `/warp-init`. It copies the current plugin into `.cursor/plugins/warp` and writes config.
+`/warp-init` still does not overwrite plugin files or config values you already set. It does append config keys that are missing, with the defaults and comments from `assets/config.example.yaml`. A config that is only missing new keys does not need an upgrade. Re-run `/warp-init`. It appends each missing key and prints the names it added (`jiraKeyPrefixes`, `jiraKeyMap`, `jiraExternalIdField`, `jiraWriteExternalId`, `jiraSite`, `staleMinutes`, `maxRecoveries`, `alarmRepairMinutes`, `maxAlarmRepairs`, and any later key). Values you already set stay. Readers use the same defaults when a key is still absent.
 
-A config that is only missing new keys does not need that delete. Re-run `/warp-init`. It appends each missing key with the default from `assets/config.example.yaml` and prints the names it added (`jiraKeyPrefixes`, `jiraKeyMap`, `jiraExternalIdField`, `jiraWriteExternalId`, `jiraSite`, `staleMinutes`, `maxRecoveries`, and any later key). Values you already set stay. Readers use the same defaults when a key is still absent.
+The plugin has no API that creates a Cursor cloud agent. On `runner: cloud`, the Warp session launches one Task per ticket with `environment: cloud`, `subagent_type: shuttle`, and `cloud_base_branch` set to the base branch. `checkout.py implement` refuses to do that work in the orchestrator checkout. `runner: local` is `git worktree add` and `git worktree remove`, one worktree per ticket.
 
 ## Troubleshooting
 
@@ -332,7 +366,7 @@ To create the field yourself: Jira admin, Short text custom field named `Externa
 
 ## Where the files are
 
-A local agent uses your clone. A cloud agent uses a Cursor virtual machine with its own clone. Warp writes `.warp/` in that working copy. It does not commit that directory, and it does not push it. Product code is the only commit: a Shuttle opens `warp/<id>` and a pull request. Status writes stay local. Hundreds of beam updates are not source history.
+A local agent uses your clone. A cloud agent uses a Cursor virtual machine with its own clone. Warp commits `.warp/beam.json`, `.warp/journal.jsonl`, `.warp/STATUS.md`, and `.warp/BOARD.md` on the base branch so the next agent sees who is in flight, which locks are held, and which tickets are parked. `.warp/config.yaml` stays gitignored. Tokens, cost, API keys, and webhook URLs are stripped before that commit. `state_commit.py commit` writes it. Product code is still a Shuttle pull request on `warp/<id>`.
 
 Review files from the Cursor file tree. On a cloud VM, download them before the VM is discarded. Ask for a bundle and Warp writes `.warp/warp-review.zip` (status, board, plan; no journal). Set `stateDir` to an absolute path to keep the beam outside the repo.
 
@@ -399,7 +433,7 @@ Upload by dragging the file into the agent chat, or saving it in the workspace. 
 | `.warp/config.yaml` | Yes | Model, cap, messenger. Survives import. |
 | `.warp/beam.json` | No | Live status. Scripts write it. |
 | `.warp/STATUS.md` | No | Done, working, left. Download to review. |
-| `.warp/journal.jsonl` | No | Append-only log. Leave it out of git. |
+| `.warp/journal.jsonl` | No | Append-only log. `state_commit.py` commits it with tokens stripped. Do not hand-edit it. |
 
 ## Status
 
@@ -441,7 +475,10 @@ One file, `.warp/config.yaml`. Change it, then restart, so the next tick re-read
 |---|---|---|
 | `stateDir` | `.warp` | Beam and exports. Gitignore it. |
 | `model` | `claude-sonnet-5-5-high` | Coding slug: Claude Sonnet 5.5 High. Must match the Cursor model picker. |
-| `maxAgents` | `18` | Concurrent Shuttles. The only cap. |
+| `maxAgents` | `18` | Concurrent Shuttles. The only cap. A project may set 18. |
+| `checkCommand` | empty | Optional command the orchestrator runs on a rebased head before merge. Empty means Bugbot and CI as configured. `make ci` is kept as the full check command. A red result is stored on `pr.check` and the ticket is sent back with the log. The third red parks. The name alone is not a red check. |
+| `appendOnlyPaths` | empty | Shared files a ticket may append to, besides its locks. Empty by default. A conflict there keeps both sides. Any other conflict is sent back. |
+| `mergeQueue` | `false` | `true`, or a GitHub merge queue the provider reports, enqueues the pull request. A direct merge that branch protection rejects is not marked merged. |
 | `autoMergeSizes` | `S, M` | Auto-merge after Bugbot and CI, including L and XL when they are listed. L and XL are not special. Sizes not in `autoMergeSizes` wait. The default leaves L and XL waiting. |
 | `messenger` | `both` | `slack`, `teams`, or `both`. |
 | `notify` | `verbose` | Every claim and tick, plus init and scan. `quiet` posts alarms, approval waits, a red gate, and pause/stop. `warp:status` is always answered. |
@@ -466,6 +503,8 @@ One file, `.warp/config.yaml`. Change it, then restart, so the next tick re-read
 | `stuckAfterMinutes` | `90` | No update in this window raises stuck. Separate from a dead worker. |
 | `staleMinutes` | `15` | Heartbeat older than this, or no heartbeat and a claim or listener start older than this, means the worker is dead. The watchdog replaces it while the run is running. Pause and stop do not. `/warp-init` backfills this key. |
 | `maxRecoveries` | `3` | Shuttle replacements on one ticket. The next death is `alarm` / `worker-died` and does not start another. `/warp-init` backfills this key. |
+| `alarmRepairMinutes` | `15` | How often the one listener opens a lock-escape repair pass. Pause and stop do not. `/warp-init` backfills this key. |
+| `maxAlarmRepairs` | `3` | Repair attempts for one lock-escape ticket. The repair widens that ticket's locks to the paths that escaped. Past the cap the alarm stays. `/warp-init` backfills this key. |
 | `respectMergeWindows` | `false` | True makes new claims wait for a window. |
 | `mergeWindows` | `08:30, 13:00, 17:00` | Digest times, or claim gates if the flag is true. |
 | `pollSeconds` | `300` | How often the one listener re-reads the channel, and how often a running loop reconciles pull requests. |
@@ -485,6 +524,8 @@ One file, `.warp/config.yaml`. Change it, then restart, so the next tick re-read
 | `autoAllowTools` | `true` | `/warp-init` writes the project MCP allowlist. `false` or `--no-allow` skips it. |
 
 ## Merge policy
+
+The orchestrator is the only merger. Ready means every blocker is merged on the base branch and no lock overlaps an in-flight ticket, including a parent folder. A green pull request frees the slot and keeps the locks until merge or park. The slot stays occupied until the provider check rollup is green. The merge queue is serial. Sizes outside `autoMergeSizes` still wait for `/warp-proceed` or `warp:proceed`. The third red parks the ticket. A red base branch stops merging. On start or resume, restart classifies each ticket from git: merged, in flight, or pending. One checkout per ticket: a cloud agent, or a local git worktree. `maxAgents` is the only cap.
 
 L and XL are not special. `autoMergeSizes` is the cut. Sizes in `autoMergeSizes` (`autoMerge` true) and sizes not in `autoMergeSizes` (`autoMerge` false) share one gate: Bugbot passes, findings are fixed up to `maxFixAttempts`, and CI is green. A listed size then auto-merges and Jira moves to Done. A size not in `autoMergeSizes` then moves to `awaiting_approval`, Jira moves to QA Ready, and the Jira and pull-request comment says Bugbot is clean and how many finding rounds were fixed. A person approves on the provider or with `warp:proceed <id>` (plan id, Jira key, or a `#` number). The one channel listener acks in channel, then merges that ticket in the same turn. Jira then moves to Done, the merged comments go out, locks drop, and dependents whose deps are terminal become ready. The Slack reply includes the ack, then the merge sha and the Jira status. `jiraDoneOnManualMerge: false` leaves the issue at QA Ready. `bugbotManual: false` skips Bugbot on the manual path only. The provider comes from `gitProvider`. If it is not usable, or `pushMerge` is false, Reed merges the branch into `baseBranch` locally and does not push. Three failed Bugbot rounds raise an alarm. Warp will not retry it until `warp:retry`. A red gate blocks dependents until check evidence is recorded. New commits after QA Ready send the ticket back through Bugbot and leave the Jira status where it is. A merge that never recorded Done shows on `/warp-jira-check` as `merged-but-not-done`.
 

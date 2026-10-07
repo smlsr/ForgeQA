@@ -28,6 +28,8 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Optional
 
+import orchestrator
+
 SIZE_CLASS = {"S": "LOW", "M": "MEDIUM", "L": "HIGH", "XL": "CRITICAL"}
 DEFAULT_AUTO_MERGE_SIZES = ["S", "M"]
 _SIZE_TOKEN = re.compile(r"^(XL|S|M|L)\b", re.I)
@@ -53,6 +55,7 @@ STATUSES = [
     "done",
     "blocked",
     "alarm",
+    "parked",
     "skipped",
 ]
 
@@ -325,10 +328,15 @@ def ingest(schedule_path: Path, plan_path: Optional[Path], out: Path, config: di
             "autoMerge": merged,
             "hours": t.get("hours"),
             "deps": list(t.get("deps") or []),
+            "after": list(t.get("after") or []),
             "unlocks": list(t.get("unlocks") or []),
             "locks": list(t.get("locks") or []),
             "critical": bool(t.get("critical")),
+            "starred": bool(t.get("starred") or t.get("star")),
+            "rank": t.get("rank"),
             "rankDays": t.get("rankDays"),
+            "plan": t.get("plan") if isinstance(t.get("plan"), dict) else {},
+            "result": t.get("result") if isinstance(t.get("result"), dict) else {},
             "gate": t.get("gate") or None,
             "priority": t.get("priority"),
             "acs": t.get("acs"),
@@ -336,6 +344,8 @@ def ingest(schedule_path: Path, plan_path: Optional[Path], out: Path, config: di
             "plannedMerge": t.get("mergeLabel"),
             "status": "queued",
             "agent": None,
+            "worktree": None,
+            "checkout": None,
             "branch": None,
             "attempts": 0,
             "tokens": 0,
@@ -435,7 +445,7 @@ def ancestors(tickets: dict, tid: str, cache: dict, stack: Optional[set] = None)
         return set()
     stack.add(tid)
     acc: set[str] = set()
-    for d in tickets.get(tid, {}).get("deps") or []:
+    for d in orchestrator.blockers(tickets.get(tid, {})):
         if d == tid:
             continue
         acc.add(d)
@@ -446,23 +456,222 @@ def ancestors(tickets: dict, tid: str, cache: dict, stack: Optional[set] = None)
 
 
 def lock_overlap(a: list[str], b: list[str]) -> bool:
-    sa, sb = set(a), set(b)
+    """Same path, or one path is a parent folder of the other.
+
+    The lists are the tickets' full lock lists. A shortened board line is not
+    an input to this check.
+    """
+    sa = {orchestrator._norm(x) for x in a if orchestrator._norm(x)}
+    sb = {orchestrator._norm(y) for y in b if orchestrator._norm(y)}
     if sa & sb:
         return True
-    # prefix overlap: HumanifyOS/internal/app blocks HumanifyOS/internal/app/stub
     for x in sa:
         for y in sb:
-            if x == y or x.startswith(y.rstrip("/") + "/") or y.startswith(x.rstrip("/") + "/"):
+            if x == y or x.startswith(y + "/") or y.startswith(x + "/"):
                 return True
     return False
 
 
 def held_locks(beam: dict) -> list[tuple[str, list[str]]]:
+    """Locks held by in-flight tickets. A parked ticket is not in this list."""
     held = []
     for t in beam["tickets"].values():
         if t["status"] in ACTIVE:
-            held.append((t["id"], t["locks"]))
+            held.append((t["id"], orchestrator.lock_paths(t)))
     return held
+
+
+def configured_cap(cfg: Optional[dict]) -> int:
+    """maxAgents from config. The product default applies only when it is unset.
+
+    A project may set 18. The orchestrator does not special-case that number.
+    """
+    cap = orchestrator.agent_cap(cfg)
+    if cap is None:
+        return int(default_config()["maxAgents"])
+    return cap
+
+
+def _member_done(ticket) -> bool:
+    """Merged or done on the beam. An alarm, a park, or an open ticket is not."""
+    return isinstance(ticket, dict) and ticket.get("status") in {"merged", "done"}
+
+
+def _actually_red(value) -> bool:
+    return str(value or "").strip().casefold() in {"red", "fail", "failed", "failure"}
+
+
+def _member_check_red(ticket) -> bool:
+    """A CI, Bugbot, rollup, or checkCommand result that is red on this ticket.
+
+    A provider check named `make ci` with a red conclusion is that CI check.
+    The name alone is not a failure.
+    """
+    if not isinstance(ticket, dict):
+        return False
+    pr = ticket.get("pr") if isinstance(ticket.get("pr"), dict) else {}
+    if any(_actually_red(pr.get(key)) for key in ("ci", "bugbot", "rollup", "check")):
+        return True
+    rows = pr.get("checks")
+    if not isinstance(rows, list):
+        return False
+    for item in rows:
+        if not isinstance(item, dict):
+            continue
+        if not orchestrator.is_make_ci(item.get("name") or item.get("context")):
+            continue
+        if orchestrator.conclusion_kind(item.get("conclusion") or item.get("state")) == "red":
+            return True
+    return False
+
+
+def _gate_evidence_red(gate) -> bool:
+    """Evidence that names a red or failed check. A bare red status is not that."""
+    evidence = gate.get("evidence")
+    if not isinstance(evidence, str) or not evidence.strip():
+        return False
+    text = evidence.casefold()
+    return "red" in text or "fail" in text
+
+
+def _all_tickets_merged(tickets: dict) -> bool:
+    rows = [t for t in tickets.values() if isinstance(t, dict)]
+    return bool(rows) and all(_member_done(t) for t in rows)
+
+
+def _members_merged(tickets: dict, members: list) -> bool:
+    if not members:
+        return False
+    return all(isinstance(tid, str) and tid.strip() and _member_done(tickets.get(tid)) for tid in members)
+
+
+def advance_pending_gates(data: dict, now_s: str) -> list:
+    """Clear a pending or stale red gate the beam can already disprove.
+
+    A gate clears when every member is merged or done, or when every ticket
+    on the beam is merged or done. Green gates stay green. A member that is
+    not merged, a ticket that is still alarmed or parked, or a check that is
+    actually red (member CI, Bugbot, rollup, or checkCommand, or evidence
+    that names a red check) leaves the gate as it is. Evidence is the member
+    ids in gate order.
+    """
+    tickets = data.get("tickets") if isinstance(data.get("tickets"), dict) else {}
+    everyone = _all_tickets_merged(tickets)
+    flipped = []
+    for gate in data.get("gates") or []:
+        if not isinstance(gate, dict) or gate.get("status") not in {"pending", "red"}:
+            continue
+        members = list(gate.get("members") or [])
+        member_ok = _members_merged(tickets, members)
+        if members:
+            if not member_ok:
+                continue
+        elif not everyone:
+            continue
+        if _gate_evidence_red(gate):
+            continue
+        scope = [tickets.get(tid) for tid in members] if members else list(tickets.values())
+        if any(_member_check_red(t) for t in scope):
+            continue
+        prior = gate.get("status")
+        gate["status"] = "green"
+        if members:
+            gate["evidence"] = "members merged: " + ", ".join(str(tid) for tid in members)
+        else:
+            gate["evidence"] = "members merged: all tickets merged"
+        gate["greenAt"] = now_s
+        gate["_clearedCondition"] = prior
+        flipped.append(gate)
+    return flipped
+
+
+def gate_flip_lines(flipped: list, data: dict, run_dispatch: bool) -> list:
+    """One herald line per cleared gate, then the dispatch tick."""
+    lines = []
+    for gate in flipped:
+        condition = gate.pop("_clearedCondition", "pending")
+        lines.append("herald: %s %s cleared. Members merged. Tick ran." % (gate.get("key"), condition))
+    if flipped and run_dispatch:
+        lines.extend(orchestrator.format_dispatch(data))
+    return lines
+
+
+def write_board_files(beam_path: Path, data: dict) -> None:
+    parent = Path(beam_path).parent
+    atomic_write(parent / "BOARD.md", render_board(data))
+    atomic_write(parent / "board.html", render_html(data))
+
+
+def refresh_pending_gates(beam_path: Path, now=None, run_dispatch: bool = False) -> tuple:
+    """Recompute pending gates on a live run. Returns (lines, beam).
+
+    A flip is saved with evidence and the board. A red `make ci` is sent
+    back to that ticket's Shuttle in the same pass, before the gate is
+    recomputed, so a green result can clear a stale red CI field first.
+    No flip, no send-back, and no new check result writes nothing. Paused
+    and stopped runs change nothing. Callers that already hold the
+    alarm-repair lock use advance_pending_gates instead.
+    """
+    beam_path = Path(beam_path)
+    if not beam_path.is_file():
+        return ["gates: no beam at %s" % beam_path], {}
+    lock_path = beam_path.parent / ".alarm-repair.lock"
+    lock_path.parent.mkdir(parents=True, exist_ok=True)
+    with lock_path.open("a") as lock:
+        fcntl.flock(lock.fileno(), fcntl.LOCK_EX)
+        try:
+            data = load_json(beam_path)
+            live, _why = _run_live(data)
+            if not live:
+                return [], data
+            _dt, now_s = coerce_now(now)
+            yaml_text = ""
+            cfg_path = config_yaml_path(beam_path)
+            if cfg_path.is_file():
+                try:
+                    yaml_text = cfg_path.read_text()
+                except OSError:
+                    yaml_text = ""
+            # Store the current `make ci` result before the gate looks at it.
+            # A green result clears a stale red CI field in this same pass.
+            before = json.dumps(data, sort_keys=True, default=str)
+            sent = orchestrator.send_back_red_checks(data, yaml_text)
+            stored = json.dumps(data, sort_keys=True, default=str) != before
+            flipped = advance_pending_gates(data, now_s)
+            if not flipped and not sent and not stored:
+                return [], data
+            lines = orchestrator.format_send_back(sent, data)
+            if flipped:
+                lines.extend(gate_flip_lines(flipped, data, run_dispatch))
+            data["metrics"] = metrics(data)
+            atomic_write(beam_path, json.dumps(data, indent=2) + "\n")
+            for action in sent:
+                journal(
+                    beam_path,
+                    {
+                        "type": "send-back",
+                        "id": action.get("id"),
+                        "outcome": action.get("outcome"),
+                        "check": "make ci",
+                    },
+                )
+            for gate in flipped:
+                journal(
+                    beam_path,
+                    {
+                        "type": "gate",
+                        "key": gate.get("key"),
+                        "status": "green",
+                        "evidence": gate.get("evidence"),
+                    },
+                )
+            try:
+                write_board_files(beam_path, data)
+            except Exception as exc:
+                print("board: not rewritten (%s)" % exc)
+            return lines, data
+        finally:
+            fcntl.flock(lock.fileno(), fcntl.LOCK_UN)
 
 
 def gate_blocks(beam: dict, tid: str, anc_cache: dict) -> Optional[str]:
@@ -479,45 +688,62 @@ def gate_blocks(beam: dict, tid: str, anc_cache: dict) -> Optional[str]:
 
 
 def ready(beam: dict, limit: Optional[int] = None) -> list[dict]:
-    # People are not a scheduling axis. A human roster belonged to the manual
-    # plan. The only cap is maxAgents (concurrent Shuttles).
+    """Tickets that may start now.
+
+    A blocker counts only when it is merged to the base branch. An open or
+    green pull request does not. Lock overlap uses each ticket's full lock
+    list, including a parent folder. The cap is maxAgents minus slots still
+    held. A green pull request has already freed its slot. A red base branch
+    reserves one slot for a fix when no fix ticket exists yet. Ready tickets
+    fill the remaining slots. Nothing is held back for a ticket that is not
+    ready, and a later ticket does not wait for an unrelated dependency level.
+    """
     state = beam.get("runState") or ("paused" if beam.get("paused") else "running")
     if beam.get("paused") or state in {"paused", "stopped"}:
         return []
     cfg = beam.get("config") or {}
-    cap = int(cfg.get("maxAgents", 18))
-    running = sum(1 for t in beam["tickets"].values() if t["status"] in ACTIVE)
+    cap = configured_cap(cfg)
+    running = sum(1 for t in beam["tickets"].values() if orchestrator.holds_slot(t, cfg))
     slots = max(0, cap - running)
+    if orchestrator.needs_base_fix(beam) and slots > 0:
+        slots -= 1
     if limit is not None:
         slots = min(slots, limit)
     if slots == 0:
         return []
     anc_cache: dict = {}
     held = held_locks(beam)
+    base_red = not orchestrator.base_is_green(beam)
     candidates = []
     for t in beam["tickets"].values():
         if t["status"] not in {"queued", "blocked"}:
             continue
-        unmet = [d for d in t["deps"] if beam["tickets"].get(d, {}).get("status") not in TERMINAL]
+        unmet = [
+            d
+            for d in orchestrator.blockers(t)
+            if not orchestrator.merged_on_base(beam["tickets"].get(d, {}).get("status"))
+        ]
         if unmet:
             continue
         gb = gate_blocks(beam, t["id"], anc_cache)
         if gb:
             continue
+        paths = orchestrator.lock_paths(t)
         conflict = None
         for oid, locks in held:
-            if lock_overlap(t["locks"], locks):
+            if lock_overlap(paths, locks):
                 conflict = oid
                 break
         if conflict:
             continue
         candidates.append(t)
-    candidates.sort(key=lambda t: (not t["critical"], -(t.get("rankDays") or 0), t["id"]))
+    candidates.sort(key=lambda t: orchestrator.sort_key(t, base_red=base_red))
     chosen = []
     for t in candidates:
         if len(chosen) >= slots:
             break
-        if any(lock_overlap(t["locks"], c["locks"]) for c in chosen):
+        paths = orchestrator.lock_paths(t)
+        if any(lock_overlap(paths, orchestrator.lock_paths(c)) for c in chosen):
             continue
         chosen.append(t)
     return chosen
@@ -542,7 +768,7 @@ def metrics(beam: dict) -> dict:
         for t in beam["tickets"].values()
         if t["status"] not in TERMINAL
     )
-    cap = int((beam.get("config") or {}).get("maxAgents", 18))
+    cap = configured_cap(beam.get("config") or {})
     # rough: remaining agent-hours / parallelism, critical path still bounds it
     crit = beam.get("program", {}).get("criticalPath") or []
     crit_left = [
@@ -574,6 +800,13 @@ def cmd_set(beam_path: Path, args: argparse.Namespace) -> None:
     t = beam["tickets"].get(args.id)
     if not t:
         sys.exit(f"unknown ticket {args.id}")
+    if args.status == "claimed" and t.get("status") != "claimed":
+        import prompt_gate
+
+        missing = prompt_gate.claim_blocked(beam, beam_path)
+        if missing:
+            prompt_gate.announce(beam_path.parent.parent, missing)
+            sys.exit(2)
     if args.status and args.status not in STATUSES:
         sys.exit(f"bad status {args.status}; use {STATUSES}")
     pr = t.get("pr") or {}
@@ -611,6 +844,9 @@ def cmd_set(beam_path: Path, args: argparse.Namespace) -> None:
         jira_sync.remember_map(beam_path, args.id, key)
     if args.pr is not None:
         t["pr"]["url"] = args.pr
+        orchestrator.note_pr_opened(t, args.pr, utcnow())
+    if getattr(args, "rollup", None):
+        t.setdefault("pr", {})["rollup"] = args.rollup
     if getattr(args, "via", None) is not None:
         t["pr"]["via"] = args.via
     import jira_sync
@@ -637,6 +873,10 @@ def cmd_set(beam_path: Path, args: argparse.Namespace) -> None:
         t.pop("lastSeenAt", None)
     if args.alarm is not None:
         t["alarm"] = None if args.alarm == "-" else args.alarm
+    if getattr(args, "escaped", None):
+        import alarm_repair
+
+        t["escaped"] = alarm_repair.normalize_paths(args.escaped)
     if args.status in {"coding", "claimed"} and not t["pr"]["openedAt"] and args.pr:
         t["pr"]["openedAt"] = utcnow()
     try:
@@ -653,6 +893,21 @@ def cmd_set(beam_path: Path, args: argparse.Namespace) -> None:
                 t["jiraMapping"] = "mapped"
     except Exception:
         jira_sync = None
+    pr = t.setdefault("pr", {})
+    if getattr(args, "check_result", None):
+        pr["check"] = args.check_result
+    if getattr(args, "check_log", None):
+        pr["checkLog"] = args.check_log
+    if getattr(args, "check_name", None):
+        pr["checkName"] = args.check_name
+    yaml_text = ""
+    cfg_path = config_yaml_path(beam_path)
+    if cfg_path.is_file():
+        try:
+            yaml_text = cfg_path.read_text()
+        except OSError:
+            yaml_text = ""
+    sent = orchestrator.send_back_red_checks(beam, yaml_text, only_id=args.id)
     _record_set_events(beam_path, beam, t, before, args)
     t["updatedAt"] = utcnow()
     beam["metrics"] = metrics(beam)
@@ -663,6 +918,8 @@ def cmd_set(beam_path: Path, args: argparse.Namespace) -> None:
     )
     extra = f" ({note})" if note else ""
     print(f"{args.id} {prev} -> {t['status']}{extra}")
+    for line in orchestrator.format_send_back(sent, beam):
+        print(line)
     if t["status"] in {"merged", "done"} and prev not in {"merged", "done"}:
         refresh_outputs(beam_path, beam)
     try:
@@ -808,7 +1065,11 @@ def render_board(beam: dict) -> str:
         lines.append("None.")
     else:
         for t in active:
-            lines.append(f"- **{t['id']}** {t['status']} agent={t.get('agent')} locks={', '.join(t['locks'][:2])}")
+            shown = orchestrator.lock_paths(t)
+            preview = ", ".join(shown[:2])
+            if len(shown) > 2:
+                preview = "%s, …" % preview
+            lines.append(f"- **{t['id']}** {t['status']} agent={t.get('agent')} locks={preview}")
     merged_rows = [t for t in beam["tickets"].values() if t["status"] in {"merged", "done"}]
     lines += ["", "## Merged", ""]
     if not merged_rows:
@@ -823,7 +1084,7 @@ def render_board(beam: dict) -> str:
         if len(merged_rows) > 20:
             lines.append(f"- … {len(merged_rows) - 20} more")
     nxt = ready(beam, limit=12)
-    lines += ["", "## Next ready (critical first)", ""]
+    lines += ["", "## Next ready (starred, then rank)", ""]
     if not nxt:
         lines.append("None — paused, capped, gated, or lock-blocked.")
     else:
@@ -1206,11 +1467,16 @@ def default_config() -> dict:
         "stuckAfterMinutes": 90,
         "staleMinutes": DEFAULT_STALE_MINUTES,
         "maxRecoveries": DEFAULT_MAX_RECOVERIES,
+        "alarmRepairMinutes": 15,
+        "maxAlarmRepairs": 3,
         "respectMergeWindows": False,
         "mergeWindows": ["08:30", "13:00", "17:00"],
         "pollSeconds": 300,
         "reportOnComplete": True,
         "reportPath": ".warp/warp-complete.html",
+        "checkCommand": "",
+        "appendOnlyPaths": [],
+        "mergeQueue": False,
     }
 
 
@@ -1224,10 +1490,15 @@ examples:
   python3 scripts/beam.py watchdog --beam .warp/beam.json
 
 Subcommands: ingest, ready, set, spend, usage, gate, pause, resume, board, check, eta, heartbeat, watchdog.
-set takes --status, --agent, --branch, --jira, --pr, --sha,
+set takes --status, --agent, --branch, --jira, --pr, --rollup, --sha,
 --via local|connected, --approved-by, --proceeded-by, --merge-method,
---bugbot pass|fail, --ci green, --alarm, --attempts, --force,
+--bugbot pass|fail, --ci green, --check-result green|red|pending,
+--check-name, --check-log, --alarm, --escaped, --attempts, --force,
+--rollup green|red|pending is the provider check rollup. green frees the slot.
 --tokens-in, --tokens-out, --tokens-cached, --cost.
+--escaped is a path outside the lock, repeatable, stored on the ticket
+with a lock-escape alarm. The listener's repair widens the lock to those
+paths. It does not clear the alarm by itself.
 usage records the same token and cost totals for one ticket, replacing the
 previous report. Pass the totals Cursor reported for this ticket. If the run
 did not report usage, do not call usage and do not invent numbers.
@@ -1238,6 +1509,21 @@ sha, mergedAt, via, merge method, and who approved, then prints one
 post-merge MUST DO (Jira Done, comments, locks, dependents, Slack).
 --jira KEY is rejected when it does not match jiraProject or jiraKeyPrefixes,
 unless --force is set. A plan id is not a Jira key.
+ready recomputes every pending gate first, and a stale red gate whose
+members are merged and whose checks are not red. A gate turns green when
+every member is merged or done, or when every ticket on the beam is. The
+evidence is those member ids, and the board is rewritten. Herald prints
+"<gate> pending cleared. Members merged. Tick ran." and start lines for the
+tickets that just became ready. A second call does not flip a green gate
+and does not print those start lines again. A member that is not merged, a
+ticket that is still alarmed or parked, or a check that is actually red
+leaves the gate as it is. A check command or CI check named `make ci`
+is recorded on pr.check. A red result prints `send-back <id> fix` and a
+start line; launch that Shuttle with the log. A Shuttle already in fix
+is not sent again. The third red parks and does not start. A green
+`make ci` is recorded and is not a failure. Evidence that is only the
+name `make ci` is not a red check. Paused and stopped runs do not
+recompute.
 ready's only cap is maxAgents. Do not hand-edit beam.json.
 heartbeat writes lastSeenAt and the agent id for one Shuttle. The listener
 uses inbound.py heartbeat. watchdog runs on every Warp tick and on start
@@ -1280,6 +1566,7 @@ def main() -> None:
     ps.add_argument("--jira")
     ps.add_argument("--force", action="store_true", help="store a Jira key whose project prefix is not configured")
     ps.add_argument("--pr")
+    ps.add_argument("--rollup", choices=["green", "red", "pending"], help="provider check rollup; green frees the slot")
     ps.add_argument("--sha", help="merge commit sha, stored on pr.sha and included in the Jira comment")
     ps.add_argument("--via", choices=["local", "connected"], help="how this merge happened; local skips pull-request comments")
     ps.add_argument("--approved-by", help="who approved the merge; stored on pr.approvedBy")
@@ -1287,7 +1574,15 @@ def main() -> None:
     ps.add_argument("--merge-method", help="merge method, default squash once status is merged")
     ps.add_argument("--bugbot")
     ps.add_argument("--ci")
+    ps.add_argument("--check-result", choices=["green", "red", "pending"], help="checkCommand result, stored on pr.check")
+    ps.add_argument("--check-name", help="CI check name, for example make ci")
+    ps.add_argument("--check-log", help="failing check output, sent back with a red make ci")
     ps.add_argument("--alarm")
+    ps.add_argument(
+        "--escaped",
+        action="append",
+        help="path outside the lock, stored with a lock-escape alarm; repeat for each path",
+    )
     ps.add_argument("--attempts", type=int)
     ps.add_argument("--tokens-in", type=int)
     ps.add_argument("--tokens-out", type=int)
@@ -1355,7 +1650,12 @@ def main() -> None:
         beam = ingest(Path(args.schedule), Path(args.plan) if args.plan else None, out, cfg)
         print(f"wrote {args.out} tickets={len(beam['tickets'])} gates={len(beam['gates'])}")
     elif args.cmd == "ready":
-        beam = load_json(Path(args.beam))
+        path = Path(args.beam)
+        notices, beam = refresh_pending_gates(path, run_dispatch=True)
+        for line in notices:
+            print(line)
+        if not beam:
+            sys.exit(f"no beam at {path}")
         rows = ready(beam, args.limit)
         for t in rows:
             print(f"{t['id']}\t{t['size']}\t{t['complexity']}\t{'AUTO' if t['autoMerge'] else 'REVIEW'}\t{t['summary']}")
