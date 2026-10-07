@@ -1,0 +1,57 @@
+{
+  "tempId": "A-019",
+  "summary": "Repository API under /v1/repo: tree, file (1 MiB cap, binary flag, language guess, masking), blame, PR list and detail, search (connector or cached clone, 200 hits) and propose (policy write scope, 2 MiB, qa/propose/<ulid> branch, Forge-Ticket trailer). Reads are cached 60 s per project, repo, operation, ref and path.",
+  "acs": [
+    {"id": "AC-1", "status": "pass", "test": "TestRepo_AC1_TreeAndFileOverLocalFS", "evidence": "go test ./cmd/qa-api/... -run Repo: ok; tree path=cmd lists dirs cmd/qa-api and cmd/qa-worker, file go.mod returns the fixture content with language go"},
+    {"id": "AC-2", "status": "pass", "test": "TestRepo_AC2_ProposeOutsideWriteScopeIsRefused", "evidence": "go test ./cmd/qa-api/... -run Repo: ok; 422 outside_write_scope path cmd/qa-api/main.go, zero CreateBranch/OpenPR/Clone/Push calls"},
+    {"id": "AC-3", "status": "pass", "test": "TestRepo_AC3_ProposeOpensPRWithTrailer", "evidence": "go test ./cmd/qa-api/... -run Repo: ok; 201 with prUrl, branch qa/propose/<ulid>, one commit with trailer Forge-Ticket: FQA-123, PR visible in /v1/repo/prs"},
+    {"id": "AC-4", "status": "pass", "test": "TestRepo_AC4_LargeAndBinaryFiles", "evidence": "go test ./cmd/qa-api/... -run Repo: ok; 3 MiB file truncated=true with exactly 1 MiB, PNG binary=true without content"},
+    {"id": "AC-5", "status": "pass", "test": "TestRepo_AC5_BlameAndMask, TestRepo_AC5_PullRequests, TestRepo_AC5_Search, TestRepo_AC5_SearchConnectorCapAndMask, TestRepo_AC5_CacheIsPerRefPathAndExpiresAfter60s, TestRepo_AC5_MultiRepoSelection, TestRepo_AC5_ProposeValidation, TestRepo_AC5_ProposeRefusesSymlinkEscape, TestRepo_AC5_ServiceAvailability", "evidence": "go test ./cmd/qa-api/... -run Repo: ok (coverage 88.8% of cmd/qa-api/handlers/repo, also green with -race)"}
+  ],
+  "filesChanged": [
+    "cmd/qa-api/routes.go",
+    "pkg/lib/auth/routes.go",
+    "api/openapi/forge-qa.yaml",
+    "packages/contracts/src/generated/repo.ts",
+    "packages/contracts/src/generated/manifest.json"
+  ],
+  "filesAdded": [
+    "cmd/qa-api/handlers/repo/doc.go",
+    "cmd/qa-api/handlers/repo/repo.go",
+    "cmd/qa-api/handlers/repo/service.go",
+    "cmd/qa-api/handlers/repo/cache.go",
+    "cmd/qa-api/handlers/repo/glob.go",
+    "cmd/qa-api/handlers/repo/helpers_test.go",
+    "cmd/qa-api/handlers/repo/repo_test.go",
+    "docs/technical/api/repository-api.md",
+    "tasks/A-019/PLAN.md",
+    "tasks/A-019/RESULT.json"
+  ],
+  "docs": {"technical": ["docs/technical/api/repository-api.md"], "user": [], "screenshots": []},
+  "migrations": [],
+  "openapiChanged": true,
+  "busEventsChanged": false,
+  "configKeysAdded": ["QA_REPO_CACHE_DIR"],
+  "assumptions": [
+    "pkg/lib/repo (C-010) is not on Main and is not a declared blocker, so the service logic (cache, masking, language guess, scope check, propose flow) lives in cmd/qa-api/handlers/repo/service.go over ports.Scm, ports.Git and ports.Policy behind a Resolver seam.",
+    "fixtures/qa/go-service has no cmd/ folder, so the AC-1 test copies the fixture and adds cmd/qa-api and cmd/qa-worker; the local_fs connector is not on Main, so a folder-backed ports.Scm test double stands in for it.",
+    "Search uses the connector first and a pure-Go scan of the cached clone as the fallback instead of shelling out to ripgrep.",
+    "Any policy denial of a write is reported as 422 outside_write_scope; total size over 2 MiB is 422 too_large.",
+    "The OpenAPI paths were added to the live api/openapi/forge-qa.yaml (tracked); the merge order makes them win over the frozen /v1/repo/tree and /v1/repo/propose stubs in the console file."
+  ],
+  "openQuestions": [],
+  "blockers": [
+    "cmd/qa-api/router.go (outside this ticket's locks) must pass a repo.Config into routeDeps.Repo; until then /v1/repo/* answers 503 repo_unavailable.",
+    "ports.Scm has no call to read commit statuses or PR comments; checkStatus is 'unknown' and comments are empty unless the adapter implements the optional CheckReader and CommentReader.",
+    "The repo.maskGlobs project config key is not in common.ProjectConfig; masks come from Config.MaskGlobs (defaults) for now."
+  ],
+  "lessons": [],
+  "commands": [
+    "go test ./cmd/qa-api/... -run Repo",
+    "go test -race -count=1 ./cmd/qa-api/handlers/repo/",
+    "go test -count=1 ./cmd/... ./pkg/lib/auth/... ./pkg/lib/ports/...",
+    "gofmt -l cmd pkg/lib/auth; go vet ./cmd/qa-api/... ./pkg/lib/auth/...; staticcheck ./cmd/qa-api/...",
+    "bash scripts/forbidden.sh; go run ./cmd/docs-check",
+    "pnpm --filter @forge-qa/contracts gen; pnpm test (packages/contracts)"
+  ]
+}
