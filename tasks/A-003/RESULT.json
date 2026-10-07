@@ -1,0 +1,112 @@
+{
+  "tempId": "A-003",
+  "summary": "GET /v1/queue/work (agent work queue joined with runs, state/phase filters, keyset paging, awaiting clarification/approval ids) and GET /v1/dashboard (in-flight, queue depths, manual queue, last verdicts, cost from the qa_ledger_daily rollup, budget, integrity failures, open requests, kicked-back, pass rate). Both read-only, bounded and indexed; cross-tenant is 404 from the P-008 chain. Migration 008 adds the rollup table with a trigger, indexes and RLS.",
+  "acs": [
+    {
+      "id": "AC-1",
+      "status": "pass",
+      "test": "TestWork_AC1_RunningItemShowsTicketStageAndPass, TestWork_AC1_ParkedRunCarriesItsClarificationOrApproval, TestWorkIntegration_AC1_ListJoinsRunsAndAwaitingIds, TestWorkIntegration_AC1_HTTPOverPostgres",
+      "evidence": "go test ./cmd/qa-api/... -run Work and the integration tag on Postgres 16: a running run lists ticketRef, state running, stage S05, pass 2; a parked run lists awaiting_clarification with clarificationId cl-open (the open one, not the answered one)"
+    },
+    {
+      "id": "AC-2",
+      "status": "pass",
+      "test": "TestWork_AC2_OtherTenantIs404AndNothingLeaks, TestDashboard_AC2_OtherTenantIs404AndNoCountersLeak, TestWorkIntegration_AC2_OtherTenantSeesNothing, TestDashboardIntegration_AC2_OtherTenantSeesZeroCounters",
+      "evidence": "tok-t2-qa with X-Forge-Project p-hos through the real Bearer/Project/Require chain is 404 not_found, the body names no project or counter and the store is never called; at the database layer tenant t2 reads zero rows and zero counters of p-hos"
+    },
+    {
+      "id": "AC-3",
+      "status": "pass",
+      "test": "TestDashboardIntegration_AC3_CostFromTheDailyRollupUsesTheIndex, TestDashboardIntegration_AC3_TriggerKeepsTheRollupInStep, TestDashboardIntegration_AC3_HTTPOverPostgres",
+      "evidence": "ledger rows of 1,000,000 + 250,000 today and 5,000,000 yesterday give costTodayUsdMicros 1250000 and costMonthUsdMicros 6250000 (a September row and another project excluded); EXPLAIN uses qa_ledger_daily_pkey, no Seq Scan, no qa_work_ledger"
+    },
+    {
+      "id": "AC-4",
+      "status": "pass",
+      "test": "TestWork_AC4_UnknownStateIs422ListingTheValidStates, TestWorkState_AC4_UnknownStateListsTheStateMachineValues",
+      "evidence": "?state=teleporting is 422 {code:invalid_state, message, valid:[the 9 common.WorkState values]} and the store is not queried"
+    },
+    {
+      "id": "AC-5",
+      "status": "pass",
+      "test": "TestWork_AC5_*, TestWorkState_AC5_*, TestWorkCursor_*, TestDashboard_AC5_*, TestWorkIntegration_AC5_FiltersAndKeysetPaging, TestDashboardIntegration_AC5_CountersComeFromTheRows",
+      "evidence": "go test ./pkg/lib/queue/... ./cmd/qa-api/... -run 'Work|Dashboard' -count=1: ok for pkg/lib/queue, cmd/qa-api, handlers/queue, handlers/dashboard; empty project is {items:[],nextCursor:null}; the live/finished grouping is tied to pkg/lib/workqueue"
+    }
+  ],
+  "filesChanged": [
+    "api/openapi/forge-qa-console.yaml",
+    "apps/web/console/src/api/dashboard.test.tsx",
+    "cmd/qa-api/router.go",
+    "cmd/qa-api/routes.go",
+    "db/migrations/README.md",
+    "docs/technical/contracts/SCHEMA-ADDENDUM-2.md",
+    "docs/technical/contracts/SCHEMA.md",
+    "packages/contracts/src/generated/dashboard.ts",
+    "packages/contracts/src/generated/manifest.json",
+    "packages/contracts/src/generated/queue.ts",
+    "packages/testing/src/fixtures/manual.ts",
+    "pkg/lib/auth/routes.go",
+    "pkg/lib/db/models/all.go",
+    "pkg/lib/db/models/models_test.go",
+    "pkg/lib/db/schema_test.go"
+  ],
+  "filesAdded": [
+    "cmd/qa-api/handlers/dashboard/dashboard.go",
+    "cmd/qa-api/handlers/dashboard/dashboard_integration_test.go",
+    "cmd/qa-api/handlers/dashboard/dashboard_test.go",
+    "cmd/qa-api/handlers/dashboard/store.go",
+    "cmd/qa-api/handlers/queue/queue.go",
+    "cmd/qa-api/handlers/queue/queue_integration_test.go",
+    "cmd/qa-api/handlers/queue/queue_test.go",
+    "cmd/qa-api/handlers/queue/store.go",
+    "cmd/qa-api/routes_queue_test.go",
+    "db/migrations/008_rollups.sql",
+    "docs/technical/api/work-queue-api-dashboard-counters.md",
+    "pkg/lib/db/models/rollups.go",
+    "pkg/lib/queue/doc.go",
+    "pkg/lib/queue/queue.go",
+    "pkg/lib/queue/queue_test.go",
+    "tasks/A-003/PLAN.md",
+    "tasks/A-003/RESULT.json",
+    "tasks/lessons/general--A-003--go-test-fails-on-a-missing-package-pattern.md"
+  ],
+  "docs": {
+    "technical": ["docs/technical/api/work-queue-api-dashboard-counters.md"],
+    "user": [],
+    "screenshots": []
+  },
+  "migrations": ["db/migrations/008_rollups.sql"],
+  "openapiChanged": true,
+  "busEventsChanged": false,
+  "configKeysAdded": [],
+  "assumptions": [
+    "Days and months are UTC.",
+    "inFlight is running plus awaiting_* items; slaAtRisk is pending or in_review manual items due within 4 hours or past.",
+    "budgetMonthUsdMicros is quotas.budgetMonthUsdMicros, else settings.budget.perDayUsd x days of the month, else 0; no new config key.",
+    "workQueue.byState counts live states in full and done, failed and kicked-back over 7 days, so the query stays bounded.",
+    "passRate30d is 0 to 1 and null without a final verdict; integrityFailures7d reads payload.integrity[].passed=false of runs ended in 7 days.",
+    "The rollup is kept by an AFTER INSERT trigger on qa_work_ledger because no ledger recorder exists on main; it is the one stored function besides qa_set_tenant, recorded in SCHEMA.md.",
+    "The routes are mounted only when qa-api has a database."
+  ],
+  "openQuestions": [
+    "The ticket lock units omit pkg/lib/queue, db/migrations, packages/contracts, packages/testing and the console test, but AC-5 names pkg/lib/queue and the contract rules require the rest; the ticket wins and each edit is the smallest that keeps make check green."
+  ],
+  "blockers": [
+    "make docs-check builds MkDocs in Docker, absent on this runner; the frontmatter, ownership and Mermaid checks pass, the site build and link check are left to CI.",
+    "pnpm turbo run test fails in @forge-qa/ui on this runner only because the Playwright browser is missing; console, contracts and testing pass."
+  ],
+  "lessons": ["tasks/lessons/general--A-003--go-test-fails-on-a-missing-package-pattern.md"],
+  "commands": [
+    "go test ./pkg/lib/queue/... ./cmd/qa-api/... -run 'Work|Dashboard' -count=1",
+    "go test -tags integration ./cmd/qa-api/... ./pkg/lib/queue/... ./pkg/lib/db/... ./pkg/lib/auth/... ./pkg/lib/workqueue/... ./pkg/lib/reports/...",
+    "go test $(go list ./... | grep -v FORGEQA)",
+    "make fmt-check vet forbidden",
+    "golangci-lint run --build-tags integration ./cmd/qa-api/... ./pkg/lib/queue/...",
+    "scripts/install-schema.sh && scripts/install-schema.sh --verify",
+    "go run ./cmd/docs-check",
+    "pnpm --filter @forge-qa/contracts gen",
+    "pnpm turbo run lint typecheck",
+    "pnpm --filter @forge-qa/console test; pnpm --filter @forge-qa/contracts test; pnpm --filter @forge-qa/testing test",
+    "gitleaks git --log-opts=origin/main..HEAD"
+  ]
+}

@@ -285,16 +285,3 @@ func TestWork_AC5_PagesFollowTheCursorWithoutRepeats(t *testing.T) {
 		t.Errorf("limit=0: %d", rec.Code)
 	}
 }
-
-func TestWork_AC5_CursorRoundTrips(t *testing.T) {
-	p := Position{UpdatedAt: time.Date(2026, 10, 7, 9, 0, 0, 123456000, time.UTC), ID: "w|1"}
-	got, err := decodeCursor(encodeCursor(p))
-	if err != nil || !got.UpdatedAt.Equal(p.UpdatedAt) || got.ID != p.ID {
-		t.Fatalf("round trip = %+v, %v", got, err)
-	}
-	for _, bad := range []string{"", "!!", "bm9wZQ", "MjAyNi0xMC0wN3xv"} {
-		if _, err := decodeCursor(bad); err == nil {
-			t.Errorf("cursor %q accepted", bad)
-		}
-	}
-}

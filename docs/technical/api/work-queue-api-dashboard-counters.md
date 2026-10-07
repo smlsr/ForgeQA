@@ -9,7 +9,7 @@ updated: 2026-10-07
 
 Two read-only endpoints of qa-api feed screen 02 (the agent's work queue) and screen 01 (the dashboard). `GET /v1/queue/work` lists what the agent is doing or waiting on, one item per run. `GET /v1/dashboard` returns the counters every user looks at first from a handful of bounded queries. Neither handler changes a row: the worker owns every state transition in `pkg/lib/workqueue`. The work queue is the agent's queue and is not the human manual inbox (`qa_manual_queue`, `GET /v1/queue/manual`).
 
-Code: `cmd/qa-api/handlers/queue`, `cmd/qa-api/handlers/dashboard` (handler, `Store` interface, GORM store), `db/migrations/008_rollups.sql`, route lines in `cmd/qa-api/routes.go` and `pkg/lib/auth/routes.go`. Contract: `api/openapi/forge-qa-console.yaml`.
+Code: `cmd/qa-api/handlers/queue`, `cmd/qa-api/handlers/dashboard` (handler, `Store` interface, GORM store), `pkg/lib/queue` (filter validation, cursor, state grouping), `db/migrations/008_rollups.sql`, route lines in `cmd/qa-api/routes.go` and `pkg/lib/auth/routes.go`. Contract: `api/openapi/forge-qa-console.yaml`.
 
 ## How it works
 
@@ -51,7 +51,7 @@ An item looks like:
 
 `pass` and `mode` are `null` for an item without a run; optional fields are absent when empty. An empty project answers `{"items":[],"nextCursor":null}`.
 
-A `state` or `phase` outside the shared enums is `422` with `code` `invalid_state` or `invalid_phase`, a message listing the valid values and a `valid` array. The states come from `common.WorkState` (P-003), the same type the state machine uses, so the filter can never drift from it.
+A `state` or `phase` outside the shared enums is `422` with `code` `invalid_state` or `invalid_phase`, a message listing the valid values and a `valid` array. The states come from `common.WorkState` (P-003), the same type the state machine uses, so the filter can never drift from it. `pkg/lib/queue` owns this validation, the cursor, and how the states group for the dashboard (`Live`, `Finished`, `InFlight`); its tests fail when a state is added to the state machine without being placed in one group.
 
 ### GET /v1/dashboard
 
@@ -92,6 +92,7 @@ Every dashboard query is bounded by an index or a time window: live-state counts
 | HTTP | `GET /v1/queue/work` | 200, 400, 401, 403, 404, 422 |
 | HTTP | `GET /v1/dashboard` | 200, 400, 401, 403, 404 |
 | Go | `queue.Store`, `dashboard.Store` | one read method each; the GORM stores run in `db.WithTenant` |
+| Go | `pkg/lib/queue` | `ParseState`, `ParsePhase`, `EncodeCursor`, `DecodeCursor`, `Live`, `Finished`, `InFlight` |
 | Route table | `pkg/lib/auth/routes.go` | both routes: `RolesRead`, project required |
 
 The routes are mounted only when qa-api has a database (`DATABASE_URL`); without one they answer the plain 404 of an unknown route.
@@ -119,7 +120,7 @@ Request logs carry `service`, `module`, `req_id`, `tenant_id` and `project_id` f
 
 ```bash
 make compose-up && make schema
-go test ./cmd/qa-api/... -run 'Work|Dashboard'                       # handlers over fakes and the auth chain
+go test ./pkg/lib/queue/... ./cmd/qa-api/... -run 'Work|Dashboard'    # handlers over fakes and the auth chain
 DATABASE_URL=postgres://forgeqa:forgeqa@localhost:5432/forgeqa?sslmode=disable \
   go test -tags integration ./cmd/qa-api/handlers/...                # the SQL, row level security, EXPLAIN
 ```

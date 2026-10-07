@@ -10,6 +10,7 @@ import (
 
 	"bitbucket.org/ttec-digital-ip/hos-forgeqa/pkg/common"
 	"bitbucket.org/ttec-digital-ip/hos-forgeqa/pkg/lib/db"
+	libqueue "bitbucket.org/ttec-digital-ip/hos-forgeqa/pkg/lib/queue"
 )
 
 // GormStore reads qa_work_queue through db.WithTenant, so row level security
@@ -96,7 +97,7 @@ func (r row) item() Item {
 		UpdatedAt: r.UpdatedAt.UTC(), Pass: r.Pass, Mode: r.Mode,
 		RunID: deref(r.RunID), ClarificationID: deref(r.ClarificationID), ApprovalID: deref(r.ApprovalID),
 	}
-	if strings.HasPrefix(r.State, "awaiting_") {
+	if libqueue.Awaiting(it.State) {
 		it.AwaitingReason = it.Reason
 	}
 	return it

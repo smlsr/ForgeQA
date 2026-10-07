@@ -13,28 +13,24 @@ import (
 	"bitbucket.org/ttec-digital-ip/hos-forgeqa/pkg/common"
 	"bitbucket.org/ttec-digital-ip/hos-forgeqa/pkg/lib/db"
 	"bitbucket.org/ttec-digital-ip/hos-forgeqa/pkg/lib/db/models"
+	libqueue "bitbucket.org/ttec-digital-ip/hos-forgeqa/pkg/lib/queue"
 )
 
 const dayLayout = "2006-01-02"
 
-// activeStates are counted in full: they are the live queue and stay small.
-var activeStates = []string{
-	string(common.WorkStateQueued), string(common.WorkStateRunning),
-	string(common.WorkStateAwaitingClarification), string(common.WorkStateAwaitingPlanApproval),
-	string(common.WorkStateAwaitingStepsAccept), string(common.WorkStateWaitingAuthor),
-}
+var (
+	// liveStates are counted in full: they are the board and stay small.
+	liveStates = stateNames(libqueue.Live())
+	// finishedStates only accumulate, so they are counted over FinalWindow.
+	finishedStates = stateNames(libqueue.Finished())
+)
 
-// finishedStates only grow, so they are counted over FinalWindow.
-var finishedStates = []string{
-	string(common.WorkStateDone), string(common.WorkStateKickedBack), string(common.WorkStateFailed),
-}
-
-// inFlightStates are the states of work an agent holds right now.
-var inFlightStates = map[common.WorkState]bool{
-	common.WorkStateRunning:               true,
-	common.WorkStateAwaitingClarification: true,
-	common.WorkStateAwaitingPlanApproval:  true,
-	common.WorkStateAwaitingStepsAccept:   true,
+func stateNames(states []common.WorkState) []string {
+	out := make([]string, len(states))
+	for i, s := range states {
+		out[i] = string(s)
+	}
+	return out
 }
 
 // costSQL reads the cost counters from the daily rollup: a range over the
@@ -90,7 +86,7 @@ func (s *GormStore) Counters(ctx context.Context, claims common.Claims, projectI
 	err := s.db.WithTenant(ctx, claims, func(tx *gorm.DB) error {
 		var active, finished []stateCount
 		if err := tx.Raw(`SELECT state, count(*) AS n FROM qa_work_queue
-			WHERE project_id = ? AND state IN ? GROUP BY state`, projectID, activeStates).Scan(&active).Error; err != nil {
+			WHERE project_id = ? AND state IN ? GROUP BY state`, projectID, liveStates).Scan(&active).Error; err != nil {
 			return fmt.Errorf("work queue depths: %w", err)
 		}
 		if err := tx.Raw(`SELECT state, count(*) AS n FROM qa_work_queue
@@ -101,7 +97,7 @@ func (s *GormStore) Counters(ctx context.Context, claims common.Claims, projectI
 		for _, sc := range append(active, finished...) {
 			state := common.WorkState(sc.State)
 			c.WorkQueue.ByState[state] = sc.N
-			if inFlightStates[state] {
+			if libqueue.InFlight(state) {
 				c.InFlight += sc.N
 			}
 		}

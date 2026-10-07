@@ -8,27 +8,21 @@ package queue
 
 import (
 	"context"
-	"encoding/base64"
 	"errors"
 	"fmt"
 	"net/http"
-	"strings"
 	"time"
 
 	"github.com/go-chi/chi/v5"
 
 	"bitbucket.org/ttec-digital-ip/hos-forgeqa/pkg/common"
 	"bitbucket.org/ttec-digital-ip/hos-forgeqa/pkg/lib/httpx"
+	libqueue "bitbucket.org/ttec-digital-ip/hos-forgeqa/pkg/lib/queue"
 )
 
 const (
 	// WorkPath is the route of the work queue list.
 	WorkPath = "/v1/queue/work"
-
-	// CodeInvalidState is the error code of a ?state outside common.WorkState.
-	CodeInvalidState = "invalid_state"
-	// CodeInvalidPhase is the error code of a ?phase outside common.Phase.
-	CodeInvalidPhase = "invalid_phase"
 )
 
 // Item is one work queue entry with the facts of its run.
@@ -71,10 +65,7 @@ type Query struct {
 }
 
 // Position is where a page ended: items sort by UpdatedAt then ID, newest first.
-type Position struct {
-	UpdatedAt time.Time
-	ID        string
-}
+type Position = libqueue.Position
 
 // Store reads the work queue of one project.
 type Store interface {
@@ -101,12 +92,8 @@ type invalidValue struct {
 	Valid   []string `json:"valid"`
 }
 
-func writeInvalid(w http.ResponseWriter, code, field string, valid []string) {
-	_ = httpx.WriteJSON(w, http.StatusUnprocessableEntity, invalidValue{
-		Code:    code,
-		Message: fmt.Sprintf("%s must be one of: %s", field, strings.Join(valid, ", ")),
-		Valid:   valid,
-	})
+func writeInvalid(w http.ResponseWriter, e *libqueue.InvalidError) {
+	_ = httpx.WriteJSON(w, http.StatusUnprocessableEntity, invalidValue{Code: e.Code, Message: e.Error(), Valid: e.Valid})
 }
 
 func listHandler(cfg Config) httpx.HandlerFunc {
@@ -125,24 +112,17 @@ func listHandler(cfg Config) httpx.HandlerFunc {
 		}
 
 		q := Query{ProjectID: projectID, Limit: limit}
-		if raw := r.URL.Query().Get("state"); raw != "" {
-			state := common.WorkState(raw)
-			if !state.Valid() {
-				writeInvalid(w, CodeInvalidState, "state", workStates())
-				return nil
-			}
-			q.State = state
+		var invalid *libqueue.InvalidError
+		if q.State, err = libqueue.ParseState(r.URL.Query().Get("state")); errors.As(err, &invalid) {
+			writeInvalid(w, invalid)
+			return nil
 		}
-		if raw := r.URL.Query().Get("phase"); raw != "" {
-			phase := common.Phase(raw)
-			if !phase.Valid() {
-				writeInvalid(w, CodeInvalidPhase, "phase", phases())
-				return nil
-			}
-			q.Phase = phase
+		if q.Phase, err = libqueue.ParsePhase(r.URL.Query().Get("phase")); errors.As(err, &invalid) {
+			writeInvalid(w, invalid)
+			return nil
 		}
 		if cursor != "" {
-			pos, err := decodeCursor(cursor)
+			pos, err := libqueue.DecodeCursor(cursor)
 			if err != nil {
 				return httpx.BadRequest("cursor is not valid")
 			}
@@ -156,47 +136,8 @@ func listHandler(cfg Config) httpx.HandlerFunc {
 		next := ""
 		if len(items) > limit {
 			items = items[:limit]
-			next = encodeCursor(Position{UpdatedAt: items[limit-1].UpdatedAt, ID: items[limit-1].ID})
+			next = libqueue.EncodeCursor(Position{UpdatedAt: items[limit-1].UpdatedAt, ID: items[limit-1].ID})
 		}
 		return httpx.WriteJSON(w, http.StatusOK, httpx.PageResponse(items, next))
 	}
-}
-
-func workStates() []string {
-	var out []string
-	for _, s := range common.WorkState("").Values() {
-		out = append(out, string(s))
-	}
-	return out
-}
-
-func phases() []string {
-	var out []string
-	for _, p := range common.Phase("").Values() {
-		out = append(out, string(p))
-	}
-	return out
-}
-
-var errCursor = errors.New("queue: malformed cursor")
-
-func encodeCursor(p Position) string {
-	raw := p.UpdatedAt.UTC().Format(time.RFC3339Nano) + "|" + p.ID
-	return base64.RawURLEncoding.EncodeToString([]byte(raw))
-}
-
-func decodeCursor(s string) (Position, error) {
-	raw, err := base64.RawURLEncoding.DecodeString(s)
-	if err != nil {
-		return Position{}, errCursor
-	}
-	at, id, found := strings.Cut(string(raw), "|")
-	if !found || id == "" {
-		return Position{}, errCursor
-	}
-	t, err := time.Parse(time.RFC3339Nano, at)
-	if err != nil {
-		return Position{}, errCursor
-	}
-	return Position{UpdatedAt: t, ID: id}, nil
 }

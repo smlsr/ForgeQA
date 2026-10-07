@@ -16,6 +16,7 @@ import (
 
 	"bitbucket.org/ttec-digital-ip/hos-forgeqa/pkg/common"
 	"bitbucket.org/ttec-digital-ip/hos-forgeqa/pkg/lib/httpx"
+	libqueue "bitbucket.org/ttec-digital-ip/hos-forgeqa/pkg/lib/queue"
 )
 
 const (
@@ -114,8 +115,8 @@ func handler(cfg Config) httpx.HandlerFunc {
 		if c.LastVerdicts == nil {
 			c.LastVerdicts = []Verdict{}
 		}
-		byState := make(map[common.WorkState]int, len(common.WorkState("").Values()))
-		for _, s := range common.WorkState("").Values() {
+		byState := make(map[common.WorkState]int, len(libqueue.States()))
+		for _, s := range libqueue.States() {
 			byState[s] = c.WorkQueue.ByState[s]
 		}
 		c.WorkQueue.ByState = byState
