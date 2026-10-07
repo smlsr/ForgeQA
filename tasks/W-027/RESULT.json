@@ -1,0 +1,55 @@
+{
+  "tempId": "W-027",
+  "summary": "pkg/lib/library registers assets with a normalized sha256 fingerprint and provenance, versions them (supersedes) when content changes, counts results (uses, passes, fails, flakes, lastUsedAt), auto-approves after library.autoApproveAfterPasses clean passes, retires after library.retireAfterFails failures in a row with a known_flakes proposal when flaky, takes Approve/Retire/Reinstate with audit, and ranks assets by qa-embed similarity with a trigram fallback (Search, ForReuse). Library.Port() adapts it to ports.Library.",
+  "acs": [
+    {"id": "AC-1", "status": "pass", "test": "TestLibrary_AC1_registerCreatesVersionedCandidate, TestLibrary_AC1_newVersionReturnsToCandidate, TestLibrary_AC1_registerValidates, TestLibrary_AC1_objectKeyAssetIsFingerprintedFromTheObject, TestLibrary_AC1_publishFailureKeepsTheStoredAsset", "evidence": "go test ./pkg/lib/library/... -run AC1: ok; candidate, kind test, skill redis-inject, provenance runId/ticketRef/stepsRev/acIds [AC-1], version 1; identical content: no new version or event; changed content: version 2 supersedes version 1"},
+    {"id": "AC-2", "status": "pass", "test": "TestLibrary_AC2_twoCleanPassesApproveAutomatically, TestLibrary_AC2_flakyOrFailedRunsDoNotCountTowardApproval, TestLibrary_AC2_thresholdComesFromProjectConfig, TestLibrary_AC2_skippedResultsAndUnknownIDs", "evidence": "go test ./pkg/lib/library/... -run AC2: ok; second clean pass approves, asset.approved has actor system"},
+    {"id": "AC-3", "status": "pass", "test": "TestLibrary_AC3_threeFailuresRetireAndProposeAKnownFlake, TestLibrary_AC3_noProposalWithoutAFlakyFailure, TestLibrary_AC3_aPassBreaksTheFailureStreak, TestLibrary_AC3_proposalFailureIsReportedAfterTheRetirementIsStored", "evidence": "go test ./pkg/lib/library/... -run AC3: ok; third failure: approval retired, reusable false, one known_flakes proposal only when a failure was flaky"},
+    {"id": "AC-4", "status": "pass", "test": "TestLibrary_AC4_searchRanksTheRetentionAssetFirst, TestLibrary_AC4_searchCachesDocumentVectors, TestLibrary_AC4_forReuseReturnsApprovedBeforeCandidates, TestLibrary_AC4_forReuseSkipsAssetsMarkedNotReusable", "evidence": "go test ./pkg/lib/library/... -run AC4: ok; retention asset first with score and matchedOn [provenance.acText content]; ForReuse lists the approved asset before a better-scoring candidate"},
+    {"id": "AC-5", "status": "pass", "test": "TestLibrary_AC5_* (fingerprint normalization, binary raw, wav raw, CRLF noise, trigram fallback x3, filters, scoping, ordering, semantic matchedOn, port conformance)", "evidence": "go test ./pkg/lib/library/...: ok, -race, coverage 90.7%"}
+  ],
+  "filesChanged": [],
+  "filesAdded": [
+    "pkg/lib/library/doc.go",
+    "pkg/lib/library/types.go",
+    "pkg/lib/library/fingerprint.go",
+    "pkg/lib/library/library.go",
+    "pkg/lib/library/search.go",
+    "pkg/lib/library/port.go",
+    "pkg/lib/library/memstore.go",
+    "pkg/lib/library/helpers_test.go",
+    "pkg/lib/library/library_test.go",
+    "pkg/lib/library/search_test.go",
+    "docs/technical/worker/library-engine.md",
+    "tasks/W-027/PLAN.md",
+    "tasks/W-027/RESULT.json"
+  ],
+  "docs": ["docs/technical/worker/library-engine.md"],
+  "migrations": [],
+  "openapiChanged": false,
+  "busEventsChanged": false,
+  "configKeysAdded": [],
+  "assumptions": [
+    "The engine persists through a package Store interface (MemStore included); the database Store is wired with the worker and keeps streaks and the search document in the stats and provenance JSONB columns under extra keys.",
+    "Auto-approve means autoApproveAfterPasses passes in a row, none classified flaky; a flaky pass or a failure restarts the count.",
+    "Retirement counts fail and error results in a row; skipped is ignored; a pass resets. The known_flakes proposal is made when any failure of the run was flaky.",
+    "A new version returns the asset to candidate with cleared stats; Reinstate returns a retired asset to candidate.",
+    "Areas are matched against the asset path (prefix or path segment) because assets have no area column.",
+    "The audit port is package-local (Auditor) because pkg/lib/ports has none.",
+    "Tests use a bag-of-words embedder as the mock embedder; fakes.Models.Embed is hash-based and carries no similarity."
+  ],
+  "openQuestions": [
+    "Which ticket wires the database-backed library.Store and the A-006 handlers that call Approve, Retire and Reinstate?"
+  ],
+  "blockers": [],
+  "lessons": [],
+  "commands": [
+    "go test ./pkg/lib/library/... -run AC1 (and AC2, AC3, AC4)",
+    "go test -race -count=1 -cover ./pkg/lib/library/...",
+    "go test -race -count=1 ./pkg/...",
+    "make fmt-check vet forbidden",
+    "golangci-lint run ./pkg/lib/library/...",
+    "go run ./cmd/docs-check",
+    "gitleaks detect --no-git --source pkg/lib/library"
+  ]
+}

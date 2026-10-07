@@ -1,0 +1,436 @@
+[
+  {
+    "name": "hos42-translation-refund-es-en",
+    "ticket": {
+      "key": "HOS-42",
+      "summary": "Real-time translation for refund calls",
+      "acs": [
+        {
+          "id": "AC-1",
+          "text": "Given an ES caller disputing a charge and an EN agent, when the agent confirms the refund, then the transcript is translated both ways and the amount is spoken."
+        }
+      ]
+    },
+    "steps": [
+      {
+        "id": "vc1.1",
+        "acId": "AC-1",
+        "action": "Caller says in Spanish that she was charged twice",
+        "expected": "Agent hears the complaint in English",
+        "data": ""
+      },
+      {
+        "id": "vc1.2",
+        "acId": "AC-1",
+        "action": "Agent confirms the refund",
+        "expected": "Agent says the refund amount 49.99",
+        "data": ""
+      }
+    ],
+    "reply": {
+      "name": "refund-es-en",
+      "route": "",
+      "languages": {
+        "caller": "es-MX",
+        "agent": "en-US"
+      },
+      "turns": [
+        {
+          "party": "caller",
+          "lang": "es-MX",
+          "text": "Me cobraron dos veces y quiero un reembolso."
+        },
+        {
+          "party": "agent",
+          "lang": "en-US",
+          "text": "I am sorry. I will refund 49.99 right now."
+        }
+      ],
+      "expectations": [
+        {
+          "source": "STATS",
+          "location": "legs",
+          "op": "=",
+          "expected": 2,
+          "acId": "AC-1"
+        }
+      ],
+      "agentAssertions": [
+        {
+          "kind": "wer",
+          "target": "caller",
+          "threshold": 0.15
+        }
+      ],
+      "features": [
+        "translation"
+      ]
+    },
+    "expect": {
+      "status": "draft",
+      "route": "12345-deepl",
+      "reasonContains": [
+        "translation",
+        "es"
+      ],
+      "transcriptAny": [
+        "49.99",
+        "forty-nine ninety-nine",
+        "49,99"
+      ],
+      "alternatingTurns": true
+    }
+  },
+  {
+    "name": "dlp-redaction-en",
+    "ticket": {
+      "key": "HOS-50",
+      "summary": "Redact card numbers in transcripts",
+      "acs": [
+        {
+          "id": "AC-1",
+          "text": "Given a caller who speaks a card number, when the call ends, then the transcript redacts it (DLP)."
+        }
+      ]
+    },
+    "steps": [
+      {
+        "id": "vc1.1",
+        "acId": "AC-1",
+        "action": "Caller reads a synthetic card number",
+        "expected": "Transcript shows a redaction marker",
+        "data": ""
+      }
+    ],
+    "reply": {
+      "name": "dlp-en",
+      "route": "",
+      "languages": {
+        "caller": "en-US",
+        "agent": "en-US"
+      },
+      "turns": [
+        {
+          "party": "caller",
+          "lang": "en-US",
+          "text": "My card number is four one one one one one one one one one one one one one one one."
+        },
+        {
+          "party": "agent",
+          "lang": "en-US",
+          "text": "Thank you, I have noted it."
+        }
+      ],
+      "expectations": [
+        {
+          "source": "TRANSCRIPT",
+          "location": "elements[].text",
+          "op": "ContainsI",
+          "expected": "[REDACTED]",
+          "acId": "AC-1"
+        }
+      ]
+    },
+    "expect": {
+      "status": "draft",
+      "route": "12345-dlp",
+      "alternatingTurns": true
+    }
+  },
+  {
+    "name": "glossary-es",
+    "ticket": {
+      "key": "HOS-51",
+      "summary": "Glossary terms are translated",
+      "acs": [
+        {
+          "id": "AC-1",
+          "text": "Given the glossary term 'plan premium', when the caller says it, then the agent hears the glossary translation."
+        }
+      ]
+    },
+    "steps": [
+      {
+        "id": "vc1.1",
+        "acId": "AC-1",
+        "action": "Caller says the glossary term in Spanish",
+        "expected": "Agent hears the glossary translation",
+        "data": ""
+      }
+    ],
+    "reply": {
+      "name": "glossary-es",
+      "route": "",
+      "languages": {
+        "caller": "es-ES",
+        "agent": "en-US"
+      },
+      "turns": [
+        {
+          "party": "caller",
+          "lang": "es-ES",
+          "text": "Quiero cambiar a mi plan premium."
+        },
+        {
+          "party": "agent",
+          "lang": "en-US",
+          "text": "Sure, I can do that."
+        }
+      ],
+      "expectations": [
+        {
+          "source": "TRANSCRIPT",
+          "location": "elements[].translated",
+          "op": "=",
+          "expected": "premium plan",
+          "acId": "AC-1"
+        }
+      ]
+    },
+    "expect": {
+      "status": "draft",
+      "route": "glossary",
+      "alternatingTurns": true,
+      "transcriptAny": [
+        "premium plan"
+      ]
+    }
+  },
+  {
+    "name": "empathy-needs-route",
+    "ticket": {
+      "key": "HOS-52",
+      "summary": "Empathy scoring on translated calls",
+      "acs": [
+        {
+          "id": "AC-1",
+          "text": "Given a frustrated ES caller, when the agent is empathetic, then empathy_scoring rates the agent turns."
+        }
+      ]
+    },
+    "steps": [
+      {
+        "id": "vc1.1",
+        "acId": "AC-1",
+        "action": "Frustrated caller explains the problem",
+        "expected": "Agent empathy is scored",
+        "data": ""
+      }
+    ],
+    "reply": {
+      "name": "empathy-es",
+      "route": "",
+      "languages": {
+        "caller": "es-MX",
+        "agent": "en-US"
+      },
+      "turns": [
+        {
+          "party": "caller",
+          "lang": "es-MX",
+          "text": "Estoy muy molesta, nadie me ayuda."
+        },
+        {
+          "party": "agent",
+          "lang": "en-US",
+          "text": "I understand, and I am sorry about that."
+        }
+      ],
+      "expectations": [
+        {
+          "source": "SCORE",
+          "location": "analysis.csat_score.score",
+          "op": "Range",
+          "expected": "3,5",
+          "acId": "AC-1"
+        }
+      ],
+      "features": [
+        "empathy_scoring"
+      ]
+    },
+    "expect": {
+      "status": "needs_route",
+      "routeRequestFeatures": [
+        "empathy_scoring",
+        "translation"
+      ],
+      "routeRequestLanguages": [
+        "en",
+        "es"
+      ],
+      "alternatingTurns": true
+    }
+  },
+  {
+    "name": "costly-only-needs-route",
+    "env": "local",
+    "ticket": {
+      "key": "HOS-53",
+      "summary": "AssemblyAI ASR translation",
+      "acs": [
+        {
+          "id": "AC-1",
+          "text": "Given the AssemblyAI ASR route, when an ES caller speaks, then the call is translated."
+        }
+      ]
+    },
+    "steps": [
+      {
+        "id": "vc1.1",
+        "acId": "AC-1",
+        "action": "Caller speaks Spanish",
+        "expected": "Translated text is produced",
+        "data": ""
+      }
+    ],
+    "reply": {
+      "name": "assemblyai-es",
+      "route": "",
+      "languages": {
+        "caller": "es-MX",
+        "agent": "en-US"
+      },
+      "turns": [
+        {
+          "party": "caller",
+          "lang": "es-MX",
+          "text": "Hola, necesito ayuda con mi cuenta."
+        },
+        {
+          "party": "agent",
+          "lang": "en-US",
+          "text": "Of course, how can I help?"
+        }
+      ],
+      "expectations": [
+        {
+          "source": "STATS",
+          "location": "errors",
+          "op": "=",
+          "expected": 0,
+          "acId": "AC-1"
+        }
+      ],
+      "features": [
+        "assemblyai_asr"
+      ]
+    },
+    "expect": {
+      "status": "needs_route",
+      "reasonContains": [
+        "allow-costly"
+      ],
+      "alternatingTurns": true
+    }
+  },
+  {
+    "name": "large-amount-alternates",
+    "ticket": {
+      "key": "HOS-54",
+      "summary": "Large refund amounts are spoken",
+      "acs": [
+        {
+          "id": "AC-1",
+          "text": "Given a refund of 1,240.50, when the agent states it, then the transcript contains the amount."
+        }
+      ]
+    },
+    "steps": [
+      {
+        "id": "vc1.1",
+        "acId": "AC-1",
+        "action": "Agent states the refund",
+        "expected": "Agent says the refund total 1,240.50",
+        "data": ""
+      }
+    ],
+    "reply": {
+      "name": "refund-large",
+      "route": "",
+      "languages": {
+        "caller": "es-MX",
+        "agent": "en-US"
+      },
+      "turns": [
+        {
+          "party": "caller",
+          "lang": "es-MX",
+          "text": "¿Cuánto me van a devolver?"
+        },
+        {
+          "party": "agent",
+          "lang": "en-US",
+          "text": "The total refund is 1,240.50."
+        }
+      ]
+    },
+    "expect": {
+      "status": "draft",
+      "route": "12345-deepl",
+      "alternatingTurns": true,
+      "transcriptAny": [
+        "1,240.50",
+        "one thousand two hundred forty fifty",
+        "1240.50",
+        "1240,50"
+      ]
+    }
+  },
+  {
+    "name": "plain-english-cheapest",
+    "ticket": {
+      "key": "HOS-55",
+      "summary": "Caller reaches the agent",
+      "acs": [
+        {
+          "id": "AC-1",
+          "text": "Given an EN caller, when the call connects, then both legs are up."
+        }
+      ]
+    },
+    "steps": [
+      {
+        "id": "vc1.1",
+        "acId": "AC-1",
+        "action": "Caller says hello",
+        "expected": "Two legs are up",
+        "data": ""
+      }
+    ],
+    "reply": {
+      "name": "hello-en",
+      "route": "",
+      "languages": {
+        "caller": "en-US",
+        "agent": "en-US"
+      },
+      "turns": [
+        {
+          "party": "caller",
+          "lang": "en-US",
+          "text": "Hello, can you hear me?"
+        },
+        {
+          "party": "agent",
+          "lang": "en-US",
+          "text": "Yes, loud and clear."
+        }
+      ],
+      "expectations": [
+        {
+          "source": "STATS",
+          "location": "legs",
+          "op": "=",
+          "expected": 2,
+          "acId": "AC-1"
+        }
+      ]
+    },
+    "expect": {
+      "status": "draft",
+      "route": "12345",
+      "alternatingTurns": true
+    }
+  }
+]

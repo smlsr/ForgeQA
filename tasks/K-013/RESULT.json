@@ -1,0 +1,104 @@
+{
+  "tempId": "K-013",
+  "summary": "Ten skill and worker images (skill-go, -node, -ui, -python, -java, -k6, -zap, -sast, -voice, qa-worker): multi-stage, uid 10001, read-only-rootfs compatible, OCI labels, bases pinned by digest. versions.yaml holds tags, digests and tool versions; make images/images-push/images-smoke/images-scan/images-changed; scripts/pin-digests.sh; pkg/lib/skills/images resolver that refuses unpinned_image outside QA_ENV=dev; Go smoke and consistency harness; trivy + smoke CI job in GitHub Actions and Bitbucket Pipelines.",
+  "acs": [
+    {
+      "id": "AC-1",
+      "status": "pass",
+      "test": "TestImages_AC1_builtImagesRunAsUID10001AndPrintEveryToolVersion",
+      "evidence": "make images (exit 0, all ten built) then make images-smoke: PASS for skill-go, skill-node, skill-ui, skill-python, skill-java, skill-k6, skill-zap, skill-sast, skill-voice, qa-worker (uid 10001, labels, every tool version); log in artifacts K-013-images-smoke.log"
+    },
+    {
+      "id": "AC-2",
+      "status": "pass",
+      "test": "TestSkillImages_AC2_prodRefusesImageNotInVersionsYAML",
+      "evidence": "go test ./pkg/lib/skills/images/... ok, 100.0% coverage; prod refuses with unpinned_image, dev warns"
+    },
+    {
+      "id": "AC-3",
+      "status": "pass",
+      "test": "TestImages_AC3_pinDigestsGivesEveryImageASHA256Digest",
+      "evidence": "go test ./images/ -run AC3 ok: after scripts/pin-digests.sh every images[] entry has sha256:<64 hex>, second run is a no-op, failures leave the file untouched"
+    },
+    {
+      "id": "AC-4",
+      "status": "pass",
+      "test": "TestImages_AC4_realTrivyFailsOnAKnownVulnerableImage",
+      "evidence": "QA_IMAGES_DOCKER=1 go test ./images/ -run AC4: make images-scan SCAN_REFS=alpine:3.7 exits non-zero and prints CVE-2019-14697; stand-in trivy variants pass too; log in artifacts K-013-ac4-scan-gate.log"
+    },
+    {
+      "id": "AC-5",
+      "status": "pass",
+      "test": "TestImages_AC5_versionsYAMLAgreesWithEveryDockerfile",
+      "evidence": "go test ./images/... ok (97.5% coverage); make ci CI_FRONTEND=0 exit 0"
+    }
+  ],
+  "filesChanged": [
+    "versions.yaml",
+    ".github/workflows/ci.yml",
+    "bitbucket-pipelines.yml"
+  ],
+  "filesAdded": [
+    "images/skill-go/Dockerfile",
+    "images/skill-node/Dockerfile",
+    "images/skill-ui/Dockerfile",
+    "images/skill-python/Dockerfile",
+    "images/skill-java/Dockerfile",
+    "images/skill-k6/Dockerfile",
+    "images/skill-zap/Dockerfile",
+    "images/skill-sast/Dockerfile",
+    "images/skill-voice/Dockerfile",
+    "images/skill-voice/voice-mock/twoway",
+    "images/qa-worker/Dockerfile",
+    "images/qa-worker/Dockerfile.dockerignore",
+    "images/smoke.go",
+    "images/smoke_test.go",
+    "mk/images.mk",
+    "scripts/pin-digests.sh",
+    "pkg/lib/skills/images/versions.go",
+    "pkg/lib/skills/images/resolver.go",
+    "pkg/lib/skills/images/resolver_test.go",
+    "docs/technical/skills/skill-images.md",
+    "tasks/K-013/PLAN.md",
+    "tasks/K-013/RESULT.json",
+    "tasks/lessons/skills--K-013--pinned-images-age-into-critical-cves.md"
+  ],
+  "docs": {
+    "technical": [
+      "docs/technical/skills/skill-images.md"
+    ],
+    "user": [],
+    "screenshots": []
+  },
+  "migrations": [],
+  "openapiChanged": false,
+  "busEventsChanged": false,
+  "configKeysAdded": [
+    "QA_VERSIONS_FILE (resolver)",
+    "QA_IMAGES_DOCKER, QA_IMAGES, QA_REQUIRE_PINNED (tests)"
+  ],
+  "assumptions": [
+    "Committed digests stay empty until the first make images-push; AC-3 is proved against a copy with a stand-in resolver, and QA_REQUIRE_PINNED=1 fails the committed file for the release pipeline.",
+    "An image listed without a digest is unpinned_image in prod; any QA_ENV other than dev is strict.",
+    "skill-zap uses ghcr.io/zaproxy/zaproxy:2.17.0 because owasp/zap2docker-stable is retired.",
+    "skill-voice ships a voice-mock twoway stand-in; the ADDI binary is supplied with --build-context twoway=<dir>.",
+    "The blocking trivy gate covers fixable Critical OS packages; Criticals inside pinned third-party tools are reported in a non-blocking pass (Go 1.23 stdlib is end of life; fixes need version bumps a person reviews).",
+    "Lock widening was narrowed to exact files for images/qa-worker and to pkg/lib/skills/images so K-001, C-011, W-006 and W-017 keep their paths."
+  ],
+  "openQuestions": [],
+  "blockers": [
+    "make ci on main is red outside this ticket (console routeTree.gen, TestRedact_NFR1); repaired on cursor/ci-unblock-6474."
+  ],
+  "lessons": [
+    "tasks/lessons/skills--K-013--pinned-images-age-into-critical-cves.md"
+  ],
+  "commands": [
+    "make images -> exit 0 (ten images)",
+    "make images-smoke -> PASS 10/10",
+    "make images-scan (trivy 0.57.1) -> exit 0, OS Critical total 0 for every image",
+    "QA_IMAGES_DOCKER=1 TRIVY=trivy go test ./images/ -run AC4 -v -> PASS (alpine:3.7 fails, CVE-2019-14697)",
+    "go test ./images/... ./pkg/lib/skills/... -count=1 -cover -> ok, 97.5% and 100.0%",
+    "make ci CI_FRONTEND=0 -> exit 0 (check, go mod verify, tests, gitleaks, docs-check)",
+    "compressed sizes: skill-zap 1.37 GiB, skill-ui 0.98 GiB, skill-go 0.46 GiB, others below 0.4 GiB"
+  ]
+}

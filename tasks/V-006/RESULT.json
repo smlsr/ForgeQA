@@ -1,0 +1,87 @@
+{
+  "tempId": "V-006",
+  "summary": "pkg/lib/voice/assert normalizes TRANSCRIPT/STATS/QA into Observations (party from participant/is_agent, relMs vs answer time) and evaluates scenario.agentAssertions: wer (word-level Levenshtein, per turn group, party and overall, default voice.werMax 0.15), chrf (char n-gram F-score), judge (qa-judge rubric 1-5, capped pairs and tokens, default voice.judgeMin 4), timing (STATS/QA fields vs thresholds) and trend (wer_drift / latency_drift RISK notes over the last N passes). Evaluate merges them with the native results into VoiceRunResult {scenarioId, route, ids, native, agent, perAc, gates, classification}; Asserter implements ports.VoiceAsserter over ports.ObjectStore.",
+  "acs": [
+    {
+      "id": "AC-1",
+      "status": "pass",
+      "test": "TestAssert_AC1_werOnSampleTranscript, TestAssert_AC1_twoSubstitutionsRaiseTurnWER",
+      "evidence": "go test ./pkg/lib/voice/assert/... -run AC1: ok; matching script gives WER 0 per turn and overall; two substitutions give turn WER 2/19 and overall 2/26 (exact)"
+    },
+    {
+      "id": "AC-2",
+      "status": "pass",
+      "test": "TestAssert_AC2_judgePassesAdequateFailsMistranslation, TestAssert_AC2_judgeUsesGateDefaultAndCapsTheCall",
+      "evidence": "go test ./pkg/lib/voice/assert/... -run AC2: ok; mock judge 5 passes at judgeMin 4, mistranslation fixture scores 2 and fails with the reasoning attached"
+    },
+    {
+      "id": "AC-3",
+      "status": "pass",
+      "test": "TestAssert_AC3_timingFailsAt900PassesWithinThreshold",
+      "evidence": "go test ./pkg/lib/voice/assert/... -run AC3: ok; tts_ttfa_ms 900 vs 700 fails with observed 900; e2e_latency_ms within threshold passes"
+    },
+    {
+      "id": "AC-4",
+      "status": "pass",
+      "test": "TestAssert_AC4_trendWERDriftNote, TestAssert_AC4_withinLimitsNoNote, TestAssert_AC4_trendThroughEvaluate",
+      "evidence": "go test ./pkg/lib/voice/assert/... -run AC4: ok; priors 0.04/0.05/0.04 and current 0.12 give a wer_drift RISK note with the values; within limits no note"
+    },
+    {
+      "id": "AC-5",
+      "status": "pass",
+      "test": "TestAssert_AC5_* (normalization, WER/chrF exactness, judge, timing, trend, merge, classification, asserter and VoiceAsserterSuite)",
+      "evidence": "go test ./pkg/lib/voice/assert/...: ok, 36 tests, 98.7% statement coverage; go test -race ./pkg/... ./cmd/... ok"
+    }
+  ],
+  "filesChanged": [],
+  "filesAdded": [
+    "pkg/lib/voice/assert/types.go",
+    "pkg/lib/voice/assert/normalize.go",
+    "pkg/lib/voice/assert/wer.go",
+    "pkg/lib/voice/assert/chrf.go",
+    "pkg/lib/voice/assert/assertions.go",
+    "pkg/lib/voice/assert/trend.go",
+    "pkg/lib/voice/assert/evaluate.go",
+    "pkg/lib/voice/assert/asserter.go",
+    "pkg/lib/voice/assert/helpers_test.go",
+    "pkg/lib/voice/assert/normalize_test.go",
+    "pkg/lib/voice/assert/wer_test.go",
+    "pkg/lib/voice/assert/chrf_test.go",
+    "pkg/lib/voice/assert/judge_timing_test.go",
+    "pkg/lib/voice/assert/trend_test.go",
+    "pkg/lib/voice/assert/merge_test.go",
+    "docs/technical/voice/agent-side-voice-assertions.md",
+    "tasks/V-006/PLAN.md",
+    "tasks/V-006/RESULT.json"
+  ],
+  "docs": {
+    "technical": [
+      "docs/technical/voice/agent-side-voice-assertions.md"
+    ],
+    "user": [],
+    "screenshots": []
+  },
+  "migrations": [],
+  "openapiChanged": false,
+  "busEventsChanged": false,
+  "configKeysAdded": [],
+  "assumptions": [
+    "Result types live in pkg/lib/voice/assert because pkg/common is outside this ticket's locks.",
+    "Scenario turn groups and transcript runs (consecutive same-party items) are aligned per party in order; unscripted extra runs are ignored.",
+    "Assertion threshold 0 means the gate default (werMax 0.15, judgeMin 4, chrF 0.5); trend threshold overrides the matching drift limit.",
+    "Expected translations for chrf are supplied by the caller (Input.ExpectedTranslations, element index to text) because VoiceTurn has no translation field.",
+    "Agent assertions map to ACs through Input.ACMap (kind:target), falling back to every scenario acId; a failed project gate is a product failure even when the assertion's own threshold was looser."
+  ],
+  "openQuestions": [
+    "Where the history of prior passes is stored (HistorySource is a function the caller supplies)."
+  ],
+  "blockers": [],
+  "lessons": [],
+  "commands": [
+    "go test ./pkg/lib/voice/assert/... -run AC1|AC2|AC3|AC4 (each ok)",
+    "go test ./pkg/lib/voice/assert/... (ok, 98.7% coverage)",
+    "go test -race -count=1 ./pkg/... ./cmd/... (ok)",
+    "make fmt-check vet lint forbidden (exit 0)",
+    "go run ./cmd/docs-check (docs-check: ok)"
+  ]
+}
