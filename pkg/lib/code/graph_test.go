@@ -125,6 +125,20 @@ func TestCode_AC6_pythonAndJavaImportsResolve(t *testing.T) {
 	}
 }
 
+func TestCode_AC6_javaWildcardImportMatchesOnPathBoundary(t *testing.T) {
+	ix := build(t, map[string]string{
+		"src/svc/util/Helper.java":   "package svc.util;\npublic class Helper {\n}\n",
+		"src/notsvc/util/Other.java": "package notsvc.util;\npublic class Other {\n}\n",
+		"src/svc/Order.java":         "package svc;\nimport svc.util.*;\npublic class Order {\n}\n",
+	})
+	if got := ix.Importers("src/svc/util/Helper.java"); !equalStrings(got, []string{"src/svc/Order.java"}) {
+		t.Errorf("wildcard importers of svc.util = %v", got)
+	}
+	if got := ix.Importers("src/notsvc/util/Other.java"); len(got) != 0 {
+		t.Errorf("notsvc.util must not match svc.util.*: %v", got)
+	}
+}
+
 func TestCode_symbolsInRangeReturnsTheInnermost(t *testing.T) {
 	ix := build(t, map[string]string{"s/a.ts": "export class Svc {\n  one() {\n    return 1;\n  }\n  two() {\n    return 2;\n  }\n}\n"})
 	got := names(ix.SymbolsInRange("s/a.ts", 3, 3))

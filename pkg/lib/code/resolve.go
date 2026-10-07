@@ -117,7 +117,7 @@ func (ix *Index) resolveJava(spec string) []string {
 		dir := strings.TrimSuffix(rel, "/*")
 		var out []string
 		for _, p := range ix.order {
-			if ix.files[p].Lang == Java && strings.HasSuffix(path.Dir(p), dir) {
+			if d := path.Dir(p); ix.files[p].Lang == Java && (d == dir || strings.HasSuffix(d, "/"+dir)) {
 				out = append(out, p)
 			}
 		}
