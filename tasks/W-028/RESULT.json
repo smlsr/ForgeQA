@@ -1,0 +1,48 @@
+{
+  "tempId": "W-028",
+  "summary": "pkg/lib/datasets turns a table schema and a seed into byte-identical rows (PCG RNG, embedded locale tables, 14 generators plus ref, template and weighted), renders json, csv and Postgres INSERTs (parents first, with DDL), stores each version under datasets/{name}/v{N}/ with a manifest and a qa_datasets row, refuses card/ssn/pan columns unless the generator is a masked pattern, and adapts to ports.Datasets.",
+  "acs": [
+    {"id": "AC-1", "status": "pass", "test": "TestDatasets_AC1_sameSeedIsByteIdentical, TestDatasets_AC1_rowCountsAndRelations, TestDatasets_AC1_manifestIsStoredWithTheObject", "evidence": "go test ./pkg/lib/datasets/... -run AC1: ok; orders-baseline seed 42 fingerprint 59fd8f68df7d820a0f1e5d1380fa07f105bb8896b5af6904ff46181e3adf4e17 pinned; 50/200/30 rows; every orders.customer_id and refunds.order_id resolves; manifest.json stored beside the data"},
+    {"id": "AC-2", "status": "pass", "test": "TestDatasets_AC2_regenerateMakesVersionTwo, TestDatasets_AC2_aChangedSchemaWithTheSameSeedIsANewVersion", "evidence": "go test ./pkg/lib/datasets/... -run AC2: ok; Regenerate(43) is version 2 with another fingerprint, version 1 loads unchanged"},
+    {"id": "AC-3", "status": "pass", "test": "TestDatasets_AC3_piiColumnNeedsMaskedGenerator, TestDatasets_AC3_piiColumnNames", "evidence": "go test ./pkg/lib/datasets/... -run AC3: ok; card_number+text fails with pii_column_requires_masked_generator, template 'tok_{{uuid}}' and a pattern mask pass"},
+    {"id": "AC-4", "status": "pass", "test": "TestDatasets_AC4_sqlInsertsInFKOrder, TestDatasets_AC4_everyFormatIsRenderedFromTheSameRows, TestDatasets_AC4_loadsIntoPostgres, TestDatasets_AC4_childDeclaredFirstStillLoads", "evidence": "go test ./pkg/lib/datasets/... -run AC4: ok; go test -tags integration ./pkg/lib/datasets/...: ok against compose Postgres 16 (schema.sql then data.sql, foreign keys enforced); with the INSERT order reversed both integration tests fail on refunds_order_id_fkey"},
+    {"id": "AC-5", "status": "pass", "test": "TestDatasets_AC5_generators (one subtest per generator and locale), TestDatasets_AC5_validationCodes, TestDatasets_AC5_portConformance and the rest of the AC5 tests", "evidence": "go test ./pkg/lib/datasets/...: ok, 85.8 percent statement coverage, also with -race"}
+  ],
+  "filesChanged": [],
+  "filesAdded": [
+    "pkg/lib/datasets/ (doc.go, schema.go, validate.go, rng.go, locales.go, gen.go, build.go, render.go, engine.go, catalog.go, port.go)",
+    "pkg/lib/datasets/ tests (helpers_test.go, rng_test.go, generators_test.go, validate_test.go, engine_test.go, render_test.go, integration_test.go)",
+    "skills/synthetic-data/ (skill.yaml, SKILL.md, CHANGELOG.md, examples/orders-baseline.json)",
+    "docs/technical/worker/synthetic-datasets-engine.md",
+    "tasks/W-028/PLAN.md",
+    "tasks/W-028/RESULT.json"
+  ],
+  "docs": {"technical": ["docs/technical/worker/synthetic-datasets-engine.md"], "user": [], "screenshots": []},
+  "migrations": [],
+  "openapiChanged": false,
+  "busEventsChanged": false,
+  "configKeysAdded": [],
+  "assumptions": [
+    "The ticket's table/column schema wins over the older `entities` shape of FORGEQA/examples/.forge/qa/datasets/orders-baseline.json.",
+    "Generate is idempotent per (schema hash, seed, generator version): the stored version is returned instead of a new one. Regenerate(newSeed) allocates the next version.",
+    "Every version stores all formats; Format only chooses the files Generate returns. The fingerprint is the SHA-256 of the canonical data.json.",
+    "The qa_datasets schema column also holds the generator version, because the table has no column for it.",
+    "A ref: target must be unique and not nullable, and a foreign key cycle (including a self reference) is rejected.",
+    "A column is a masked test pattern when its generator is template: or it has a pattern mask.",
+    "The datasets package takes DefaultRows from Config; wiring it to qa.yaml datasets.defaultRows is the caller's job."
+  ],
+  "openQuestions": [
+    "The ticket asks for examples/.forge/qa/datasets/orders-baseline.json. examples/ is outside this ticket's lock units, so the reference schema ships at skills/synthetic-data/examples/orders-baseline.json. A follow-up (or the ticket that owns examples/) should copy it.",
+    "schemas/dataset.json describes the qa_datasets record and is unchanged; the table schema is a Go type (datasets.Schema) validated by datasets.Validate. A JSON Schema for the input schema would need a schemas/ edit outside the locks."
+  ],
+  "blockers": [],
+  "lessons": [],
+  "commands": [
+    "go test ./pkg/lib/datasets/... -run AC1 (and AC2, AC3, AC4, AC5)",
+    "go test -race -count=1 -cover ./pkg/lib/datasets/...",
+    "go test -tags integration ./pkg/lib/datasets/... (DATABASE_URL set to a database with make schema applied for the catalog test)",
+    "make fmt-check vet lint forbidden",
+    "go run ./cmd/docs-check",
+    "go test -race -count=1 ./pkg/... ./cmd/..."
+  ]
+}

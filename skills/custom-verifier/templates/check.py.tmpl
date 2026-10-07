@@ -1,0 +1,34 @@
+#!/usr/bin/env python3
+"""{{ .Description }}
+
+Inputs come from VERIFIER_INPUT_<NAME> (a path relative to this folder for file
+inputs). Outputs go to the paths in VERIFIER_OUTPUT_<NAME>. Exit 0 when the
+check passed, 1 when it found a difference, anything else for a crash.
+"""
+import json
+import os
+import sys
+
+
+def main():
+    observed = os.environ["VERIFIER_INPUT_OBSERVED"]
+    junit_path = os.environ.get("VERIFIER_OUTPUT_JUNIT", "out/results.xml")
+    report_path = os.environ.get("VERIFIER_OUTPUT_REPORT", "out/report.json")
+    os.makedirs(os.path.dirname(junit_path), exist_ok=True)
+    os.makedirs(os.path.dirname(report_path), exist_ok=True)
+
+    problems = []  # fill in: one entry per difference found in `observed`
+
+    with open(report_path, "w", encoding="utf-8") as f:
+        json.dump({"mismatches": len(problems)}, f, sort_keys=True)
+    with open(junit_path, "w", encoding="utf-8") as f:
+        f.write('<testsuite name="{{ .Name }}" tests="1" failures="%d">' % (1 if problems else 0))
+        f.write('<testcase classname="{{ .Name }}" name="matches expectation">')
+        if problems:
+            f.write('<failure message="%s"/>' % "; ".join(problems).replace('"', "'"))
+        f.write("</testcase></testsuite>\n")
+    return 1 if problems else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
