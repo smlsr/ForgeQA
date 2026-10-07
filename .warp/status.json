@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-10-07T11:51:16Z",
+  "updatedAt": "2026-10-07T13:54:15Z",
   "runState": "running",
   "paused": false,
   "done": [
@@ -679,7 +679,7 @@
   "working": [
     {
       "id": "A-001",
-      "status": "claimed",
+      "status": "recovering",
       "summary": "Projects, members, tenants, archive and audit API with tenancy enforcement",
       "size": "L",
       "autoMerge": true,
@@ -690,12 +690,12 @@
       "sha": null,
       "via": null,
       "jiraDone": false,
-      "agent": "shuttle-A-001",
+      "agent": "shuttle-A-001-r1",
       "minutes": 0
     },
     {
       "id": "A-003",
-      "status": "claimed",
+      "status": "recovering",
       "summary": "Work queue API and dashboard counters",
       "size": "S",
       "autoMerge": true,
@@ -706,12 +706,12 @@
       "sha": null,
       "via": null,
       "jiraDone": false,
-      "agent": "shuttle-A-003",
+      "agent": "shuttle-A-003-r1",
       "minutes": 0
     },
     {
       "id": "A-004",
-      "status": "claimed",
+      "status": "recovering",
       "summary": "Tickets API: one parser (Jira/paste/JSON/file), workbench GET/PUT, gate, link",
       "size": "L",
       "autoMerge": true,
@@ -722,12 +722,12 @@
       "sha": null,
       "via": null,
       "jiraDone": false,
-      "agent": "shuttle-A-004",
+      "agent": "shuttle-A-004-r1",
       "minutes": 0
     },
     {
       "id": "A-005",
-      "status": "claimed",
+      "status": "recovering",
       "summary": "Skills API: catalog, project pins, import, selftest, manifest, delete guard",
       "size": "M",
       "autoMerge": true,
@@ -738,12 +738,12 @@
       "sha": null,
       "via": null,
       "jiraDone": false,
-      "agent": "shuttle-A-005",
+      "agent": "shuttle-A-005-r1",
       "minutes": 0
     },
     {
       "id": "A-006",
-      "status": "claimed",
+      "status": "recovering",
       "summary": "Library API: list, search by AC text, approve/retire, versions, provenance",
       "size": "S",
       "autoMerge": true,
@@ -754,12 +754,12 @@
       "sha": null,
       "via": null,
       "jiraDone": false,
-      "agent": "shuttle-A-006",
+      "agent": "shuttle-A-006-r1",
       "minutes": 0
     },
     {
       "id": "A-015",
-      "status": "claimed",
+      "status": "recovering",
       "summary": "Memory and Scout API: entries, confirm/reject, render, import, scout run/apply",
       "size": "M",
       "autoMerge": true,
@@ -770,12 +770,12 @@
       "sha": null,
       "via": null,
       "jiraDone": false,
-      "agent": "shuttle-A-015",
+      "agent": "shuttle-A-015-r1",
       "minutes": 0
     },
     {
       "id": "A-018",
-      "status": "claimed",
+      "status": "recovering",
       "summary": "Voice API: scenarios, compile/run/replay/promote, routes, artifacts, gating",
       "size": "S",
       "autoMerge": true,
@@ -786,12 +786,12 @@
       "sha": null,
       "via": null,
       "jiraDone": false,
-      "agent": "shuttle-A-018",
+      "agent": "shuttle-A-018-r1",
       "minutes": 0
     },
     {
       "id": "A-019",
-      "status": "claimed",
+      "status": "recovering",
       "summary": "Repository API: tree, file, blame, PRs, search, propose test-path patch",
       "size": "S",
       "autoMerge": true,
@@ -802,12 +802,12 @@
       "sha": null,
       "via": null,
       "jiraDone": false,
-      "agent": "shuttle-A-019",
+      "agent": "shuttle-A-019-r1",
       "minutes": 0
     },
     {
       "id": "A-022",
-      "status": "claimed",
+      "status": "recovering",
       "summary": "Datasets and custom verifiers API",
       "size": "S",
       "autoMerge": true,
@@ -818,12 +818,12 @@
       "sha": null,
       "via": null,
       "jiraDone": false,
-      "agent": "shuttle-A-022",
+      "agent": "shuttle-A-022-r1",
       "minutes": 0
     },
     {
       "id": "C-003",
-      "status": "claimed",
+      "status": "recovering",
       "summary": "Bitbucket Cloud and DC SCM connector: PRs, comments, build status, webhooks",
       "size": "M",
       "autoMerge": true,
@@ -834,12 +834,12 @@
       "sha": null,
       "via": null,
       "jiraDone": false,
-      "agent": "shuttle-C-003",
+      "agent": "shuttle-C-003-r1",
       "minutes": 0
     },
     {
       "id": "C-004",
-      "status": "claimed",
+      "status": "recovering",
       "summary": "GitHub SCM connector: App/PAT auth, check runs, comments, webhooks, Action",
       "size": "M",
       "autoMerge": true,
@@ -850,12 +850,12 @@
       "sha": null,
       "via": null,
       "jiraDone": false,
-      "agent": "shuttle-C-004",
+      "agent": "shuttle-C-004-r1",
       "minutes": 0
     },
     {
       "id": "C-005",
-      "status": "claimed",
+      "status": "recovering",
       "summary": "GitLab SCM connector: MR notes, commit statuses, webhooks, browse, CI template",
       "size": "S",
       "autoMerge": true,
@@ -866,12 +866,12 @@
       "sha": null,
       "via": null,
       "jiraDone": false,
-      "agent": "shuttle-C-005",
+      "agent": "shuttle-C-005-r1",
       "minutes": 0
     },
     {
       "id": "C-006",
-      "status": "claimed",
+      "status": "recovering",
       "summary": "Git operations library and local_fs SCM: clone, branch, commit trailers, push",
       "size": "M",
       "autoMerge": true,
@@ -882,12 +882,12 @@
       "sha": null,
       "via": null,
       "jiraDone": false,
-      "agent": "shuttle-C-006",
+      "agent": "shuttle-C-006-r1",
       "minutes": 0
     },
     {
       "id": "P-013",
-      "status": "claimed",
+      "status": "recovering",
       "summary": "Model router: logical models, providers, JSON-mode, pricing, ledger, budgets",
       "size": "L",
       "autoMerge": true,
@@ -898,12 +898,12 @@
       "sha": null,
       "via": null,
       "jiraDone": false,
-      "agent": "shuttle-P-013",
+      "agent": "shuttle-P-013-r1",
       "minutes": 0
     },
     {
       "id": "V-005",
-      "status": "claimed",
+      "status": "recovering",
       "summary": "twoway driver: route catalog, invocation, ports, bucket artifacts, ingestion",
       "size": "L",
       "autoMerge": true,
@@ -914,12 +914,12 @@
       "sha": null,
       "via": null,
       "jiraDone": false,
-      "agent": "shuttle-V-005",
+      "agent": "shuttle-V-005-r1",
       "minutes": 0
     },
     {
       "id": "W-020",
-      "status": "claimed",
+      "status": "recovering",
       "summary": "S10 analyze: classification, per-AC verdict, gates, pass diff, analyst notes",
       "size": "XL",
       "autoMerge": true,
@@ -930,12 +930,12 @@
       "sha": null,
       "via": null,
       "jiraDone": false,
-      "agent": "shuttle-W-020",
+      "agent": "shuttle-W-020-r1",
       "minutes": 0
     },
     {
       "id": "W-021",
-      "status": "claimed",
+      "status": "recovering",
       "summary": "S11 dispose: render engine, Jira/PR write plan, queue XOR kick-back, assets",
       "size": "L",
       "autoMerge": true,
@@ -946,12 +946,12 @@
       "sha": null,
       "via": null,
       "jiraDone": false,
-      "agent": "shuttle-W-021",
+      "agent": "shuttle-W-021-r1",
       "minutes": 0
     },
     {
       "id": "W-026",
-      "status": "claimed",
+      "status": "recovering",
       "summary": "Learning engine: proposals from gaps, verifiers, patterns, failures, humans",
       "size": "M",
       "autoMerge": true,
@@ -962,7 +962,7 @@
       "sha": null,
       "via": null,
       "jiraDone": false,
-      "agent": "shuttle-W-026",
+      "agent": "shuttle-W-026-r1",
       "minutes": 0
     }
   ],
@@ -2337,7 +2337,7 @@
     "total": 145,
     "byStatus": {
       "merged": 42,
-      "claimed": 18,
+      "recovering": 18,
       "queued": 85,
       "done": 0
     },
@@ -2356,6 +2356,6 @@
     "byModule": {
       "null": 145
     },
-    "computedAt": "2026-10-07T11:51:16Z"
+    "computedAt": "2026-10-07T13:54:15Z"
   }
 }

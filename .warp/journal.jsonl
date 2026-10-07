@@ -1437,3 +1437,60 @@
 {"agentId": "listener-20261007-1225", "ts": "2026-10-07T12:29:09Z", "type": "listener-stop"}
 {"ts": "2026-10-07T12:29:09Z", "type": "session-stop"}
 {"pulled": ["beam origin/main"], "ts": "2026-10-07T12:29:15Z", "type": "update-state", "won": []}
+{"partial": true, "path": "/workspace/.warp/warp-complete.html", "ts": "2026-10-07T12:29:17Z", "type": "report"}
+{"reason": null, "ts": "2026-10-07T13:44:49Z", "type": "running"}
+{"agent": "shuttle-A-001-r1", "branch": "warp/A-001-FQA-346", "from": "claimed", "id": "A-001", "recoveries": 1, "ts": "2026-10-07T13:44:54Z", "type": "shuttle-recover"}
+{"agent": "shuttle-A-003-r1", "branch": "warp/A-003-FQA-325", "from": "claimed", "id": "A-003", "recoveries": 1, "ts": "2026-10-07T13:44:54Z", "type": "shuttle-recover"}
+{"agent": "shuttle-A-004-r1", "branch": "warp/A-004-FQA-274", "from": "claimed", "id": "A-004", "recoveries": 1, "ts": "2026-10-07T13:44:54Z", "type": "shuttle-recover"}
+{"agent": "shuttle-A-005-r1", "branch": "warp/A-005-FQA-314", "from": "claimed", "id": "A-005", "recoveries": 1, "ts": "2026-10-07T13:44:54Z", "type": "shuttle-recover"}
+{"agent": "shuttle-A-006-r1", "branch": "warp/A-006-FQA-324", "from": "claimed", "id": "A-006", "recoveries": 1, "ts": "2026-10-07T13:44:54Z", "type": "shuttle-recover"}
+{"agent": "shuttle-A-015-r1", "branch": "warp/A-015-FQA-316", "from": "claimed", "id": "A-015", "recoveries": 1, "ts": "2026-10-07T13:44:54Z", "type": "shuttle-recover"}
+{"agent": "shuttle-A-018-r1", "branch": "warp/A-018-FQA-326", "from": "claimed", "id": "A-018", "recoveries": 1, "ts": "2026-10-07T13:44:54Z", "type": "shuttle-recover"}
+{"agent": "shuttle-A-019-r1", "branch": "warp/A-019-FQA-327", "from": "claimed", "id": "A-019", "recoveries": 1, "ts": "2026-10-07T13:44:54Z", "type": "shuttle-recover"}
+{"agent": "shuttle-A-022-r1", "branch": "warp/A-022-FQA-328", "from": "claimed", "id": "A-022", "recoveries": 1, "ts": "2026-10-07T13:44:54Z", "type": "shuttle-recover"}
+{"agent": "shuttle-C-003-r1", "branch": "warp/C-003-FQA-257", "from": "claimed", "id": "C-003", "recoveries": 1, "ts": "2026-10-07T13:44:54Z", "type": "shuttle-recover"}
+{"agent": "shuttle-C-004-r1", "branch": "warp/C-004-FQA-258", "from": "claimed", "id": "C-004", "recoveries": 1, "ts": "2026-10-07T13:44:54Z", "type": "shuttle-recover"}
+{"agent": "shuttle-C-005-r1", "branch": "warp/C-005-FQA-259", "from": "claimed", "id": "C-005", "recoveries": 1, "ts": "2026-10-07T13:44:54Z", "type": "shuttle-recover"}
+{"agent": "shuttle-C-006-r1", "branch": "warp/C-006-FQA-337", "from": "claimed", "id": "C-006", "recoveries": 1, "ts": "2026-10-07T13:44:54Z", "type": "shuttle-recover"}
+{"agent": "shuttle-P-013-r1", "branch": "warp/P-013-FQA-363", "from": "claimed", "id": "P-013", "recoveries": 1, "ts": "2026-10-07T13:44:54Z", "type": "shuttle-recover"}
+{"agent": "shuttle-V-005-r1", "branch": "warp/V-005-FQA-264", "from": "claimed", "id": "V-005", "recoveries": 1, "ts": "2026-10-07T13:44:54Z", "type": "shuttle-recover"}
+{"agent": "shuttle-W-020-r1", "branch": "warp/W-020-FQA-305", "from": "claimed", "id": "W-020", "recoveries": 1, "ts": "2026-10-07T13:44:54Z", "type": "shuttle-recover"}
+{"agent": "shuttle-W-021-r1", "branch": "warp/W-021-FQA-312", "from": "claimed", "id": "W-021", "recoveries": 1, "ts": "2026-10-07T13:44:54Z", "type": "shuttle-recover"}
+{"agent": "shuttle-W-026-r1", "branch": "warp/W-026-FQA-267", "from": "claimed", "id": "W-026", "recoveries": 1, "ts": "2026-10-07T13:44:54Z", "type": "shuttle-recover"}
+{"agentId": "listener-20261007-1345", "pid": null, "ts": "2026-10-07T13:46:19Z", "turn": "turn-20261007-1345", "type": "listener-start"}
+{"detail": null, "event": "claim", "from": "To Do", "id": "A-018", "result": "moved", "to": "In Progress", "ts": "2026-10-07T13:54:07Z", "type": "jira"}
+{"commentId": "10410", "event": "claim", "id": "A-018", "ts": "2026-10-07T13:54:07Z", "type": "jira-comment", "where": "jira"}
+{"detail": null, "event": "claim", "from": "To Do", "id": "C-004", "result": "moved", "to": "In Progress", "ts": "2026-10-07T13:54:07Z", "type": "jira"}
+{"commentId": "10414", "event": "claim", "id": "C-004", "ts": "2026-10-07T13:54:07Z", "type": "jira-comment", "where": "jira"}
+{"detail": null, "event": "claim", "from": "To Do", "id": "C-006", "result": "moved", "to": "In Progress", "ts": "2026-10-07T13:54:07Z", "type": "jira"}
+{"commentId": "10416", "event": "claim", "id": "C-006", "ts": "2026-10-07T13:54:07Z", "type": "jira-comment", "where": "jira"}
+{"detail": null, "event": "claim", "from": "To Do", "id": "V-005", "result": "moved", "to": "In Progress", "ts": "2026-10-07T13:54:07Z", "type": "jira"}
+{"commentId": "10418", "event": "claim", "id": "V-005", "ts": "2026-10-07T13:54:07Z", "type": "jira-comment", "where": "jira"}
+{"detail": null, "event": "claim", "from": "To Do", "id": "W-020", "result": "moved", "to": "In Progress", "ts": "2026-10-07T13:54:07Z", "type": "jira"}
+{"commentId": "10419", "event": "claim", "id": "W-020", "ts": "2026-10-07T13:54:07Z", "type": "jira-comment", "where": "jira"}
+{"detail": null, "event": "claim", "from": "To Do", "id": "W-026", "result": "moved", "to": "In Progress", "ts": "2026-10-07T13:54:07Z", "type": "jira"}
+{"commentId": "10421", "event": "claim", "id": "W-026", "ts": "2026-10-07T13:54:08Z", "type": "jira-comment", "where": "jira"}
+{"detail": null, "event": "claim", "from": "In Progress", "id": "A-001", "result": "already", "to": "In Progress", "ts": "2026-10-07T13:54:08Z", "type": "jira"}
+{"commentId": "10404", "event": "claim", "id": "A-001", "ts": "2026-10-07T13:54:08Z", "type": "jira-comment", "where": "jira"}
+{"detail": null, "event": "claim", "from": "In Progress", "id": "A-003", "result": "already", "to": "In Progress", "ts": "2026-10-07T13:54:08Z", "type": "jira"}
+{"commentId": "10405", "event": "claim", "id": "A-003", "ts": "2026-10-07T13:54:08Z", "type": "jira-comment", "where": "jira"}
+{"detail": null, "event": "claim", "from": "In Progress", "id": "A-004", "result": "already", "to": "In Progress", "ts": "2026-10-07T13:54:08Z", "type": "jira"}
+{"commentId": "10406", "event": "claim", "id": "A-004", "ts": "2026-10-07T13:54:08Z", "type": "jira-comment", "where": "jira"}
+{"detail": null, "event": "claim", "from": "In Progress", "id": "A-005", "result": "already", "to": "In Progress", "ts": "2026-10-07T13:54:08Z", "type": "jira"}
+{"commentId": "10407", "event": "claim", "id": "A-005", "ts": "2026-10-07T13:54:08Z", "type": "jira-comment", "where": "jira"}
+{"detail": null, "event": "claim", "from": "In Progress", "id": "A-006", "result": "already", "to": "In Progress", "ts": "2026-10-07T13:54:08Z", "type": "jira"}
+{"commentId": "10408", "event": "claim", "id": "A-006", "ts": "2026-10-07T13:54:08Z", "type": "jira-comment", "where": "jira"}
+{"detail": null, "event": "claim", "from": "In Progress", "id": "A-015", "result": "already", "to": "In Progress", "ts": "2026-10-07T13:54:08Z", "type": "jira"}
+{"commentId": "10409", "event": "claim", "id": "A-015", "ts": "2026-10-07T13:54:08Z", "type": "jira-comment", "where": "jira"}
+{"detail": null, "event": "claim", "from": "In Progress", "id": "A-019", "result": "already", "to": "In Progress", "ts": "2026-10-07T13:54:08Z", "type": "jira"}
+{"commentId": "10411", "event": "claim", "id": "A-019", "ts": "2026-10-07T13:54:08Z", "type": "jira-comment", "where": "jira"}
+{"detail": null, "event": "claim", "from": "In Progress", "id": "A-022", "result": "already", "to": "In Progress", "ts": "2026-10-07T13:54:08Z", "type": "jira"}
+{"commentId": "10412", "event": "claim", "id": "A-022", "ts": "2026-10-07T13:54:09Z", "type": "jira-comment", "where": "jira"}
+{"detail": null, "event": "claim", "from": "In Progress", "id": "C-003", "result": "already", "to": "In Progress", "ts": "2026-10-07T13:54:09Z", "type": "jira"}
+{"commentId": "10413", "event": "claim", "id": "C-003", "ts": "2026-10-07T13:54:09Z", "type": "jira-comment", "where": "jira"}
+{"detail": null, "event": "claim", "from": "In Progress", "id": "C-005", "result": "already", "to": "In Progress", "ts": "2026-10-07T13:54:09Z", "type": "jira"}
+{"commentId": "10415", "event": "claim", "id": "C-005", "ts": "2026-10-07T13:54:09Z", "type": "jira-comment", "where": "jira"}
+{"detail": null, "event": "claim", "from": "In Progress", "id": "P-013", "result": "already", "to": "In Progress", "ts": "2026-10-07T13:54:09Z", "type": "jira"}
+{"commentId": "10417", "event": "claim", "id": "P-013", "ts": "2026-10-07T13:54:09Z", "type": "jira-comment", "where": "jira"}
+{"detail": null, "event": "claim", "from": "In Progress", "id": "W-021", "result": "already", "to": "In Progress", "ts": "2026-10-07T13:54:09Z", "type": "jira"}
+{"commentId": "10420", "event": "claim", "id": "W-021", "ts": "2026-10-07T13:54:09Z", "type": "jira-comment", "where": "jira"}
