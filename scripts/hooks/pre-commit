@@ -1,0 +1,26 @@
+#!/usr/bin/env sh
+# FORGE-QA pre-commit hook: runs `forge-qa integrity --staged` and blocks the
+# commit when the staged change leaves the write scope or weakens a test.
+#
+# Install in the repository under test:
+#   cp scripts/hooks/pre-commit .git/hooks/pre-commit && chmod +x .git/hooks/pre-commit
+#   (or: git config core.hooksPath scripts/hooks)
+#
+# FORGE_QA_BIN names the forge-qa binary (default: forge-qa on PATH).
+# The hook fails closed: a missing binary blocks the commit.
+set -eu
+
+bin="${FORGE_QA_BIN:-forge-qa}"
+
+root="$(git rev-parse --show-toplevel 2>/dev/null)" || {
+  echo "pre-commit: not inside a git work tree; integrity check unavailable" >&2
+  exit 1
+}
+cd "$root"
+
+if ! command -v "$bin" >/dev/null 2>&1; then
+  echo "pre-commit: integrity check unavailable: '$bin' not found (install forge-qa or set FORGE_QA_BIN)" >&2
+  exit 1
+fi
+
+exec "$bin" integrity --staged
