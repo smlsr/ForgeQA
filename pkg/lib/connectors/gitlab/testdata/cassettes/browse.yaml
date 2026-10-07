@@ -1,0 +1,367 @@
+---
+version: 2
+interactions:
+    - id: 0
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: gitlab.example.test
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+            User-Agent:
+                - forge-qa-gitlab-connector
+        url: https://gitlab.example.test/api/v4/projects/group%2Fapp/repository/tree?page=1&per_page=100&ref=main
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: -1
+        uncompressed: false
+        body: |
+            [{"id":"x","mode":"100644","name":"README.md","path":"README.md","type":"blob"},{"id":"x","mode":"100644","name":"assets","path":"assets","type":"tree"}]
+        headers:
+            Content-Type:
+                - application/json
+            X-Next-Page:
+                - "2"
+        status: 200 OK
+        code: 200
+        duration: 21.64µs
+    - id: 1
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: gitlab.example.test
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+            User-Agent:
+                - forge-qa-gitlab-connector
+        url: https://gitlab.example.test/api/v4/projects/group%2Fapp/repository/tree?page=2&per_page=100&ref=main
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: -1
+        uncompressed: false
+        body: |
+            [{"id":"x","mode":"100644","name":"cmd","path":"cmd","type":"tree"},{"id":"x","mode":"100644","name":"docs","path":"docs","type":"tree"}]
+        headers:
+            Content-Type:
+                - application/json
+        status: 200 OK
+        code: 200
+        duration: 9.368µs
+    - id: 2
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: gitlab.example.test
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+            User-Agent:
+                - forge-qa-gitlab-connector
+        url: https://gitlab.example.test/api/v4/projects/group%2Fapp/repository/tree?page=1&path=cmd%2Fapp&per_page=100&ref=main
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: -1
+        uncompressed: false
+        body: |
+            [{"id":"x","mode":"100644","name":"main.go","path":"cmd/app/main.go","type":"blob"},{"id":"x","mode":"100644","name":"util.go","path":"cmd/app/util.go","type":"blob"}]
+        headers:
+            Content-Type:
+                - application/json
+        status: 200 OK
+        code: 200
+        duration: 10.194µs
+    - id: 3
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: gitlab.example.test
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+            User-Agent:
+                - forge-qa-gitlab-connector
+        url: https://gitlab.example.test/api/v4/projects/group%2Fapp/repository/tree?page=1&path=nowhere&per_page=100&ref=main
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: -1
+        uncompressed: false
+        body: |
+            {"message":"404 Tree Not Found"}
+        headers:
+            Content-Type:
+                - application/json
+        status: 404 Not Found
+        code: 404
+        duration: 5.587µs
+    - id: 4
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: gitlab.example.test
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+            User-Agent:
+                - forge-qa-gitlab-connector
+        url: https://gitlab.example.test/api/v4/projects/group%2Fapp/repository/files/cmd%2Fapp%2Fmain.go/raw?ref=main
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: -1
+        uncompressed: false
+        body: |
+            package main
+
+            func main() {}
+        headers:
+            Content-Type:
+                - text/plain
+        status: 200 OK
+        code: 200
+        duration: 13.355µs
+    - id: 5
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: gitlab.example.test
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+            User-Agent:
+                - forge-qa-gitlab-connector
+        url: https://gitlab.example.test/api/v4/projects/group%2Fapp/repository/files/no%2Fsuch.txt/raw?ref=main
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: -1
+        uncompressed: false
+        body: |
+            {"message":"404 File Not Found"}
+        headers:
+            Content-Type:
+                - application/json
+        status: 404 Not Found
+        code: 404
+        duration: 4.482µs
+    - id: 6
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: gitlab.example.test
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+            User-Agent:
+                - forge-qa-gitlab-connector
+        url: https://gitlab.example.test/api/v4/projects/group%2Fapp/repository/files/cmd%2Fapp%2Fmain.go/blame?ref=main
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: -1
+        uncompressed: false
+        body: |
+            [{"commit":{"author_email":"***@***","author_name":"Alice Example","id":"b3c1d5e7f9a2046813579bdf02468ace13579bdf"},"lines":["package main",""]},{"commit":{"author_name":"Bob Example","id":"9f8e7d6c5b4a39281706f5e4d3c2b1a098765432"},"lines":["func main() {}"]}]
+        headers:
+            Content-Type:
+                - application/json
+        status: 200 OK
+        code: 200
+        duration: 10.52µs
+    - id: 7
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: gitlab.example.test
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+            User-Agent:
+                - forge-qa-gitlab-connector
+        url: https://gitlab.example.test/api/v4/projects/group%2Fapp/repository/compare?from=main&straight=true&to=feature%2FFQA-12-login
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: -1
+        uncompressed: false
+        body: |
+            {"diffs":[{"a_mode":"100644","b_mode":"100644","diff":"@@ -1,3 +1,3 @@\n package main\n \n-func main() {}\n+func main() { login() }\n","new_path":"cmd/app/main.go","old_path":"cmd/app/main.go"},{"a_mode":"0","b_mode":"100644","diff":"@@ -0,0 +1,3 @@\n+package main\n+\n+func login() {}\n","new_file":true,"new_path":"cmd/app/login.go","old_path":"cmd/app/login.go"},{"a_mode":"100644","b_mode":"100644","diff":"","new_path":"docs/guide.md","old_path":"docs/old.md","renamed_file":true},{"a_mode":"100644","b_mode":"0","deleted_file":true,"diff":"@@ -1 +0,0 @@\n-legacy\n","new_path":"legacy.txt","old_path":"legacy.txt"}]}
+        headers:
+            Content-Type:
+                - application/json
+        status: 200 OK
+        code: 200
+        duration: 14.291µs
+    - id: 8
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: gitlab.example.test
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+            User-Agent:
+                - forge-qa-gitlab-connector
+        url: https://gitlab.example.test/api/v4/projects/group%2Fapp/repository/compare?from=main&straight=true&to=unknown-ref
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: -1
+        uncompressed: false
+        body: |
+            {"message":"404 Commit Not Found"}
+        headers:
+            Content-Type:
+                - application/json
+        status: 404 Not Found
+        code: 404
+        duration: 17.414µs
+    - id: 9
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: gitlab.example.test
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+            User-Agent:
+                - forge-qa-gitlab-connector
+        url: https://gitlab.example.test/api/v4/projects/group%2Fapp/search?per_page=100&scope=blobs&search=needle-in-util
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: -1
+        uncompressed: false
+        body: |
+            [{"data":"...","filename":"cmd/app/util.go","path":"cmd/app/util.go","startline":3},{"data":"...","filename":"cmd/app/util.go","path":"cmd/app/util.go","startline":9}]
+        headers:
+            Content-Type:
+                - application/json
+        status: 200 OK
+        code: 200
+        duration: 18.683µs

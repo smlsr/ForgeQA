@@ -1,0 +1,14 @@
+GET /gitlab/api/v4/projects/platform%2Fsub%20group%2Fapp
+GET /gitlab/api/v4/projects/platform%2Fsub%20group%2Fapp/repository/tree?page=1&path=cmd/app&per_page=100&ref=main
+GET /gitlab/api/v4/projects/platform%2Fsub%20group%2Fapp/repository/files/cmd%2Fapp%2Fmain.go/raw?ref=main
+GET /gitlab/api/v4/projects/platform%2Fsub%20group%2Fapp/repository/files/README.md/blame?ref=main
+GET /gitlab/api/v4/projects/platform%2Fsub%20group%2Fapp/repository/compare?from=main&straight=true&to=feature/FQA-12-login
+GET /gitlab/api/v4/projects/platform%2Fsub%20group%2Fapp/merge_requests/5
+GET /gitlab/api/v4/projects/platform%2Fsub%20group%2Fapp/merge_requests/5/notes?order_by=created_at&page=1&per_page=100&sort=asc
+GET /gitlab/api/v4/projects/platform%2Fsub%20group%2Fapp/merge_requests/5/notes?order_by=created_at&page=2&per_page=100&sort=asc
+PUT /gitlab/api/v4/projects/platform%2Fsub%20group%2Fapp/merge_requests/5/notes/103
+POST /gitlab/api/v4/projects/platform%2Fsub%20group%2Fapp/statuses/9f8e7d6c5b4a39281706f5e4d3c2b1a098765432
+POST /gitlab/api/v4/projects/platform%2Fsub%20group%2Fapp/repository/branches
+GET /gitlab/api/v4/projects/platform%2Fsub%20group%2Fapp/merge_requests?order_by=created_at&page=1&per_page=100&sort=asc&source_branch=qa/FQA-1/pass1&state=opened&target_branch=main
+POST /gitlab/api/v4/projects/platform%2Fsub%20group%2Fapp/merge_requests
+GET /gitlab/api/v4/projects/platform%2Fsub%20group%2Fapp/search?per_page=100&scope=blobs&search=needle-in-util

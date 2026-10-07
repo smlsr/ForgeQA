@@ -1,0 +1,555 @@
+---
+version: 2
+interactions:
+    - id: 0
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: gitlab.example.test
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+            User-Agent:
+                - forge-qa-gitlab-connector
+        url: https://gitlab.example.test/api/v4/projects/group%2Fapp/merge_requests/5
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: -1
+        uncompressed: false
+        body: |
+            {"created_at":"2026-10-06T09:00:00Z","description":"Adds the login form.","diff_refs":{"base_sha":"b3c1d5e7f9a2046813579bdf02468ace13579bdf","head_sha":"9f8e7d6c5b4a39281706f5e4d3c2b1a098765432"},"iid":5,"sha":"9f8e7d6c5b4a39281706f5e4d3c2b1a098765432","source_branch":"feature/FQA-12-login","state":"opened","target_branch":"main","title":"FQA-12 Add login","updated_at":"2026-10-06T10:00:00Z","web_url":"https://gitlab.example.test/group/app/-/merge_requests/5"}
+        headers:
+            Content-Type:
+                - application/json
+        status: 200 OK
+        code: 200
+        duration: 24.422µs
+    - id: 1
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: gitlab.example.test
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+            User-Agent:
+                - forge-qa-gitlab-connector
+        url: https://gitlab.example.test/api/v4/projects/group%2Fapp/merge_requests/5
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: -1
+        uncompressed: false
+        body: |
+            {"created_at":"2026-10-06T09:00:00Z","description":"Adds the login form.","diff_refs":{"base_sha":"b3c1d5e7f9a2046813579bdf02468ace13579bdf","head_sha":"9f8e7d6c5b4a39281706f5e4d3c2b1a098765432"},"iid":5,"sha":"9f8e7d6c5b4a39281706f5e4d3c2b1a098765432","source_branch":"feature/FQA-12-login","state":"opened","target_branch":"main","title":"FQA-12 Add login","updated_at":"2026-10-06T10:00:00Z","web_url":"https://gitlab.example.test/group/app/-/merge_requests/5"}
+        headers:
+            Content-Type:
+                - application/json
+        status: 200 OK
+        code: 200
+        duration: 8.371µs
+    - id: 2
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: gitlab.example.test
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+            User-Agent:
+                - forge-qa-gitlab-connector
+        url: https://gitlab.example.test/api/v4/projects/group%2Fapp/merge_requests/5/changes
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: -1
+        uncompressed: false
+        body: |
+            {"changes":[{"a_mode":"100644","b_mode":"100644","diff":"@@ -1,3 +1,3 @@\n package main\n \n-func main() {}\n+func main() { login() }\n","new_path":"cmd/app/main.go","old_path":"cmd/app/main.go"},{"a_mode":"0","b_mode":"100644","diff":"@@ -0,0 +1,3 @@\n+package main\n+\n+func login() {}\n","new_file":true,"new_path":"cmd/app/login.go","old_path":"cmd/app/login.go"},{"a_mode":"100644","b_mode":"100644","diff":"","new_path":"docs/guide.md","old_path":"docs/old.md","renamed_file":true}],"created_at":"2026-10-06T09:00:00Z","description":"Adds the login form.","diff_refs":{"base_sha":"b3c1d5e7f9a2046813579bdf02468ace13579bdf","head_sha":"9f8e7d6c5b4a39281706f5e4d3c2b1a098765432"},"iid":5,"sha":"9f8e7d6c5b4a39281706f5e4d3c2b1a098765432","source_branch":"feature/FQA-12-login","state":"opened","target_branch":"main","title":"FQA-12 Add login","updated_at":"2026-10-06T10:00:00Z","web_url":"https://gitlab.example.test/group/app/-/merge_requests/5"}
+        headers:
+            Content-Type:
+                - application/json
+        status: 200 OK
+        code: 200
+        duration: 377.878µs
+    - id: 3
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: gitlab.example.test
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+            User-Agent:
+                - forge-qa-gitlab-connector
+        url: https://gitlab.example.test/api/v4/projects/group%2Fapp/merge_requests/5/notes?order_by=created_at&page=1&per_page=100&sort=asc
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: -1
+        uncompressed: false
+        body: |
+            [{"author":{"username":"alice"},"body":"added 1 commit","created_at":"2026-10-06T09:00:00Z","id":101,"system":true,"updated_at":"2026-10-06T09:00:00Z"},{"author":{"username":"alice"},"body":"Looks good to me","created_at":"2026-10-06T09:01:00Z","id":102,"system":false,"updated_at":"2026-10-06T09:01:00Z"}]
+        headers:
+            Content-Type:
+                - application/json
+            X-Next-Page:
+                - "2"
+        status: 200 OK
+        code: 200
+        duration: 34.219µs
+    - id: 4
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: gitlab.example.test
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+            User-Agent:
+                - forge-qa-gitlab-connector
+        url: https://gitlab.example.test/api/v4/projects/group%2Fapp/merge_requests/5/notes?order_by=created_at&page=2&per_page=100&sort=asc
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: -1
+        uncompressed: false
+        body: |
+            [{"author":{"username":"forge-qa-bot"},"body":"\u003c!-- forge-qa:verdict --\u003e\nolder verdict","created_at":"2026-10-06T09:02:00Z","id":103,"system":false,"updated_at":"2026-10-06T09:02:00Z"}]
+        headers:
+            Content-Type:
+                - application/json
+        status: 200 OK
+        code: 200
+        duration: 12.023µs
+    - id: 5
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: gitlab.example.test
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+            User-Agent:
+                - forge-qa-gitlab-connector
+        url: https://gitlab.example.test/api/v4/projects/group%2Fapp/merge_requests/5/notes?order_by=created_at&page=1&per_page=100&sort=asc
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: -1
+        uncompressed: false
+        body: |
+            [{"author":{"username":"alice"},"body":"added 1 commit","created_at":"2026-10-06T09:00:00Z","id":101,"system":true,"updated_at":"2026-10-06T09:00:00Z"},{"author":{"username":"alice"},"body":"Looks good to me","created_at":"2026-10-06T09:01:00Z","id":102,"system":false,"updated_at":"2026-10-06T09:01:00Z"}]
+        headers:
+            Content-Type:
+                - application/json
+            X-Next-Page:
+                - "2"
+        status: 200 OK
+        code: 200
+        duration: 12.35µs
+    - id: 6
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: gitlab.example.test
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+            User-Agent:
+                - forge-qa-gitlab-connector
+        url: https://gitlab.example.test/api/v4/projects/group%2Fapp/merge_requests/5/notes?order_by=created_at&page=2&per_page=100&sort=asc
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: -1
+        uncompressed: false
+        body: |
+            [{"author":{"username":"forge-qa-bot"},"body":"\u003c!-- forge-qa:verdict --\u003e\nolder verdict","created_at":"2026-10-06T09:02:00Z","id":103,"system":false,"updated_at":"2026-10-06T09:02:00Z"}]
+        headers:
+            Content-Type:
+                - application/json
+        status: 200 OK
+        code: 200
+        duration: 8.272µs
+    - id: 7
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 68
+        transfer_encoding: []
+        trailer: {}
+        host: gitlab.example.test
+        remote_addr: ""
+        request_uri: ""
+        body: '{"body":"\u003c!-- forge-qa:verdict --\u003e\nPASS: 12 of 12 cases"}'
+        form: {}
+        headers:
+            Accept:
+                - application/json
+            Content-Type:
+                - application/json
+            User-Agent:
+                - forge-qa-gitlab-connector
+        url: https://gitlab.example.test/api/v4/projects/group%2Fapp/merge_requests/5/notes/103
+        method: PUT
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: -1
+        uncompressed: false
+        body: |
+            {"author":{"username":"forge-qa-bot"},"body":"\u003c!-- forge-qa:verdict --\u003e\nPASS: 12 of 12 cases","created_at":"2026-10-06T09:02:00Z","id":103,"system":false,"updated_at":"2026-10-06T09:02:00Z"}
+        headers:
+            Content-Type:
+                - application/json
+        status: 200 OK
+        code: 200
+        duration: 13.952µs
+    - id: 8
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: gitlab.example.test
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+            User-Agent:
+                - forge-qa-gitlab-connector
+        url: https://gitlab.example.test/api/v4/projects/group%2Fapp/merge_requests/5
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: -1
+        uncompressed: false
+        body: |
+            {"created_at":"2026-10-06T09:00:00Z","description":"Adds the login form.","diff_refs":{"base_sha":"b3c1d5e7f9a2046813579bdf02468ace13579bdf","head_sha":"9f8e7d6c5b4a39281706f5e4d3c2b1a098765432"},"iid":5,"sha":"9f8e7d6c5b4a39281706f5e4d3c2b1a098765432","source_branch":"feature/FQA-12-login","state":"opened","target_branch":"main","title":"FQA-12 Add login","updated_at":"2026-10-06T10:00:00Z","web_url":"https://gitlab.example.test/group/app/-/merge_requests/5"}
+        headers:
+            Content-Type:
+                - application/json
+        status: 200 OK
+        code: 200
+        duration: 10.83µs
+    - id: 9
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: gitlab.example.test
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+            User-Agent:
+                - forge-qa-gitlab-connector
+        url: https://gitlab.example.test/api/v4/projects/group%2Fapp/merge_requests/5/changes
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: -1
+        uncompressed: false
+        body: |
+            {"changes":[{"a_mode":"100644","b_mode":"100644","diff":"@@ -1,3 +1,3 @@\n package main\n \n-func main() {}\n+func main() { login() }\n","new_path":"cmd/app/main.go","old_path":"cmd/app/main.go"},{"a_mode":"0","b_mode":"100644","diff":"@@ -0,0 +1,3 @@\n+package main\n+\n+func login() {}\n","new_file":true,"new_path":"cmd/app/login.go","old_path":"cmd/app/login.go"},{"a_mode":"100644","b_mode":"100644","diff":"","new_path":"docs/guide.md","old_path":"docs/old.md","renamed_file":true}],"created_at":"2026-10-06T09:00:00Z","description":"Adds the login form.","diff_refs":{"base_sha":"b3c1d5e7f9a2046813579bdf02468ace13579bdf","head_sha":"9f8e7d6c5b4a39281706f5e4d3c2b1a098765432"},"iid":5,"sha":"9f8e7d6c5b4a39281706f5e4d3c2b1a098765432","source_branch":"feature/FQA-12-login","state":"opened","target_branch":"main","title":"FQA-12 Add login","updated_at":"2026-10-06T10:00:00Z","web_url":"https://gitlab.example.test/group/app/-/merge_requests/5"}
+        headers:
+            Content-Type:
+                - application/json
+        status: 200 OK
+        code: 200
+        duration: 17.052µs
+    - id: 10
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: gitlab.example.test
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+            User-Agent:
+                - forge-qa-gitlab-connector
+        url: https://gitlab.example.test/api/v4/projects/group%2Fapp/merge_requests/5/notes?order_by=created_at&page=1&per_page=100&sort=asc
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: -1
+        uncompressed: false
+        body: |
+            [{"author":{"username":"alice"},"body":"added 1 commit","created_at":"2026-10-06T09:00:00Z","id":101,"system":true,"updated_at":"2026-10-06T09:00:00Z"},{"author":{"username":"alice"},"body":"Looks good to me","created_at":"2026-10-06T09:01:00Z","id":102,"system":false,"updated_at":"2026-10-06T09:01:00Z"}]
+        headers:
+            Content-Type:
+                - application/json
+            X-Next-Page:
+                - "2"
+        status: 200 OK
+        code: 200
+        duration: 11.358µs
+    - id: 11
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: gitlab.example.test
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+            User-Agent:
+                - forge-qa-gitlab-connector
+        url: https://gitlab.example.test/api/v4/projects/group%2Fapp/merge_requests/5/notes?order_by=created_at&page=2&per_page=100&sort=asc
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: -1
+        uncompressed: false
+        body: |
+            [{"author":{"username":"forge-qa-bot"},"body":"\u003c!-- forge-qa:verdict --\u003e\nPASS: 12 of 12 cases","created_at":"2026-10-06T09:02:00Z","id":103,"system":false,"updated_at":"2026-10-06T09:02:00Z"}]
+        headers:
+            Content-Type:
+                - application/json
+        status: 200 OK
+        code: 200
+        duration: 7.508µs
+    - id: 12
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: gitlab.example.test
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+            User-Agent:
+                - forge-qa-gitlab-connector
+        url: https://gitlab.example.test/api/v4/projects/group%2Fapp/merge_requests/5/notes?order_by=created_at&page=1&per_page=100&sort=asc
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: -1
+        uncompressed: false
+        body: |
+            [{"author":{"username":"alice"},"body":"added 1 commit","created_at":"2026-10-06T09:00:00Z","id":101,"system":true,"updated_at":"2026-10-06T09:00:00Z"},{"author":{"username":"alice"},"body":"Looks good to me","created_at":"2026-10-06T09:01:00Z","id":102,"system":false,"updated_at":"2026-10-06T09:01:00Z"}]
+        headers:
+            Content-Type:
+                - application/json
+            X-Next-Page:
+                - "2"
+        status: 200 OK
+        code: 200
+        duration: 16.911µs
+    - id: 13
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: gitlab.example.test
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+            User-Agent:
+                - forge-qa-gitlab-connector
+        url: https://gitlab.example.test/api/v4/projects/group%2Fapp/merge_requests/5/notes?order_by=created_at&page=2&per_page=100&sort=asc
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: -1
+        uncompressed: false
+        body: |
+            [{"author":{"username":"forge-qa-bot"},"body":"\u003c!-- forge-qa:verdict --\u003e\nPASS: 12 of 12 cases","created_at":"2026-10-06T09:02:00Z","id":103,"system":false,"updated_at":"2026-10-06T09:02:00Z"}]
+        headers:
+            Content-Type:
+                - application/json
+        status: 200 OK
+        code: 200
+        duration: 8.71µs
+    - id: 14
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 59
+        transfer_encoding: []
+        trailer: {}
+        host: gitlab.example.test
+        remote_addr: ""
+        request_uri: ""
+        body: '{"body":"\u003c!-- forge-qa:other --\u003e\nsecond marker"}'
+        form: {}
+        headers:
+            Accept:
+                - application/json
+            Content-Type:
+                - application/json
+            User-Agent:
+                - forge-qa-gitlab-connector
+        url: https://gitlab.example.test/api/v4/projects/group%2Fapp/merge_requests/5/notes
+        method: POST
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: -1
+        uncompressed: false
+        body: |
+            {"author":{"username":"forge-qa-bot"},"body":"\u003c!-- forge-qa:other --\u003e\nsecond marker","created_at":"2026-10-07T08:00:00Z","id":201,"system":false,"updated_at":"2026-10-07T08:00:00Z"}
+        headers:
+            Content-Type:
+                - application/json
+        status: 201 Created
+        code: 201
+        duration: 9.489µs

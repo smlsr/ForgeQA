@@ -4,7 +4,9 @@
   "type": "object",
   "required": ["projectPath"],
   "properties": {
-    "baseUrl": {"type": "string", "format": "uri", "pattern": "^https?://", "description": "Instance URL; defaults to gitlab.com."},
-    "projectPath": {"type": "string", "minLength": 1, "description": "Namespace and project, for example group/app."}
+    "baseUrl": {"type": "string", "format": "uri", "pattern": "^https?://", "description": "Instance URL, with a path prefix for a self-managed instance served under one; defaults to gitlab.com."},
+    "projectPath": {"type": "string", "minLength": 1, "description": "Namespace and project, for example group/app."},
+    "advancedSearch": {"type": "boolean", "description": "Route Search to GitLab's indexed blob search."},
+    "localClonePath": {"type": "string", "minLength": 1, "description": "Checked-out clone Search walks when advancedSearch is off."}
   }
 }

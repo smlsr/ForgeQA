@@ -1,0 +1,37 @@
+# FORGE-QA job template for GitLab CI. Include it from a project pipeline:
+#
+#   include:
+#     - project: platform/ci-templates
+#       file: /forge-qa/gitlab-ci-template.yml
+#
+# CI/CD variables (Settings > CI/CD > Variables):
+#   FORGE_QA_URL        base URL of FORGE-QA, for example https://qa.example.com
+#   FORGE_QA_PROJECT    the FORGE-QA project id
+#   FORGE_QA_API_KEY    an API key for that project; mask and protect it
+# Optional:
+#   FORGE_QA_IMAGE      image with the forge-qa CLI (default below)
+#   FORGE_QA_RISK_EXIT  exit code of a RISK verdict, 3 by default; 0 lets it pass
+#
+# The job runs on merge request pipelines. It exits 0 for PASS, 2 for FAIL and
+# the risk exit code for RISK, so a FAIL stops the merge when pipelines must
+# succeed.
+
+forge-qa:
+  stage: test
+  image: $FORGE_QA_IMAGE
+  timeout: 90 minutes
+  variables:
+    FORGE_QA_IMAGE: forge-qa/qa-cli:latest
+    GIT_STRATEGY: none
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+  script:
+    - ': "${FORGE_QA_URL:?CI/CD variable FORGE_QA_URL is not set}"'
+    - ': "${FORGE_QA_PROJECT:?CI/CD variable FORGE_QA_PROJECT is not set}"'
+    - ': "${FORGE_QA_API_KEY:?CI/CD variable FORGE_QA_API_KEY is not set}"'
+    - forge-qa ci --artifacts --risk-exit "${FORGE_QA_RISK_EXIT:-3}"
+  artifacts:
+    when: always
+    expire_in: 30 days
+    paths:
+      - forge-qa-verdict.json
