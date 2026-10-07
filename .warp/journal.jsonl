@@ -1896,3 +1896,13 @@
 {"commentId": "6044211789", "event": "pr-opened", "id": "A-002", "ts": "2026-10-07T18:27:33Z", "type": "jira-comment", "where": "pr"}
 {"commentId": "6044211791", "event": "pr-opened", "id": "P-012", "ts": "2026-10-07T18:27:33Z", "type": "jira-comment", "where": "pr"}
 {"commentId": "6044211792", "event": "pr-opened", "id": "W-006", "ts": "2026-10-07T18:27:33Z", "type": "jira-comment", "where": "pr"}
+{"commentId": "10521", "event": "bugbot", "id": "W-009", "ts": "2026-10-07T18:30:28Z", "type": "jira-comment", "where": "jira"}
+{"commentId": "10522", "event": "bugbot", "id": "A-024", "ts": "2026-10-07T18:30:28Z", "type": "jira-comment", "where": "jira"}
+{"commentId": "10523", "event": "bugbot", "id": "W-015", "ts": "2026-10-07T18:30:28Z", "type": "jira-comment", "where": "jira"}
+{"commentId": "10524", "event": "bugbot", "id": "P-015", "ts": "2026-10-07T18:30:28Z", "type": "jira-comment", "where": "jira"}
+{"commentId": "10525", "event": "bugbot", "id": "W-008", "ts": "2026-10-07T18:30:28Z", "type": "jira-comment", "where": "jira"}
+{"commentId": "10526", "event": "bugbot", "id": "W-013", "ts": "2026-10-07T18:30:28Z", "type": "jira-comment", "where": "jira"}
+{"commentId": "10527", "event": "bugbot", "id": "W-016", "ts": "2026-10-07T18:30:28Z", "type": "jira-comment", "where": "jira"}
+{"commentId": "10528", "event": "bugbot", "id": "W-005", "ts": "2026-10-07T18:30:28Z", "type": "jira-comment", "where": "jira"}
+{"commentId": "10529", "event": "bugbot", "id": "K-001", "ts": "2026-10-07T18:30:28Z", "type": "jira-comment", "where": "jira"}
+{"commentId": "10530", "event": "bugbot", "id": "A-012", "ts": "2026-10-07T18:30:28Z", "type": "jira-comment", "where": "jira"}
