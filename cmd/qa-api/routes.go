@@ -5,6 +5,7 @@ import (
 
 	"github.com/go-chi/chi/v5"
 
+	approvalsapi "bitbucket.org/ttec-digital-ip/hos-forgeqa/cmd/qa-api/handlers/approvals"
 	"bitbucket.org/ttec-digital-ip/hos-forgeqa/cmd/qa-api/handlers/debug"
 	libraryapi "bitbucket.org/ttec-digital-ip/hos-forgeqa/cmd/qa-api/handlers/library"
 	modelsapi "bitbucket.org/ttec-digital-ip/hos-forgeqa/cmd/qa-api/handlers/models"
@@ -35,6 +36,9 @@ type routeDeps struct {
 	ModelRoutes models.Resolver
 	// ModelProber serves POST /v1/models/probe; nil leaves it unmounted.
 	ModelProber modelsapi.Prober
+	// Approvals holds the inbox and the plan review behind /v1/approvals and
+	// /v1/runs/{id}/plan. A nil part leaves its routes unmounted.
+	Approvals approvalsapi.Config
 }
 
 // registerRoutes mounts the /v1 routes of qa-api on r, which must already sit
@@ -47,4 +51,5 @@ func registerRoutes(r chi.Router, d routeDeps) {
 	}
 	libraryapi.Mount(r, d.Library)
 	modelsapi.Mount(r, modelsapi.Config{Resolver: d.ModelRoutes, Prober: d.ModelProber, Project: auth.ProjectFrom})
+	approvalsapi.Mount(r, d.Approvals)
 }
