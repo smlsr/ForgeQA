@@ -85,6 +85,7 @@ project_id TEXT, ticket_ref TEXT, holder TEXT NOT NULL, expires_at TIMESTAMPTZ, 
 ## Allowed functions (SQL)
 
 - `qa_set_tenant(tid TEXT, sid TEXT)` — SET LOCAL app.tenant_id / app.subtenant_id
+- `qa_ledger_daily_add()` — trigger function of `qa_work_ledger_daily` (008): adds each ledger row to `qa_ledger_daily`
 - No other stored procedures in v1.
 
 ## Evidence
