@@ -23,6 +23,7 @@ Secrets are never values here: a key marked **secret** holds a `secret_ref` name
 | QA_OBJSTORE_FS_ROOT | /var/lib/forge-qa/evidence | fs kind | |
 | QA_EVIDENCE_TTL_DAYS | 90 | all | |
 | QA_VAULT_KEY_REF | env:QA_VAULT_MASTER_KEY | all | yes (AES-GCM master key) |
+| QA_VAULT_KEY_VERSION | 1 | all | |  (key version stamped on new secret rows; set it to the version `Vault.Rotate` returned after switching `QA_VAULT_KEY_REF` to the new key)
 | QA_UNPACK_TOKEN_MODE | stub | all | |  (stub \| module \| jwks-url)
 | QA_UNPACK_STUB_FILE | fixtures/data/tokens.json | dev | |
 | QA_UNPACK_STUB_ADDR | :8099 | unpack-stub | |

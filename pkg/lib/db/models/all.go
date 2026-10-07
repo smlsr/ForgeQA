@@ -71,5 +71,6 @@ func All() []schema.Tabler {
 		&BusDedupe{},
 		&ChangelogEntry{},
 		&IdempotencyKey{},
+		&SecretValue{},
 	}
 }

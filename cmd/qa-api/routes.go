@@ -9,6 +9,7 @@ import (
 	libraryapi "bitbucket.org/ttec-digital-ip/hos-forgeqa/cmd/qa-api/handlers/library"
 	modelsapi "bitbucket.org/ttec-digital-ip/hos-forgeqa/cmd/qa-api/handlers/models"
 	"bitbucket.org/ttec-digital-ip/hos-forgeqa/cmd/qa-api/handlers/repo"
+	secretsapi "bitbucket.org/ttec-digital-ip/hos-forgeqa/cmd/qa-api/handlers/secrets"
 	"bitbucket.org/ttec-digital-ip/hos-forgeqa/cmd/qa-api/handlers/skills"
 	"bitbucket.org/ttec-digital-ip/hos-forgeqa/cmd/qa-api/handlers/voice"
 	"bitbucket.org/ttec-digital-ip/hos-forgeqa/pkg/common"
@@ -40,6 +41,9 @@ type routeDeps struct {
 	ModelRoutes models.Resolver
 	// ModelProber serves POST /v1/models/probe; nil leaves it unmounted.
 	ModelProber modelsapi.Prober
+	// Secrets is the vault behind /v1/secrets. Without a Service the routes
+	// are not mounted.
+	Secrets secretsapi.Config
 	// Repos resolves the repositories of a project for the /v1/repo routes.
 	// Nil answers those routes with 503 repo_unavailable.
 	Repos repo.Resolver
@@ -56,5 +60,6 @@ func registerRoutes(r chi.Router, d routeDeps) {
 	}
 	libraryapi.Mount(r, d.Library)
 	modelsapi.Mount(r, modelsapi.Config{Resolver: d.ModelRoutes, Prober: d.ModelProber, Project: auth.ProjectFrom})
+	secretsapi.Mount(r, d.Secrets)
 	repo.Mount(r, repo.Config{Repos: d.Repos, Claims: d.Claims})
 }

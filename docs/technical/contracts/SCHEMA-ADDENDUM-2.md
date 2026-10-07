@@ -46,6 +46,7 @@ hold: masters carry `tenant_id`; child tables carry `project_id` / parent FK onl
 | qa_voice_artifact_sources | extensible twoway artifact registry | source, object_suffix, required, field_map, well_known_paths[], sample_key |
 | qa_api_keys | machine keys for CLI/CI | tenant_id, project_id, name, hash, roles[], expires_at |
 | qa_idempotency_keys | replayable first responses of creating POSTs (006, TTL 24 h) | project_id, key, body_sha, status, response, created_at |
+| qa_secret_values | AES-256-GCM sealed secret values of the vault (007); never plaintext | project_id, name, ciphertext, nonce, key_version, created_at |
 | qa_skill_selftests | skill self-test runs started by POST /v1/skills/{skillKey}/selftest (009) | id, project_id, skill_key, version, status running/ok/failed/error, output, created_at |
 
 ## JSON Schemas (`schemas/`)
@@ -73,6 +74,10 @@ Go side: `pkg/lib/db` (`WithTenant`, `WithSystem`), `pkg/lib/db/models` (one mod
 ## Idempotency keys (006)
 
 `db/migrations/006_idempotency.sql` adds `qa_idempotency_keys (project_id, key, body_sha, status, response JSONB, created_at)` with primary key `(project_id, key)` and an index on `created_at` for the sweep `DELETE FROM qa_idempotency_keys WHERE created_at < now() - interval '24 hours'`. `pkg/lib/auth.Idempotency` stores the first 2xx response of a POST that carried an `Idempotency-Key`; `body_sha` is the SHA-256 of method, path and body. `response` is `{"headers":{"Content-Type":..,"Location":..},"body":"<base64>"}`. The table carries no `tenant_id`; the 005 pattern (the project belongs to the session tenant) is applied to it in the same migration, and `forgeqa_app` is granted the table.
+
+## Secret values (007)
+
+`db/migrations/007_secrets.sql` adds `qa_secret_values (project_id, name, ciphertext BYTEA, nonce BYTEA, key_version INT, created_at)` with primary key `(project_id, name)`. `ciphertext` is the AES-256-GCM output (value plus 16 byte tag), `nonce` the 12 byte random nonce of that value, `key_version` the version of the master key (`QA_VAULT_KEY_REF`) that sealed it, and the additional authenticated data is `project_id|name`. `pkg/lib/vault` writes `qa_secret_refs` (`vault_key = 'store:<name>'`) in the same transaction. Deleting a secret is refused while `qa_connectors.secret_ref` or `qa_notifications.target_ref` equals `store:<name>` or `<name>`. The 005 pattern (the project belongs to the session tenant) is applied in the same migration, and `forgeqa_app` is granted the table. Rotation (`Vault.Rotate`) is an owner connection operation: it rewrites every row of every project in one transaction.
 
 ## Skill self-tests (009)
 
