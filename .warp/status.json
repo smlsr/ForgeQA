@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-10-07T15:58:55Z",
+  "updatedAt": "2026-10-07T16:00:17Z",
   "runState": "running",
   "paused": false,
   "done": [
@@ -871,11 +871,11 @@
     },
     {
       "id": "A-013",
-      "status": "claimed",
+      "status": "review",
       "summary": "Clarifications API: list, answer, resume run, memory qa_answers",
       "size": "S",
       "autoMerge": true,
-      "pr": null,
+      "pr": "https://github.com/smlsr/ForgeQA/pull/90",
       "bugbot": null,
       "ci": null,
       "bugbotFixed": 0,
@@ -2337,9 +2337,9 @@
     "total": 145,
     "byStatus": {
       "merged": 50,
-      "review": 14,
+      "review": 15,
       "queued": 77,
-      "claimed": 3,
+      "claimed": 2,
       "fix": 1,
       "done": 0
     },
@@ -2358,6 +2358,6 @@
     "byModule": {
       "null": 145
     },
-    "computedAt": "2026-10-07T15:58:55Z"
+    "computedAt": "2026-10-07T16:00:17Z"
   }
 }

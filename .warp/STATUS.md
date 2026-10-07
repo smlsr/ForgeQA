@@ -4,7 +4,7 @@ Warp v1.4.14
 
 effective: runner=cloud subagentVm=false memoryCheck=false maxLocalSubagents=18 launch=worktree
 
-Updated 2026-10-07T15:58:55Z · runState=running
+Updated 2026-10-07T16:00:17Z · runState=running
 
 Done 50 · working 18 · left 77
 
@@ -16,7 +16,7 @@ Estimate · agent 1421.5h · human 1.0h · elapsed 116.0h
 - **A-003** review bugbot=none ci=none fixed=0 agent=shuttle-A-003-r1 pr=https://github.com/smlsr/ForgeQA/pull/84 — Work queue API and dashboard counters
 - **A-004** review bugbot=pass ci=pending fixed=1 agent=shuttle-A-004-r1 pr=https://github.com/smlsr/ForgeQA/pull/83 — Tickets API: one parser (Jira/paste/JSON/file), workbench GET/PUT, gate, link
 - **A-011** review bugbot=none ci=none fixed=0 agent=shuttle-A-011 pr=https://github.com/smlsr/ForgeQA/pull/87 — Plan API and approvals inbox: approve/rework plan, generic approval kinds
-- **A-013** claimed bugbot=none ci=none fixed=0 agent=shuttle-A-013 pr=— — Clarifications API: list, answer, resume run, memory qa_answers
+- **A-013** review bugbot=none ci=none fixed=0 agent=shuttle-A-013 pr=https://github.com/smlsr/ForgeQA/pull/90 — Clarifications API: list, answer, resume run, memory qa_answers
 - **A-015** review bugbot=pass ci=pending fixed=0 agent=shuttle-A-015-r1 pr=https://github.com/smlsr/ForgeQA/pull/72 — Memory and Scout API: entries, confirm/reject, render, import, scout run/apply
 - **A-019** review bugbot=pass ci=pending fixed=1 agent=shuttle-A-019-r1 pr=https://github.com/smlsr/ForgeQA/pull/68 — Repository API: tree, file, blame, PRs, search, propose test-path patch
 - **A-022** review bugbot=none ci=none fixed=0 agent=shuttle-A-022-r1 pr=https://github.com/smlsr/ForgeQA/pull/78 — Datasets and custom verifiers API

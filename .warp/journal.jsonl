@@ -1695,3 +1695,6 @@
 {"commentId": "10487", "event": "bugbot-rerun", "id": "W-017", "ts": "2026-10-07T15:58:55Z", "type": "jira-comment", "where": "jira"}
 {"commentId": "6041668050", "event": "ci", "id": "W-017", "ts": "2026-10-07T15:58:55Z", "type": "jira-comment", "where": "pr"}
 {"commentId": "6041668050", "event": "bugbot-rerun", "id": "W-017", "ts": "2026-10-07T15:58:55Z", "type": "jira-comment", "where": "pr"}
+{"ts": "2026-10-07T15:59:42Z", "type": "subagent-stop"}
+{"commentId": "10488", "event": "pr-opened", "id": "A-013", "ts": "2026-10-07T16:00:17Z", "type": "jira-comment", "where": "jira"}
+{"commentId": "6041694840", "event": "pr-opened", "id": "A-013", "ts": "2026-10-07T16:00:17Z", "type": "jira-comment", "where": "pr"}

@@ -9668,7 +9668,9 @@
       "locks": [
         "cmd/qa-api/handlers/clarifications",
         "tasks/A-013",
-        "docs/technical/api/clarifications-api.md"
+        "docs/technical/api/clarifications-api.md",
+        "cmd/qa-api/routes.go",
+        "pkg/lib/auth/routes.go"
       ],
       "critical": false,
       "rankDays": 5.444444444444445,
@@ -9677,26 +9679,34 @@
       "acs": null,
       "plannedStart": null,
       "plannedMerge": null,
-      "status": "claimed",
+      "status": "review",
       "agent": "shuttle-A-013",
       "branch": "warp/A-013-FQA-293",
       "attempts": 0,
       "minutes": 0,
       "alarm": null,
       "pr": {
-        "url": null,
+        "url": "https://github.com/smlsr/ForgeQA/pull/90",
         "id": null,
-        "openedAt": null,
+        "openedAt": "2026-10-07T16:00:04Z",
         "reviewedAt": null,
         "bugbot": null,
         "bugbotEvidence": null,
         "ci": null,
         "approvedAt": null,
-        "mergedAt": null
+        "mergedAt": null,
+        "agentFinished": true,
+        "opened": true,
+        "comments": {
+          "pr-opened": {
+            "at": "2026-10-07T16:00:17Z",
+            "id": "6041694840"
+          }
+        }
       },
       "jira": {
         "status": "In Progress",
-        "lastCommentAt": "2026-10-07T15:49:36Z",
+        "lastCommentAt": "2026-10-07T16:00:17Z",
         "externalId": "A-013",
         "id": "10324",
         "cloudId": "0a6a166e-8729-44fb-8ee6-7fcf65dd9ebe",
@@ -9721,6 +9731,10 @@
           "claim": {
             "at": "2026-10-07T15:49:36Z",
             "id": "10479"
+          },
+          "pr-opened": {
+            "at": "2026-10-07T16:00:17Z",
+            "id": "10488"
           }
         }
       },
@@ -9739,7 +9753,18 @@
       "recoveries": 0,
       "worktree": ".warp/worktrees/A-013",
       "checkout": "worktree",
-      "isolation": "worktree"
+      "isolation": "worktree",
+      "subagentResult": "result: A-013 ok hostname=cursor branch=warp/A-013-FQA-293 cwd=/workspace/.warp/worktrees/A-013 memory=7GiB",
+      "reportedHostname": "cursor",
+      "parentHostname": "cursor",
+      "plan": {
+        "body": "tasks/A-013/PLAN.md",
+        "blockers": [],
+        "decisions": []
+      },
+      "result": {
+        "body": "Clarifications list, answer, and assume. Service stands in for pkg/lib/clarify until W-015. Routes unmounted until routeDeps.Clarifications is wired. Assume resumes a parked run and writes no memory entry."
+      }
     },
     "A-008": {
       "id": "A-008",
