@@ -76,7 +76,7 @@ func run(m *testing.M) int {
 }
 
 func TestSchema_AC5_ApplyingTwiceIsAnIdempotentNoop(t *testing.T) {
-	for _, version := range []string{"001_init", "002_screens", "003_manual_qa", "004_full_pipeline", "005_rls", "006_idempotency"} {
+	for _, version := range []string{"001_init", "002_screens", "003_manual_qa", "004_full_pipeline", "005_rls", "006_idempotency", "007_secrets"} {
 		if !strings.Contains(firstRun, version+": applying") {
 			t.Errorf("first run did not apply %s:\n%s", version, firstRun)
 		}
@@ -92,8 +92,8 @@ func TestSchema_AC5_ApplyingTwiceIsAnIdempotentNoop(t *testing.T) {
 	}
 
 	got := query(t, "SELECT string_agg(version, ',' ORDER BY version) FROM qa_schema_migrations")
-	if got != "001,002,003,004,005,006" {
-		t.Errorf("qa_schema_migrations = %q, want 001,002,003,004,005,006", got)
+	if got != "001,002,003,004,005,006,007" {
+		t.Errorf("qa_schema_migrations = %q, want 001,002,003,004,005,006,007", got)
 	}
 
 	out, err := installSchema(scratchURL, "--verify")
