@@ -10,27 +10,40 @@ paths:
         "401": { description: unauthorized }
   /v1/tickets/{ref}:
     get:
+      summary: Workbench ticket - payload, raw text, gate summary, latest steps revision and runs. ETag is the updatedAt of the ticket.
       parameters:
         - { name: ref, in: path, required: true, schema: { type: string } }
         - { $ref: "#/components/parameters/ProjectHeader" }
       responses:
-        "200": { description: workbench ticket }
+        "200":
+          description: workbench ticket
+          headers: { ETag: { schema: { type: string } } }
+          content: { application/json: { schema: { $ref: "#/components/schemas/TicketDetail" } } }
         "401": { description: unauthorized }
         "404": { description: not found }
     put:
+      summary: Edit why, what, acceptance criteria or an optional section. strict=true refuses a ticket that fails the structural gate. If-Match with the ETag guards against stale writes.
       parameters:
         - { name: ref, in: path, required: true, schema: { type: string } }
         - { $ref: "#/components/parameters/ProjectHeader" }
+        - { name: If-Match, in: header, required: false, schema: { type: string } }
       requestBody:
+        required: true
         content:
           application/json:
-            schema:
-              type: object
-              properties: { why: {type: string}, what: {type: string}, acceptanceCriteria: {type: array} }
+            schema: { $ref: "#/components/schemas/TicketPutRequest" }
       responses:
-        "200": { description: saved }
+        "200":
+          description: saved; gateStatus is the structural result (lenient writes may save a failing ticket)
+          headers: { ETag: { schema: { type: string } } }
+          content: { application/json: { schema: { $ref: "#/components/schemas/TicketView" } } }
+        "400": { description: bad request or malformed If-Match }
         "401": { description: unauthorized }
-        "422": { description: gate fail }
+        "404": { description: not found }
+        "409": { description: If-Match is stale }
+        "422":
+          description: strict and the structural gate fails (code gate_failed, nothing saved), or the payload violates schemas/ticket.json (code invalid_ticket)
+          content: { application/json: { schema: { $ref: "#/components/schemas/GateFailed" } } }
   /v1/runs/{id}/plan:
     get:
       parameters: [{ name: id, in: path, required: true, schema: { type: string } }]

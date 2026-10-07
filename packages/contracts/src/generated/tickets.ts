@@ -8,6 +8,9 @@ import zod from 'zod';
 
 
 
+/**
+ * @summary Workbench ticket - payload, raw text, gate summary, latest steps revision and runs. ETag is the updatedAt of the ticket.
+ */
 export const getTicketsByRefParams = zod.object({
   "ref": zod.string()
 })
@@ -16,58 +19,205 @@ export const getTicketsByRefHeader = zod.object({
   "X-Forge-Project": zod.string()
 })
 
-export const getTicketsByRefResponse = zod.any()
+export const getTicketsByRefResponse = zod.object({
+  "ref": zod.string(),
+  "source": zod.enum(['jira', 'pasted', 'api', 'file', 'pr']),
+  "jiraKey": zod.string().nullable(),
+  "gateStatus": zod.enum(['pass', 'fail', 'unknown']),
+  "updatedAt": zod.string().datetime({}),
+  "payload": zod.object({
 
+}).describe('schemas/ticket.json'),
+  "warnings": zod.array(zod.object({
+  "code": zod.string(),
+  "section": zod.string().optional(),
+  "message": zod.string()
+})).optional()
+}).and(zod.object({
+  "raw": zod.string(),
+  "gate": zod.object({
+  "ticketRef": zod.string().optional(),
+  "status": zod.enum(['pass', 'fail', 'unknown']),
+  "structural": zod.object({
+
+}).describe('CompletenessReport of the structural gate on the current payload'),
+  "runId": zod.string().optional(),
+  "completeness": zod.object({
+
+}).nullable().describe('Latest S01 output (CompletenessReport)'),
+  "assessment": zod.object({
+
+}).nullable().describe('Latest S02 output (AcAssessment)')
+}),
+  "steps": zod.object({
+
+}).nullable().describe('Latest test-step revision'),
+  "runs": zod.array(zod.object({
+
+}))
+}))
+
+/**
+ * @summary Edit why, what, acceptance criteria or an optional section. strict=true refuses a ticket that fails the structural gate. If-Match with the ETag guards against stale writes.
+ */
 export const putTicketsByRefParams = zod.object({
   "ref": zod.string()
 })
 
 export const putTicketsByRefHeader = zod.object({
-  "X-Forge-Project": zod.string()
+  "X-Forge-Project": zod.string(),
+  "If-Match": zod.string().optional()
 })
+
+export const putTicketsByRefBodyAcceptanceCriteriaItemIdRegExp = new RegExp('^AC-[0-9]+$');
+export const putTicketsByRefBodyStrictDefault = false;
 
 export const putTicketsByRefBody = zod.object({
   "why": zod.string().optional(),
   "what": zod.string().optional(),
-  "acceptanceCriteria": zod.array(zod.any()).optional()
+  "acceptanceCriteria": zod.array(zod.object({
+  "id": zod.string().regex(putTicketsByRefBodyAcceptanceCriteriaItemIdRegExp).optional(),
+  "kind": zod.enum(['happy', 'negative', 'edge', 'flag_on', 'flag_off', 'nfr']).optional(),
+  "tags": zod.array(zod.string()).optional(),
+  "text": zod.string().optional()
+})).optional(),
+  "strict": zod.boolean().optional()
+}).describe('Partial update. A present key replaces that field, null clears an optional section, an absent key is kept. acceptanceCriteria entries with an id update that AC, entries without an id are new and get max(n)+1 over every number ever stored; proposed and declined ACs not listed are kept. strict=true refuses a ticket that fails the structural gate.\n')
+
+export const putTicketsByRefResponse = zod.object({
+  "ref": zod.string(),
+  "source": zod.enum(['jira', 'pasted', 'api', 'file', 'pr']),
+  "jiraKey": zod.string().nullable(),
+  "gateStatus": zod.enum(['pass', 'fail', 'unknown']),
+  "updatedAt": zod.string().datetime({}),
+  "payload": zod.object({
+
+}).describe('schemas/ticket.json'),
+  "warnings": zod.array(zod.object({
+  "code": zod.string(),
+  "section": zod.string().optional(),
+  "message": zod.string()
+})).optional()
 })
 
-export const putTicketsByRefResponse = zod.any()
-
 /**
- * @summary Create a local ticket from pasted markdown, JSON (expanded schema), or file
+ * One parser for every source (pkg/lib/tickets). Honors Idempotency-Key. The ref is the Jira key when one is given or found, else LOCAL-<n> per project. The structural gate runs on write and sets gateStatus.
+
+ * @summary Create a local ticket from pasted markdown, JSON (expanded schema), a file or a Jira issue
  */
+export const postTicketsHeader = zod.object({
+  "X-Forge-Project": zod.string()
+})
+
+export const postTicketsBodyJiraKeyRegExp = new RegExp('^[A-Z][A-Z0-9_]+-[0-9]+$');
+export const postTicketsBodyReposMax = 20;
+
 export const postTicketsBody = zod.object({
-  "source": zod.enum(['pasted', 'api', 'file']),
+  "source": zod.enum(['pasted', 'api', 'file', 'jira']),
   "markdown": zod.string().optional(),
   "json": zod.object({
 
+}).optional().describe('Expanded ticket object, or a Jira issue when source is jira'),
+  "file": zod.object({
+  "name": zod.string().optional(),
+  "content": zod.string()
 }).optional(),
-  "jiraKey": zod.string().nullish(),
-  "repos": zod.array(zod.string()).optional()
-})
+  "jiraKey": zod.string().regex(postTicketsBodyJiraKeyRegExp).optional(),
+  "repos": zod.array(zod.string()).max(postTicketsBodyReposMax).optional()
+}).describe('Exactly one of markdown, json or file.')
 
-export const postTicketsResponse = zod.any()
+export const postTicketsResponse = zod.object({
+  "ref": zod.string(),
+  "source": zod.enum(['jira', 'pasted', 'api', 'file', 'pr']),
+  "jiraKey": zod.string().nullable(),
+  "gateStatus": zod.enum(['pass', 'fail', 'unknown']),
+  "updatedAt": zod.string().datetime({}),
+  "payload": zod.object({
+
+}).describe('schemas/ticket.json'),
+  "warnings": zod.array(zod.object({
+  "code": zod.string(),
+  "section": zod.string().optional(),
+  "message": zod.string()
+})).optional()
+})
 
 /**
  * @summary List local + linked tickets
  */
-export const getTicketsResponse = zod.any()
+export const getTicketsQueryLimitMax = 500;
+
+export const getTicketsQueryParams = zod.object({
+  "limit": zod.number().min(1).max(getTicketsQueryLimitMax).optional(),
+  "cursor": zod.string().optional(),
+  "gateStatus": zod.enum(['pass', 'fail', 'unknown']).optional(),
+  "source": zod.enum(['jira', 'pasted', 'api', 'file', 'pr']).optional()
+})
+
+export const getTicketsHeader = zod.object({
+  "X-Forge-Project": zod.string()
+})
+
+export const getTicketsResponse = zod.object({
+  "items": zod.array(zod.object({
+  "ref": zod.string(),
+  "source": zod.enum(['jira', 'pasted', 'api', 'file', 'pr']),
+  "jiraKey": zod.string().nullable(),
+  "summary": zod.string(),
+  "issueType": zod.string(),
+  "gateStatus": zod.enum(['pass', 'fail', 'unknown']),
+  "updatedAt": zod.string().datetime({})
+})),
+  "nextCursor": zod.string().nullable()
+})
 
 /**
- * @summary Link a local ticket to a Jira key or create the Jira issue
+ * Needs a tracker connector (409 tracker_not_connected otherwise). create=true renders the ticket as template v3 for the new issue. writeBack replays the gate comment, the qa label and the latest steps revision from stored stage outputs, idempotent by marker. Recorded in qa_audit as ticket.link_jira. The ref does not change; the Jira key resolves to the same ticket.
+
+ * @summary Link a local ticket to a Jira key or create the Jira issue, optionally replaying A/B outputs
  */
 export const postTicketsByRefLinkJiraParams = zod.object({
   "ref": zod.string()
 })
 
-export const postTicketsByRefLinkJiraBody = zod.object({
-  "jiraKey": zod.string().optional(),
-  "create": zod.boolean().optional(),
-  "writeBack": zod.boolean().optional()
+export const postTicketsByRefLinkJiraHeader = zod.object({
+  "X-Forge-Project": zod.string()
 })
 
-export const postTicketsByRefLinkJiraResponse = zod.any()
+export const postTicketsByRefLinkJiraBodyJiraKeyRegExp = new RegExp('^[A-Z][A-Z0-9_]+-[0-9]+$');
+
+
+export const postTicketsByRefLinkJiraBody = zod.object({
+  "jiraKey": zod.string().regex(postTicketsByRefLinkJiraBodyJiraKeyRegExp).optional(),
+  "create": zod.boolean().optional(),
+  "writeBack": zod.boolean().optional()
+}).describe('Exactly one of jiraKey or create=true.')
+
+export const postTicketsByRefLinkJiraResponse = zod.object({
+  "ref": zod.string(),
+  "source": zod.enum(['jira', 'pasted', 'api', 'file', 'pr']),
+  "jiraKey": zod.string().nullable(),
+  "gateStatus": zod.enum(['pass', 'fail', 'unknown']),
+  "updatedAt": zod.string().datetime({}),
+  "payload": zod.object({
+
+}).describe('schemas/ticket.json'),
+  "warnings": zod.array(zod.object({
+  "code": zod.string(),
+  "section": zod.string().optional(),
+  "message": zod.string()
+})).optional()
+}).and(zod.object({
+  "linked": zod.object({
+  "jiraKey": zod.string(),
+  "created": zod.boolean(),
+  "writeBack": zod.object({
+  "gateComment": zod.boolean().optional(),
+  "stepsComment": zod.boolean().optional(),
+  "labelsAdded": zod.array(zod.string()).optional()
+}).nullable()
+})
+}))
 
 /**
  * @summary Latest CompletenessReport + AcAssessment for the ticket
@@ -76,5 +226,22 @@ export const getTicketsByRefGateParams = zod.object({
   "ref": zod.string()
 })
 
-export const getTicketsByRefGateResponse = zod.any()
+export const getTicketsByRefGateHeader = zod.object({
+  "X-Forge-Project": zod.string()
+})
+
+export const getTicketsByRefGateResponse = zod.object({
+  "ticketRef": zod.string().optional(),
+  "status": zod.enum(['pass', 'fail', 'unknown']),
+  "structural": zod.object({
+
+}).describe('CompletenessReport of the structural gate on the current payload'),
+  "runId": zod.string().optional(),
+  "completeness": zod.object({
+
+}).nullable().describe('Latest S01 output (CompletenessReport)'),
+  "assessment": zod.object({
+
+}).nullable().describe('Latest S02 output (AcAssessment)')
+})
 

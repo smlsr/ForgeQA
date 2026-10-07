@@ -612,6 +612,8 @@
     "successStatus": "200",
     "nonJson": false,
     "exports": [
+      "getTicketsHeader",
+      "getTicketsQueryParams",
       "getTicketsResponse"
     ]
   },
@@ -623,6 +625,7 @@
     "successStatus": "201",
     "nonJson": false,
     "exports": [
+      "postTicketsHeader",
       "postTicketsBody",
       "postTicketsResponse"
     ]
@@ -635,6 +638,7 @@
     "successStatus": "200",
     "nonJson": false,
     "exports": [
+      "postTicketsByRefLinkJiraHeader",
       "postTicketsByRefLinkJiraParams",
       "postTicketsByRefLinkJiraBody",
       "postTicketsByRefLinkJiraResponse"
@@ -648,6 +652,7 @@
     "successStatus": "200",
     "nonJson": false,
     "exports": [
+      "getTicketsByRefGateHeader",
       "getTicketsByRefGateParams",
       "getTicketsByRefGateResponse"
     ]

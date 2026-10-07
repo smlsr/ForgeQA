@@ -13,16 +13,70 @@ paths:
   # ---------- tickets / phases / workbench ----------
   /v1/tickets:
     post:
-      summary: Create a local ticket from pasted markdown, JSON (expanded schema), or file
-      requestBody: { required: true, content: { application/json: { schema: { type: object, required: [source], properties: { source: { enum: [pasted, api, file] }, markdown: { type: string }, json: { type: object }, jiraKey: { type: string, nullable: true }, repos: { type: array, items: { type: string } } } } } } }
-      responses: { "201": { description: "Ticket normalized (gate not yet run)" }, "422": { description: "unparsable" } }
+      summary: Create a local ticket from pasted markdown, JSON (expanded schema), a file or a Jira issue
+      description: >
+        One parser for every source (pkg/lib/tickets). Honors Idempotency-Key. The ref is the Jira key when one is
+        given or found, else LOCAL-<n> per project. The structural gate runs on write and sets gateStatus.
+      parameters: [{ name: X-Forge-Project, in: header, required: true, schema: { type: string } }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/TicketCreateRequest" }
+      responses:
+        "201":
+          description: Ticket normalized and stored
+          headers: { ETag: { schema: { type: string } }, Location: { schema: { type: string } } }
+          content: { application/json: { schema: { $ref: "#/components/schemas/TicketView" } } }
+        "400": { description: bad request (source, input count, jiraKey, unknown field) }
+        "409": { description: ref already exists in the project, or Idempotency-Key reused with another body }
+        "422": { description: unparsable input (code unparsable) or payload violates schemas/ticket.json (code invalid_ticket) }
     get:
       summary: List local + linked tickets
-      responses: { "200": {} }
+      parameters:
+        - { name: X-Forge-Project, in: header, required: true, schema: { type: string } }
+        - { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 500 } }
+        - { name: cursor, in: query, schema: { type: string } }
+        - { name: gateStatus, in: query, schema: { enum: [pass, fail, unknown] } }
+        - { name: source, in: query, schema: { enum: [jira, pasted, api, file, pr] } }
+      responses:
+        "200":
+          description: One page of tickets
+          content: { application/json: { schema: { $ref: "#/components/schemas/TicketListPage" } } }
+        "400": { description: bad filter or paging parameter }
   /v1/tickets/{ref}/link-jira:
-    post: { summary: "Link a local ticket to a Jira key or create the Jira issue", optionally replaying A/B outputs, requestBody: { content: { application/json: { schema: { type: object, properties: { jiraKey: { type: string }, create: { type: boolean }, writeBack: { type: boolean } } } } } }, responses: { "200": {}, "404": {}, "409": {} } }
+    post:
+      summary: Link a local ticket to a Jira key or create the Jira issue, optionally replaying A/B outputs
+      description: >
+        Needs a tracker connector (409 tracker_not_connected otherwise). create=true renders the ticket as
+        template v3 for the new issue. writeBack replays the gate comment, the qa label and the latest steps
+        revision from stored stage outputs, idempotent by marker. Recorded in qa_audit as ticket.link_jira.
+        The ref does not change; the Jira key resolves to the same ticket.
+      parameters:
+        - { name: ref, in: path, required: true, schema: { type: string } }
+        - { name: X-Forge-Project, in: header, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: "#/components/schemas/LinkJiraRequest" } } }
+      responses:
+        "200":
+          description: Linked
+          content: { application/json: { schema: { $ref: "#/components/schemas/LinkJiraResponse" } } }
+        "400": { description: send either jiraKey or create=true }
+        "404": { description: ticket not found, or the Jira issue does not exist (code jira_issue_not_found) }
+        "409": { description: already linked, key in use by another ticket, or no tracker connector }
+        "502": { description: the tracker call failed (code tracker_error) }
   /v1/tickets/{ref}/gate:
-    get: { summary: "Latest CompletenessReport + AcAssessment for the ticket", responses: { "200": {}, "404": {} } }
+    get:
+      summary: Latest CompletenessReport + AcAssessment for the ticket
+      parameters:
+        - { name: ref, in: path, required: true, schema: { type: string } }
+        - { name: X-Forge-Project, in: header, required: true, schema: { type: string } }
+      responses:
+        "200":
+          description: Gate summary; completeness and assessment are null before S01 and S02 ran
+          content: { application/json: { schema: { $ref: "#/components/schemas/TicketGate" } } }
+        "404": { description: ticket not found }
   /v1/phases/run:
     post:
       summary: Run phase A, B or C for a ticket (creates a run with the right stage range)
@@ -309,6 +363,134 @@ components:
   securitySchemes:
     bearerAuth: { type: http, scheme: bearer }
   schemas:
+    TicketCreateRequest:
+      type: object
+      required: [source]
+      description: Exactly one of markdown, json or file.
+      properties:
+        source: { enum: [pasted, api, file, jira] }
+        markdown: { type: string }
+        json: { type: object, description: "Expanded ticket object, or a Jira issue when source is jira" }
+        file: { type: object, required: [content], properties: { name: { type: string }, content: { type: string } } }
+        jiraKey: { type: string, pattern: "^[A-Z][A-Z0-9_]+-[0-9]+$" }
+        repos: { type: array, maxItems: 20, items: { type: string } }
+    TicketView:
+      type: object
+      required: [ref, source, jiraKey, gateStatus, updatedAt, payload]
+      properties:
+        ref: { type: string }
+        source: { enum: [jira, pasted, api, file, pr] }
+        jiraKey: { type: string, nullable: true }
+        gateStatus: { enum: [pass, fail, unknown] }
+        updatedAt: { type: string, format: date-time }
+        payload: { type: object, description: "schemas/ticket.json" }
+        warnings: { type: array, items: { $ref: "#/components/schemas/TicketWarning" } }
+    TicketWarning:
+      type: object
+      required: [code, message]
+      properties: { code: { type: string }, section: { type: string }, message: { type: string } }
+    TicketListItem:
+      type: object
+      required: [ref, source, jiraKey, summary, issueType, gateStatus, updatedAt]
+      properties:
+        ref: { type: string }
+        source: { enum: [jira, pasted, api, file, pr] }
+        jiraKey: { type: string, nullable: true }
+        summary: { type: string }
+        issueType: { type: string }
+        gateStatus: { enum: [pass, fail, unknown] }
+        updatedAt: { type: string, format: date-time }
+    TicketListPage:
+      type: object
+      required: [items, nextCursor]
+      properties:
+        items: { type: array, items: { $ref: "#/components/schemas/TicketListItem" } }
+        nextCursor: { type: string, nullable: true }
+    TicketGate:
+      type: object
+      required: [status, structural, completeness, assessment]
+      properties:
+        ticketRef: { type: string }
+        status: { enum: [pass, fail, unknown] }
+        structural: { type: object, description: "CompletenessReport of the structural gate on the current payload" }
+        runId: { type: string }
+        completeness: { type: object, nullable: true, description: "Latest S01 output (CompletenessReport)" }
+        assessment: { type: object, nullable: true, description: "Latest S02 output (AcAssessment)" }
+    TicketDetail:
+      allOf:
+        - { $ref: "#/components/schemas/TicketView" }
+        - type: object
+          required: [raw, gate, steps, runs]
+          properties:
+            raw: { type: string }
+            gate: { $ref: "#/components/schemas/TicketGate" }
+            steps: { type: object, nullable: true, description: "Latest test-step revision" }
+            runs: { type: array, items: { type: object } }
+    TicketPutRequest:
+      type: object
+      description: >
+        Partial update. A present key replaces that field, null clears an optional section, an absent key is kept.
+        acceptanceCriteria entries with an id update that AC, entries without an id are new and get max(n)+1 over
+        every number ever stored; proposed and declined ACs not listed are kept. strict=true refuses a ticket
+        that fails the structural gate.
+      properties:
+        why: { type: string }
+        what: { type: string }
+        acceptanceCriteria:
+          type: array
+          items:
+            type: object
+            properties:
+              id: { type: string, pattern: "^AC-[0-9]+$" }
+              kind: { enum: [happy, negative, edge, flag_on, flag_off, nfr] }
+              tags: { type: array, items: { type: string } }
+              text: { type: string }
+        strict: { type: boolean, default: false }
+      additionalProperties: true
+    GateFailed:
+      type: object
+      required: [code, message, missing]
+      properties:
+        code: { enum: [gate_failed] }
+        message: { type: string }
+        missing:
+          type: array
+          items:
+            type: object
+            required: [field, kind]
+            properties:
+              field: { type: string }
+              kind: { enum: [absent, empty, malformed, placeholder] }
+              expected: { type: string }
+              found: { type: string }
+              fix: { type: string }
+    LinkJiraRequest:
+      type: object
+      description: Exactly one of jiraKey or create=true.
+      properties:
+        jiraKey: { type: string, pattern: "^[A-Z][A-Z0-9_]+-[0-9]+$" }
+        create: { type: boolean }
+        writeBack: { type: boolean }
+      additionalProperties: false
+    LinkJiraResponse:
+      allOf:
+        - { $ref: "#/components/schemas/TicketView" }
+        - type: object
+          required: [linked]
+          properties:
+            linked:
+              type: object
+              required: [jiraKey, created, writeBack]
+              properties:
+                jiraKey: { type: string }
+                created: { type: boolean }
+                writeBack:
+                  type: object
+                  nullable: true
+                  properties:
+                    gateComment: { type: boolean }
+                    stepsComment: { type: boolean }
+                    labelsAdded: { type: array, items: { type: string } }
     TestStepSetBody:
       type: object
       required: [steps]
