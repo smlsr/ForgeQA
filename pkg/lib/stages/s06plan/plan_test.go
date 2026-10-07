@@ -444,6 +444,39 @@ func TestS06Plan_AC4_stillPendingParksAgainWithoutANewRequest(t *testing.T) {
 	}
 }
 
+type failApprovalSave struct {
+	*s06plan.MemStore
+	failed bool
+}
+
+func (f *failApprovalSave) Save(ctx context.Context, projectID, runID string, v s06plan.Saved) error {
+	if v.ApprovalID != "" && !f.failed {
+		f.failed = true
+		return errors.New("object store unavailable")
+	}
+	return f.MemStore.Save(ctx, projectID, runID, v)
+}
+
+func TestS06Plan_AC4_retryAfterAFailedApprovalSaveDoesNotRequestASecondApproval(t *testing.T) {
+	e := run(t, scenario{
+		replies: []string{answer(fullPlan(), nil)}, cfg: approvalCfg(), retryAfterError: true,
+		mut: func(o *s06plan.Options) { o.Plans = &failApprovalSave{MemStore: o.Plans.(*s06plan.MemStore)} },
+	})
+	if st := e.status(t); st != common.StageStatusAwaiting {
+		t.Fatalf("S06 status = %s, want awaiting", st)
+	}
+	reqs := e.approval.CallsTo("Request")
+	if len(reqs) != 1 {
+		t.Fatalf("approval requests = %d, want 1: the retry must await the approval already requested", len(reqs))
+	}
+	saved, ok := e.store.Plan(e.Run.ID)
+	if !ok || saved.ApprovalID == "" {
+		t.Errorf("saved plan = %+v (found %v), want the approval id saved by the retry", saved, ok)
+	}
+	row, _ := e.Row(common.StageS06)
+	mustContain(t, string(row.Output), saved.ApprovalID)
+}
+
 func TestS06Plan_AC4_rejectedPlanFailsTheStageWithReason(t *testing.T) {
 	e := run(t, scenario{replies: []string{answer(fullPlan(), nil)}, cfg: approvalCfg()})
 	row, _ := e.Row(common.StageS06)

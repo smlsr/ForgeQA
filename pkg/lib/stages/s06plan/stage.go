@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"sync"
 
 	"bitbucket.org/ttec-digital-ip/hos-forgeqa/pkg/common"
 	"bitbucket.org/ttec-digital-ip/hos-forgeqa/pkg/lib/pipeline"
@@ -12,7 +13,13 @@ import (
 )
 
 // Stage is stage S06. It implements pipeline.Stage.
-type Stage struct{ opts Options }
+type Stage struct {
+	opts Options
+	// requested keeps the id of a plan approval whose id could not be saved, per
+	// run, so a retried stage awaits it instead of requesting a second one.
+	mu        sync.Mutex
+	requested map[string]string
+}
 
 var _ pipeline.Stage = (*Stage)(nil)
 
@@ -21,7 +28,7 @@ func New(opts Options) (*Stage, error) {
 	if opts.Plans == nil {
 		return nil, errors.New("s06plan: a plan store is required")
 	}
-	return &Stage{opts: opts}, nil
+	return &Stage{opts: opts, requested: map[string]string{}}, nil
 }
 
 // ID implements pipeline.Stage.
@@ -95,6 +102,7 @@ func (s *Stage) generateAndSave(ctx context.Context, rc *pipeline.RunContext) (*
 	} else {
 		out.Steps = provisionalSteps(rc.Run, out.Plan.Cases)
 	}
+	s.forgetRequested(rc.Run.ID)
 	saved := &Saved{Output: out, CostUsdMicros: cost, Mode: rc.Run.Mode}
 	if err := s.opts.Plans.Save(ctx, rc.Run.ProjectID, rc.Run.ID, *saved); err != nil {
 		return nil, err
@@ -147,6 +155,9 @@ func (s *Stage) approval(ctx context.Context, rc *pipeline.RunContext, saved *Sa
 		return pipeline.StageOutput{}, errors.New("s06plan: pipeline.planApproval is on but the approvals port is missing")
 	}
 	if saved.ApprovalID == "" {
+		saved.ApprovalID = s.requestedID(run.ID)
+	}
+	if saved.ApprovalID == "" {
 		payload, err := json.Marshal(map[string]any{
 			"runId": run.ID, "ticketRef": run.TicketRef, "pass": run.Pass,
 			"cases": len(saved.Output.Plan.Cases), "rtmIncomplete": saved.Output.RTMIncomplete,
@@ -162,9 +173,13 @@ func (s *Stage) approval(ctx context.Context, rc *pipeline.RunContext, saved *Sa
 			return pipeline.StageOutput{}, fmt.Errorf("s06plan: request plan approval: %w", err)
 		}
 		saved.ApprovalID = a.ID
+		s.rememberRequested(run.ID, a.ID)
+	}
+	if s.requestedID(run.ID) != "" {
 		if err := s.opts.Plans.Save(ctx, run.ProjectID, run.ID, *saved); err != nil {
 			return pipeline.StageOutput{}, err
 		}
+		s.forgetRequested(run.ID)
 	}
 	a, err := rc.Adapters.Approvals.Await(ctx, saved.ApprovalID)
 	switch {
@@ -180,6 +195,24 @@ func (s *Stage) approval(ctx context.Context, rc *pipeline.RunContext, saved *Sa
 			Output: map[string]any{"reason": ReasonPlanRejected, "approvalId": a.ID, "state": string(a.State)},
 		}, nil
 	}
+}
+
+func (s *Stage) requestedID(runID string) string {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return s.requested[runID]
+}
+
+func (s *Stage) rememberRequested(runID, approvalID string) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.requested[runID] = approvalID
+}
+
+func (s *Stage) forgetRequested(runID string) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	delete(s.requested, runID)
 }
 
 func countGaps(sels []common.StrategySelection) int {
