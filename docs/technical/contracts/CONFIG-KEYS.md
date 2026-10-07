@@ -45,6 +45,7 @@ Secrets are never values here: a key marked **secret** holds a `secret_ref` name
 | QA_MODEL_PROVIDER | bifrost | worker | |
 | QA_MODEL_ENDPOINT | http://bifrost:8080 | worker | |
 | QA_MODEL_API_KEY_REF | store:model | worker | yes |
+| QA_MODEL_DEBUG_DUMP | (empty) | worker | |  (directory for prompt/completion dumps; honoured only when QA_ENV=dev, local disk only)
 | QA_POLL_INTERVAL_SECONDS | 60 | poller | |
 | QA_POLL_ENABLED | true | poller | |
 | QA_WEBHOOK_SECRET_REF_JIRA / _BITBUCKET / _GITHUB / _GITLAB | store:webhook-<x> | qa-api | yes |
