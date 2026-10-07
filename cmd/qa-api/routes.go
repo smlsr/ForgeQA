@@ -6,6 +6,7 @@ import (
 	"github.com/go-chi/chi/v5"
 
 	"bitbucket.org/ttec-digital-ip/hos-forgeqa/cmd/qa-api/handlers/debug"
+	libraryapi "bitbucket.org/ttec-digital-ip/hos-forgeqa/cmd/qa-api/handlers/library"
 	modelsapi "bitbucket.org/ttec-digital-ip/hos-forgeqa/cmd/qa-api/handlers/models"
 	"bitbucket.org/ttec-digital-ip/hos-forgeqa/pkg/common"
 	"bitbucket.org/ttec-digital-ip/hos-forgeqa/pkg/lib/auth"
@@ -22,6 +23,9 @@ type routeDeps struct {
 	// Claims reads the caller's claims from the request context, where the
 	// UnpackToken middleware put them.
 	Claims func(ctx context.Context) (common.Claims, bool)
+	// Library is the store and engine behind /v1/library. Without both, the
+	// library routes are not mounted.
+	Library libraryapi.Config
 	// ModelRoutes serves GET and PUT /v1/models/routes. Its Store is nil until
 	// the composition root builds the model router (P-013); the routes are then
 	// not mounted.
@@ -35,5 +39,6 @@ type routeDeps struct {
 // line here and never edits another ticket's line.
 func registerRoutes(r chi.Router, d routeDeps) {
 	debug.Mount(r, debug.Config{Env: d.Env, Publisher: d.Publisher, Claims: d.Claims})
+	libraryapi.Mount(r, d.Library)
 	modelsapi.Mount(r, modelsapi.Config{Resolver: d.ModelRoutes, Prober: d.ModelProber, Project: auth.ProjectFrom})
 }

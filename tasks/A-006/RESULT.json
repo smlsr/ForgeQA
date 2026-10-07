@@ -1,0 +1,73 @@
+{
+  "tempId": "A-006",
+  "summary": "Library API handlers (list, get, search by AC text, approve/retire/reinstate, versions) over pkg/lib/library with project scoping, role rules, audit and asset.approved events.",
+  "acs": [
+    {
+      "id": "AC-1",
+      "status": "pass",
+      "test": "TestLibrary_AC1_listSeededAssetBySkill",
+      "evidence": "go test ./cmd/qa-api/... -run Library: ok; one gotest-unit item with path, name, approval, provenance.runId run-1"
+    },
+    {
+      "id": "AC-2",
+      "status": "pass",
+      "test": "TestLibrary_AC2_anotherTenantGets404, TestLibrary_AC2_aViewerCannotApprove, TestLibrary_AC2_anAssetOfAnotherProjectIsNotFound",
+      "evidence": "tok-t2-qa with p-hos: 404 not_found; tok-t1-viewer approve: 403"
+    },
+    {
+      "id": "AC-3",
+      "status": "pass",
+      "test": "TestLibrary_AC3_anAcFilterWithNoMatchIsAnEmptyPage",
+      "evidence": "body is exactly {\"items\":[],\"nextCursor\":null}"
+    },
+    {
+      "id": "AC-4",
+      "status": "pass",
+      "test": "TestLibrary_AC4_searchRanksByScoreWithTheMockEmbedder, TestLibrary_AC4_searchReportsAreaAndSkillInMatchedOn, TestLibrary_AC4_searchFallsBackToTrigramsWithoutEmbeddings",
+      "evidence": "scores strictly descending, score and matchedOn on every item"
+    },
+    {
+      "id": "AC-5",
+      "status": "pass",
+      "test": "TestLibrary_AC5_* plus the list, filter, 404, versions and search tests above",
+      "evidence": "go test ./cmd/qa-api/... -run Library: ok, -race, coverage 90.3 percent in handlers/library"
+    }
+  ],
+  "filesChanged": [
+    "cmd/qa-api/routes.go",
+    "pkg/lib/auth/routes.go"
+  ],
+  "filesAdded": [
+    "cmd/qa-api/handlers/library/library.go",
+    "cmd/qa-api/handlers/library/types.go",
+    "cmd/qa-api/handlers/library/helpers_test.go",
+    "cmd/qa-api/handlers/library/library_test.go",
+    "docs/technical/api/library-api.md",
+    "tasks/A-006/PLAN.md",
+    "tasks/A-006/RESULT.json"
+  ],
+  "docs": [
+    "docs/technical/api/library-api.md"
+  ],
+  "migrations": [],
+  "openapiChanged": false,
+  "busEventsChanged": false,
+  "configKeysAdded": [],
+  "assumptions": [
+    "The ac filter reads provenance.acIds; the library Store has no access to qa_inventory_ac_map.",
+    "matchedOn reports the request inputs satisfied (acText, area, skill); a method field says embedding or trigram.",
+    "The default list hides retired assets; status=retired lists them.",
+    "routes.go and pkg/lib/auth/routes.go got the append-only lines the repo rules allow for a new route."
+  ],
+  "openQuestions": [
+    "Which ticket wires a database-backed library.Store and routeDeps.Library in the qa-api process (router.go is outside A-006's locks)?",
+    "api/openapi and packages/contracts describe the five operations with minimal response shapes; a follow-up should add the item, provenance, score and matchedOn fields and regenerate packages/contracts."
+  ],
+  "blockers": [],
+  "lessons": [],
+  "commands": [
+    "go test ./cmd/qa-api/... -run Library",
+    "go test -count=1 -race -cover ./cmd/qa-api/...",
+    "go test -count=1 ./pkg/lib/auth/..."
+  ]
+}
