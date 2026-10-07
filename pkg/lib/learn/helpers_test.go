@@ -139,6 +139,9 @@ func (r *fakeRegistry) SetMaturity(_ context.Context, _, key string, m common.Ma
 func (r *fakeRegistry) SetEnabled(_ context.Context, _, key string, on bool) error {
 	r.mu.Lock()
 	defer r.mu.Unlock()
+	if r.failOn == "disable" && !on {
+		return fmt.Errorf("registry down")
+	}
 	s, ok := r.installed[key]
 	if !ok {
 		return fmt.Errorf("%w: skill %s", ports.ErrNotFound, key)
@@ -296,4 +299,29 @@ func memoryBodies(t *testing.T, r *rig, section common.MemorySection) []string {
 		out = append(out, e.Body)
 	}
 	return out
+}
+
+// saveFailer is a Store whose Save fails for the proposals failSave selects.
+type saveFailer struct {
+	*MemStore
+	failSave func(Proposal) bool
+}
+
+func (s *saveFailer) Save(ctx context.Context, p Proposal) error {
+	if s.failSave != nil && s.failSave(p) {
+		return fmt.Errorf("database down")
+	}
+	return s.MemStore.Save(ctx, p)
+}
+
+// withStore returns the rig's engine rewired to store.
+func (r *rig) withStore(t *testing.T, store Store) *Engine {
+	t.Helper()
+	d := r.Engine.d
+	d.Store = store
+	e, err := New(d)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return e
 }

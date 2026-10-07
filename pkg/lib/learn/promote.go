@@ -101,13 +101,15 @@ func (e *Engine) Promote(ctx context.Context, projectID string) ([]SkillChange, 
 }
 
 func (e *Engine) applyChange(ctx context.Context, projectID string, ch SkillChange) error {
-	if err := e.d.Registry.SetMaturity(ctx, projectID, ch.SkillKey, ch.To); err != nil {
-		return fmt.Errorf("learn: set maturity of %s: %w", ch.SkillKey, err)
-	}
+	// A demotion disables first: if that fails the skill keeps its maturity and
+	// the next Promote retries, so a demoted skill is never left enabled.
 	if ch.To == common.MaturityProposed {
 		if err := e.d.Registry.SetEnabled(ctx, projectID, ch.SkillKey, false); err != nil {
 			return fmt.Errorf("learn: disable %s: %w", ch.SkillKey, err)
 		}
+	}
+	if err := e.d.Registry.SetMaturity(ctx, projectID, ch.SkillKey, ch.To); err != nil {
+		return fmt.Errorf("learn: set maturity of %s: %w", ch.SkillKey, err)
 	}
 	if err := e.d.Store.ResetSkillStats(ctx, projectID, ch.SkillKey); err != nil {
 		return fmt.Errorf("learn: reset stats of %s: %w", ch.SkillKey, err)

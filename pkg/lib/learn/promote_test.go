@@ -153,3 +153,26 @@ func TestLearn_AC4_registryFailureIsReported(t *testing.T) {
 		t.Errorf("retry Promote = %v, %v; want the promotion to go through", changes, err)
 	}
 }
+
+func TestLearn_AC4_failedDisableDoesNotLeaveADemotedSkillEnabled(t *testing.T) {
+	r := newRig(t, nil, experimental("shaky"))
+	for i := 1; i <= 10; i++ {
+		if err := r.store.RecordSkillRun(context.Background(), projectID, fmt.Sprintf("old-%d", i), "shaky", i <= 7, i > 7); err != nil {
+			t.Fatal(err)
+		}
+	}
+	r.registry.failOn = "disable"
+	if _, err := r.Promote(context.Background(), projectID); err == nil || !strings.Contains(err.Error(), "disable shaky") {
+		t.Fatalf("Promote = %v, want the disable error", err)
+	}
+	if got := r.registry.get("shaky"); got.Maturity != common.MaturityExperimental || !got.Enabled {
+		t.Fatalf("shaky = %+v, want unchanged (experimental) while it is still enabled", got)
+	}
+	r.registry.failOn = ""
+	if changes, err := r.Promote(context.Background(), projectID); err != nil || len(changes) != 1 {
+		t.Fatalf("retry Promote = %v, %v; want the demotion to go through", changes, err)
+	}
+	if got := r.registry.get("shaky"); got.Maturity != common.MaturityProposed || got.Enabled {
+		t.Errorf("shaky = %+v, want proposed and disabled", got)
+	}
+}

@@ -76,6 +76,9 @@ type Draft struct {
 	Outline           string               `json:"outline,omitempty"`
 	NeededKinds       []common.TestKind    `json:"neededKinds,omitempty"`
 	Impact            map[string]float64   `json:"impact,omitempty"`
+	// Applied lists the decision steps already carried out, so a repeated
+	// decision skips them.
+	Applied []string `json:"applied,omitempty"`
 }
 
 // Proposal is a row of qa_strategy_proposals.

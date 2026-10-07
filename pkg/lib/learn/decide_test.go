@@ -183,3 +183,58 @@ func TestLearn_Decide_validation(t *testing.T) {
 		t.Errorf("error = %v, want ErrInvalidState", err)
 	}
 }
+
+func TestLearn_Decide_failedSaveOfTheDecisionDoesNotRepeatEffects(t *testing.T) {
+	r := newRig(t, nil)
+	ctx := context.Background()
+	for i := 1; i <= 3; i++ {
+		useVerifier(t, r, fmt.Sprintf("run-%d", i), fmt.Sprintf("run-%d/sip-header-diff", i))
+	}
+	created, _ := r.Nightly(ctx, projectID)
+	id := created[0].ID
+	store := &saveFailer{MemStore: r.store, failSave: func(p Proposal) bool { return !p.Status.Open() }}
+	e := r.withStore(t, store)
+	if _, err := e.Decide(ctx, DecideRequest{ProposalID: id, Actor: "ana", Decision: DecisionApprove}); err == nil || !strings.Contains(err.Error(), "save decision") {
+		t.Fatalf("Decide = %v, want the save error", err)
+	}
+	if p, _ := r.store.Get(ctx, id); !p.Status.Open() {
+		t.Fatalf("status = %s, want the proposal still open", p.Status)
+	}
+	store.failSave = nil
+	if p, err := e.Decide(ctx, DecideRequest{ProposalID: id, Actor: "ana", Decision: DecisionApprove}); err != nil || p.Status != StatusApproved {
+		t.Fatalf("retry = %+v, %v", p, err)
+	}
+	if len(r.registry.installs) != 1 {
+		t.Errorf("installs = %v, want exactly one across the retry", r.registry.installs)
+	}
+	if got := memoryBodies(t, r, common.MemorySectionStrategies); len(got) != 1 {
+		t.Errorf("MEMORY strategies = %q, want exactly one decision entry", got)
+	}
+}
+
+func TestLearn_Decide_failedAuditEntryDoesNotLeaveADecidedProposalWithoutOne(t *testing.T) {
+	r := newRig(t, map[common.TestKind][]common.SkillManifest{common.TestKindPerf: {k6Skill()}})
+	ctx := context.Background()
+	r.registry.installed["k6-perf"] = InstalledSkill{Key: "k6-perf", Maturity: common.MaturityApproved, Origin: "bundled"}
+	if _, err := r.OnRunFinished(ctx, perfGap("run-1", "c-perf")); err != nil {
+		t.Fatal(err)
+	}
+	id := proposalsOf(t, r, KindGap)[0].ID
+	r.memory.FailWith("Propose", fmt.Errorf("memory down"))
+	if _, err := r.Decide(ctx, DecideRequest{ProposalID: id, Actor: "ana", Decision: DecisionApprove}); err == nil || !strings.Contains(err.Error(), "record decision") {
+		t.Fatalf("Decide = %v, want the audit error", err)
+	}
+	if p, _ := r.store.Get(ctx, id); !p.Status.Open() {
+		t.Fatalf("status = %s, want the proposal open while the audit entry is missing", p.Status)
+	}
+	r.memory.ClearFailures()
+	if p, err := r.Decide(ctx, DecideRequest{ProposalID: id, Actor: "ana", Decision: DecisionApprove}); err != nil || p.Status != StatusApproved {
+		t.Fatalf("retry = %+v, %v", p, err)
+	}
+	if len(r.strategies.bodies) != 1 {
+		t.Errorf("strategy revisions = %d, want exactly one across the retry", len(r.strategies.bodies))
+	}
+	if got := memoryBodies(t, r, common.MemorySectionStrategies); len(got) != 1 || !strings.Contains(got[0], "approved by ana") {
+		t.Errorf("MEMORY strategies = %q, want the audit entry", got)
+	}
+}

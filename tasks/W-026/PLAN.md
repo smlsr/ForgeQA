@@ -37,10 +37,11 @@ updated: 2026-10-07T14:00
 ## Decisions
 - Narrow interfaces for what no port covers yet (`Registry` for experimental install and maturity, `Catalog` for skills that prove a kind, `Strategies` for config revisions, `TemplatePatcher` for the skills/ patch PR); each has a fake in the tests. Models, Memory, ConfigReader, Skills, ObjectStore and Notifier are the `pkg/lib/ports` ports.
 - `qa_strategy_proposals` has no signature column; the dedupe signature lives inside the `draft` JSON.
+- Bugbot 1 (attempt 1): `Decide` checkpoints each approval effect in `draft.applied` (same JSONB, no migration), writes the MEMORY audit entry before saving the decided status, and skips completed steps on repeat. Bugbot 2: `applyChange` disables a demoted skill before setting its maturity.
 
 ## Verification
 - `go test -count=1 ./pkg/lib/learn/... ./pkg/lib/strategies/... -run Learn`: ok (strategies has no Learn tests: "no tests to run").
-- `-run AC1` ... `-run AC4`: ok. `go test -race -cover ./pkg/lib/learn/...`: ok, 89.4 % of statements.
+- `-run AC1` ... `-run AC4`: ok. `go test -race -cover ./pkg/lib/learn/...`: ok, 89.5 % of statements (after the Bugbot fixes; three new tests fail on the old order).
 - `go test -count=1 ./pkg/... ./cmd/... ./ci/...`: ok. `golangci-lint run ./pkg/lib/learn/...`: clean. `make fmt-check vet forbidden`: ok. `go run ./cmd/docs-check`: ok.
 - `gitleaks detect --log-opts=origin/main..HEAD`: no leaks. `git diff origin/main -- go.mod go.sum`: empty.
 - `make check` as a whole was not run: the pnpm half (`turbo lint typecheck test`) is outside this ticket, which touches no TypeScript.

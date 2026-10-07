@@ -30,7 +30,7 @@
       "id": "AC-5",
       "status": "pass",
       "test": "every TestLearn_* test (detectors, drafts with mocks, dedupe, Decide effects, promotion and demotion)",
-      "evidence": "go test ./pkg/lib/learn/... ./pkg/lib/strategies/... -run Learn: ok (learn 89.4% statements, strategies has no Learn tests); go test -race ./pkg/lib/learn/...: ok"
+      "evidence": "go test ./pkg/lib/learn/... ./pkg/lib/strategies/... -run Learn: ok (learn 89.5% statements, strategies has no Learn tests); go test -race ./pkg/lib/learn/...: ok"
     }
   ],
   "filesChanged": [],

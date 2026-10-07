@@ -44,6 +44,7 @@ func cloneProposal(p Proposal) Proposal {
 	p.Draft.Memory = slices.Clone(p.Draft.Memory)
 	p.Draft.NeededKinds = slices.Clone(p.Draft.NeededKinds)
 	p.Draft.Impact = maps.Clone(p.Draft.Impact)
+	p.Draft.Applied = slices.Clone(p.Draft.Applied)
 	if p.Draft.StrategyBody != nil {
 		b := *p.Draft.StrategyBody
 		p.Draft.StrategyBody = &b

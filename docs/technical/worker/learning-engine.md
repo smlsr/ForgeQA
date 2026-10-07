@@ -73,11 +73,13 @@ flowchart TD
 | `approve` | Runs the draft: `Registry.InstallExperimental(projectId, zipKey)` for a skill folder; `Registry.SetEnabled` for `enableSkill`; `Strategies.ApplyStrategy` (a configuration revision of kind strategy) for a strategy body; `TemplatePatcher.OpenTemplatePatch` (a pull request that adds a project-scoped copy under `skills/`) for a template patch; `Memory.Propose` then `Confirm` for each MEMORY suggestion. |
 | `reject`, `request_changes` | Need a comment. Status becomes `rejected` or `changes_requested`; nothing else changes. A proposal that asked for changes can be decided again. |
 
-Every decision writes a confirmed entry to MEMORY section `strategies` that names the proposal, the outcome, the actor and the comment. A proposal that is already `approved` or `rejected` returns `ports.ErrAlreadyDecided`. When an approval effect fails the error is returned and the proposal stays open, so the same decision can be repeated.
+Every decision writes a confirmed entry to MEMORY section `strategies` that names the proposal, the outcome, the actor and the comment. A proposal that is already `approved` or `rejected` returns `ports.ErrAlreadyDecided`.
+
+**Order and retries.** Each approval effect is a step. After a step succeeds, `Decide` saves the proposal, still open, with the step's name in `draft.applied` (inside the `draft` JSONB, so no migration). The MEMORY audit entry is the last step, and the decided status is saved after it. When anything fails the error is returned and the proposal stays open; repeating the decision skips every step already listed in `draft.applied`, so a skill is never installed twice, a strategy revision is never written twice, and a proposal is never `approved` or `rejected` without its audit entry. The one window left is a crash between an effect and the save that lists it.
 
 **Promotion and demotion.** `Promote(projectId)` runs after every `OnRunFinished` and every nightly job when a `Registry` is set. For each installed skill that is experimental, or approved with origin `learned`:
 
-- Demote: at least `DemoteMinRuns` (3) runs and flake rate above `learning.demoteOnFlakeRate`: maturity goes to `proposed` and the skill is disabled.
+- Demote: at least `DemoteMinRuns` (3) runs and flake rate above `learning.demoteOnFlakeRate`: the skill is disabled first, then maturity goes to `proposed`. When the disable fails the maturity is left alone, so the next `Promote` retries and a demoted skill is never left enabled.
 - Promote (experimental only): at least `learning.promoteAfterGreenRuns` green runs and flake rate below `learning.demoteOnFlakeRate`: maturity goes to `approved` for the project.
 
 Thresholds come from the project configuration (`learning.*`), then the skill's own `learning` block, then the defaults 5 and 0.25. Bundled skills are never touched. After a change the skill's counters restart, and a run that was counted once is never counted again, so a replayed hook cannot refill them. Each change is written to MEMORY `strategies`.
@@ -115,7 +117,8 @@ The detector thresholds (3 verifier runs, similarity 0.85, 5 pattern runs, 5 fai
 | `qa-planner` fails while drafting `SKILL.md` | The cluster is skipped, nothing is stored, the error is returned from `Nightly`; the next run retries. |
 | Bus publish or notifier fails after the proposal is stored | The proposal stays; the error is returned and joined with the others. |
 | A detector fails | The other detectors still run; errors are joined. |
-| Approval effect fails | The proposal stays open; the error is returned. |
+| Approval effect, progress save, audit entry or decision save fails | The proposal stays open; the error is returned; a repeat skips the steps in `draft.applied`. |
+| Disabling a demoted skill fails | Maturity is unchanged; the error is returned; the next `Promote` retries. |
 | `Decide` on a decided proposal | `ports.ErrAlreadyDecided`. |
 | Reject or request changes without a comment | `ports.ErrInvalid`. |
 | Unknown project in `ConfigReader` | Defaults apply; the thresholds are not an error. |
