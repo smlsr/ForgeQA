@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-10-07T14:13:43Z",
+  "updatedAt": "2026-10-07T14:15:09Z",
   "runState": "running",
   "paused": false,
   "done": [
@@ -887,11 +887,11 @@
     },
     {
       "id": "P-013",
-      "status": "recovering",
+      "status": "review",
       "summary": "Model router: logical models, providers, JSON-mode, pricing, ledger, budgets",
       "size": "L",
       "autoMerge": true,
-      "pr": null,
+      "pr": "https://github.com/smlsr/ForgeQA/pull/80",
       "bugbot": null,
       "ci": null,
       "bugbotFixed": 0,
@@ -919,11 +919,11 @@
     },
     {
       "id": "W-020",
-      "status": "recovering",
+      "status": "review",
       "summary": "S10 analyze: classification, per-AC verdict, gates, pass diff, analyst notes",
       "size": "XL",
       "autoMerge": true,
-      "pr": null,
+      "pr": "https://github.com/smlsr/ForgeQA/pull/81",
       "bugbot": null,
       "ci": null,
       "bugbotFixed": 0,
@@ -2337,9 +2337,9 @@
     "total": 145,
     "byStatus": {
       "merged": 42,
-      "review": 13,
+      "review": 15,
       "queued": 85,
-      "recovering": 5,
+      "recovering": 3,
       "done": 0
     },
     "done": 42,
@@ -2357,6 +2357,6 @@
     "byModule": {
       "null": 145
     },
-    "computedAt": "2026-10-07T14:13:43Z"
+    "computedAt": "2026-10-07T14:15:09Z"
   }
 }

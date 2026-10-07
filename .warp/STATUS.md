@@ -4,7 +4,7 @@ Warp v1.4.14
 
 effective: runner=cloud subagentVm=false memoryCheck=false maxLocalSubagents=18 launch=worktree
 
-Updated 2026-10-07T14:13:43Z · runState=running
+Updated 2026-10-07T14:15:09Z · runState=running
 
 Done 42 · working 18 · left 85
 
@@ -25,9 +25,9 @@ Estimate · agent 1421.5h · human 1.0h · elapsed 116.0h
 - **C-004** review bugbot=none ci=none fixed=0 agent=shuttle-C-004-r1 pr=https://github.com/smlsr/ForgeQA/pull/71 — GitHub SCM connector: App/PAT auth, check runs, comments, webhooks, Action
 - **C-005** review bugbot=none ci=none fixed=0 agent=shuttle-C-005-r1 pr=https://github.com/smlsr/ForgeQA/pull/74 — GitLab SCM connector: MR notes, commit statuses, webhooks, browse, CI template
 - **C-006** review bugbot=none ci=none fixed=0 agent=shuttle-C-006-r1 pr=https://github.com/smlsr/ForgeQA/pull/70 — Git operations library and local_fs SCM: clone, branch, commit trailers, push
-- **P-013** recovering bugbot=none ci=none fixed=0 agent=shuttle-P-013-r1 pr=— — Model router: logical models, providers, JSON-mode, pricing, ledger, budgets
+- **P-013** review bugbot=none ci=none fixed=0 agent=shuttle-P-013-r1 pr=https://github.com/smlsr/ForgeQA/pull/80 — Model router: logical models, providers, JSON-mode, pricing, ledger, budgets
 - **V-005** review bugbot=none ci=none fixed=0 agent=shuttle-V-005-r1 pr=https://github.com/smlsr/ForgeQA/pull/69 — twoway driver: route catalog, invocation, ports, bucket artifacts, ingestion
-- **W-020** recovering bugbot=none ci=none fixed=0 agent=shuttle-W-020-r1 pr=— — S10 analyze: classification, per-AC verdict, gates, pass diff, analyst notes
+- **W-020** review bugbot=none ci=none fixed=0 agent=shuttle-W-020-r1 pr=https://github.com/smlsr/ForgeQA/pull/81 — S10 analyze: classification, per-AC verdict, gates, pass diff, analyst notes
 - **W-021** review bugbot=none ci=none fixed=0 agent=shuttle-W-021-r1 pr=https://github.com/smlsr/ForgeQA/pull/73 — S11 dispose: render engine, Jira/PR write plan, queue XOR kick-back, assets
 - **W-026** review bugbot=none ci=none fixed=0 agent=shuttle-W-026-r1 pr=https://github.com/smlsr/ForgeQA/pull/79 — Learning engine: proposals from gaps, verifiers, patterns, failures, humans
 

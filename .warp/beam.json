@@ -10292,26 +10292,28 @@
       "acs": null,
       "plannedStart": null,
       "plannedMerge": null,
-      "status": "recovering",
+      "status": "review",
       "agent": "shuttle-W-020-r1",
       "branch": "warp/W-020-FQA-305",
       "attempts": 0,
       "minutes": 0,
       "alarm": null,
       "pr": {
-        "url": null,
+        "url": "https://github.com/smlsr/ForgeQA/pull/81",
         "id": null,
-        "openedAt": null,
+        "openedAt": "2026-10-07T14:15:03Z",
         "reviewedAt": null,
         "bugbot": null,
         "bugbotEvidence": null,
         "ci": null,
         "approvedAt": null,
-        "mergedAt": null
+        "mergedAt": null,
+        "agentFinished": true,
+        "opened": true
       },
       "jira": {
         "status": "In Progress",
-        "lastCommentAt": "2026-10-07T13:54:07Z",
+        "lastCommentAt": "2026-10-07T14:15:09Z",
         "externalId": "W-020",
         "id": "10336",
         "cloudId": "0a6a166e-8729-44fb-8ee6-7fcf65dd9ebe",
@@ -10336,6 +10338,10 @@
           "claim": {
             "at": "2026-10-07T13:54:07Z",
             "id": "10419"
+          },
+          "pr-opened": {
+            "at": "2026-10-07T14:15:09Z",
+            "id": "10435"
           }
         }
       },
@@ -10395,7 +10401,10 @@
       },
       "result": {
         "body": "tasks/W-020/RESULT.json"
-      }
+      },
+      "subagentResult": "result: W-020 ok hostname=cursor branch=warp/W-020-FQA-305 cwd=/workspace/.warp/worktrees/W-020 memory=6",
+      "reportedHostname": "cursor",
+      "parentHostname": "cursor"
     },
     "A-017": {
       "id": "A-017",
@@ -14275,7 +14284,13 @@
         "pkg/lib/models",
         "cmd/qa-api/handlers/models",
         "tasks/P-013",
-        "docs/technical/platform/model-router.md"
+        "docs/technical/platform/model-router.md",
+        "cmd/qa-api/routes.go",
+        "cmd/qa-api/ready.go",
+        "cmd/qa-api/ready_models_test.go",
+        "pkg/lib/auth/routes.go",
+        "docs/technical/contracts/CONFIG-KEYS.md",
+        "tasks/lessons/platform--P-013--bus-forbids-token-keys-in-event-data.md"
       ],
       "critical": false,
       "rankDays": 2.111111111111111,
@@ -14284,26 +14299,28 @@
       "acs": null,
       "plannedStart": null,
       "plannedMerge": null,
-      "status": "recovering",
+      "status": "review",
       "agent": "shuttle-P-013-r1",
       "branch": "warp/P-013-FQA-363",
       "attempts": 0,
       "minutes": 0,
       "alarm": null,
       "pr": {
-        "url": null,
+        "url": "https://github.com/smlsr/ForgeQA/pull/80",
         "id": null,
-        "openedAt": null,
+        "openedAt": "2026-10-07T14:15:03Z",
         "reviewedAt": null,
         "bugbot": null,
         "bugbotEvidence": null,
         "ci": null,
         "approvedAt": null,
-        "mergedAt": null
+        "mergedAt": null,
+        "agentFinished": true,
+        "opened": true
       },
       "jira": {
         "status": "In Progress",
-        "lastCommentAt": "2026-10-07T13:54:09Z",
+        "lastCommentAt": "2026-10-07T14:15:09Z",
         "externalId": "P-013",
         "id": "10394",
         "cloudId": "0a6a166e-8729-44fb-8ee6-7fcf65dd9ebe",
@@ -14326,6 +14343,10 @@
           "claim": {
             "at": "2026-10-07T13:54:09Z",
             "id": "10417"
+          },
+          "pr-opened": {
+            "at": "2026-10-07T14:15:09Z",
+            "id": "10436"
           }
         }
       },
@@ -14385,7 +14406,13 @@
       },
       "result": {
         "body": "tasks/P-013/RESULT.json"
-      }
+      },
+      "subagentResult": "result: P-013 ok hostname=cursor branch=warp/P-013-FQA-363 cwd=/workspace/.warp/worktrees/P-013 memory=7",
+      "reportedHostname": "cursor",
+      "parentHostname": "cursor",
+      "assumptions": [
+        "routes.go, auth/routes.go, ready.go, and CONFIG-KEYS.md are the shared files this ticket updates. ready.go edits existing lines, so a later ticket touching that function can conflict."
+      ]
     },
     "I-004": {
       "id": "I-004",
@@ -15615,9 +15642,9 @@
     "total": 145,
     "byStatus": {
       "merged": 42,
-      "review": 13,
+      "review": 15,
       "queued": 85,
-      "recovering": 5,
+      "recovering": 3,
       "done": 0
     },
     "done": 42,
@@ -15635,7 +15662,7 @@
     "byModule": {
       "null": 145
     },
-    "computedAt": "2026-10-07T14:13:33Z"
+    "computedAt": "2026-10-07T14:15:03Z"
   },
   "runComplete": false,
   "stoppedAt": null,
