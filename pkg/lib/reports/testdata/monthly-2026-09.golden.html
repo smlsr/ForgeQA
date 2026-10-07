@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>QA quality report 2026-09</title>
+<style>
+@page{size:A4;margin:16mm 14mm}
+*{box-sizing:border-box}
+body{margin:0;font:11pt/1.4 "Helvetica Neue",Helvetica,Arial,sans-serif;color:#1b1f24}
+h1{font-size:20pt;margin:0 0 2pt}
+h2{font-size:13pt;margin:16pt 0 6pt;border-bottom:1px solid #d0d7de;padding-bottom:2pt;break-after:avoid}
+.sub{color:#57606a;margin:0 0 10pt}
+.kpis{display:flex;flex-wrap:wrap;gap:8pt;margin:8pt 0}
+.kpi{border:1px solid #d0d7de;border-radius:4pt;padding:6pt 10pt;min-width:100pt}
+.kpi b{display:block;font-size:16pt}
+.kpi span{color:#57606a;font-size:9pt}
+table{width:100%;border-collapse:collapse;margin:4pt 0;break-inside:avoid}
+th,td{border-top:1px solid #d0d7de;padding:3pt 6pt;text-align:left;vertical-align:top;font-size:10pt}
+th{font-size:9pt;color:#57606a;border-top:0}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.empty{color:#57606a;font-style:italic}
+footer{margin-top:18pt;color:#57606a;font-size:9pt}
+</style>
+</head>
+<body>
+<h1>QA quality report 2026-09</h1>
+<p class="sub">Project p-hos · 1 Sep 2026 to 30 Sep 2026</p>
+
+<div class="kpis">
+<div class="kpi"><b>5</b><span>runs</span></div>
+<div class="kpi"><b>$9.784577</b><span>spend</span></div>
+<div class="kpi"><b>20.0%</b><span>kicked back</span></div>
+<div class="kpi"><b>1h 07m</b><span>mean time to verdict</span></div>
+</div>
+
+<h2>Verdicts</h2>
+<table>
+<tr><th>Pass</th><th>Fail</th><th>Risk</th><th>Kicked back</th><th>Running</th></tr>
+<tr><td>1</td><td>1</td><td>1</td><td>1</td><td>1</td></tr>
+</table>
+
+<h2>Cost</h2>
+<p>Total $9.784577 · 14200 tokens in · 3740 tokens out</p>
+<table>
+<tr><th>By stage</th><th class="n">Entries</th><th class="n">Tokens in</th><th class="n">Tokens out</th><th class="n">Spend</th></tr>
+<tr><td>S06</td><td class="n">3</td><td class="n">12100</td><td class="n">3200</td><td class="n">$6.600004</td></tr>
+<tr><td>S02</td><td class="n">3</td><td class="n">2100</td><td class="n">540</td><td class="n">$2.234573</td></tr>
+<tr><td>S09</td><td class="n">3</td><td class="n">0</td><td class="n">0</td><td class="n">$0.95</td></tr>
+</table>
+<table>
+<tr><th>By model</th><th class="n">Entries</th><th class="n">Tokens in</th><th class="n">Tokens out</th><th class="n">Spend</th></tr>
+<tr><td>deep</td><td class="n">3</td><td class="n">12100</td><td class="n">3200</td><td class="n">$6.600004</td></tr>
+<tr><td>fast</td><td class="n">3</td><td class="n">2100</td><td class="n">540</td><td class="n">$2.234573</td></tr>
+<tr><td>(none)</td><td class="n">3</td><td class="n">0</td><td class="n">0</td><td class="n">$0.95</td></tr>
+</table>
+<table>
+<tr><th>By skill</th><th class="n">Entries</th><th class="n">Tokens in</th><th class="n">Tokens out</th><th class="n">Spend</th></tr>
+<tr><td>(none)</td><td class="n">6</td><td class="n">14200</td><td class="n">3740</td><td class="n">$8.834577</td></tr>
+<tr><td>playwright</td><td class="n">2</td><td class="n">0</td><td class="n">0</td><td class="n">$0.83</td></tr>
+<tr><td>k6</td><td class="n">1</td><td class="n">0</td><td class="n">0</td><td class="n">$0.12</td></tr>
+</table>
+
+<h2>Top flaky tests</h2>
+<table>
+<tr><th>Test</th><th class="n">Flake score</th></tr>
+<tr><td>tests/e2e/checkout.spec.ts</td><td class="n">0.42</td></tr>
+<tr><td>tests/api/refund_test.go</td><td class="n">0.18</td></tr>
+</table>
+
+<h2>Coverage trend</h2>
+<table>
+<tr><th>ISO week</th><th class="n">Runs</th><th class="n">Changed-line coverage change</th></tr>
+<tr><td>2026-W36</td><td class="n">1</td><td class="n">&#43;1.50 pp</td></tr>
+<tr><td>2026-W37</td><td class="n">1</td><td class="n">-0.50 pp</td></tr>
+<tr><td>2026-W39</td><td class="n">1</td><td class="n">&#43;2.25 pp</td></tr>
+</table>
+
+<h2>Integrity</h2>
+<p>3 failed authoring integrity checks.</p>
+
+<h2>Manual QA queue</h2>
+<table>
+<tr><th class="n">Items</th><th class="n">Decided</th><th class="n">Open</th><th class="n">SLA breached</th><th class="n">Mean wait</th></tr>
+<tr><td class="n">3</td><td class="n">2</td><td class="n">1</td><td class="n">2</td><td class="n">27h 00m</td></tr>
+</table>
+
+<h2>Strategy learning outcomes</h2>
+<table>
+<tr><th>Strategy</th><th class="n">Selections</th><th class="n">Pass</th><th class="n">Fail</th><th class="n">Risk</th></tr>
+<tr><td>ui-first</td><td class="n">2</td><td class="n">1</td><td class="n">1</td><td class="n">0</td></tr>
+<tr><td>(no strategy)</td><td class="n">1</td><td class="n">0</td><td class="n">0</td><td class="n">1</td></tr>
+<tr><td>api-contract</td><td class="n">1</td><td class="n">1</td><td class="n">0</td><td class="n">0</td></tr>
+</table>
+
+<h2>Top areas by runs</h2>
+<table>
+<tr><th>Area</th><th class="n">Runs</th></tr>
+<tr><td>billing</td><td class="n">3</td></tr>
+<tr><td>auth</td><td class="n">2</td></tr>
+<tr><td>voice</td><td class="n">1</td></tr>
+</table>
+
+<footer>Generated: <DATE> from stored ledger and run data. Amounts in US dollars.</footer>
+</body>
+</html>
+

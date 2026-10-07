@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>QA quality report {{.Month}}</title>
+<style>
+@page{size:A4;margin:16mm 14mm}
+*{box-sizing:border-box}
+body{margin:0;font:11pt/1.4 "Helvetica Neue",Helvetica,Arial,sans-serif;color:#1b1f24}
+h1{font-size:20pt;margin:0 0 2pt}
+h2{font-size:13pt;margin:16pt 0 6pt;border-bottom:1px solid #d0d7de;padding-bottom:2pt;break-after:avoid}
+.sub{color:#57606a;margin:0 0 10pt}
+.kpis{display:flex;flex-wrap:wrap;gap:8pt;margin:8pt 0}
+.kpi{border:1px solid #d0d7de;border-radius:4pt;padding:6pt 10pt;min-width:100pt}
+.kpi b{display:block;font-size:16pt}
+.kpi span{color:#57606a;font-size:9pt}
+table{width:100%;border-collapse:collapse;margin:4pt 0;break-inside:avoid}
+th,td{border-top:1px solid #d0d7de;padding:3pt 6pt;text-align:left;vertical-align:top;font-size:10pt}
+th{font-size:9pt;color:#57606a;border-top:0}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.empty{color:#57606a;font-style:italic}
+footer{margin-top:18pt;color:#57606a;font-size:9pt}
+</style>
+</head>
+<body>
+<h1>QA quality report {{.Month}}</h1>
+<p class="sub">Project {{.ProjectID}} · {{date .From}} to {{dateBefore .To}}</p>
+
+<div class="kpis">
+<div class="kpi"><b>{{.Runs}}</b><span>runs</span></div>
+<div class="kpi"><b>{{.Cost.Total}}</b><span>spend</span></div>
+<div class="kpi"><b>{{pct .KickedBackRate}}</b><span>kicked back</span></div>
+<div class="kpi"><b>{{dur .MeanTimeToVerdict}}</b><span>mean time to verdict</span></div>
+</div>
+
+<h2>Verdicts</h2>
+<table>
+<tr><th>Pass</th><th>Fail</th><th>Risk</th><th>Kicked back</th><th>Running</th></tr>
+<tr><td>{{.ByOverall.Pass}}</td><td>{{.ByOverall.Fail}}</td><td>{{.ByOverall.Risk}}</td><td>{{.ByOverall.KickedBack}}</td><td>{{.ByOverall.Running}}</td></tr>
+</table>
+
+<h2>Cost</h2>
+<p>Total {{.Cost.Total}} · {{.Cost.TokensIn}} tokens in · {{.Cost.TokensOut}} tokens out</p>
+{{template "costTable" dict "Title" "By stage" "Rows" .Cost.ByStage}}
+{{template "costTable" dict "Title" "By model" "Rows" .Cost.ByModel}}
+{{template "costTable" dict "Title" "By skill" "Rows" .Cost.BySkill}}
+
+<h2>Top flaky tests</h2>
+{{if .TopFlaky}}<table>
+<tr><th>Test</th><th class="n">Flake score</th></tr>
+{{range .TopFlaky}}<tr><td>{{.Path}}</td><td class="n">{{printf "%.2f" .Score}}</td></tr>
+{{end}}</table>{{else}}<p class="empty">No flaky tests scored.</p>{{end}}
+
+<h2>Coverage trend</h2>
+{{if .CoverageTrend}}<table>
+<tr><th>ISO week</th><th class="n">Runs</th><th class="n">Changed-line coverage change</th></tr>
+{{range .CoverageTrend}}<tr><td>{{.Week}}</td><td class="n">{{.Runs}}</td><td class="n">{{printf "%+.2f" .DeltaPct}} pp</td></tr>
+{{end}}</table>{{else}}<p class="empty">No coverage data.</p>{{end}}
+
+<h2>Integrity</h2>
+<p>{{.IntegrityFailures}} failed authoring integrity {{if eq .IntegrityFailures 1}}check{{else}}checks{{end}}.</p>
+
+<h2>Manual QA queue</h2>
+<table>
+<tr><th class="n">Items</th><th class="n">Decided</th><th class="n">Open</th><th class="n">SLA breached</th><th class="n">Mean wait</th></tr>
+<tr><td class="n">{{.ManualQueue.Total}}</td><td class="n">{{.ManualQueue.Decided}}</td><td class="n">{{.ManualQueue.Open}}</td><td class="n">{{.ManualQueue.Breached}}</td><td class="n">{{dur .ManualQueue.MeanWaitMs}}</td></tr>
+</table>
+
+<h2>Strategy learning outcomes</h2>
+{{if .StrategyOutcomes}}<table>
+<tr><th>Strategy</th><th class="n">Selections</th><th class="n">Pass</th><th class="n">Fail</th><th class="n">Risk</th></tr>
+{{range .StrategyOutcomes}}<tr><td>{{.Strategy}}</td><td class="n">{{.Selections}}</td><td class="n">{{.Pass}}</td><td class="n">{{.Fail}}</td><td class="n">{{.Risk}}</td></tr>
+{{end}}</table>{{else}}<p class="empty">No strategy selections.</p>{{end}}
+
+<h2>Top areas by runs</h2>
+{{if .TopAreas}}<table>
+<tr><th>Area</th><th class="n">Runs</th></tr>
+{{range .TopAreas}}<tr><td>{{.Area}}</td><td class="n">{{.Runs}}</td></tr>
+{{end}}</table>{{else}}<p class="empty">No runs.</p>{{end}}
+
+<footer>Generated: {{.GeneratedAtDisplay}} from stored ledger and run data. Amounts in US dollars.</footer>
+</body>
+</html>
+{{define "costTable"}}<table>
+<tr><th>{{.Title}}</th><th class="n">Entries</th><th class="n">Tokens in</th><th class="n">Tokens out</th><th class="n">Spend</th></tr>
+{{range .Rows}}<tr><td>{{.Key}}</td><td class="n">{{.Entries}}</td><td class="n">{{.TokensIn}}</td><td class="n">{{.TokensOut}}</td><td class="n">{{.CostUSD}}</td></tr>
+{{else}}<tr><td colspan="5" class="empty">No spend recorded.</td></tr>
+{{end}}</table>{{end}}
