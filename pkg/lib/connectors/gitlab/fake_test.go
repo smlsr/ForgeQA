@@ -17,7 +17,7 @@ import (
 
 const (
 	fakeProject = "acme/app"
-	fakeToken   = "glpat-fixture-0123456789"
+	fakeToken   = "fixture"
 )
 
 type fakeNote struct {
