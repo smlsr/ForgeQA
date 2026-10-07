@@ -1,0 +1,37 @@
+# .forge/qa/template.yaml — LEAN template (v2, default). The full v1.2 template is kept as template.full.yaml for projects that prefer it.
+id: hos-v3
+version: "3.0"
+mode: core_plus_optional                     # required core + OPTIONAL sections; expansion happens PRE-Forge QA (jira/JIRA-EXPAND-PROMPT.md)
+acLinePattern: '^- \[[ x]\] AC-(\d+)(?: \(([^)]+)\))?: (.+)$'
+acIgnoreTags: [proposed, declined]         # Expand suggestions: accepted = tag removed; declined = retagged in place (never deleted); numbers never reused
+descriptionSections:
+  - { heading: "Why",                            required: true,  minWords: 40, maxWords: 150 }
+  - { heading: "What",                           required: true,  minWords: 25 }
+  - { heading: "Acceptance Criteria",            required: true,  pattern: '- \[[ x]\] AC-\d+' }
+  - { heading: "Technical Details",              required: false, validateWhenPresent: { minWords: 15 } }
+  - { heading: "Feature Flag & Rollout",         required: { whenKeywords: ["feature flag", "featureflag", "flag", "rollout", "kill switch"] }, validateWhenPresent: { mustContain: ["Flag name:", "Default per environment:", "Behavior when OFF:"] } }
+  - { heading: "Release Notes",                  required: false, validateWhenPresent: { mustContain: ["Title:", "Description:", "Audience:"] } }
+  - { heading: "User Interface",                 required: { whenAreas: [console-ui, agent-desktop] }, validateWhenPresent: { minWords: 15 } }
+  - { heading: "Logging",                        required: false, validateWhenPresent: { mustContain: ["Events"] } }
+  - { heading: "Metrics, Monitoring & SLO",      required: false, validateWhenPresent: { mustContain: ["Metrics"] } }
+  - { heading: "Analytics / Statistics Events",  required: false }
+  - { heading: "Environment & Test Data",        required: false }
+  - { heading: "Dependencies, Risks & Links",    required: false }
+expansion:                                   # documentation only — Forge QA does NOT expand; the PRE step does (jira/JIRA-EXPAND-PROMPT.md)
+  performedBy: pre_forgeqa_prompt
+  markerLine: "(AI-expanded"
+  authorOverrides: ["<!-- do-not-expand -->", "<!-- expand:"]
+modeInference: { Story: feature, Bug: bug, Task: refactor, Spike: plan, keywords: { upgrade: upgrade, security: security, docs: docs } }
+fields:
+  - { name: "Forge Repo",   kind: url,    required: false }   # inferred from defaults.repo when single-repo
+  - { name: "Forge Budget", kind: number, required: false }
+  - { name: "Components",   kind: components, required: false } # proposed from impact
+environments: [staging, preview, local-compose]
+transitions:
+  needsClarification: "Needs Clarification"
+  qaInProgress: "QA In Progress"
+  qaPlanReview: "QA Plan Review"
+  qaTestFix: "QA Test Fix"
+  qaPassed: "QA Passed"
+  qaFailed: "QA Failed"
+labels: { prefixArea: "area:", prefixQa: "qa:" }

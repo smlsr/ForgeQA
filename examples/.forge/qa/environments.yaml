@@ -1,0 +1,19 @@
+# .forge/qa/environments.yaml — named environments (kind environments).
+environments:
+  - name: staging
+    baseUrl: https://staging.hos.ttec.internal
+    capabilities: [sip, browser]
+    healthcheck: /healthz
+    secretRefs: [staging-api, sip-staging]
+    allowLoad: false            # k6 / ZAP / stateful fuzz stay off on shared staging
+  - name: preview
+    baseUrl: https://pr-{pr}.preview.hos.ttec.internal   # {pr} is the pull request number
+    capabilities: [browser]
+    healthcheck: /healthz
+    allowLoad: true
+  - name: local-compose
+    baseUrl: http://localhost:8080
+    capabilities: [docker, redis, db]
+    healthcheck: http://localhost:8080/healthz
+    seedCommand: scripts/seed-test-data.sh
+    allowLoad: true

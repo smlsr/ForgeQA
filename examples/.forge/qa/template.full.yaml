@@ -1,0 +1,39 @@
+# .forge/qa/template.yaml — JiraTemplate enforced by S01
+id: hos-default
+version: "1.2"
+acLinePattern: '^- \[[ x]\] AC-(\d+): (.+)$'
+descriptionSections:
+  - { heading: "Business Case",                  required: true,  minWords: 40, example: "Spanish-speaking customers hear untranslated agent speech during barge-in; 31% of sampled calls affected; CSAT −0.9." }
+  - { heading: "Release Notes",                  required: true,  pattern: '- Title: .+', minWords: 20, example: "- Title: … · - Description: … · - Impact 1: … · - Audience: customer · Visibility: announce" }
+  - { heading: "Scope",                          required: true,  minWords: 8,  example: "- Translation of agent speech that begins during customer speech (overlap ≥ 300 ms)." }
+  - { heading: "Out of Scope",                   required: false, example: "PT-BR routing." }
+  - { heading: "Technical Details / Requirements", required: { whenMode: [feature, refactor, upgrade, security] }, minWords: 25, example: "Services touched, API contract (additive|breaking), data/schema/migration, idempotency, config keys, vendors." }
+  - { heading: "User Interface",                 required: { whenAreas: [console-ui, agent-desktop] }, minWords: 20, example: "Screens/routes, design link, states (empty/loading/error), WCAG 2.2 AA, browsers, visual baseline, UI telemetry." }
+  - { heading: "Feature Flag & Rollout",         required: { whenKeywords: ["feature flag", "featureflag", "flag", "rollout", "kill switch"] }, minWords: 15, example: "Flag name, default per environment, rollout plan, kill switch, behavior when OFF, cleanup ticket; ACs for both states." }
+  - { heading: "Dependencies & Integrations",    required: false, example: "SIP route 12345-deepl; secrets DEEPL_API_KEY." }
+  - { heading: "Acceptance Criteria",            required: true,  pattern: '- \[[ x]\] AC-\d+', example: "- [ ] AC-1: Given …, when …, then <observable result with concrete data>." }
+  - { heading: "Non-Functional Requirements",    required: { whenMode: [feature, upgrade], whenAreas: [translation, empathy-analytics, sip-media, voice-routing, api-gateway, data-platform] }, pattern: '- \[[ x]\] NFR-\d+', example: "- [ ] NFR-1: p95 latency of POST /v1/translate < 800 ms at 50 rps for 10 min." }
+  - { heading: "SLA / SLO",                      required: { whenAreas: [translation, sip-media, voice-routing, api-gateway, data-platform, billing] }, minWords: 15, example: "Availability SLO 99.9% · latency SLO p99 < 1.5 s · alert thresholds after release." }
+  - { heading: "Logging",                        required: { whenServiceKinds: [backend, consumer, api, logger] }, minWords: 15, example: "event=… level=… fields; required fields ts level service event tenant_id req_id; never PII; retention." }
+  - { heading: "Metrics & Monitoring",           required: { whenServiceKinds: [backend, consumer, api, logger] }, minWords: 12, example: "…_total{tenant,status} counter · …_seconds histogram · dashboard panel · alerts." }
+  - { heading: "Analytics / Statistics Events",  required: false, example: "conversation.translation_quality at call end → conversation analytics." }
+  - { heading: "Environment",                    required: true,  example: "staging" }
+  - { heading: "Test Data",                      required: true,  minWords: 5, example: "Synthetic scenario translation-refund-es-en; no production recordings." }
+  - { heading: "Risks & Rollback",               required: false, example: "Rollback = TRANSLATE_OVERLAP_MIN_MS=0." }
+  - { heading: "Links",                          required: false, example: "Design https://…; spec openapi/translate.yaml" }
+# whenServiceKinds is resolved by S03 (impact set: HTTP handlers, consumers, no UI routes) — S01 re-checks conditionally after S03 when needed.
+fields:
+  - { name: "Forge Mode",   kind: select, required: true, allowed: [plan, feature, bug, refactor, test-coverage, security, docs, upgrade] }
+  - { name: "Forge Repo",   kind: url,    required: true }
+  - { name: "Forge Budget", kind: number, required: false }
+  - { name: "Components",   kind: components, required: true }
+environments: [staging, preview, local-compose]
+nfrRequiredWhenAreas: [translation, empathy-analytics, sip-media, voice-routing, api-gateway]
+transitions:
+  needsClarification: "Needs Clarification"
+  qaInProgress: "QA In Progress"
+  qaPlanReview: "QA Plan Review"
+  qaTestFix: "QA Test Fix"
+  qaPassed: "QA Passed"
+  qaFailed: "QA Failed"
+labels: { prefixArea: "area:", prefixQa: "qa:" }

@@ -5,6 +5,7 @@ import (
 
 	"github.com/go-chi/chi/v5"
 
+	configapi "bitbucket.org/ttec-digital-ip/hos-forgeqa/cmd/qa-api/handlers/config"
 	"bitbucket.org/ttec-digital-ip/hos-forgeqa/cmd/qa-api/handlers/debug"
 	libraryapi "bitbucket.org/ttec-digital-ip/hos-forgeqa/cmd/qa-api/handlers/library"
 	modelsapi "bitbucket.org/ttec-digital-ip/hos-forgeqa/cmd/qa-api/handlers/models"
@@ -13,6 +14,7 @@ import (
 	"bitbucket.org/ttec-digital-ip/hos-forgeqa/pkg/common"
 	"bitbucket.org/ttec-digital-ip/hos-forgeqa/pkg/lib/auth"
 	"bitbucket.org/ttec-digital-ip/hos-forgeqa/pkg/lib/bus"
+	configlib "bitbucket.org/ttec-digital-ip/hos-forgeqa/pkg/lib/config"
 	"bitbucket.org/ttec-digital-ip/hos-forgeqa/pkg/lib/models"
 )
 
@@ -39,6 +41,9 @@ type routeDeps struct {
 	ModelRoutes models.Resolver
 	// ModelProber serves POST /v1/models/probe; nil leaves it unmounted.
 	ModelProber modelsapi.Prober
+	// Config serves /v1/config. Nil leaves the routes unmounted until the
+	// composition root builds the config engine (P-015).
+	Config *configlib.Engine
 }
 
 // registerRoutes mounts the /v1 routes of qa-api on r, which must already sit
@@ -52,4 +57,5 @@ func registerRoutes(r chi.Router, d routeDeps) {
 	}
 	libraryapi.Mount(r, d.Library)
 	modelsapi.Mount(r, modelsapi.Config{Resolver: d.ModelRoutes, Prober: d.ModelProber, Project: auth.ProjectFrom})
+	configapi.Mount(r, configapi.Config{Engine: d.Config, Project: auth.ProjectFrom, Claims: d.Claims})
 }

@@ -1,0 +1,34 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://forge-qa.example/schemas/config/areas.json",
+  "title": "Areas",
+  "description": "Area taxonomy, areas.yaml.",
+  "type": "object",
+  "required": ["areas"],
+  "properties": {
+    "version": { "type": "string", "description": "Taxonomy version." },
+    "areas": {
+      "type": "array",
+      "description": "Areas of the project.",
+      "items": {
+        "type": "object",
+        "required": ["slug", "title"],
+        "properties": {
+          "slug": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$", "description": "Kebab-case key of the area." },
+          "title": { "type": "string", "minLength": 1, "description": "Display title." },
+          "voice": { "type": "boolean", "description": "Whether the area is a voice surface." },
+          "rules": {
+            "description": "Selection rules: a list of path rules or an object with paths, openapiTags and keywords.",
+            "oneOf": [
+              { "type": "array", "items": { "type": "object", "required": ["path"], "properties": { "path": { "type": "string" } } } },
+              { "type": "object" }
+            ]
+          },
+          "regressionSuites": { "type": "array", "items": { "type": "string" }, "description": "Globs of regression suites." },
+          "includeInFull": { "type": "boolean", "description": "Whether a full regression includes the area." },
+          "nightly": { "type": "boolean", "description": "Whether the nightly regression includes the area." }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,13 @@
+# .forge/qa/strategy.yaml — selection strategies (kind strategy). Body format: FORGEQA/spec/STRATEGIES.md.
+strategies:
+  - key: backend-default
+    title: Backend service default
+    status: active
+    weights:
+      gotest-unit: 1.5
+      observability-logs-metrics: 1.2
+      playwright-ui: 0
+    requireKinds: [unit, integration]
+    forbidKinds: [voice]
+    minCasesPerAc: 1
+    costCeiling: medium

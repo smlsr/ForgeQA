@@ -1,0 +1,6 @@
+{
+  "sync": "store_only",
+  "path": ".forge/qa/MEMORY.md",
+  "branch": "forge-qa/memory",
+  "proposeOnly": true
+}
