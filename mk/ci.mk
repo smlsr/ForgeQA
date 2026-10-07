@@ -73,6 +73,7 @@ ci-frontend: ## Front end: pnpm install --frozen-lockfile, turbo lint typecheck 
 		command -v pnpm >/dev/null || { echo "pnpm missing: run 'corepack enable'"; exit 1; }; \
 		pnpm install --frozen-lockfile --prefer-offline; \
 		pnpm turbo run lint typecheck test build; \
+		pnpm --filter @forge-qa/console run --if-present gen; \
 		mkdir -p $(CI_REPORTS_DIR)/vitest; \
 		rc=0; \
 		for manifest in $$(grep -l '"vitest"' apps/*/*/package.json packages/*/package.json services/*/package.json tooling/*/package.json 2>/dev/null); do \

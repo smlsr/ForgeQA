@@ -67,11 +67,16 @@ func run(m *testing.M) int {
 		fmt.Fprintf(os.Stderr, "schema_test: second install failed: %v\n%s", err, secondRun)
 		return 1
 	}
+	// dbtest and the other integration tests of this package read the scratch schema through DATABASE_URL.
+	if err := os.Setenv("DATABASE_URL", scratchURL); err != nil {
+		fmt.Fprintln(os.Stderr, "schema_test:", err)
+		return 1
+	}
 	return m.Run()
 }
 
 func TestSchema_AC5_ApplyingTwiceIsAnIdempotentNoop(t *testing.T) {
-	for _, version := range []string{"001_init", "002_screens", "003_manual_qa", "004_full_pipeline"} {
+	for _, version := range []string{"001_init", "002_screens", "003_manual_qa", "004_full_pipeline", "005_rls"} {
 		if !strings.Contains(firstRun, version+": applying") {
 			t.Errorf("first run did not apply %s:\n%s", version, firstRun)
 		}
@@ -87,8 +92,8 @@ func TestSchema_AC5_ApplyingTwiceIsAnIdempotentNoop(t *testing.T) {
 	}
 
 	got := query(t, "SELECT string_agg(version, ',' ORDER BY version) FROM qa_schema_migrations")
-	if got != "001,002,003,004" {
-		t.Errorf("qa_schema_migrations = %q, want 001,002,003,004", got)
+	if got != "001,002,003,004,005" {
+		t.Errorf("qa_schema_migrations = %q, want 001,002,003,004,005", got)
 	}
 
 	out, err := installSchema(scratchURL, "--verify")

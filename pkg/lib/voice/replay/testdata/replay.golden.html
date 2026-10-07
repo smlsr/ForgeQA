@@ -1,0 +1,398 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src &#39;none&#39;; base-uri &#39;none&#39;; form-action &#39;none&#39;; img-src data:; media-src https://artifacts.example.test; style-src &#39;nonce-NONCE&#39;; script-src &#39;nonce-NONCE&#39;">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Voice replay — Order status with a PIN</title>
+<style nonce="NONCE">
+:root{--ink:#1b1f24;--muted:#57606a;--line:#d0d7de;--bg:#f6f8fa;--card:#fff;--pass:#116329;--pass-bg:#dafbe1;--fail:#82071e;--fail-bg:#ffebe9;--risk:#7d4e00;--risk-bg:#fff8c5;--caller:#0969da;--agent:#8250df;--dtmf:#bf3989;--overlap:#fb8500}
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--bg)}
+header,main{max-width:1280px;margin:0 auto;padding:16px}
+h1{font-size:20px;margin:0 0 4px}
+h2{font-size:15px;margin:0 0 8px}
+section{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:12px 14px;margin:0 0 14px}
+.muted{color:var(--muted)}
+.mono,code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px}
+.ids{display:flex;flex-wrap:wrap;gap:4px 16px;margin:4px 0}
+.banner{padding:8px 12px;border-radius:6px;border:1px solid var(--line);margin:8px 0;font-weight:600}
+.banner.pass{background:var(--pass-bg);color:var(--pass)}
+.banner.fail{background:var(--fail-bg);color:var(--fail)}
+.banner.risk{background:var(--risk-bg);color:var(--risk)}
+.banner span{font-weight:400}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 0;padding:0;list-style:none}
+.chip{display:inline-block;white-space:nowrap;padding:1px 8px;border-radius:10px;border:1px solid var(--line);font-size:12px;background:var(--bg)}
+.st-pass{color:var(--pass);background:var(--pass-bg)}
+.st-fail,.st-error{color:var(--fail);background:var(--fail-bg)}
+.st-risk,.st-skipped{color:var(--risk);background:var(--risk-bg)}
+.players{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:12px}
+.players audio{width:100%}
+.channels button{font:inherit;padding:2px 10px;border:1px solid var(--line);border-radius:4px;background:var(--bg);cursor:pointer}
+.channels button[aria-pressed="true"]{background:var(--ink);color:#fff}
+.timeline svg{width:100%;height:auto;display:block;background:var(--bg);border:1px solid var(--line);border-radius:4px}
+.timeline .bar{cursor:pointer;opacity:.85}
+.timeline .bar.caller{fill:var(--caller)}
+.timeline .bar.agent{fill:var(--agent)}
+.timeline .bar.active{opacity:1;stroke:var(--ink);stroke-width:2}
+.timeline .overlap{fill:var(--overlap);fill-opacity:.25;stroke:var(--overlap);stroke-dasharray:4 2}
+.timeline .dtmf{fill:var(--dtmf);stroke:var(--dtmf)}
+.timeline .tick{stroke:var(--line)}
+.timeline text{font-size:11px;fill:var(--muted)}
+.timeline .lane{font-weight:600}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:6px;font-size:12px;color:var(--muted)}
+.layout{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:14px;align-items:start}
+@media (max-width:980px){.layout{grid-template-columns:minmax(0,1fr)}}
+table{width:100%;border-collapse:collapse}
+th,td{border-top:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+th{font-size:12px;color:var(--muted);font-weight:600;border-top:0}
+.scroll{overflow-x:auto}
+#native td{word-break:break-word}
+.transcript td.col{width:50%}
+.transcript tr.turn{cursor:pointer}
+.transcript tr.turn.active td.filled{background:#ddf4ff}
+.cell .meta{font-size:12px;color:var(--muted);margin-bottom:2px}
+.cell .label{display:inline-block;min-width:68px;font-size:12px;color:var(--muted)}
+.cell p{margin:2px 0}
+.cell.caller{border-left:3px solid var(--caller);padding-left:8px}
+.cell.agent{border-left:3px solid var(--agent);padding-left:8px}
+.dtmf-chip{background:#ffeff7;color:var(--dtmf);border-color:var(--dtmf)}
+.panel-empty{padding:8px 10px;background:var(--risk-bg);color:var(--risk);border-radius:4px}
+.layout3{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+.links{display:flex;flex-wrap:wrap;gap:6px 16px;margin:0;padding:0;list-style:none}
+a{color:#0550ae}
+</style>
+</head>
+<body>
+<header>
+<h1>Voice replay — Order status with a PIN</h1>
+<div class="ids muted">
+<span>Route <code>12345</code></span>
+<span>Transaction <code>CAmock0001</code></span>
+<span>Server CID <code>srv-0001@0.0.0.0</code></span>
+<span>Client CID <code>cli-0001@0.0.0.0</code></span>
+<span>Run <code>01JFAKERUN00000000000000001</code></span>
+<span>Scenario <code>01JFAKESCENARIO000000000001</code></span>
+</div>
+<div class="banner pass" role="status" id="classification" data-class="pass">
+Overall: pass · Classification: pass
+</div>
+<ul class="chips" aria-label="Verdict per acceptance criterion">
+<li class="chip st-pass">AC-1: pass (3 tests)</li>
+<li class="chip st-pass">AC-2: pass (1 test)</li>
+<li class="chip st-pass">AC-3: pass (2 tests)</li>
+</ul>
+</header>
+<main>
+<section aria-labelledby="audio-h">
+<h2 id="audio-h">Audio</h2>
+<div class="players">
+<div class="player" id="player-input">
+<h3>Input WAV (what the call played)</h3>
+<audio id="audio-in" data-role="input" controls preload="metadata" crossorigin="anonymous" src="https://artifacts.example.test/qa/t1/p1/FQA-1/pass1/voice/input.wav?X-Sig=abc123&amp;X-Expires=900"></audio>
+<div class="channels" role="group" aria-label="Channel for Input WAV (what the call played)" data-for="audio-in">
+<button type="button" data-mode="both" aria-pressed="true">Both</button>
+<button type="button" data-mode="L" aria-pressed="false">Caller (L)</button>
+<button type="button" data-mode="R" aria-pressed="false">Agent (R)</button>
+</div>
+</div>
+<div class="player" id="player-output">
+<h3>twoway recording (-out)</h3>
+<audio id="audio-out" data-role="output" controls preload="metadata" crossorigin="anonymous" src="https://artifacts.example.test/qa/t1/p1/FQA-1/pass1/voice/output_mock.wav?X-Sig=def456&amp;X-Expires=900"></audio>
+<div class="channels" role="group" aria-label="Channel for twoway recording (-out)" data-for="audio-out">
+<button type="button" data-mode="both" aria-pressed="true">Both</button>
+<button type="button" data-mode="L" aria-pressed="false">Caller (L)</button>
+<button type="button" data-mode="R" aria-pressed="false">Agent (R)</button>
+</div>
+</div>
+</div>
+</section>
+<section class="timeline" aria-labelledby="timeline-h">
+<h2 id="timeline-h">Timeline <span class="muted">(0:14.000)</span></h2>
+<svg viewBox="0 0 1000 90" role="img" aria-label="Call timeline: caller on the top lane, agent on the bottom lane">
+<line class="tick" x1="0" y1="0" x2="0" y2="90"></line>
+<text x="0" y="90" dx="2" dy="-2">0:00</text>
+<line class="tick" x1="142" y1="0" x2="142" y2="90"></line>
+<text x="142" y="90" dx="2" dy="-2">0:02</text>
+<line class="tick" x1="285" y1="0" x2="285" y2="90"></line>
+<text x="285" y="90" dx="2" dy="-2">0:04</text>
+<line class="tick" x1="428" y1="0" x2="428" y2="90"></line>
+<text x="428" y="90" dx="2" dy="-2">0:06</text>
+<line class="tick" x1="571" y1="0" x2="571" y2="90"></line>
+<text x="571" y="90" dx="2" dy="-2">0:08</text>
+<line class="tick" x1="714" y1="0" x2="714" y2="90"></line>
+<text x="714" y="90" dx="2" dy="-2">0:10</text>
+<line class="tick" x1="857" y1="0" x2="857" y2="90"></line>
+<text x="857" y="90" dx="2" dy="-2">0:12</text>
+<line class="tick" x1="1000" y1="0" x2="1000" y2="90"></line>
+<text x="1000" y="90" dx="2" dy="-2">0:14</text>
+<rect class="overlap" data-start="3000" data-end="3200" x="214" y="6" width="14" height="72"><title>Overlap of turns 1 and 2, 0:03.000 to 0:03.200</title></rect>
+<rect class="bar caller" data-turn="1" data-start="0" data-end="3200" x="0" y="14" width="228" height="24"><title>Turn 1, caller, 0:00.000 to 0:03.200</title></rect>
+<rect class="bar agent" data-turn="2" data-start="3000" data-end="6500" x="214" y="50" width="250" height="24"><title>Turn 2, agent, 0:03.000 to 0:06.500</title></rect>
+<rect class="bar caller" data-turn="3" data-start="7000" data-end="8200" x="500" y="14" width="85" height="24"><title>Turn 3, caller, 0:07.000 to 0:08.200</title></rect>
+<rect class="bar caller" data-turn="4" data-start="8500" data-end="10500" x="607" y="14" width="143" height="24"><title>Turn 4, caller, 0:08.500 to 0:10.500</title></rect>
+<rect class="bar agent" data-turn="5" data-start="10800" data-end="13000" x="771" y="50" width="157" height="24"><title>Turn 5, agent, 0:10.800 to 0:13.000</title></rect>
+<g class="dtmf" data-start="7000" data-end="7000"><title>DTMF 1234# at 0:07.000 (turn 3)</title><line x1="500" y1="14" x2="500" y2="38"></line><polygon points="493,4 507,4 500,14"></polygon></g>
+<line id="playhead" x1="0" y1="0" x2="0" y2="90" stroke="#1b1f24" stroke-width="2" data-duration="14000" data-axis="1000"></line>
+</svg>
+<div class="legend">
+<span><strong>Top lane</strong> caller</span>
+<span><strong>Bottom lane</strong> agent</span>
+<span>1 overlap region (dashed)</span>
+<span>1 DTMF marker</span>
+</div>
+<ul class="chips" aria-label="DTMF markers">
+<li class="chip dtmf-chip">DTMF 1234# at 0:07.000 (caller, turn 3)</li>
+</ul>
+<ul class="chips" aria-label="Overlap regions">
+<li class="chip st-risk">Overlap 0:03.000 to 0:03.200 (turns 1 and 2)</li>
+</ul>
+</section>
+<div class="layout">
+<section aria-labelledby="transcript-h">
+<h2 id="transcript-h">Transcript</h2>
+<div class="scroll">
+<table class="transcript">
+<thead><tr><th scope="col">Caller (L)</th><th scope="col">Agent (R)</th></tr></thead>
+<tbody>
+<tr class="turn" id="turn-1" data-start="0" data-end="3200">
+<td class="col filled"><div class="cell caller">
+<div class="meta">Turn 1 · en-US · 0:00.000 to 0:03.200</div>
+<p><span class="label">Scripted</span>Hello, I need help with my order.</p>
+<p><span class="label">ASR</span>hello i need help with my order</p>
+<p><span class="label">Translated</span>Hola, necesito ayuda con mi pedido.</p>
+<p><span class="label">WER</span>0.0%</p>
+</div></td><td class="col"></td>
+</tr>
+<tr class="turn" id="turn-2" data-start="3000" data-end="6500">
+<td class="col"></td><td class="col filled"><div class="cell agent">
+<div class="meta">Turn 2 · es-ES · 0:03.000 to 0:06.500</div>
+<p><span class="label">Scripted</span>Claro, ¿me da su número de pedido?</p>
+<p><span class="label">ASR</span>claro me da su número de pedido</p>
+<p><span class="label">Translated</span>Sure, can I have your order number?</p>
+<p><span class="label">WER</span>0.0%</p>
+</div></td>
+</tr>
+<tr class="turn" id="turn-3" data-start="7000" data-end="8200">
+<td class="col filled"><div class="cell caller">
+<div class="meta">Turn 3 · en-US · 0:07.000 to 0:08.200</div>
+<span class="chip dtmf-chip">DTMF 1234# at 0:07.000</span>
+</div></td><td class="col"></td>
+</tr>
+<tr class="turn" id="turn-4" data-start="8500" data-end="10500">
+<td class="col filled"><div class="cell caller">
+<div class="meta">Turn 4 · en-US · 0:08.500 to 0:10.500</div>
+<p><span class="label">Scripted</span>My order is one two three four.</p>
+<p><span class="label">ASR</span>my order is one two three for</p>
+<p><span class="label">Translated</span>Mi pedido es uno dos tres cuatro.</p>
+<p><span class="label">WER</span>14.3%</p>
+<ul class="chips" aria-label="Quality flags">
+<li class="chip st-risk">low_confidence</li>
+</ul>
+</div></td><td class="col"></td>
+</tr>
+<tr class="turn" id="turn-5" data-start="10800" data-end="13000">
+<td class="col"></td><td class="col filled"><div class="cell agent">
+<div class="meta">Turn 5 · es-ES · 0:10.800 to 0:13.000</div>
+<p><span class="label">Scripted</span>Su pedido sale hoy.</p>
+<p><span class="label">ASR</span>su pedido sale hoy</p>
+<p><span class="label">Translated</span>Your order ships today.</p>
+<p><span class="label">WER</span>0.0%</p>
+</div></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<aside>
+<section aria-labelledby="native-h" id="native">
+<h2 id="native-h">twoway native</h2>
+<div class="scroll">
+<table>
+<thead><tr><th scope="col">Test</th><th scope="col">Expected</th><th scope="col">Have</th><th scope="col">Status</th></tr></thead>
+<tbody>
+<tr>
+<td>LegsCheck<div class="muted mono">STATS legs</div><div class="muted">AC-1</div></td>
+<td class="mono"><span class="muted">=</span> 2</td>
+<td class="mono">2</td>
+<td><span class="chip st-pass">pass</span></td>
+</tr>
+<tr>
+<td>Agent_Asks_Order_Number<div class="muted mono">TRANSCRIPT elements[].translated</div><div class="muted">AC-1</div></td>
+<td class="mono"><span class="muted">ContainsI</span> order number</td>
+<td class="mono">Sure, can I have your order number?</td>
+<td><span class="chip st-pass">pass</span></td>
+</tr>
+<tr>
+<td>Agent_DTMF_Count<div class="muted mono">STATS sessions[{APP.ServerCID}].telephony.dtmf_count</div><div class="muted">AC-2</div></td>
+<td class="mono"><span class="muted">=</span> 5</td>
+<td class="mono">5</td>
+<td><span class="chip st-pass">pass</span></td>
+</tr>
+<tr>
+<td>CSAT_Min<div class="muted mono">SCORE analysis.csat_score.score</div><div class="muted">AC-3</div></td>
+<td class="mono"><span class="muted">&gt;=</span> 4</td>
+<td class="mono">4</td>
+<td><span class="chip st-pass">pass</span></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+</aside>
+</div>
+<section aria-labelledby="agent-h" id="agent">
+<h2 id="agent-h">Agent assertions</h2>
+<div class="scroll">
+<table>
+<thead><tr><th scope="col">Kind</th><th scope="col">Target</th><th scope="col">Threshold</th><th scope="col">Measured</th><th scope="col">AC</th><th scope="col">Status</th><th scope="col">Rationale</th></tr></thead>
+<tbody>
+<tr>
+<td>wer</td>
+<td>caller turn 4</td>
+<td class="mono">0.15</td>
+<td class="mono">0.143</td>
+<td>AC-1</td>
+<td><span class="chip st-pass">pass</span></td>
+<td></td>
+</tr>
+<tr>
+<td>timing</td>
+<td>e2e_latency_ms</td>
+<td class="mono">1500</td>
+<td class="mono">940</td>
+<td>AC-3</td>
+<td><span class="chip st-pass">pass</span></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<div class="layout3">
+<section aria-labelledby="stats-h" id="stats">
+<h2 id="stats-h">STATS</h2>
+<table>
+<tbody>
+<tr><th scope="row">legs</th><td class="mono">2</td></tr>
+<tr><th scope="row">errors</th><td class="mono">0</td></tr>
+<tr><th scope="row">e2e_latency_ms</th><td class="mono">940 ms</td></tr>
+<tr><th scope="row">session cli-0001 rtp_rx</th><td class="mono">640</td></tr>
+<tr><th scope="row">session cli-0001 rtp_tx</th><td class="mono">702</td></tr>
+<tr><th scope="row">session cli-0001 dtmf_count</th><td class="mono">0</td></tr>
+<tr><th scope="row">session cli-0001 tts_ttfa_ms</th><td class="mono">395 ms</td></tr>
+<tr><th scope="row">session srv-0001 rtp_rx</th><td class="mono">700</td></tr>
+<tr><th scope="row">session srv-0001 rtp_tx</th><td class="mono">650</td></tr>
+<tr><th scope="row">session srv-0001 dtmf_count</th><td class="mono">5</td></tr>
+<tr><th scope="row">session srv-0001 translation_time_max_ms</th><td class="mono">220 ms</td></tr>
+<tr><th scope="row">session srv-0001 tts_ttfa_ms</th><td class="mono">410 ms</td></tr>
+</tbody>
+</table>
+</section>
+<section aria-labelledby="qa-h" id="qa">
+<h2 id="qa-h">QA</h2>
+<table>
+<tbody>
+<tr><th scope="row">dead_air_time</th><td class="mono">3</td></tr>
+<tr><th scope="row">hold_time</th><td class="mono">0</td></tr>
+<tr><th scope="row">non_responsive</th><td class="mono">false</td></tr>
+<tr><th scope="row">intent_primary</th><td class="mono">order_status</td></tr>
+<tr><th scope="row">greeting</th><td class="mono">true</td></tr>
+<tr><th scope="row">transferred</th><td class="mono">false</td></tr>
+</tbody>
+</table>
+</section>
+<section aria-labelledby="score-h" id="score">
+<h2 id="score-h">SCORE</h2>
+<table>
+<tbody>
+<tr><th scope="row">ttec_pq_score</th><td class="mono">82<div class="muted">Clear greeting and a correct order lookup.</div></td></tr>
+<tr><th scope="row">csat_score</th><td class="mono">4<div class="muted">Caller thanked the agent.</div></td></tr>
+<tr><th scope="row">cr_score</th><td class="mono">90<div class="muted">Order status was given.</div></td></tr>
+<tr><th scope="row">caller_sentiment</th><td class="mono">70<div class="muted">Neutral to positive.</div></td></tr>
+<tr><th scope="row">sentence_error_analysis error rate</th><td class="mono">0.0%</td></tr>
+<tr><th scope="row">word_error_analysis error rate</th><td class="mono">2.5%</td></tr>
+</tbody>
+</table>
+</section>
+</div>
+<section aria-labelledby="raw-h" id="raw">
+<h2 id="raw-h">Raw artifacts</h2>
+<ul class="links">
+<li>TRANSCRIPT: <a href="https://artifacts.example.test/qa/t1/p1/FQA-1/pass1/voice/CAmock0001.json?X-Sig=t" rel="noreferrer noopener">download</a></li>
+<li>STATS: <a href="https://artifacts.example.test/qa/t1/p1/FQA-1/pass1/voice/CAmock0001_stats.json?X-Sig=s" rel="noreferrer noopener">download</a></li>
+<li>QA: <a href="https://artifacts.example.test/qa/t1/p1/FQA-1/pass1/voice/CAmock0001_qa.json?X-Sig=q" rel="noreferrer noopener">download</a></li>
+<li>SCORE: <a href="https://artifacts.example.test/qa/t1/p1/FQA-1/pass1/voice/CAmock0001_score.json?X-Sig=c" rel="noreferrer noopener">download</a></li>
+</ul>
+</section>
+</main>
+<script nonce="NONCE">
+(function () {
+var rows = [].slice.call(document.querySelectorAll('[data-start]'));
+var audios = [].slice.call(document.querySelectorAll('audio'));
+var head = document.getElementById('playhead');
+var total = Number(head.getAttribute('data-duration')) || 1;
+var axis = Number(head.getAttribute('data-axis')) || 1000;
+var graphs = {};
+function show(ms) {
+var x = Math.round(ms * axis / total);
+head.setAttribute('x1', x);
+head.setAttribute('x2', x);
+rows.forEach(function (el) {
+var on = ms >= Number(el.getAttribute('data-start')) && ms <= Number(el.getAttribute('data-end'));
+if (on) { el.classList.add('active'); } else { el.classList.remove('active'); }
+});
+}
+audios.forEach(function (a) {
+a.addEventListener('timeupdate', function () { show(a.currentTime * 1000); });
+a.addEventListener('seeked', function () { show(a.currentTime * 1000); });
+});
+rows.forEach(function (el) {
+el.addEventListener('click', function () {
+var t = Number(el.getAttribute('data-start')) / 1000;
+audios.forEach(function (a) { try { a.currentTime = t; } catch (e) { } });
+show(t * 1000);
+});
+});
+function graph(a) {
+if (graphs[a.id]) { return graphs[a.id]; }
+var Ctx = window.AudioContext || window.webkitAudioContext;
+if (!Ctx) { return null; }
+var ctx = new Ctx();
+var src = ctx.createMediaElementSource(a);
+var g = { ctx: ctx, split: ctx.createChannelSplitter(2), merge: ctx.createChannelMerger(2) };
+src.connect(g.split);
+graphs[a.id] = g;
+return g;
+}
+function route(g, mode) {
+g.split.disconnect();
+g.merge.disconnect();
+if (mode === 'L') {
+g.split.connect(g.merge, 0, 0);
+g.split.connect(g.merge, 0, 1);
+} else if (mode === 'R') {
+g.split.connect(g.merge, 1, 0);
+g.split.connect(g.merge, 1, 1);
+} else {
+g.split.connect(g.merge, 0, 0);
+g.split.connect(g.merge, 1, 1);
+}
+g.merge.connect(g.ctx.destination);
+}
+[].slice.call(document.querySelectorAll('.channels')).forEach(function (group) {
+var audio = document.getElementById(group.getAttribute('data-for'));
+var buttons = [].slice.call(group.querySelectorAll('button'));
+buttons.forEach(function (b) {
+b.addEventListener('click', function () {
+buttons.forEach(function (o) { o.setAttribute('aria-pressed', o === b ? 'true' : 'false'); });
+var g = graph(audio);
+if (g) { route(g, b.getAttribute('data-mode')); g.ctx.resume(); }
+});
+});
+});
+}());
+</script>
+</body>
+</html>

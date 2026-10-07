@@ -3,6 +3,9 @@
 # place image tags are set. Dev credentials below are local-only and synthetic.
 name: forge-qa
 
+include:
+  - path: dapr/docker-compose.dapr.yml
+
 networks:
   forge-qa:
     name: forge-qa
