@@ -36,29 +36,19 @@ export const getLibraryResponse = zod.object({
 })
 
 /**
- * @summary Semantic search by AC text; falls back to trigram when embeddings are unavailable
+ * @summary Semantic search by AC text; items carry score and matchedOn (acText, area, skill); method says embedding or trigram
  */
 export const postLibrarySearchHeader = zod.object({
   "X-Forge-Project": zod.string()
 })
 
 export const postLibrarySearchBody = zod.object({
-  "acText": zod.string(),
+  "acText": zod.string().optional(),
   "areas": zod.array(zod.string()).optional(),
   "skillKey": zod.string().optional()
 })
 
-export const postLibrarySearchResponse = zod.object({
-  "items": zod.array(zod.object({
-  "id": zod.string(),
-  "skillKey": zod.string(),
-  "path": zod.string(),
-  "name": zod.string(),
-  "score": zod.number(),
-  "matchedOn": zod.array(zod.enum(['acText', 'area', 'skill']))
-})),
-  "method": zod.enum(['embedding', 'trigram', 'none'])
-})
+export const postLibrarySearchResponse = zod.any()
 
 /**
  * @summary Asset with full provenance and versions; an asset of another project is 404

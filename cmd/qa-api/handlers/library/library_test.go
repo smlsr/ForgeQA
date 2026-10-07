@@ -361,10 +361,9 @@ func TestLibrary_AC5_SearchValidatesAndStaysInTheProject(t *testing.T) {
 	s.searchAssets(t)
 	s.register(t, authtest.ProjectLoom, "run-l", lib.Asset{Kind: common.AssetKindTest, SkillKey: "gotest-unit", Path: "tests/redis/loom_test.go", Name: "TestRetention_loom", Content: []byte("package l\n")})
 
-	for _, body := range []string{`{"acText":"  "}`, `{}`} {
-		if rec := s.do("POST", "/v1/library/search", authtest.TokenT1QA, body); rec.Code != http.StatusUnprocessableEntity {
-			t.Errorf("body %s: status %d, want 422", body, rec.Code)
-		}
+	unranked := decode[searchResp](t, s.do("POST", "/v1/library/search", authtest.TokenT1QA, `{"skillKey":"gotest-unit"}`))
+	if unranked.Method != lib.MethodNone || len(unranked.Items) != 3 || unranked.Items[0].Score != 0 || unranked.Items[0].MatchedOn == nil {
+		t.Errorf("search without acText = %+v", unranked)
 	}
 	if rec := s.do("POST", "/v1/library/search", authtest.TokenT1QA, `not json`); rec.Code != http.StatusBadRequest {
 		t.Errorf("malformed body: status %d, want 400", rec.Code)

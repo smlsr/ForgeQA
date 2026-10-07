@@ -33,7 +33,7 @@ sequenceDiagram
 
 - **List.** `GET /v1/library` reads `Store.List(project)`, filters, orders by path then name and pages with an opaque cursor (the last path and name). Without `status`, retired assets are hidden; `status=retired` lists them. `ac` matches `provenance.acIds` (case-insensitive); an asset with no criteria never matches. `area` matches an asset whose path starts with the slug or holds it as a path segment. An empty result is `200 {"items":[],"nextCursor":null}`.
 - **Detail.** `GET /v1/library/{id}` returns the item plus `origin`, `fingerprint`, `objectKey` and `versions` (oldest first). `GET /v1/library/{id}/versions` returns only the versions.
-- **Search.** `POST /v1/library/search` takes `{acText, areas[], skillKey?}` and returns `{items, method}`. Items are ordered by `score` descending; `method` is `embedding` (the `qa-embed` model through `models.Embed`) or `trigram` when the embedder is missing or fails. `matchedOn` lists `acText` when the criterion text overlaps the asset or the score is above 0, plus `area` and `skill` for the filters given. Retired assets are not searched. At most 20 items return.
+- **Search.** `POST /v1/library/search` takes `{acText, areas[], skillKey?}` and returns `{items, method}`. Items are ordered by `score` descending; `method` is `embedding` (the `qa-embed` model through `models.Embed`) or `trigram` when the embedder is missing or fails. `matchedOn` lists `acText` when the criterion text overlaps the asset or the score is above 0, plus `area` and `skill` for the filters given. Retired assets are not searched. At most 20 items return. Without `acText` nothing is ranked: the filtered assets return approved first, then by path, with score 0 and `method: "none"`.
 - **Approve.** `POST /v1/library/{id}/approve {approval, reason}` maps `approved` to `Approve`, `retired` to `Retire` (a reason is required, else 422) and `candidate` to `Reinstate` (only from retired). The same state again is a quiet 200. Approving a retired asset, or returning an approved one to candidate, is 409. The actor is the token subject.
 
 ## Interfaces
@@ -42,7 +42,7 @@ sequenceDiagram
 |---|---|---|---|
 | HTTP | `GET /v1/library` | viewer and above | filters `area`, `skill`, `ac`, `status`, `kind`; `limit`, `cursor` |
 | HTTP | `GET /v1/library/{id}` | viewer and above | provenance and versions |
-| HTTP | `POST /v1/library/search` | viewer and above | read-only; `acText` required |
+| HTTP | `POST /v1/library/search` | viewer and above | read-only; `acText` optional |
 | HTTP | `POST /v1/library/{id}/approve` | approver, project_admin and above | audited; publishes `com.forgeqa.asset.approved` |
 | HTTP | `GET /v1/library/{id}/versions` | viewer and above | oldest first |
 | Go | `library.Mount(r, library.Backend{Store, Engine})` | | mounts nothing without both; `Store` is a `library.Store`, `Engine` a `*library.Library` |
@@ -63,7 +63,7 @@ None. The thresholds of automatic approval (`library.autoApproveAfterPasses`, `l
 |---|---|---|
 | Unknown id, or asset of another project | 404 `not_found`, identical for both | `auth.denied` is not logged; the request log shows 404 |
 | Body is not JSON, `approval` is not a declared value, bad `limit` or `cursor` | 400 `bad_request` | message names the field |
-| Retire or reinstate without a reason, empty `acText` | 422 `unprocessable` | message names the field |
+| Retire or reinstate without a reason | 422 `unprocessable` | message names the field |
 | Approve a retired asset; approved to candidate | 409 `conflict` | message says reinstate first |
 | Embedding model missing, errors or returns bad shapes | search ranks by trigram, `method: "trigram"` | no error |
 | Audit write fails | nothing is saved, 500 | `handler_error` |

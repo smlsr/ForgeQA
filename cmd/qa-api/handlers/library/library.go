@@ -359,9 +359,6 @@ func (h handlers) search(w http.ResponseWriter, r *http.Request) error {
 	if err := httpx.DecodeJSON(r, &body, maxBodyBytes); err != nil {
 		return err
 	}
-	if strings.TrimSpace(body.ACText) == "" {
-		return httpx.Unprocessable("acText is required")
-	}
 	areas := make([]string, 0, len(body.Areas))
 	for _, a := range body.Areas {
 		if a = strings.Trim(a, "/"); a != "" {

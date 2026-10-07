@@ -1,0 +1,87 @@
+{
+  "tempId": "A-006",
+  "summary": "Library API over pkg/lib/library: GET /v1/library (filters area, skill, ac, status, kind; cursor pages), GET /v1/library/{id} (provenance, fingerprint, versions), POST /v1/library/search (embedding rank with trigram fallback, score and matchedOn), POST /v1/library/{id}/approve (approve, retire, reinstate; audited; asset.approved), GET /v1/library/{id}/versions. Project scoped; another project's asset is 404.",
+  "acs": [
+    {
+      "id": "AC-1",
+      "status": "pass",
+      "test": "TestLibrary_AC1_ListBySkillReturnsTheSeededAsset",
+      "evidence": "go test ./cmd/qa-api/... -run Library: ok"
+    },
+    {
+      "id": "AC-2",
+      "status": "pass",
+      "test": "TestLibrary_AC2_OtherTenantIs404AndViewerCannotApprove",
+      "evidence": "go test ./cmd/qa-api/... -run Library: ok"
+    },
+    {
+      "id": "AC-3",
+      "status": "pass",
+      "test": "TestLibrary_AC3_AcFilterWithoutMatchIsAnEmptyPage",
+      "evidence": "go test ./cmd/qa-api/... -run Library: ok"
+    },
+    {
+      "id": "AC-4",
+      "status": "pass",
+      "test": "TestLibrary_AC4_SearchRanksByScoreWithMatchedOn",
+      "evidence": "go test ./cmd/qa-api/... -run Library: ok"
+    },
+    {
+      "id": "AC-5",
+      "status": "pass",
+      "test": "TestLibrary_AC5_* (filters, pagination, 404, approve, versions, search with mock embed and trigram fallback, rules, mount)",
+      "evidence": "go test ./cmd/qa-api/... -run Library: ok; go test -race ./cmd/qa-api/handlers/library: ok"
+    }
+  ],
+  "filesChanged": [
+    "cmd/qa-api/routes.go",
+    "cmd/qa-api/routes_test.go",
+    "pkg/lib/auth/routes.go",
+    "api/openapi/forge-qa.yaml",
+    "packages/contracts/src/generated/library.ts",
+    "packages/contracts/src/generated/manifest.json"
+  ],
+  "filesAdded": [
+    "cmd/qa-api/handlers/library/library.go",
+    "cmd/qa-api/handlers/library/library_test.go",
+    "docs/technical/api/library-api.md",
+    "tasks/A-006/PLAN.md",
+    "tasks/A-006/RESULT.json",
+    "tasks/lessons/api--A-006--openapi-edits-break-mock-api-and-console.md"
+  ],
+  "docs": {
+    "technical": [
+      "docs/technical/api/library-api.md"
+    ],
+    "user": [],
+    "screenshots": []
+  },
+  "migrations": [],
+  "openapiChanged": true,
+  "busEventsChanged": false,
+  "configKeysAdded": [],
+  "assumptions": [
+    "ac filter matches provenance.acIds only; no store exposes qa_inventory_ac_map and the ticket forbids scanning inventory here.",
+    "Retired assets are hidden from list and search unless status=retired (engine Query semantics).",
+    "approval=candidate reinstates a retired asset; approved to candidate is 409; same state is a quiet 200.",
+    "Search without acText is allowed (frozen contract has no required field): unranked, score 0, method none.",
+    "Trigram fallback is the engine's Go-side similarity; no pg_trgm migration.",
+    "Roles: reads and search RolesRead, approve RolesApprove."
+  ],
+  "openQuestions": [],
+  "blockers": [
+    "No Postgres-backed library.Store on Main (W-027 shipped MemStore) and cmd/qa-api/router.go is outside the lock, so routerOptions does not carry the library backend yet. Routes mount when routeDeps.Library is set; tests mount them behind the real auth chain.",
+    "make docs-check needs docker (absent on this runner); cmd/docs-check passes. @forge-qa/ui#test needs a Playwright browser not installed here."
+  ],
+  "lessons": [
+    "tasks/lessons/api--A-006--openapi-edits-break-mock-api-and-console.md"
+  ],
+  "commands": [
+    "go test ./cmd/qa-api/... -run Library",
+    "go test -race ./cmd/qa-api/handlers/library/",
+    "golangci-lint run ./cmd/... ./pkg/lib/auth/...",
+    "scripts/forbidden.sh; go run ./cmd/docs-check",
+    "pnpm --filter @forge-qa/contracts gen; pnpm turbo run lint typecheck test --continue (only @forge-qa/ui#test fails: no Playwright browser)",
+    "gitleaks detect --log-opts origin/main..HEAD: no leaks"
+  ]
+}

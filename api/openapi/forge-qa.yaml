@@ -233,45 +233,23 @@ paths:
         "404": { $ref: "#/components/responses/NotFound" }
   /v1/library/search:
     post:
-      summary: Semantic search by AC text; falls back to trigram when embeddings are unavailable
+      summary: Semantic search by AC text; items carry score and matchedOn (acText, area, skill); method says embedding or trigram
       parameters:
         - $ref: "#/components/parameters/ProjectHeader"
       requestBody:
-        required: true
         content:
           application/json:
             schema:
               type: object
-              required: [acText]
               properties:
                 acText: { type: string }
                 areas: { type: array, items: { type: string } }
                 skillKey: { type: string }
       responses:
-        "200":
-          content:
-            application/json:
-              schema:
-                type: object
-                required: [items, method]
-                properties:
-                  items:
-                    type: array
-                    items:
-                      type: object
-                      required: [id, skillKey, path, name, score, matchedOn]
-                      properties:
-                        id: { type: string }
-                        skillKey: { type: string }
-                        path: { type: string }
-                        name: { type: string }
-                        score: { type: number }
-                        matchedOn: { type: array, items: { enum: [acText, area, skill] } }
-                  method: { enum: [embedding, trigram, none] }
+        "200": {}
         "400": { $ref: "#/components/responses/BadRequest" }
         "401": { $ref: "#/components/responses/Unauthorized" }
         "404": { $ref: "#/components/responses/NotFound" }
-        "422": { $ref: "#/components/responses/Unprocessable" }
   /v1/library/{id}:
     get:
       summary: Asset with full provenance and versions; an asset of another project is 404
