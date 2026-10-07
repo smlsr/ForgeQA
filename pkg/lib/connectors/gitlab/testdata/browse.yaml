@@ -1,0 +1,326 @@
+---
+version: 2
+interactions:
+    - id: 0
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: gitlab.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+            Private-Token:
+                - '[REDACTED]'
+        url: https://gitlab.com/api/v4/projects/acme%2Fapp/repository/tree?page=1&per_page=100&ref=main
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 284
+        uncompressed: false
+        body: |
+            [{"id":"b335630551682c19a781afebcf4d07bf978fb1f8","name":"README.md","path":"README.md","type":"blob"},{"id":"3b6a765ede676559e0f261b5b9e339c9f36819c7","name":"gen","path":"gen","type":"tree"},{"id":"25a6634263c1b1f6fc4697a04e2b9904ea4b042a","name":"src","path":"src","type":"tree"}]
+        headers:
+            Content-Length:
+                - "284"
+            Content-Type:
+                - application/json
+            Date:
+                - Wed, 07 Oct 2026 14:00:26 GMT
+        status: 200 OK
+        code: 200
+        duration: 274.219µs
+    - id: 1
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: gitlab.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+            Private-Token:
+                - '[REDACTED]'
+        url: https://gitlab.com/api/v4/projects/acme%2Fapp/repository/tree?page=1&path=gen&per_page=100&ref=main
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding:
+            - chunked
+        trailer: {}
+        content_length: -1
+        uncompressed: false
+        body: |
+            [{"id":"0b17c693a20e7c6212e2f5528b9f725ab61af209","name":"file-001.txt","path":"gen/file-001.txt","type":"blob"},{"id":"3104fb8eed68e47610084ad56d08f9e67adcaaee","name":"file-002.txt","path":"gen/file-002.txt","type":"blob"},{"id":"cad994b8dae9a70a285f907db810a7499117e0a1","name":"file-003.txt","path":"gen/file-003.txt","type":"blob"},{"id":"328af0e9cf1c44bea373b017b0947c0649dd82fe","name":"file-004.txt","path":"gen/file-004.txt","type":"blob"},{"id":"0a33961958c2ea6e35f86c01f90f7d42fe8f4970","name":"file-005.txt","path":"gen/file-005.txt","type":"blob"},{"id":"a8a424cd3e49c4d6071a3065213ce816f546de2c","name":"file-006.txt","path":"gen/file-006.txt","type":"blob"},{"id":"cf4715f2d48265af6b4de1deedcbaca7383b7300","name":"file-007.txt","path":"gen/file-007.txt","type":"blob"},{"id":"6bba485dc1989525216d6737c49a747954bd3980","name":"file-008.txt","path":"gen/file-008.txt","type":"blob"},{"id":"1700d7c2124274586bf14326e9c18f7033e9bff1","name":"file-009.txt","path":"gen/file-009.txt","type":"blob"},{"id":"a0555cc0904a6802eb7dd1c597f95e53913090d2","name":"file-010.txt","path":"gen/file-010.txt","type":"blob"},{"id":"b0d10f336bafa17d902566e1c21a52a4131181ce","name":"file-011.txt","path":"gen/file-011.txt","type":"blob"},{"id":"56e4c2ca27d11d8b1fb7380b897fa26ed4c26c99","name":"file-012.txt","path":"gen/file-012.txt","type":"blob"},{"id":"01e61de9fd270fe20ec10d7b141da492b9750f65","name":"file-013.txt","path":"gen/file-013.txt","type":"blob"},{"id":"ab007b3d6f231e7255c56a3e51b716eedfa22238","name":"file-014.txt","path":"gen/file-014.txt","type":"blob"},{"id":"eb0b83ffb02b1a19af83cb3f2c51741327b551dd","name":"file-015.txt","path":"gen/file-015.txt","type":"blob"},{"id":"aeb2761a87ec9b4830a3b27457084a870de5dad2","name":"file-016.txt","path":"gen/file-016.txt","type":"blob"},{"id":"da30505cf5424812bd371beeb35f4fd1db9fc298","name":"file-017.txt","path":"gen/file-017.txt","type":"blob"},{"id":"4af9f3160cdb517a6b6200e2bc2e013a5e22e875","name":"file-018.txt","path":"gen/file-018.txt","type":"blob"},{"id":"82242dc1871179f3ca9cae012d96e18ef712d5a8","name":"file-019.txt","path":"gen/file-019.txt","type":"blob"},{"id":"0337412da4f3fef17c570c068edf094444d1c593","name":"file-020.txt","path":"gen/file-020.txt","type":"blob"},{"id":"8671c9a592a19e16967eb00ee51d738bbae3b91d","name":"file-021.txt","path":"gen/file-021.txt","type":"blob"},{"id":"e8e4d628ce9caf95e6503b9266a3bde6f050628b","name":"file-022.txt","path":"gen/file-022.txt","type":"blob"},{"id":"a34fcba4611adbf3d92aab8ae2f9b8ff7932cdf6","name":"file-023.txt","path":"gen/file-023.txt","type":"blob"},{"id":"64cd5d081dfebc8327acb008c6e3bb09e84c4a6f","name":"file-024.txt","path":"gen/file-024.txt","type":"blob"},{"id":"4d33360e6cb228d3cdb10d29b6967aef6ecce27c","name":"file-025.txt","path":"gen/file-025.txt","type":"blob"},{"id":"8a023fbc0ff947726eea8452e793833c08a6e0e6","name":"file-026.txt","path":"gen/file-026.txt","type":"blob"},{"id":"76bcdc4a445b23c9e6036f5af4098e2b8886770f","name":"file-027.txt","path":"gen/file-027.txt","type":"blob"},{"id":"ad0184154b9f4015cf33e39383ce4836b2594569","name":"file-028.txt","path":"gen/file-028.txt","type":"blob"},{"id":"2e0c4c633a7a692e47b514374fc1fcf0c96c2b21","name":"file-029.txt","path":"gen/file-029.txt","type":"blob"},{"id":"2704aad1232e0785e8f83a662d4390d834edf678","name":"file-030.txt","path":"gen/file-030.txt","type":"blob"},{"id":"68ec3281003bdf57e320914c14617db2079cb25f","name":"file-031.txt","path":"gen/file-031.txt","type":"blob"},{"id":"b4485ade49d2722358a6ee2485443b8fc7021ce1","name":"file-032.txt","path":"gen/file-032.txt","type":"blob"},{"id":"85ef4b6c38c3e5aef63dacc58b027826683eef50","name":"file-033.txt","path":"gen/file-033.txt","type":"blob"},{"id":"ef11775c4eb0d6105cc989256de67cbcad2b28bd","name":"file-034.txt","path":"gen/file-034.txt","type":"blob"},{"id":"cc8987657b855ef937862fdbe577b19c3fb6eda4","name":"file-035.txt","path":"gen/file-035.txt","type":"blob"},{"id":"a49a1726641bc1fa5383486ffd810fc43e0ee4a5","name":"file-036.txt","path":"gen/file-036.txt","type":"blob"},{"id":"7a44e3814a9288c7cdf3d4fbcfea00f0ada399e9","name":"file-037.txt","path":"gen/file-037.txt","type":"blob"},{"id":"603d651610ff33948e509174277fbebe76528c93","name":"file-038.txt","path":"gen/file-038.txt","type":"blob"},{"id":"873c3a26528738c99f0b580ff7c3e41a52e74673","name":"file-039.txt","path":"gen/file-039.txt","type":"blob"},{"id":"bdd6441e50164d5eee97529cc6847d8782e4a940","name":"file-040.txt","path":"gen/file-040.txt","type":"blob"},{"id":"4cd07abb5e13969a1e9aaf1af2c4df88a1cc5eca","name":"file-041.txt","path":"gen/file-041.txt","type":"blob"},{"id":"b9062c02e41a053c91c27d4f4dd9cb04d818ce6f","name":"file-042.txt","path":"gen/file-042.txt","type":"blob"},{"id":"7c4161d68d28e664b66b96325d8616a57c6b0e3e","name":"file-043.txt","path":"gen/file-043.txt","type":"blob"},{"id":"843cb297d62cad7ddf59ba50ffd33ff6a37f5caf","name":"file-044.txt","path":"gen/file-044.txt","type":"blob"},{"id":"f8e2a8c6a59ae33a146d986a4360a8df6275052d","name":"file-045.txt","path":"gen/file-045.txt","type":"blob"},{"id":"af2ec6f15603b2267ea12f9871ec76785a3b3d19","name":"file-046.txt","path":"gen/file-046.txt","type":"blob"},{"id":"d6ca5e98abc6a0383701d72a8c93886a29d0778e","name":"file-047.txt","path":"gen/file-047.txt","type":"blob"},{"id":"f65f2ccc8a2e9c519bd4e9831bcc5f9c54759afb","name":"file-048.txt","path":"gen/file-048.txt","type":"blob"},{"id":"905101fe37a7c1b639cebd1e629fe4fed4ae6767","name":"file-049.txt","path":"gen/file-049.txt","type":"blob"},{"id":"0f42a7680d6423d0e5d773d480dbfc09f95a470d","name":"file-050.txt","path":"gen/file-050.txt","type":"blob"},{"id":"6645daee2fe54aeaf38f0ccbb9633d77b37050d3","name":"file-051.txt","path":"gen/file-051.txt","type":"blob"},{"id":"95545844d0ed1262094941ed3085da70fd0adccd","name":"file-052.txt","path":"gen/file-052.txt","type":"blob"},{"id":"15b0c79fae187cd22eeee590acfe7798e560a41d","name":"file-053.txt","path":"gen/file-053.txt","type":"blob"},{"id":"0c48270d784cf9f21b6aa0e4a8b61da4e9e9aa86","name":"file-054.txt","path":"gen/file-054.txt","type":"blob"},{"id":"3021a974eb608708d2316f06f6532d1e43b7126a","name":"file-055.txt","path":"gen/file-055.txt","type":"blob"},{"id":"d9c8eb28e9f700471ac60a258299e7a5d75c9458","name":"file-056.txt","path":"gen/file-056.txt","type":"blob"},{"id":"9334ac45e952d5b2e403fa958395ea6fcdac5ca0","name":"file-057.txt","path":"gen/file-057.txt","type":"blob"},{"id":"ff695fc2abce6cae3892cb2861ef148895e1afd1","name":"file-058.txt","path":"gen/file-058.txt","type":"blob"},{"id":"aa38408a27c5fbc6d6174e2295b64ccba18ca0da","name":"file-059.txt","path":"gen/file-059.txt","type":"blob"},{"id":"785ee9e47141c2dd09bd110f493f3071086d1a8a","name":"file-060.txt","path":"gen/file-060.txt","type":"blob"},{"id":"f02375694a7dc2673393b9def542fc1d1d42ce7c","name":"file-061.txt","path":"gen/file-061.txt","type":"blob"},{"id":"309292ce1c34980ee1c6a6db885e5d21377c762d","name":"file-062.txt","path":"gen/file-062.txt","type":"blob"},{"id":"8b38cf2bc626603935287b54c04cbe33665178d4","name":"file-063.txt","path":"gen/file-063.txt","type":"blob"},{"id":"7902ddfef665b1155450e7f826e6394285132f2d","name":"file-064.txt","path":"gen/file-064.txt","type":"blob"},{"id":"706b88a83316c03d31aa702aed3bcc4cdcb4ff7c","name":"file-065.txt","path":"gen/file-065.txt","type":"blob"},{"id":"3fc51775c1cdb5cc65960678ff22627c86f9bc66","name":"file-066.txt","path":"gen/file-066.txt","type":"blob"},{"id":"bf015a51ac6a67c9bc833d71d068150f75191e26","name":"file-067.txt","path":"gen/file-067.txt","type":"blob"},{"id":"6fbb6b1d5ea7f190566d2fe6d0626298e751db5f","name":"file-068.txt","path":"gen/file-068.txt","type":"blob"},{"id":"c4f6bce243ba698d8fd05e4a754936f7c580ad6f","name":"file-069.txt","path":"gen/file-069.txt","type":"blob"},{"id":"efce8b907b2404368a35059e9a29fa7ed456e369","name":"file-070.txt","path":"gen/file-070.txt","type":"blob"},{"id":"bd98f1da92de2797a3b662f4978a238a3e1a3bec","name":"file-071.txt","path":"gen/file-071.txt","type":"blob"},{"id":"e496bd99f5a2565f4114639e0456801277f50719","name":"file-072.txt","path":"gen/file-072.txt","type":"blob"},{"id":"4670fb1cbe9a169f17975e0465d719c4b77a4fa3","name":"file-073.txt","path":"gen/file-073.txt","type":"blob"},{"id":"fa56c8592a199bd317195baafe1826706fbf4e07","name":"file-074.txt","path":"gen/file-074.txt","type":"blob"},{"id":"189e2a1f2a4941079ebc621cf30d3c1705999fa2","name":"file-075.txt","path":"gen/file-075.txt","type":"blob"},{"id":"efdf4bf0c6fea1b1528a8c05c3da8fa578e5a63b","name":"file-076.txt","path":"gen/file-076.txt","type":"blob"},{"id":"60b664f955f2de336995f22e32dc2a769e50ea87","name":"file-077.txt","path":"gen/file-077.txt","type":"blob"},{"id":"50ed75dfc7d9e8d023aec8009f95c83e3471c41f","name":"file-078.txt","path":"gen/file-078.txt","type":"blob"},{"id":"b2142e4e854296c57f79a11b107198b41406e3d8","name":"file-079.txt","path":"gen/file-079.txt","type":"blob"},{"id":"81ecb644c5aaf64989d6024a0c3548f16febeffd","name":"file-080.txt","path":"gen/file-080.txt","type":"blob"},{"id":"b1be4480acdfdf1244035daa9cdcfcde13eb72cd","name":"file-081.txt","path":"gen/file-081.txt","type":"blob"},{"id":"732ee18d290c6614e92a027393d0c442430cf18d","name":"file-082.txt","path":"gen/file-082.txt","type":"blob"},{"id":"257304cd9a82a9193f9c7dd50022f9beec0057c0","name":"file-083.txt","path":"gen/file-083.txt","type":"blob"},{"id":"ca434b8c2e499226054132b3ca499aabeaa762a7","name":"file-084.txt","path":"gen/file-084.txt","type":"blob"},{"id":"2a4e6003db935bcd423f88b928e4c4afa80c8b21","name":"file-085.txt","path":"gen/file-085.txt","type":"blob"},{"id":"7b13ea5555d4d96220b5de33c18209fbe2ec34a5","name":"file-086.txt","path":"gen/file-086.txt","type":"blob"},{"id":"9eb99de7e61b9eeeedd9fef4a3536a67f629b270","name":"file-087.txt","path":"gen/file-087.txt","type":"blob"},{"id":"1635c1b91b65bcfb6d5aff20d0a9a24722d6c11f","name":"file-088.txt","path":"gen/file-088.txt","type":"blob"},{"id":"58aef2f6fbbaa7a5fa4b27eec6b40cd73bd58c6e","name":"file-089.txt","path":"gen/file-089.txt","type":"blob"},{"id":"542ab745cab25f554b759b62e9eb333f7202c196","name":"file-090.txt","path":"gen/file-090.txt","type":"blob"},{"id":"db07ac3bbf1d9b645e3e065104964eb09934339f","name":"file-091.txt","path":"gen/file-091.txt","type":"blob"},{"id":"aaa35bea3ccdda2fdfd95a61f0ca8eeb3afad97d","name":"file-092.txt","path":"gen/file-092.txt","type":"blob"},{"id":"61967265f65c15ae883c9f68f7a7618e4efae405","name":"file-093.txt","path":"gen/file-093.txt","type":"blob"},{"id":"dd5e0ad79864b96f0ec9382fb4210d342da38d78","name":"file-094.txt","path":"gen/file-094.txt","type":"blob"},{"id":"41de50343ab5c00e009f313c4247dbce4bf6481f","name":"file-095.txt","path":"gen/file-095.txt","type":"blob"},{"id":"ed8a6334e6b6952c8fdf1775989897c24f152e07","name":"file-096.txt","path":"gen/file-096.txt","type":"blob"},{"id":"1703e0b756256c15e6e48aac5759c2ee4d9b826b","name":"file-097.txt","path":"gen/file-097.txt","type":"blob"},{"id":"40e3e0085840a8c1a2c0519ebe46d99f185f073f","name":"file-098.txt","path":"gen/file-098.txt","type":"blob"},{"id":"cdd51b59a047eedea2ae196c795edeffba695750","name":"file-099.txt","path":"gen/file-099.txt","type":"blob"},{"id":"4ea7e2a6df0e9a17b8a1b0fa1557db67aa34baa9","name":"file-100.txt","path":"gen/file-100.txt","type":"blob"}]
+        headers:
+            Content-Type:
+                - application/json
+            Date:
+                - Wed, 07 Oct 2026 14:00:26 GMT
+            X-Next-Page:
+                - "2"
+        status: 200 OK
+        code: 200
+        duration: 341.847µs
+    - id: 2
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: gitlab.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+            Private-Token:
+                - '[REDACTED]'
+        url: https://gitlab.com/api/v4/projects/acme%2Fapp/repository/tree?page=2&path=gen&per_page=100&ref=main
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 562
+        uncompressed: false
+        body: |
+            [{"id":"bc65307c60160837b0f030b974367f3f781957e4","name":"file-101.txt","path":"gen/file-101.txt","type":"blob"},{"id":"ed11365dfcae27cd987c692638e65ec06410205f","name":"file-102.txt","path":"gen/file-102.txt","type":"blob"},{"id":"9391e00529911454ea90ed04ce87b882acacad7f","name":"file-103.txt","path":"gen/file-103.txt","type":"blob"},{"id":"04bea54f18be0e12de9ea2989662e2551a0c5272","name":"file-104.txt","path":"gen/file-104.txt","type":"blob"},{"id":"d7d464492df13f9e939966affc9ac712dc1c658a","name":"file-105.txt","path":"gen/file-105.txt","type":"blob"}]
+        headers:
+            Content-Length:
+                - "562"
+            Content-Type:
+                - application/json
+            Date:
+                - Wed, 07 Oct 2026 14:00:26 GMT
+        status: 200 OK
+        code: 200
+        duration: 151.218µs
+    - id: 3
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: gitlab.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+            Private-Token:
+                - '[REDACTED]'
+        url: https://gitlab.com/api/v4/projects/acme%2Fapp/repository/files/src%2Fmain.go/raw?ref=main
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 29
+        uncompressed: false
+        body: |
+            package main
+
+            func main() {}
+        headers:
+            Content-Length:
+                - "29"
+            Content-Type:
+                - text/plain; charset=utf-8
+            Date:
+                - Wed, 07 Oct 2026 14:00:26 GMT
+        status: 200 OK
+        code: 200
+        duration: 66.306µs
+    - id: 4
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: gitlab.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+            Private-Token:
+                - '[REDACTED]'
+        url: https://gitlab.com/api/v4/projects/acme%2Fapp/repository/files/src%2Fmissing.go/raw?ref=main
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 28
+        uncompressed: false
+        body: |
+            {"message":"404 Not found"}
+        headers:
+            Content-Length:
+                - "28"
+            Content-Type:
+                - application/json
+            Date:
+                - Wed, 07 Oct 2026 14:00:26 GMT
+        status: 404 Not Found
+        code: 404
+        duration: 53.961µs
+    - id: 5
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: gitlab.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+            Private-Token:
+                - '[REDACTED]'
+        url: https://gitlab.com/api/v4/projects/acme%2Fapp/repository/files/src%2Fmain.go/raw?ref=no-such-branch
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 28
+        uncompressed: false
+        body: |
+            {"message":"404 Not found"}
+        headers:
+            Content-Length:
+                - "28"
+            Content-Type:
+                - application/json
+            Date:
+                - Wed, 07 Oct 2026 14:00:26 GMT
+        status: 404 Not Found
+        code: 404
+        duration: 56.434µs
+    - id: 6
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: gitlab.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+            Private-Token:
+                - '[REDACTED]'
+        url: https://gitlab.com/api/v4/projects/acme%2Fapp/repository/files/src%2Fmain.go/blame?ref=main
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 237
+        uncompressed: false
+        body: |
+            [{"commit":{"author_name":"Ada Lovelace","id":"d0f631ca1ddba8db3bcfcb9e057cdc98d0379f1b"},"lines":["package main",""]},{"commit":{"author_name":"Grace Hopper","id":"9c0abe51c6e6655d81de2d044d4fb194931f058c"},"lines":["func main() {}"]}]
+        headers:
+            Content-Length:
+                - "237"
+            Content-Type:
+                - application/json
+            Date:
+                - Wed, 07 Oct 2026 14:00:26 GMT
+        status: 200 OK
+        code: 200
+        duration: 60.052µs
+    - id: 7
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: gitlab.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+            Private-Token:
+                - '[REDACTED]'
+        url: https://gitlab.com/api/v4/projects/acme%2Fapp/repository/compare?from=main&to=feature%2FFQA-12-login
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 630
+        uncompressed: false
+        body: |
+            {"commits":[],"diffs":[{"deleted_file":false,"diff":"@@ -1,2 +1,3 @@\n package main\n+func login() {}\n \n","new_file":false,"new_path":"src/login.go","old_path":"src/login.go","renamed_file":false},{"deleted_file":false,"diff":"@@ -0,0 +1 @@\n+package main\n","new_file":true,"new_path":"src/form.go","old_path":"src/form.go","renamed_file":false},{"deleted_file":false,"diff":"","new_file":false,"new_path":"docs/readme.md","old_path":"old/readme.md","renamed_file":true},{"deleted_file":true,"diff":"@@ -1 +0,0 @@\n-package main\n","new_file":false,"new_path":"src/legacy.go","old_path":"src/legacy.go","renamed_file":false}]}
+        headers:
+            Content-Length:
+                - "630"
+            Content-Type:
+                - application/json
+            Date:
+                - Wed, 07 Oct 2026 14:00:26 GMT
+        status: 200 OK
+        code: 200
+        duration: 44.883µs

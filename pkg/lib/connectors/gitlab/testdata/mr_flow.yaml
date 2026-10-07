@@ -1,0 +1,291 @@
+---
+version: 2
+interactions:
+    - id: 0
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 41
+        transfer_encoding: []
+        trailer: {}
+        host: gitlab.com
+        remote_addr: ""
+        request_uri: ""
+        body: '{"branch":"qa/FQA-12/pass1","ref":"main"}'
+        form: {}
+        headers:
+            Accept:
+                - application/json
+            Content-Type:
+                - application/json
+            Private-Token:
+                - '[REDACTED]'
+        url: https://gitlab.com/api/v4/projects/acme%2Fapp/repository/branches
+        method: POST
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 27
+        uncompressed: false
+        body: |
+            {"name":"qa/FQA-12/pass1"}
+        headers:
+            Content-Length:
+                - "27"
+            Content-Type:
+                - application/json
+            Date:
+                - Wed, 07 Oct 2026 14:00:26 GMT
+        status: 201 Created
+        code: 201
+        duration: 184.7µs
+    - id: 1
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 41
+        transfer_encoding: []
+        trailer: {}
+        host: gitlab.com
+        remote_addr: ""
+        request_uri: ""
+        body: '{"branch":"qa/FQA-12/pass1","ref":"main"}'
+        form: {}
+        headers:
+            Accept:
+                - application/json
+            Content-Type:
+                - application/json
+            Private-Token:
+                - '[REDACTED]'
+        url: https://gitlab.com/api/v4/projects/acme%2Fapp/repository/branches
+        method: POST
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 36
+        uncompressed: false
+        body: |
+            {"message":"Branch already exists"}
+        headers:
+            Content-Length:
+                - "36"
+            Content-Type:
+                - application/json
+            Date:
+                - Wed, 07 Oct 2026 14:00:26 GMT
+        status: 400 Bad Request
+        code: 400
+        duration: 63.692µs
+    - id: 2
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 37
+        transfer_encoding: []
+        trailer: {}
+        host: gitlab.com
+        remote_addr: ""
+        request_uri: ""
+        body: '{"branch":"qa/x","ref":"no-such-ref"}'
+        form: {}
+        headers:
+            Accept:
+                - application/json
+            Content-Type:
+                - application/json
+            Private-Token:
+                - '[REDACTED]'
+        url: https://gitlab.com/api/v4/projects/acme%2Fapp/repository/branches
+        method: POST
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 50
+        uncompressed: false
+        body: |
+            {"message":"Invalid reference name: no-such-ref"}
+        headers:
+            Content-Length:
+                - "50"
+            Content-Type:
+                - application/json
+            Date:
+                - Wed, 07 Oct 2026 14:00:26 GMT
+        status: 400 Bad Request
+        code: 400
+        duration: 80.589µs
+    - id: 3
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: gitlab.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+            Private-Token:
+                - '[REDACTED]'
+        url: https://gitlab.com/api/v4/projects/acme%2Fapp/merge_requests?page=1&per_page=100&source_branch=qa%2FFQA-12%2Fpass1&state=opened&target_branch=main
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 3
+        uncompressed: false
+        body: |
+            []
+        headers:
+            Content-Length:
+                - "3"
+            Content-Type:
+                - application/json
+            Date:
+                - Wed, 07 Oct 2026 14:00:26 GMT
+        status: 200 OK
+        code: 200
+        duration: 55.652µs
+    - id: 4
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 104
+        transfer_encoding: []
+        trailer: {}
+        host: gitlab.com
+        remote_addr: ""
+        request_uri: ""
+        body: '{"description":"evidence","source_branch":"qa/FQA-12/pass1","target_branch":"main","title":"QA: FQA-12"}'
+        form: {}
+        headers:
+            Accept:
+                - application/json
+            Content-Type:
+                - application/json
+            Private-Token:
+                - '[REDACTED]'
+        url: https://gitlab.com/api/v4/projects/acme%2Fapp/merge_requests
+        method: POST
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 238
+        uncompressed: false
+        body: |
+            {"iid":6,"title":"QA: FQA-12","description":"evidence","state":"opened","source_branch":"qa/FQA-12/pass1","target_branch":"main","sha":"0d6e4079e36703ebd37c00722f5891d28b0e2811","web_url":"https://gitlab.com/acme/app/-/merge_requests/6"}
+        headers:
+            Content-Length:
+                - "238"
+            Content-Type:
+                - application/json
+            Date:
+                - Wed, 07 Oct 2026 14:00:26 GMT
+        status: 201 Created
+        code: 201
+        duration: 64.306µs
+    - id: 5
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: gitlab.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+            Private-Token:
+                - '[REDACTED]'
+        url: https://gitlab.com/api/v4/projects/acme%2Fapp/merge_requests?page=1&per_page=100&source_branch=qa%2FFQA-12%2Fpass1&state=opened&target_branch=main
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 240
+        uncompressed: false
+        body: |
+            [{"iid":6,"title":"QA: FQA-12","description":"evidence","state":"opened","source_branch":"qa/FQA-12/pass1","target_branch":"main","sha":"0d6e4079e36703ebd37c00722f5891d28b0e2811","web_url":"https://gitlab.com/acme/app/-/merge_requests/6"}]
+        headers:
+            Content-Length:
+                - "240"
+            Content-Type:
+                - application/json
+            Date:
+                - Wed, 07 Oct 2026 14:00:26 GMT
+        status: 200 OK
+        code: 200
+        duration: 78.765µs
+    - id: 6
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: gitlab.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+            Private-Token:
+                - '[REDACTED]'
+        url: https://gitlab.com/api/v4/projects/acme%2Fapp/merge_requests?page=1&per_page=100&state=opened
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 519
+        uncompressed: false
+        body: |
+            [{"iid":5,"title":"FQA-12 Add login","description":"Adds the login form.\n\nCloses FQA-12.","state":"opened","source_branch":"feature/FQA-12-login","target_branch":"main","sha":"79b4301f0a6a1f8bace3010aa3f14ccb169434cd","web_url":"https://gitlab.com/acme/app/-/merge_requests/5"},{"iid":6,"title":"QA: FQA-12","description":"evidence","state":"opened","source_branch":"qa/FQA-12/pass1","target_branch":"main","sha":"0d6e4079e36703ebd37c00722f5891d28b0e2811","web_url":"https://gitlab.com/acme/app/-/merge_requests/6"}]
+        headers:
+            Content-Length:
+                - "519"
+            Content-Type:
+                - application/json
+            Date:
+                - Wed, 07 Oct 2026 14:00:26 GMT
+        status: 200 OK
+        code: 200
+        duration: 59.831µs
