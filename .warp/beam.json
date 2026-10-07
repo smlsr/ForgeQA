@@ -7794,7 +7794,7 @@
       "acs": null,
       "plannedStart": null,
       "plannedMerge": null,
-      "status": "fix",
+      "status": "bugbot_running",
       "agent": "subagent:K-001",
       "branch": "warp/K-001-FQA-268",
       "attempts": 2,
@@ -7805,14 +7805,14 @@
         "id": null,
         "openedAt": "2026-10-07T18:14:45Z",
         "reviewedAt": null,
-        "bugbot": "fail",
-        "bugbotEvidence": "pkg/lib/skills/install.go:160-167 replaceDir deletes the install directory before rename succeeds, so a failed reimport removes the skill files the catalog still references",
+        "bugbot": "",
+        "bugbotEvidence": "Fix c49fe2a keeps the previous skill install when reimport fails. MERGEABLE. CI in progress. New Bugbot requested.",
         "ci": "pending",
         "approvedAt": null,
         "mergedAt": null,
         "agentFinished": true,
         "opened": true,
-        "sha": "d5e31b0d765d33a451144cd832631347ac5da580",
+        "sha": "c49fe2a3eaf655b11c3524573c5e2425b94e5965",
         "comments": {
           "pr-opened": {
             "at": "2026-10-07T18:16:59Z",
@@ -7820,13 +7820,11 @@
           }
         },
         "bugbotRequested": true,
-        "bugbotRequestedCycle": 1,
-        "bugbotFindings": [
-          "pkg/lib/skills/install.go:160-167 replaceDir deletes the install directory before rename succeeds, so a failed reimport removes the skill files the catalog still references"
-        ],
+        "bugbotRequestedCycle": 2,
+        "bugbotFindings": [],
         "conflict": false,
         "rollup": "pending",
-        "reviewCycle": 1
+        "reviewCycle": 2
       },
       "jira": {
         "status": "In Progress",
@@ -7881,16 +7879,16 @@
         "lastActive": "2026-10-07T18:29:16Z"
       },
       "shuttle": {
-        "pending": true,
+        "pending": false,
         "step": "fix",
         "hadPr": true
       },
-      "phase": "fixing",
+      "phase": "reviewing",
       "stalled": false,
       "worktree": ".warp/worktrees/K-001",
       "checkout": "worktree",
       "isolation": "worktree",
-      "subagentResult": "K-001 ok: d5e31b0d765d33a451144cd832631347ac5da580 unique violation mapped",
+      "subagentResult": "K-001 ok: c49fe2a3eaf6 failed reimport keeps the previous install",
       "reportedHostname": "cursor",
       "parentHostname": "cursor",
       "plan": {
@@ -8754,10 +8752,10 @@
       "acs": null,
       "plannedStart": null,
       "plannedMerge": null,
-      "status": "bugbot_running",
+      "status": "fix",
       "agent": "subagent:A-002",
       "branch": "warp/A-002-FQA-273",
-      "attempts": 1,
+      "attempts": 2,
       "minutes": 0,
       "alarm": null,
       "pr": {
@@ -8765,8 +8763,8 @@
         "id": null,
         "openedAt": "2026-10-07T18:26:18Z",
         "reviewedAt": null,
-        "bugbot": "",
-        "bugbotEvidence": "Rebase c969020 kept both route sides. MERGEABLE. CI in progress. Bugbot requested on this head.",
+        "bugbot": "fail",
+        "bugbotEvidence": "cmd/qa-api/handlers/runs/events.go:67-105 live stage.completed events are not suppressed after the backlog drain, so SSE replays duplicates",
         "ci": "pending",
         "approvedAt": null,
         "mergedAt": null,
@@ -8781,7 +8779,9 @@
             "id": "6044211789"
           }
         },
-        "bugbotFindings": [],
+        "bugbotFindings": [
+          "cmd/qa-api/handlers/runs/events.go:67-105 live stage.completed events are not suppressed after the backlog drain, so SSE replays duplicates"
+        ],
         "rollup": "pending",
         "conflict": false,
         "mergeable": "CONFLICTING",
@@ -8844,11 +8844,11 @@
         "lastActive": "2026-10-07T18:26:18Z"
       },
       "shuttle": {
-        "pending": false,
+        "pending": true,
         "step": "fix",
         "hadPr": true
       },
-      "phase": "reviewing",
+      "phase": "fixing",
       "stalled": false,
       "worktree": ".warp/worktrees/A-002",
       "checkout": "worktree",
@@ -8862,6 +8862,11 @@
           {
             "attempt": 1,
             "output": "bugbot fail | bugbot: pkg/lib/runs/service.go:760-765 Resume commits then returns an error if Bus.Publish fails, with no compensating path | bugbot: pkg/lib/runs/service.go:698-703 Cancel returns an error after the cancelled run is already committed",
+            "parked": false
+          },
+          {
+            "attempt": 2,
+            "output": "cmd/qa-api/handlers/runs/events.go:67-105 live stage.completed events are not suppressed after the backlog drain, so SSE replays duplicates",
             "parked": false
           }
         ],
@@ -9134,7 +9139,7 @@
       "acs": null,
       "plannedStart": null,
       "plannedMerge": null,
-      "status": "fix",
+      "status": "bugbot_running",
       "agent": "subagent:W-013",
       "branch": "warp/W-013-FQA-287",
       "attempts": 2,
@@ -9145,14 +9150,14 @@
         "id": null,
         "openedAt": "2026-10-07T18:14:45Z",
         "reviewedAt": null,
-        "bugbot": "fail",
-        "bugbotEvidence": "pkg/lib/stages/s06plan/stage.go:164-167 a failed Plans.Save after Approvals.Request causes the retry to request a second plan approval",
+        "bugbot": "",
+        "bugbotEvidence": "Fix 208cdce does not request a second plan approval on retry. MERGEABLE. CI in progress. New Bugbot requested.",
         "ci": "pending",
         "approvedAt": null,
         "mergedAt": null,
         "agentFinished": true,
         "opened": true,
-        "sha": "a7df89e3c49a493654a57cb60d61d8ea1a7f0564",
+        "sha": "208cdce6115502f1915907defe6c0996a33e3e2c",
         "comments": {
           "pr-opened": {
             "at": "2026-10-07T18:16:59Z",
@@ -9160,13 +9165,11 @@
           }
         },
         "bugbotRequested": true,
-        "bugbotRequestedCycle": 1,
-        "bugbotFindings": [
-          "pkg/lib/stages/s06plan/stage.go:164-167 a failed Plans.Save after Approvals.Request causes the retry to request a second plan approval"
-        ],
+        "bugbotRequestedCycle": 2,
+        "bugbotFindings": [],
         "conflict": false,
         "rollup": "pending",
-        "reviewCycle": 1
+        "reviewCycle": 2
       },
       "jira": {
         "status": "In Progress",
@@ -9221,16 +9224,16 @@
         "lastActive": "2026-10-07T18:29:16Z"
       },
       "shuttle": {
-        "pending": true,
+        "pending": false,
         "step": "fix",
         "hadPr": true
       },
-      "phase": "fixing",
+      "phase": "reviewing",
       "stalled": false,
       "worktree": ".warp/worktrees/W-013",
       "checkout": "worktree",
       "isolation": "worktree",
-      "subagentResult": "W-013 ok: a7df89e3c49a493654a57cb60d61d8ea1a7f0564 stage cost kept",
+      "subagentResult": "W-013 ok: 208cdce61155 retry does not request a second approval",
       "reportedHostname": "cursor",
       "parentHostname": "cursor",
       "plan": {
@@ -10103,7 +10106,7 @@
       "acs": null,
       "plannedStart": null,
       "plannedMerge": null,
-      "status": "bugbot_running",
+      "status": "review",
       "agent": "subagent:P-012",
       "branch": "warp/P-012-FQA-280",
       "attempts": 1,
@@ -10115,7 +10118,7 @@
         "openedAt": "2026-10-07T18:26:18Z",
         "reviewedAt": null,
         "bugbot": "",
-        "bugbotEvidence": "Rebase 8196605 kept both route sides. MERGEABLE. CI in progress. Bugbot requested on this head.",
+        "bugbotEvidence": "Bugbot reported 4 findings and the validator removed all of them, so the review was not clean. No surviving defect. Held. Not merged.",
         "ci": "pending",
         "approvedAt": null,
         "mergedAt": null,
@@ -12179,8 +12182,8 @@
         "openedAt": "2026-10-07T15:20:17Z",
         "reviewedAt": null,
         "bugbot": "",
-        "bugbotEvidence": "Fix 40850cf counts risk text once. MERGEABLE and CI green on this head. New Bugbot requested. Not merged.",
-        "ci": "green",
+        "bugbotEvidence": "Bugbot did not start (workflow execution already started). Review requested again on 40850cf. Not merged.",
+        "ci": "pending",
         "approvedAt": null,
         "mergedAt": null,
         "agentFinished": true,
@@ -12253,11 +12256,11 @@
         "checkLog": "make ci red",
         "ciRetries": 1,
         "bugbotRequested": true,
-        "bugbotRequestedCycle": 2,
+        "bugbotRequestedCycle": 3,
         "bugbotFindings": [],
         "sha": "40850cf42682fa96849acff87ccb1da2b3e50fb9",
         "conflict": false,
-        "reviewCycle": 2
+        "reviewCycle": 3
       },
       "jira": {
         "status": "In Progress",
@@ -15748,7 +15751,7 @@
         "openedAt": "2026-10-07T14:46:55Z",
         "reviewedAt": null,
         "bugbot": "",
-        "bugbotEvidence": "Fix 580b7fd includes migration 009 in the schema test. MERGEABLE. CI in progress. New Bugbot requested.",
+        "bugbotEvidence": "Bugbot did not start (workflow execution already started). Review requested again on 580b7fd. Not merged.",
         "ci": "pending",
         "approvedAt": null,
         "mergedAt": null,
@@ -15822,12 +15825,12 @@
         "checkLog": "make ci red",
         "ciRetries": 1,
         "bugbotRequested": true,
-        "bugbotRequestedCycle": 2,
+        "bugbotRequestedCycle": 3,
         "bugbotFindings": [],
         "conflict": false,
         "sha": "580b7fdbb79055df5db3969c024bac0afcfff43f",
         "behind": false,
-        "reviewCycle": 2
+        "reviewCycle": 3
       },
       "jira": {
         "status": "In Progress",
