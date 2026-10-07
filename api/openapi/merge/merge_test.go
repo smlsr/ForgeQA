@@ -235,3 +235,118 @@ func TestOpenAPI_AC4_NarrowingChangesAreNamed(t *testing.T) {
 		t.Errorf("removed operation: %v", got)
 	}
 }
+
+func breakingBetween(t *testing.T, oldYAML, newYAML string) string {
+	t.Helper()
+	oldDoc := mustMerge(t, Source{"core.yaml", []byte(oldYAML)}).Doc
+	newDoc := mustMerge(t, Source{"core.yaml", []byte(newYAML)}).Doc
+	return strings.Join(Breaking(oldDoc, newDoc), "\n")
+}
+
+const composedYAML = `
+openapi: 3.1.0
+info: { title: t, version: "1" }
+paths:
+  /v1/boxes:
+    get:
+      parameters:
+        - { name: limit, in: query, required: false, schema: { type: integer } }
+      responses:
+        "200":
+          description: ok
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Base"
+                  - type: object
+                    properties:
+                      labels:
+                        type: object
+                        additionalProperties:
+                          type: object
+                          properties:
+                            color: { type: string }
+                            weight: { type: integer }
+components:
+  schemas:
+    Base:
+      type: object
+      required: [id]
+      properties:
+        id: { type: string }
+        title: { type: string }
+`
+
+func TestOpenAPI_AC4_AllOfBranchesAreWalked(t *testing.T) {
+	for name, tc := range map[string]struct{ from, to, want string }{
+		"field removed from a referenced branch": {"        title: { type: string }\n", "", "field title removed"},
+		"type changed in a referenced branch":    {"        id: { type: string }", "        id: { type: integer }", "field id changed type from string to integer"},
+		"field removed from an inline branch": {
+			"                      labels:", "                      tags:", "field labels removed",
+		},
+	} {
+		got := breakingBetween(t, composedYAML, strings.Replace(composedYAML, tc.from, tc.to, 1))
+		if !strings.Contains(got, tc.want) {
+			t.Errorf("%s: breaking = %q, want it to contain %q", name, got, tc.want)
+		}
+	}
+}
+
+func TestOpenAPI_AC4_AllOfRequestRequiredIsReported(t *testing.T) {
+	const reqYAML = `
+openapi: 3.1.0
+info: { title: t, version: "1" }
+paths:
+  /v1/boxes:
+    post:
+      requestBody:
+        content:
+          application/json:
+            schema:
+              allOf:
+                - type: object
+                  properties: { name: { type: string } }
+                - type: object
+                  required: [REQ]
+                  properties: { size: { type: integer } }
+      responses: { "204": { description: ok } }
+`
+	oldY := strings.Replace(reqYAML, "required: [REQ]", "required: []", 1)
+	newY := strings.Replace(reqYAML, "REQ", "size", 1)
+	if got := breakingBetween(t, oldY, newY); !strings.Contains(got, "request: field size became required") {
+		t.Errorf("breaking = %q", got)
+	}
+}
+
+func TestOpenAPI_AC4_AdditionalPropertiesValueSchemaIsCompared(t *testing.T) {
+	for name, tc := range map[string]struct{ from, to, want string }{
+		"value field removed": {"                            color: { type: string }\n", "", "field labels{}.color removed"},
+		"value type changed":  {"weight: { type: integer }", "weight: { type: string }", "field labels{}.weight changed type from integer to string"},
+		"extra keys refused":  {"                        additionalProperties:\n                          type: object\n                          properties:\n                            color: { type: string }\n                            weight: { type: integer }\n", "                        additionalProperties: false\n", "field labels no longer allows additional properties"},
+	} {
+		got := breakingBetween(t, composedYAML, strings.Replace(composedYAML, tc.from, tc.to, 1))
+		if !strings.Contains(got, tc.want) {
+			t.Errorf("%s: breaking = %q, want it to contain %q", name, got, tc.want)
+		}
+	}
+}
+
+func TestOpenAPI_AC4_ComposedAdditiveChangesPass(t *testing.T) {
+	newY := strings.Replace(composedYAML, "        title: { type: string }\n", "        title: { type: string }\n        extra: { type: string }\n", 1)
+	newY = strings.Replace(newY, "weight: { type: integer }", "weight: { type: integer }\n                            unit: { type: string }", 1)
+	if got := breakingBetween(t, composedYAML, newY); got != "" {
+		t.Errorf("additive change flagged: %q", got)
+	}
+}
+
+func TestOpenAPI_AC4_ExistingParameterBecomingRequiredIsReported(t *testing.T) {
+	newY := strings.Replace(composedYAML, "required: false", "required: true", 1)
+	got := breakingBetween(t, composedYAML, newY)
+	if !strings.Contains(got, "GET /v1/boxes: request parameter query limit became required") {
+		t.Errorf("breaking = %q", got)
+	}
+	if got := breakingBetween(t, newY, composedYAML); got != "" {
+		t.Errorf("relaxing a parameter flagged: %q", got)
+	}
+}

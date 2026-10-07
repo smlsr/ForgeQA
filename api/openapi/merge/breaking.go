@@ -104,7 +104,8 @@ func (c *comparer) compareParameters(key string, oldOp, newOp map[string]any) {
 	sort.Strings(names)
 	for _, name := range names {
 		np := newParams[name]
-		if _, existed := oldParams[name]; !existed && np["required"] == true {
+		op, existed := oldParams[name]
+		if np["required"] == true && (!existed || op["required"] != true) {
 			c.add("%s: request parameter %s became required", key, name)
 		}
 	}
@@ -193,8 +194,8 @@ func (w *schemaWalk) compare(path string, oldS, newS map[string]any) {
 		}
 		w.seen[memo] = true
 	}
-	o, _ := resolve(w.c.oldDoc, oldS).(map[string]any)
-	n, _ := resolve(w.c.newDoc, newS).(map[string]any)
+	o := flatten(w.c.oldDoc, oldS, 0)
+	n := flatten(w.c.newDoc, newS, 0)
 	if o == nil || n == nil {
 		return
 	}
@@ -245,6 +246,90 @@ func (w *schemaWalk) compare(path string, oldS, newS map[string]any) {
 	if oi, ok := o["items"].(map[string]any); ok {
 		if ni, ok := n["items"].(map[string]any); ok {
 			w.compare(path+"[]", oi, ni)
+		}
+	}
+
+	w.compareAdditional(path, o, n)
+}
+
+// compareAdditional compares the value schema of additionalProperties and
+// reports a map that stopped accepting (or returning) extra keys.
+func (w *schemaWalk) compareAdditional(path string, o, n map[string]any) {
+	oa, nb := o["additionalProperties"], n["additionalProperties"]
+	if oa == nil || oa == false {
+		return
+	}
+	field := path
+	if field == "" {
+		field = "(body)"
+	}
+	if nb == false {
+		w.c.add("%s: field %s no longer allows additional properties", w.where, field)
+		return
+	}
+	os, ok := oa.(map[string]any)
+	if !ok {
+		return
+	}
+	if ns, ok := nb.(map[string]any); ok {
+		w.compare(path+"{}", os, ns)
+	}
+}
+
+const maxAllOfDepth = 16
+
+// flatten resolves s and folds every allOf branch into one schema, so the
+// walk sees the properties, required names, type, enum, items and
+// additionalProperties that the branches contribute together.
+func flatten(doc map[string]any, s any, depth int) map[string]any {
+	r, _ := resolve(doc, s).(map[string]any)
+	if r == nil {
+		return nil
+	}
+	branches := asList(r["allOf"])
+	if len(branches) == 0 || depth > maxAllOfDepth {
+		return r
+	}
+	out := map[string]any{}
+	for k, v := range r {
+		if k != "allOf" {
+			out[k] = v
+		}
+	}
+	for _, b := range branches {
+		f := flatten(doc, b, depth+1)
+		if f == nil {
+			continue
+		}
+		mergeSchema(out, f)
+	}
+	return out
+}
+
+func mergeSchema(dst, src map[string]any) {
+	if sp, ok := src["properties"].(map[string]any); ok {
+		dp, _ := dst["properties"].(map[string]any)
+		merged := map[string]any{}
+		for k, v := range dp {
+			merged[k] = v
+		}
+		for k, v := range sp {
+			if prev, dup := merged[k]; dup {
+				merged[k] = map[string]any{"allOf": []any{prev, v}}
+			} else {
+				merged[k] = v
+			}
+		}
+		dst["properties"] = merged
+	}
+	if sr := asList(src["required"]); len(sr) > 0 {
+		dst["required"] = append(append([]any{}, asList(dst["required"])...), sr...)
+	}
+	for _, k := range []string{"type", "enum", "items", "additionalProperties"} {
+		if _, has := dst[k]; !has {
+			if v, ok := src[k]; ok {
+				dst[k] = v
+			}
 		}
 	}
 }
