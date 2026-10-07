@@ -1494,3 +1494,5 @@
 {"commentId": "10417", "event": "claim", "id": "P-013", "ts": "2026-10-07T13:54:09Z", "type": "jira-comment", "where": "jira"}
 {"detail": null, "event": "claim", "from": "In Progress", "id": "W-021", "result": "already", "to": "In Progress", "ts": "2026-10-07T13:54:09Z", "type": "jira"}
 {"commentId": "10420", "event": "claim", "id": "W-021", "ts": "2026-10-07T13:54:09Z", "type": "jira-comment", "where": "jira"}
+{"ts": "2026-10-07T13:58:15Z", "type": "subagent-stop"}
+{"commentId": "pending", "event": "pr-opened", "id": "A-006", "ts": "2026-10-07T14:01:23Z", "type": "jira-comment", "where": "jira"}

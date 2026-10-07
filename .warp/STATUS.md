@@ -4,7 +4,7 @@ Warp v1.4.14
 
 effective: runner=cloud subagentVm=false memoryCheck=false maxLocalSubagents=18 launch=worktree
 
-Updated 2026-10-07T13:54:15Z · runState=running
+Updated 2026-10-07T14:01:43Z · runState=running
 
 Done 42 · working 18 · left 85
 
@@ -16,7 +16,7 @@ Estimate · agent 1421.5h · human 1.0h · elapsed 116.0h
 - **A-003** recovering bugbot=none ci=none fixed=0 agent=shuttle-A-003-r1 pr=— — Work queue API and dashboard counters
 - **A-004** recovering bugbot=none ci=none fixed=0 agent=shuttle-A-004-r1 pr=— — Tickets API: one parser (Jira/paste/JSON/file), workbench GET/PUT, gate, link
 - **A-005** recovering bugbot=none ci=none fixed=0 agent=shuttle-A-005-r1 pr=— — Skills API: catalog, project pins, import, selftest, manifest, delete guard
-- **A-006** recovering bugbot=none ci=none fixed=0 agent=shuttle-A-006-r1 pr=— — Library API: list, search by AC text, approve/retire, versions, provenance
+- **A-006** review bugbot=none ci=none fixed=0 agent=shuttle-A-006-r1 pr=https://github.com/smlsr/ForgeQA/pull/67 — Library API: list, search by AC text, approve/retire, versions, provenance
 - **A-015** recovering bugbot=none ci=none fixed=0 agent=shuttle-A-015-r1 pr=— — Memory and Scout API: entries, confirm/reject, render, import, scout run/apply
 - **A-018** recovering bugbot=none ci=none fixed=0 agent=shuttle-A-018-r1 pr=— — Voice API: scenarios, compile/run/replay/promote, routes, artifacts, gating
 - **A-019** recovering bugbot=none ci=none fixed=0 agent=shuttle-A-019-r1 pr=— — Repository API: tree, file, blame, PRs, search, propose test-path patch
