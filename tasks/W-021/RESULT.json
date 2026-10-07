@@ -1,0 +1,70 @@
+{
+  "tempId": "W-021",
+  "summary": "S11 dispose: pkg/lib/render (Jira, PR, check and Slack templates, verdict JSON, label exclusivity) and pkg/lib/stages/s11dispose (renders to qa_output_renders, WritePlan in 11-report.json, FAIL/kicked_back go to kicked-back with no manual row, pass/risk enter the manual queue honouring skipWhen, authored tests registered as library candidates, inventory ac map, ledger close, learner hook). The runner keeps releasing the lock and publishing run.finished once.",
+  "acs": [
+    {"id": "AC-1", "status": "pass", "test": "TestS11_AC1_PassRendersPlansQueuesAndFinishes", "evidence": "go test ./pkg/lib/render/... ./pkg/lib/stages/s11dispose/... -> ok; renders, plan, queue row, queue.enqueued, run.finished once, lock gone"},
+    {"id": "AC-2", "status": "pass", "test": "TestS11_AC2_FailKicksBackAndNeverQueues", "evidence": "same command -> ok; no manual row, work item kicked-back, qa:fail with the four removals, check failure, run.kicked_back"},
+    {"id": "AC-3", "status": "pass", "test": "TestS11_AC3_RiskQueuesAndSkipWhenSkipsCleanPass", "evidence": "same command -> ok; risk queued with qa:risk, clean pass skipped with qa:pass"},
+    {"id": "AC-4", "status": "pass", "test": "TestS11_AC4_TicketlessPlansWouldWriteOnly", "evidence": "same command -> ok; wouldWrite, no tracker/check, PR comment only with prUrl"},
+    {"id": "AC-5", "status": "pass", "test": "TestS11_AC5_RegistersAuthoredTestsAsCandidates", "evidence": "same command -> ok; two candidate assets with provenance and fingerprint, asset.registered twice, inventory linked"},
+    {"id": "AC-6", "status": "pass", "test": "TestRender_AC6_GoldenForEveryKindAndOutcome, TestRender_AC6_LabelExclusiveForEveryOverall, TestS11_AC6_DispositionIsExclusiveForEveryOverall", "evidence": "go test ./pkg/lib/render/... ./pkg/lib/stages/s11dispose/... -> ok (both packages)"}
+  ],
+  "filesChanged": [],
+  "filesAdded": [
+    "templates/render/embed.go",
+    "templates/render/jira_comment.md.tmpl",
+    "templates/render/pr_comment.md.tmpl",
+    "templates/render/check_summary.tmpl",
+    "templates/render/slack.tmpl",
+    "pkg/lib/render/doc.go",
+    "pkg/lib/render/labels.go",
+    "pkg/lib/render/render.go",
+    "pkg/lib/render/view.go",
+    "pkg/lib/render/render_test.go",
+    "pkg/lib/render/testdata/golden/*.golden (25 files)",
+    "pkg/lib/stages/s11dispose/doc.go",
+    "pkg/lib/stages/s11dispose/stage.go",
+    "pkg/lib/stages/s11dispose/plan.go",
+    "pkg/lib/stages/s11dispose/assets.go",
+    "pkg/lib/stages/s11dispose/ports.go",
+    "pkg/lib/stages/s11dispose/mem.go",
+    "pkg/lib/stages/s11dispose/helpers_test.go",
+    "pkg/lib/stages/s11dispose/stage_test.go",
+    "docs/technical/worker/s11-dispose.md",
+    "tasks/W-021/PLAN.md",
+    "tasks/W-021/RESULT.json",
+    "tasks/lessons/worker--W-021--runner-owns-lock-and-run-finished.md"
+  ],
+  "docs": {"technical": ["docs/technical/worker/s11-dispose.md"], "user": [], "screenshots": []},
+  "migrations": [],
+  "openapiChanged": false,
+  "busEventsChanged": false,
+  "configKeysAdded": [],
+  "assumptions": [
+    "The pipeline runner already releases the ticket lock and publishes run.finished once, so S11 does not repeat either; the stage tests run through pipelinetest to prove both.",
+    "FAIL work-queue move to kicked-back is done by S11; pass/risk work-item done is the runner's own move.",
+    "pass and risk keep their verdict label (qa:pass, qa:risk) even when the run enters the manual queue, as AC-1 and AC-3 state.",
+    "Ticketless means the stored ticket has no tracker key (or, with no stored ticket, the reference is not tracker-key shaped).",
+    "manualQueue.skipWhen=pass_and_no_risk is evaluated in S11 because ports.ManualQueue only enqueues.",
+    "queue.enqueued is published by S11 (BUS_EVENTS names qa-worker as publisher); slaDueAt = now + manualQueue.slaHours (default 24).",
+    "Authored test content is read through ports.Scm at the run's branch, else commit; skill and criteria come from the S06 plan case with the same path, else skill 'unclassified'.",
+    "PR check state for risk and kicked_back is 'neutral' (OUTPUTS.md); the poller maps it to the host's vocabulary.",
+    "Evidence links not signed fall back to /qa/runs/<id>/outputs/bundle?file=<key>; the Replay link of OUTPUTS.md is the run page, shown as the console link."
+  ],
+  "openQuestions": [],
+  "blockers": [
+    "Postgres stores for qa_output_renders, qa_inventory_files/ac_map and verdict history, and registering S11 in cmd/qa-worker, are outside this ticket's lock units; the stage uses RenderStore, Inventory and History interfaces with in-memory implementations.",
+    "A-007 (manual queue implementation) and W-026 (learner) are not on main; S11 uses ports.ManualQueue and a Learner hook interface.",
+    "No Atlassian-visible PR could be opened from this session: the GitHub MCP create_pull_request tool is not on the Warp allowlist (mcp_allow says ask) and gh is read-only. The branch is pushed."
+  ],
+  "lessons": ["tasks/lessons/worker--W-021--runner-owns-lock-and-run-finished.md"],
+  "commands": [
+    "go test -count=1 ./pkg/lib/render/... ./pkg/lib/stages/s11dispose/... -> ok ok",
+    "go test -race -count=1 ./pkg/lib/render/... ./pkg/lib/stages/s11dispose/... -> ok ok",
+    "go test ./pkg/... -> all ok",
+    "go vet ./pkg/lib/render/... ./pkg/lib/stages/... ./templates/... -> clean",
+    "staticcheck ./pkg/lib/render/... ./pkg/lib/stages/... -> clean",
+    "scripts/forbidden.sh -> exit 0",
+    "go run ./cmd/docs-check -> docs-check: ok"
+  ]
+}

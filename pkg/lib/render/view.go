@@ -337,11 +337,15 @@ func usd(micros int64) string {
 }
 
 func shortCommit(c string) string {
-	c = cell(c)
 	if len(c) > 7 {
 		c = c[:7]
 	}
-	return "`" + c + "`"
+	return "`" + strings.Map(func(r rune) rune {
+		if r <= ' ' || r == '`' || r == '|' {
+			return -1
+		}
+		return r
+	}, c) + "`"
 }
 
 func prLink(u string) string {
@@ -373,8 +377,11 @@ func cell(s string) string {
 	return s
 }
 
+// linkText is a file name shown as link text. It is not redacted: a long
+// number in a name is not a card number, and the key never holds a secret.
 func linkText(s string) string {
-	return strings.NewReplacer("[", "(", "]", ")").Replace(cell(s))
+	s = strings.Join(strings.Fields(s), " ")
+	return strings.NewReplacer("[", "(", "]", ")", "|", "\\|", "<", "&lt;", ">", "&gt;").Replace(s)
 }
 
 // cleanNote redacts a free-text note and cuts it to a readable length.

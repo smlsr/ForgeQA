@@ -295,14 +295,14 @@ func TestRender_EvidenceUsesSignedURLsAndFallsBackToConsoleLinks(t *testing.T) {
 func TestRender_TextFromTheBundleIsRedactedAndEscaped(t *testing.T) {
 	e := newEngine(t)
 	v := baseVerdict(common.OverallFail)
-	v.Notes = "token Bearer abcdefghijklmnop1234567890 leaked --> <script>"
+	v.Notes = "token Bearer fake-token-for-leak-test leaked --> <script>"
 	v.PerAC[0].ACID = "AC-1|x"
 	v.Integrity[0].Details = "line one\nline two | pipe"
 	got, err := e.Render(context.Background(), common.RunBundle{Verdict: v}, KindJiraComment)
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, bad := range []string{"abcdefghijklmnop1234567890", "<script>", "-->  ", "line one\nline two"} {
+	for _, bad := range []string{"fake-token-for-leak-test", "<script>", "-->  ", "line one\nline two"} {
 		if strings.Contains(got, bad) {
 			t.Errorf("comment contains %q:\n%s", bad, got)
 		}
