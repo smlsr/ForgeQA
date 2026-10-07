@@ -48,6 +48,10 @@ Secrets are never values here: a key marked **secret** holds a `secret_ref` name
 | QA_POLL_ENABLED | true | poller | |
 | QA_WEBHOOK_SECRET_REF_JIRA / _BITBUCKET / _GITHUB / _GITLAB | store:webhook-<x> | qa-api | yes |
 | QA_SLACK_WEBHOOK_REF / QA_TEAMS_WEBHOOK_REF | store:slack / store:teams | poller | yes |
+| QA_SMTP_HOST / QA_SMTP_PORT / QA_SMTP_FROM | (none) / 587 / forge-qa@localhost | poller (notify) | |
+| QA_SMTP_USER_REF / QA_SMTP_PASS_REF | store:… (empty user = no auth) | poller (notify) | yes |
+| QA_NOTIFY_WEBHOOK_SECRET_REF | store:notify-webhook | poller (notify) | yes |
+| QA_CONSOLE_BASE_URL | http://localhost:3100 | poller (notify) | |
 | QA_TTS_GOOGLE_CREDS_REF / QA_TTS_DEEPGRAM_KEY_REF / QA_TTS_AZURE_KEY_REF | store:… | worker (voice) | yes |
 | QA_TWOWAY_BIN | /opt/twoway/twoway | worker (voice) | |
 | QA_TWOWAY_BUCKET | disk | worker (voice) | |

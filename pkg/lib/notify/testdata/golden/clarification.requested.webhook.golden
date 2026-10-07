@@ -1,0 +1,10 @@
+{
+  "event": "clarification.requested",
+  "title": "Clarification requested",
+  "project": "p-hos",
+  "link": "https://console.example.test/qa/clarifications",
+  "data": {
+    "ticketRef": "FQA-12",
+    "questionCount": 3
+  }
+}

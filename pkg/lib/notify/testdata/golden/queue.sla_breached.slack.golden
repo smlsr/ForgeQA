@@ -1,0 +1,47 @@
+{
+  "text": "Manual QA SLA breached",
+  "blocks": [
+    {
+      "type": "header",
+      "text": {
+        "type": "plain_text",
+        "text": "Manual QA SLA breached"
+      }
+    },
+    {
+      "type": "section",
+      "fields": [
+        {
+          "type": "mrkdwn",
+          "text": "*Queue item*\n01QUEUE"
+        },
+        {
+          "type": "mrkdwn",
+          "text": "*Run*\n01RUN"
+        }
+      ]
+    },
+    {
+      "type": "context",
+      "elements": [
+        {
+          "type": "mrkdwn",
+          "text": "Project p-hos"
+        }
+      ]
+    },
+    {
+      "type": "actions",
+      "elements": [
+        {
+          "type": "button",
+          "text": {
+            "type": "plain_text",
+            "text": "Open in console"
+          },
+          "url": "https://console.example.test/qa/queue/manual"
+        }
+      ]
+    }
+  ]
+}

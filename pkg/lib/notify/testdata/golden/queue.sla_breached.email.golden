@@ -1,0 +1,10 @@
+<!doctype html>
+<html><body style="font-family:sans-serif">
+<h2>Manual QA SLA breached</h2>
+<table cellpadding="4">
+<tr><th align="left">Queue item</th><td>01QUEUE</td></tr>
+<tr><th align="left">Run</th><td>01RUN</td></tr>
+<tr><th align="left">Project</th><td>p-hos</td></tr>
+</table>
+<p><a href="https://console.example.test/qa/queue/manual">Open in console</a></p>
+</body></html>

@@ -1,0 +1,48 @@
+{
+  "type": "message",
+  "attachments": [
+    {
+      "contentType": "application/vnd.microsoft.card.adaptive",
+      "content": {
+        "$schema": "http://adaptivecards.io/schemas/adaptive-card.json",
+        "type": "AdaptiveCard",
+        "version": "1.4",
+        "body": [
+          {
+            "type": "TextBlock",
+            "text": "Clarification requested",
+            "weight": "Bolder",
+            "size": "Medium",
+            "wrap": true
+          },
+          {
+            "type": "FactSet",
+            "facts": [
+              {
+                "title": "Ticket",
+                "value": "FQA-12"
+              },
+              {
+                "title": "Questions",
+                "value": "3"
+              }
+            ]
+          },
+          {
+            "type": "TextBlock",
+            "text": "Project p-hos",
+            "isSubtle": true,
+            "wrap": true
+          }
+        ],
+        "actions": [
+          {
+            "type": "Action.OpenUrl",
+            "title": "Open in console",
+            "url": "https://console.example.test/qa/clarifications"
+          }
+        ]
+      }
+    }
+  ]
+}

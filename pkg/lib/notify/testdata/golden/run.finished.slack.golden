@@ -1,0 +1,51 @@
+{
+  "text": "QA run finished",
+  "blocks": [
+    {
+      "type": "header",
+      "text": {
+        "type": "plain_text",
+        "text": "QA run finished"
+      }
+    },
+    {
+      "type": "section",
+      "fields": [
+        {
+          "type": "mrkdwn",
+          "text": "*Ticket*\nFQA-12"
+        },
+        {
+          "type": "mrkdwn",
+          "text": "*Result*\nRISK"
+        },
+        {
+          "type": "mrkdwn",
+          "text": "*Pass*\n2"
+        }
+      ]
+    },
+    {
+      "type": "context",
+      "elements": [
+        {
+          "type": "mrkdwn",
+          "text": "Project p-hos"
+        }
+      ]
+    },
+    {
+      "type": "actions",
+      "elements": [
+        {
+          "type": "button",
+          "text": {
+            "type": "plain_text",
+            "text": "Open in console"
+          },
+          "url": "https://console.example.test/qa/runs/01RUN"
+        }
+      ]
+    }
+  ]
+}

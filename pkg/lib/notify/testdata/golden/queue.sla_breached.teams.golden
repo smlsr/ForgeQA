@@ -1,0 +1,48 @@
+{
+  "type": "message",
+  "attachments": [
+    {
+      "contentType": "application/vnd.microsoft.card.adaptive",
+      "content": {
+        "$schema": "http://adaptivecards.io/schemas/adaptive-card.json",
+        "type": "AdaptiveCard",
+        "version": "1.4",
+        "body": [
+          {
+            "type": "TextBlock",
+            "text": "Manual QA SLA breached",
+            "weight": "Bolder",
+            "size": "Medium",
+            "wrap": true
+          },
+          {
+            "type": "FactSet",
+            "facts": [
+              {
+                "title": "Queue item",
+                "value": "01QUEUE"
+              },
+              {
+                "title": "Run",
+                "value": "01RUN"
+              }
+            ]
+          },
+          {
+            "type": "TextBlock",
+            "text": "Project p-hos",
+            "isSubtle": true,
+            "wrap": true
+          }
+        ],
+        "actions": [
+          {
+            "type": "Action.OpenUrl",
+            "title": "Open in console",
+            "url": "https://console.example.test/qa/queue/manual"
+          }
+        ]
+      }
+    }
+  ]
+}

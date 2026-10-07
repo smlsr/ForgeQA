@@ -1,0 +1,11 @@
+{
+  "event": "queue.decided",
+  "title": "Manual QA decision recorded",
+  "project": "p-hos",
+  "link": "https://console.example.test/qa/queue/manual",
+  "data": {
+    "state": "accepted",
+    "overall": "RISK",
+    "actor": "user-7"
+  }
+}

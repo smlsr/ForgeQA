@@ -1,0 +1,10 @@
+<!doctype html>
+<html><body style="font-family:sans-serif">
+<h2>{{.title}}</h2>
+<table cellpadding="4">
+<tr><th align="left">Dropped</th><td>{{(str .dropped)}}</td></tr>
+<tr><th align="left">Window start</th><td>{{(str .windowStart)}}</td></tr>
+<tr><th align="left">Project</th><td>{{.project}}</td></tr>
+</table>
+<p><a href="{{.link}}">Open in console</a></p>
+</body></html>

@@ -1,0 +1,10 @@
+<!doctype html>
+<html><body style="font-family:sans-serif">
+<h2>Item added to the manual QA queue</h2>
+<table cellpadding="4">
+<tr><th align="left">Result</th><td>RISK</td></tr>
+<tr><th align="left">Due</th><td>2026-03-02T09:00:00Z</td></tr>
+<tr><th align="left">Project</th><td>p-hos</td></tr>
+</table>
+<p><a href="https://console.example.test/qa/queue/manual">Open in console</a></p>
+</body></html>

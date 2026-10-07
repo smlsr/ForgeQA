@@ -1,0 +1,10 @@
+{
+  "event": "queue.sla_breached",
+  "title": "Manual QA SLA breached",
+  "project": "p-hos",
+  "link": "https://console.example.test/qa/queue/manual",
+  "data": {
+    "queueId": "01QUEUE",
+    "runId": "01RUN"
+  }
+}
