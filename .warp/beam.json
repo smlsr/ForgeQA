@@ -6265,7 +6265,15 @@
       "recoveredAt": "2026-10-07T13:44:49Z",
       "worktree": ".warp/worktrees/C-004",
       "isolation": "worktree",
-      "lastSeenAt": "2026-10-07T13:51:14Z"
+      "lastSeenAt": "2026-10-07T13:51:14Z",
+      "plan": {
+        "body": "tasks/C-004/PLAN.md",
+        "blockers": [],
+        "decisions": []
+      },
+      "result": {
+        "body": "tasks/C-004/RESULT.json"
+      }
     },
     "C-011": {
       "id": "C-011",
@@ -11129,7 +11137,15 @@
       "recoveredAt": "2026-10-07T13:44:49Z",
       "worktree": ".warp/worktrees/A-015",
       "isolation": "worktree",
-      "lastSeenAt": "2026-10-07T13:51:14Z"
+      "lastSeenAt": "2026-10-07T13:51:14Z",
+      "plan": {
+        "body": "tasks/A-015/PLAN.md",
+        "blockers": [],
+        "decisions": []
+      },
+      "result": {
+        "body": "tasks/A-015/RESULT.json"
+      }
     },
     "A-016": {
       "id": "A-016",
@@ -12982,7 +12998,9 @@
         "pkg/lib/git",
         "pkg/lib/connectors/localfs",
         "tasks/C-006",
-        "docs/technical/connectors/git-operations-library-local-fs.md"
+        "docs/technical/connectors/git-operations-library-local-fs.md",
+        "docs/technical/contracts/CONFIG-KEYS.md",
+        "tasks/lessons/general--C-006--git-helper-gets-get-appended.md"
       ],
       "critical": false,
       "rankDays": 3.1666666666666665,
@@ -12991,26 +13009,28 @@
       "acs": null,
       "plannedStart": null,
       "plannedMerge": null,
-      "status": "recovering",
+      "status": "review",
       "agent": "shuttle-C-006-r1",
       "branch": "warp/C-006-FQA-337",
       "attempts": 0,
       "minutes": 0,
       "alarm": null,
       "pr": {
-        "url": null,
+        "url": "https://github.com/smlsr/ForgeQA/pull/70",
         "id": null,
-        "openedAt": null,
+        "openedAt": "2026-10-07T14:07:08Z",
         "reviewedAt": null,
         "bugbot": null,
         "bugbotEvidence": null,
         "ci": null,
         "approvedAt": null,
-        "mergedAt": null
+        "mergedAt": null,
+        "agentFinished": true,
+        "opened": true
       },
       "jira": {
         "status": "In Progress",
-        "lastCommentAt": "2026-10-07T13:54:07Z",
+        "lastCommentAt": "2026-10-07T14:07:15Z",
         "externalId": "C-006",
         "id": "10368",
         "cloudId": "0a6a166e-8729-44fb-8ee6-7fcf65dd9ebe",
@@ -13035,6 +13055,10 @@
           "claim": {
             "at": "2026-10-07T13:54:07Z",
             "id": "10416"
+          },
+          "pr-opened": {
+            "at": "2026-10-07T14:07:15Z",
+            "id": "10425"
           }
         }
       },
@@ -13094,7 +13118,13 @@
       },
       "result": {
         "body": "tasks/C-006/RESULT.json"
-      }
+      },
+      "subagentResult": "result: C-006 ok hostname=cursor branch=warp/C-006-FQA-337 cwd=/workspace/.warp/worktrees/C-006 memory=2",
+      "reportedHostname": "cursor",
+      "parentHostname": "cursor",
+      "assumptions": [
+        "CONFIG-KEYS.md is the append-only config-key file, and tasks/lessons/ is a new lesson file this repo allows."
+      ]
     },
     "U-006": {
       "id": "U-006",
@@ -15380,9 +15410,9 @@
     "total": 145,
     "byStatus": {
       "merged": 42,
-      "recovering": 16,
+      "recovering": 14,
+      "review": 4,
       "queued": 85,
-      "review": 2,
       "done": 0
     },
     "done": 42,
@@ -15400,7 +15430,7 @@
     "byModule": {
       "null": 145
     },
-    "computedAt": "2026-10-07T14:03:00Z"
+    "computedAt": "2026-10-07T14:07:08Z"
   },
   "runComplete": false,
   "stoppedAt": null,

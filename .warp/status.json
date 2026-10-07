@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-10-07T14:05:52Z",
+  "updatedAt": "2026-10-07T14:07:15Z",
   "runState": "running",
   "paused": false,
   "done": [
@@ -871,11 +871,11 @@
     },
     {
       "id": "C-006",
-      "status": "recovering",
+      "status": "review",
       "summary": "Git operations library and local_fs SCM: clone, branch, commit trailers, push",
       "size": "M",
       "autoMerge": true,
-      "pr": null,
+      "pr": "https://github.com/smlsr/ForgeQA/pull/70",
       "bugbot": null,
       "ci": null,
       "bugbotFixed": 0,
@@ -2337,8 +2337,8 @@
     "total": 145,
     "byStatus": {
       "merged": 42,
-      "recovering": 15,
-      "review": 3,
+      "recovering": 14,
+      "review": 4,
       "queued": 85,
       "done": 0
     },
@@ -2357,6 +2357,6 @@
     "byModule": {
       "null": 145
     },
-    "computedAt": "2026-10-07T14:05:52Z"
+    "computedAt": "2026-10-07T14:07:15Z"
   }
 }

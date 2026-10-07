@@ -4,7 +4,7 @@ Warp v1.4.14
 
 effective: runner=cloud subagentVm=false memoryCheck=false maxLocalSubagents=18 launch=worktree
 
-Updated 2026-10-07T14:05:52Z · runState=running
+Updated 2026-10-07T14:07:15Z · runState=running
 
 Done 42 · working 18 · left 85
 
@@ -24,7 +24,7 @@ Estimate · agent 1421.5h · human 1.0h · elapsed 116.0h
 - **C-003** recovering bugbot=none ci=none fixed=0 agent=shuttle-C-003-r1 pr=— — Bitbucket Cloud and DC SCM connector: PRs, comments, build status, webhooks
 - **C-004** recovering bugbot=none ci=none fixed=0 agent=shuttle-C-004-r1 pr=— — GitHub SCM connector: App/PAT auth, check runs, comments, webhooks, Action
 - **C-005** recovering bugbot=none ci=none fixed=0 agent=shuttle-C-005-r1 pr=— — GitLab SCM connector: MR notes, commit statuses, webhooks, browse, CI template
-- **C-006** recovering bugbot=none ci=none fixed=0 agent=shuttle-C-006-r1 pr=— — Git operations library and local_fs SCM: clone, branch, commit trailers, push
+- **C-006** review bugbot=none ci=none fixed=0 agent=shuttle-C-006-r1 pr=https://github.com/smlsr/ForgeQA/pull/70 — Git operations library and local_fs SCM: clone, branch, commit trailers, push
 - **P-013** recovering bugbot=none ci=none fixed=0 agent=shuttle-P-013-r1 pr=— — Model router: logical models, providers, JSON-mode, pricing, ledger, budgets
 - **V-005** review bugbot=none ci=none fixed=0 agent=shuttle-V-005-r1 pr=https://github.com/smlsr/ForgeQA/pull/69 — twoway driver: route catalog, invocation, ports, bucket artifacts, ingestion
 - **W-020** recovering bugbot=none ci=none fixed=0 agent=shuttle-W-020-r1 pr=— — S10 analyze: classification, per-AC verdict, gates, pass diff, analyst notes

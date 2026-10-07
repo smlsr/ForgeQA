@@ -1500,3 +1500,5 @@
 {"commentId": "10423", "event": "pr-opened", "id": "A-019", "ts": "2026-10-07T14:03:07Z", "type": "jira-comment", "where": "jira"}
 {"ts": "2026-10-07T14:05:11Z", "type": "subagent-stop"}
 {"commentId": "10424", "event": "pr-opened", "id": "V-005", "ts": "2026-10-07T14:05:52Z", "type": "jira-comment", "where": "jira"}
+{"ts": "2026-10-07T14:06:19Z", "type": "subagent-stop"}
+{"commentId": "10425", "event": "pr-opened", "id": "C-006", "ts": "2026-10-07T14:07:15Z", "type": "jira-comment", "where": "jira"}
