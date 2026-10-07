@@ -1,0 +1,76 @@
+{
+  "tempId": "C-006",
+  "summary": "Adds pkg/lib/git: a git CLI client implementing ports.Git (shallow clone with a 0600 credential-helper file removed after each command, branch, commit with Forge-Ticket / Forge-QA-Pass / Forge-Skill trailers, push limited to qa/* and feature/* and never main or master, rename-aware diff, log, self-commit check, read helpers) and a size-bounded LRU repository cache under QA_REPO_CACHE_DIR. Adds pkg/lib/connectors/localfs: ports.Scm over a local path or file:// URL, with pull requests, comments and statuses recorded as JSON under .forge-qa/, and a registry hook for the local_fs kind.",
+  "acs": [
+    {
+      "id": "AC-1",
+      "status": "pass",
+      "test": "TestGit_AC1_CloneBranchCommitPushToBareRemote",
+      "evidence": "go test ./pkg/lib/git/ -run AC1: fixtures/qa/go-service cloned at depth 1 from a file:// bare remote, qa/HOS-77/pass1 pushed; remote branch is one commit ahead of main whose message ends with 'Forge-Ticket: HOS-77' and 'Forge-QA-Pass: 1'"
+    },
+    {
+      "id": "AC-2",
+      "status": "pass",
+      "test": "TestGit_AC2_PushToMainIsRefusedBeforeAnyGitCall, TestGit_AC2_AllowAnyLiftsThePrefixRuleOnly",
+      "evidence": "go test ./pkg/lib/git/ -run AC2: ErrProtectedBranch for main, master, Main, refs/heads/main, also with AllowAny; a spy git binary was never started"
+    },
+    {
+      "id": "AC-3",
+      "status": "pass",
+      "test": "TestGit_AC3_DiffListsRenameAndModificationAndPatchApplies, TestGit_AC3_DiffRejectsOptionLikeRevisions",
+      "evidence": "go test ./pkg/lib/git/ -run AC3: files list {old tests/a_test.go, new tests/b_test.go, renamed} plus modified, added and deleted paths; the patch passes git apply --check and applies on the base tree"
+    },
+    {
+      "id": "AC-4",
+      "status": "pass",
+      "test": "TestGit_AC4_CredentialFileIsRemovedAndNoTokenInConfig, TestGit_AC4_WrongTokenFailsWithoutLeakingAndStillCleansUp, TestGit_AC4_UrlWithCredentialsIsRejected",
+      "evidence": "go test ./pkg/lib/git/ -run AC4: against git http-backend with basic auth the server saw a 0600 credential file, afterwards no qa-git-cred-* directory exists, git config --list and every file under .git are free of the token; a wrong token fails with the token masked"
+    },
+    {
+      "id": "AC-5",
+      "status": "pass",
+      "test": "TestGit_AC5_*, TestLocalfs_AC5_*",
+      "evidence": "go test -tags integration ./pkg/lib/git/... ./pkg/lib/connectors/localfs/...: ok. portstest.GitSuite on git.Client, portstest.ScmSuite on a bare repository and on a working copy via file://, cache LRU and lease tests, self-commit detection, SCM reads, PR/comment/status records"
+    }
+  ],
+  "filesChanged": [
+    "docs/technical/contracts/CONFIG-KEYS.md (QA_REPO_CACHE_DIR row)"
+  ],
+  "filesAdded": [
+    "pkg/lib/git/ (doc, client, credentials, ops, diff, read, cache and tests)",
+    "pkg/lib/connectors/localfs/ (doc, scm and tests)",
+    "docs/technical/connectors/git-operations-library-local-fs.md",
+    "tasks/C-006/PLAN.md",
+    "tasks/C-006/RESULT.json"
+  ],
+  "docs": [
+    "docs/technical/connectors/git-operations-library-local-fs.md"
+  ],
+  "migrations": [],
+  "openapiChanged": false,
+  "busEventsChanged": false,
+  "configKeysAdded": ["QA_REPO_CACHE_DIR"],
+  "assumptions": [
+    "The git CLI does all work; go-git (allowed by the ticket for read paths) is not added because one git call per read is enough and avoids a large dependency.",
+    "ports.Git has fixed signatures, so depth, token and AllowAny are per-client defaults (Config.Options) and per-call (CloneOpts, FetchOpts, CheckoutOpts, PushOpts).",
+    "ChangedFile.Status uses the port's word 'renamed' for AC-3's 'status R'.",
+    "main and master (any case) are refused even with AllowAny, following 'never main/master' in the ticket text; AllowAny only lifts the qa/* and feature/* rule.",
+    "git.Client.CreateBranch on an existing branch is ErrConflict; localfs CreateBranch leaves an existing branch as is (port contract).",
+    "localfs OpenPR creates the head branch from base when missing, as the ticket says 'OpenPR creates a branch'.",
+    "The cache size limit is a constructor argument (default 5 GiB); QA_REPO_CACHE_DIR is the only new key.",
+    "No cmd/*/wire.go line: those registries hold ports and no connector registry is wired there yet; localfs.Register is the hook."
+  ],
+  "openQuestions": [],
+  "blockers": [
+    "make check frontend gates and gitleaks cannot run on this runner (old Node, no gitleaks); no frontend file is touched.",
+    "make docs-check's site build needs Docker, absent here; the page checks report 'docs-check: ok'."
+  ],
+  "lessons": [],
+  "commands": [
+    "go test -race -count=1 ./pkg/lib/git/... ./pkg/lib/connectors/localfs/...",
+    "go test -count=1 -tags integration ./pkg/lib/git/... ./pkg/lib/connectors/localfs/...",
+    "make fmt-check vet lint forbidden",
+    "go test -count=1 $(go list ./... | grep -v /FORGEQA/ | grep -v fixtures)",
+    "go run ./cmd/docs-check"
+  ]
+}

@@ -2,7 +2,7 @@
 ticket: C-006
 prompt: IMPLEMENT C-006
 branch: cursor/c-006-git-localfs-d955
-status: building            # planning | building | verifying | pr-open | partial (see Blockers)
+status: pr-open             # planning | building | verifying | pr-open | partial (see Blockers)
 updated: 2026-10-07T02:10
 ---
 # C-006 — Git operations library and local_fs SCM: clone, branch, commit trailers, push
@@ -13,11 +13,11 @@ updated: 2026-10-07T02:10
 ## Acceptance criteria → tests
 | AC | Test name | Command | Status |
 |---|---|---|---|
-| AC-1 | `TestGit_AC1_CloneBranchCommitPushToBareRemote` | `go test ./pkg/lib/git/ -run AC1` | todo |
-| AC-2 | `TestGit_AC2_PushToMainIsRefusedBeforeAnyGitCall` | `go test ./pkg/lib/git/ -run AC2` | todo |
-| AC-3 | `TestGit_AC3_DiffListsRenameAndModificationAndPatchApplies` | `go test ./pkg/lib/git/ -run AC3` | todo |
-| AC-4 | `TestGit_AC4_CredentialFileIsRemovedAndNoTokenInConfig` | `go test ./pkg/lib/git/ -run AC4` | todo |
-| AC-5 | `TestGit_AC5_*`, `TestLocalfs_AC5_*` (conformance, cache LRU) | `go test -tags integration ./pkg/lib/git/... ./pkg/lib/connectors/localfs/...` | todo |
+| AC-1 | `TestGit_AC1_CloneBranchCommitPushToBareRemote` | `go test ./pkg/lib/git/ -run AC1` | pass |
+| AC-2 | `TestGit_AC2_PushToMainIsRefusedBeforeAnyGitCall` | `go test ./pkg/lib/git/ -run AC2` | pass |
+| AC-3 | `TestGit_AC3_DiffListsRenameAndModificationAndPatchApplies` | `go test ./pkg/lib/git/ -run AC3` | pass |
+| AC-4 | `TestGit_AC4_CredentialFileIsRemovedAndNoTokenInConfig` | `go test ./pkg/lib/git/ -run AC4` | pass |
+| AC-5 | `TestGit_AC5_*`, `TestLocalfs_AC5_*` (port suites, self commit, cache LRU, SCM conformance) | `go test -tags integration ./pkg/lib/git/... ./pkg/lib/connectors/localfs/...` | pass |
 
 ## Files (all inside my lock units or the append-only list)
 - `pkg/lib/git/` — Client (ports.Git), credential file, push guard, diff, trailers, repository cache
@@ -27,14 +27,14 @@ updated: 2026-10-07T02:10
 - `tasks/C-006/`
 
 ## Steps
-- [ ] 1. Plan committed
-- [ ] 2. pkg/lib/git: runner, Clone/Fetch/Checkout/CreateBranch/Add/Commit/Push/Diff/HeadSha/Log/IsSelfCommit
-- [ ] 3. pkg/lib/git: repository cache with LRU by size
-- [ ] 4. pkg/lib/connectors/localfs: ports.Scm + records
-- [ ] 5. Tests per AC, portstest.GitSuite and portstest.ScmSuite
-- [ ] Docs: technical page, CONFIG-KEYS row
-- [ ] Verify: ACs, `make check` gates, self-review
-- [ ] RESULT.json filled, PR opened
+- [x] 1. Plan committed
+- [x] 2. pkg/lib/git: runner, Clone/Fetch/Checkout/CreateBranch/Add/Commit/Push/Diff/HeadSha/Log/IsSelfCommit
+- [x] 3. pkg/lib/git: repository cache with LRU by size
+- [x] 4. pkg/lib/connectors/localfs: ports.Scm + records
+- [x] 5. Tests per AC, portstest.GitSuite and portstest.ScmSuite
+- [x] Docs: technical page, CONFIG-KEYS row
+- [x] Verify: ACs, `make check` gates, self-review
+- [x] RESULT.json filled, PR opened
 
 ## Decisions
 - The git CLI does everything. The ticket allows go-git for read paths; reads here are one `git` call each and the CLI gives rename detection, blame and trailers for free, so go-git (a large dependency tree) is not added.
@@ -49,10 +49,20 @@ updated: 2026-10-07T02:10
 - No `cmd/*/wire.go` line: those registries hold ports, not connector kinds, and no connector registry is wired in a `cmd` yet. `localfs.Register(*connectors.Registry)` is the one-line hook for it.
 
 ## Blockers
-none
+- `make check` frontend gates and gitleaks are not installed on this runner (Node < 22.22.2, no gitleaks binary); this ticket touches no frontend file and its test strings are synthetic.
+- `make docs-check` passes its own checks (`docs-check: ok`) but the site build step needs Docker, which is absent here; the same step fails on `main`.
+- Credential tests need `git http-backend`; they skip where it is missing.
 
 ## Re-plans
 
 ## Verification
+- `go test -race -count=1 ./pkg/lib/git/... ./pkg/lib/connectors/localfs/...`: pass; with `-tags integration`: pass (no test is tagged: every test needs only the git CLI). Combined statement coverage 84.7 %.
+- AC-4 test fails when the credential directory is not removed (mutation check: `remove()` made a no-op, both AC4 tests reported the leftover `qa-git-cred-*` directories), and it proves the helper was used: the HTTP server saw a 0600 credential file during every authenticated request.
+- AC-2 test runs git through a spy script and asserts the script was never started for refused pushes.
+- `make fmt-check vet lint forbidden`: pass. `go test` over every package outside `FORGEQA/` and `fixtures/`: pass.
 
 ## Review
+Changes: `pkg/lib/git` (Client for `ports.Git`, credential file, push guard, trailers, diff, read helpers, repository cache), `pkg/lib/connectors/localfs` (`ports.Scm`, `.forge-qa/` records, `Register`), technical page, `QA_REPO_CACHE_DIR` row in CONFIG-KEYS.
+Risks: the cache is owned by one process (no cross-process lock); `ChangedFile.Status` says `renamed`, not `R`; `main`/`master` can never be pushed through this package, even with `AllowAny`.
+Follow-ups: the sandbox clone step and the promotion flow switch to `git.Client`/`git.Cache`; `cmd/*/wire.go` gets one `localfs.Register` line when a connector registry is wired there.
+Lessons: none (no correction came in).

@@ -37,6 +37,7 @@ Secrets are never values here: a key marked **secret** holds a `secret_ref` name
 | OTEL_TRACES_ENABLED / OTEL_TRACE_MODULES | true / api,worker,poller,stages,connectors,skills | all | |
 | OTEL_TRACES_SAMPLER / OTEL_TRACES_SAMPLER_ARG | parentbased_traceidratio / 0.1 | all | |
 | QA_MODE | server | qa-cli | |  (server \| all \| cli)
+| QA_REPO_CACHE_DIR | /var/lib/forge-qa/repos | worker / poller | |  (clones kept per project and repository, least recently used evicted by size; `pkg/lib/git`)
 | QA_SANDBOX_KIND | docker | worker | |  (docker \| k8s-job \| forge \| host)
 | QA_SANDBOX_IMAGE_PULL_POLICY | if-not-present | worker | |
 | QA_SANDBOX_EGRESS_ALLOW | (project) | worker | |
