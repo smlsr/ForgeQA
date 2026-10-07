@@ -7823,7 +7823,7 @@
         "bugbotRequestedCycle": 2,
         "bugbotFindings": [],
         "conflict": false,
-        "rollup": "pending",
+        "rollup": "green",
         "reviewCycle": 2,
         "checks": [
           {
@@ -7880,8 +7880,15 @@
             "name": "trivy rejects a known-vulnerable image",
             "conclusion": "success",
             "log": "trivy rejects a known-vulnerable image green"
+          },
+          {
+            "name": "make ci",
+            "conclusion": "success",
+            "log": "make ci green"
           }
-        ]
+        ],
+        "check": "green",
+        "checkName": "make ci"
       },
       "jira": {
         "status": "In Progress",
@@ -7933,7 +7940,7 @@
           "to": "coding"
         }
       ],
-      "updatedAt": "2026-10-07T18:56:42Z",
+      "updatedAt": "2026-10-07T20:51:19Z",
       "jiraMapping": "mapped",
       "watch": {
         "state": "reviewing",
@@ -7982,7 +7989,7 @@
         ],
         "state": "coding",
         "stateKey": "a41d177b4e2c1499bc95",
-        "providerKey": "0ba58d92e6e220de5415"
+        "providerKey": "b7605ffd4d7f0523d9ba"
       }
     },
     "W-030": {
@@ -8360,13 +8367,77 @@
         "mergedAt": null,
         "agentFinished": true,
         "opened": true,
-        "rollup": "pending",
+        "rollup": "green",
         "bugbotFindings": 1,
         "bugbotFixed": 1,
         "ciRetries": 1,
         "sha": "0681ffd63bf5a4d79169809699a6db82b951b551",
         "conflict": true,
-        "mergeable": "CONFLICTING"
+        "mergeable": "CONFLICTING",
+        "checks": [
+          {
+            "name": "make ci",
+            "conclusion": "success",
+            "log": "make ci green"
+          },
+          {
+            "name": "skill image (skill-go)",
+            "conclusion": "success",
+            "log": "skill image (skill-go) green"
+          },
+          {
+            "name": "skill image (skill-node)",
+            "conclusion": "success",
+            "log": "skill image (skill-node) green"
+          },
+          {
+            "name": "skill image (skill-ui)",
+            "conclusion": "success",
+            "log": "skill image (skill-ui) green"
+          },
+          {
+            "name": "skill image (skill-python)",
+            "conclusion": "success",
+            "log": "skill image (skill-python) green"
+          },
+          {
+            "name": "skill image (skill-java)",
+            "conclusion": "success",
+            "log": "skill image (skill-java) green"
+          },
+          {
+            "name": "skill image (skill-k6)",
+            "conclusion": "success",
+            "log": "skill image (skill-k6) green"
+          },
+          {
+            "name": "skill image (skill-zap)",
+            "conclusion": "success",
+            "log": "skill image (skill-zap) green"
+          },
+          {
+            "name": "skill image (skill-sast)",
+            "conclusion": "success",
+            "log": "skill image (skill-sast) green"
+          },
+          {
+            "name": "skill image (skill-voice)",
+            "conclusion": "success",
+            "log": "skill image (skill-voice) green"
+          },
+          {
+            "name": "skill image (qa-worker)",
+            "conclusion": "success",
+            "log": "skill image (qa-worker) green"
+          },
+          {
+            "name": "trivy rejects a known-vulnerable image",
+            "conclusion": "success",
+            "log": "trivy rejects a known-vulnerable image green"
+          }
+        ],
+        "check": "green",
+        "checkName": "make ci"
       },
       "jira": {
         "status": "In Progress",
@@ -8486,7 +8557,7 @@
           "to": "review"
         }
       ],
-      "updatedAt": "2026-10-07T15:05:32Z",
+      "updatedAt": "2026-10-07T20:51:19Z",
       "jiraMapping": "mapped",
       "recoveries": 1,
       "claimedAt": "2026-10-07T12:27:03Z",
@@ -8523,7 +8594,8 @@
         ],
         "startedAt": "2026-10-07T13:50:11Z",
         "state": "review",
-        "stateKey": "fd8e0204b9a109f53cc1"
+        "stateKey": "fd8e0204b9a109f53cc1",
+        "providerKey": "b7605ffd4d7f0523d9ba"
       },
       "watch": {
         "state": "reviewing",
@@ -8914,6 +8986,11 @@
             "name": "trivy rejects a known-vulnerable image",
             "conclusion": "success",
             "log": "trivy rejects a known-vulnerable image green"
+          },
+          {
+            "name": "skill image (skill-node)",
+            "conclusion": "success",
+            "log": "skill image (skill-node) green"
           }
         ],
         "checkName": "make ci",
@@ -8980,7 +9057,7 @@
           "to": "review"
         }
       ],
-      "updatedAt": "2026-10-07T18:56:42Z",
+      "updatedAt": "2026-10-07T20:51:19Z",
       "jiraMapping": "mapped",
       "watch": {
         "state": "fixing",
@@ -9035,7 +9112,7 @@
         ],
         "state": "coding",
         "stateKey": "88b1f1f5928cb3766707",
-        "providerKey": "7d6abde82614fcf7d3e1"
+        "providerKey": "25f94efbcfcddf776138"
       },
       "workerStartedAt": "2026-10-07T18:56:42Z"
     },
@@ -9438,7 +9515,7 @@
         "bugbotRequestedCycle": 2,
         "bugbotFindings": [],
         "conflict": false,
-        "rollup": "pending",
+        "rollup": "green",
         "reviewCycle": 2,
         "checks": [
           {
@@ -9495,8 +9572,15 @@
             "name": "trivy rejects a known-vulnerable image",
             "conclusion": "success",
             "log": "trivy rejects a known-vulnerable image green"
+          },
+          {
+            "name": "make ci",
+            "conclusion": "success",
+            "log": "make ci green"
           }
-        ]
+        ],
+        "check": "green",
+        "checkName": "make ci"
       },
       "jira": {
         "status": "In Progress",
@@ -9548,7 +9632,7 @@
           "to": "coding"
         }
       ],
-      "updatedAt": "2026-10-07T18:56:42Z",
+      "updatedAt": "2026-10-07T20:51:19Z",
       "jiraMapping": "mapped",
       "watch": {
         "state": "reviewing",
@@ -9598,7 +9682,7 @@
         ],
         "state": "coding",
         "stateKey": "6631d9d8746d26f59272",
-        "providerKey": "0ba58d92e6e220de5415"
+        "providerKey": "b7605ffd4d7f0523d9ba"
       }
     },
     "W-009": {
@@ -10060,7 +10144,7 @@
           }
         },
         "bugbotFindings": [],
-        "rollup": "pending",
+        "rollup": "green",
         "conflict": false,
         "reviewCycle": 2,
         "checks": [
@@ -10118,8 +10202,15 @@
             "name": "trivy rejects a known-vulnerable image",
             "conclusion": "success",
             "log": "trivy rejects a known-vulnerable image green"
+          },
+          {
+            "name": "make ci",
+            "conclusion": "success",
+            "log": "make ci green"
           }
-        ]
+        ],
+        "check": "green",
+        "checkName": "make ci"
       },
       "jira": {
         "status": "In Progress",
@@ -10175,7 +10266,7 @@
           "to": "coding"
         }
       ],
-      "updatedAt": "2026-10-07T18:56:42Z",
+      "updatedAt": "2026-10-07T20:51:19Z",
       "jiraMapping": "mapped",
       "watch": {
         "state": "fixing",
@@ -10224,7 +10315,7 @@
         ],
         "state": "coding",
         "stateKey": "88b1f1f5928cb3766707",
-        "providerKey": "0ba58d92e6e220de5415"
+        "providerKey": "b7605ffd4d7f0523d9ba"
       }
     },
     "W-015": {
@@ -10468,10 +10559,10 @@
       "acs": null,
       "plannedStart": null,
       "plannedMerge": null,
-      "status": "coding",
-      "agent": "subagent:P-015",
+      "status": "fix",
+      "agent": null,
       "branch": "warp/P-015-FQA-281",
-      "attempts": 2,
+      "attempts": 3,
       "minutes": 0,
       "alarm": null,
       "pr": {
@@ -10497,7 +10588,7 @@
         "bugbotRequestedCycle": 2,
         "bugbotFindings": [],
         "conflict": false,
-        "rollup": "pending",
+        "rollup": "red",
         "reviewCycle": 2,
         "mergeable": "CONFLICTING",
         "checks": [
@@ -10555,8 +10646,16 @@
             "name": "trivy rejects a known-vulnerable image",
             "conclusion": "success",
             "log": "trivy rejects a known-vulnerable image green"
+          },
+          {
+            "name": "make ci",
+            "conclusion": "failure",
+            "log": "make ci red"
           }
-        ]
+        ],
+        "checkName": "make ci",
+        "check": "red",
+        "checkLog": "make ci red"
       },
       "jira": {
         "status": "In Progress",
@@ -10610,9 +10709,15 @@
           "type": "status",
           "from": "review",
           "to": "coding"
+        },
+        {
+          "at": "2026-10-07T20:51:19Z",
+          "type": "status",
+          "from": "coding",
+          "to": "review"
         }
       ],
-      "updatedAt": "2026-10-07T18:56:42Z",
+      "updatedAt": "2026-10-07T20:51:19Z",
       "jiraMapping": "mapped",
       "watch": {
         "state": "reviewing",
@@ -10646,6 +10751,11 @@
             "attempt": 2,
             "output": "cmd/qa-api/handlers/config/config.go:177-185 putHandler and rollbackHandler call EffectiveKind outside the write lock, so the response can mix this revision with a newer concurrent write",
             "parked": false
+          },
+          {
+            "attempt": 3,
+            "output": "make ci red",
+            "parked": false
           }
         ],
         "decisions": []
@@ -10661,8 +10771,9 @@
         ],
         "state": "coding",
         "stateKey": "1b2d486c9e2de90f517c",
-        "providerKey": "0ba58d92e6e220de5415"
-      }
+        "providerKey": "1fa4ca6a5c0d586fc459"
+      },
+      "workerStartedAt": "2026-10-07T20:51:19Z"
     },
     "P-009": {
       "id": "P-009",
@@ -11027,10 +11138,10 @@
       "acs": null,
       "plannedStart": null,
       "plannedMerge": null,
-      "status": "coding",
-      "agent": "subagent:A-012",
+      "status": "fix",
+      "agent": null,
       "branch": "warp/A-012-FQA-276",
-      "attempts": 0,
+      "attempts": 1,
       "minutes": 0,
       "alarm": null,
       "pr": {
@@ -11055,9 +11166,74 @@
         "bugbotRequested": true,
         "bugbotRequestedCycle": 0,
         "bugbotFindings": [],
-        "rollup": "pending",
+        "rollup": "red",
         "conflict": true,
-        "mergeable": "CONFLICTING"
+        "mergeable": "CONFLICTING",
+        "checks": [
+          {
+            "name": "make ci",
+            "conclusion": "failure",
+            "log": "make ci red"
+          },
+          {
+            "name": "skill image (skill-go)",
+            "conclusion": "success",
+            "log": "skill image (skill-go) green"
+          },
+          {
+            "name": "skill image (skill-node)",
+            "conclusion": "success",
+            "log": "skill image (skill-node) green"
+          },
+          {
+            "name": "skill image (skill-ui)",
+            "conclusion": "success",
+            "log": "skill image (skill-ui) green"
+          },
+          {
+            "name": "skill image (skill-python)",
+            "conclusion": "success",
+            "log": "skill image (skill-python) green"
+          },
+          {
+            "name": "skill image (skill-java)",
+            "conclusion": "success",
+            "log": "skill image (skill-java) green"
+          },
+          {
+            "name": "skill image (skill-k6)",
+            "conclusion": "success",
+            "log": "skill image (skill-k6) green"
+          },
+          {
+            "name": "skill image (skill-zap)",
+            "conclusion": "success",
+            "log": "skill image (skill-zap) green"
+          },
+          {
+            "name": "skill image (skill-sast)",
+            "conclusion": "success",
+            "log": "skill image (skill-sast) green"
+          },
+          {
+            "name": "skill image (skill-voice)",
+            "conclusion": "success",
+            "log": "skill image (skill-voice) green"
+          },
+          {
+            "name": "skill image (qa-worker)",
+            "conclusion": "success",
+            "log": "skill image (qa-worker) green"
+          },
+          {
+            "name": "trivy rejects a known-vulnerable image",
+            "conclusion": "success",
+            "log": "trivy rejects a known-vulnerable image green"
+          }
+        ],
+        "checkName": "make ci",
+        "check": "red",
+        "checkLog": "make ci red"
       },
       "jira": {
         "status": "In Progress",
@@ -11103,9 +11279,15 @@
           "type": "status",
           "from": "bugbot_running",
           "to": "coding"
+        },
+        {
+          "at": "2026-10-07T20:51:19Z",
+          "type": "status",
+          "from": "coding",
+          "to": "review"
         }
       ],
-      "updatedAt": "2026-10-07T17:47:11Z",
+      "updatedAt": "2026-10-07T20:51:19Z",
       "jiraMapping": "mapped",
       "watch": {
         "state": "reviewing",
@@ -11129,7 +11311,13 @@
       "parentHostname": "cursor",
       "plan": {
         "body": "tasks/A-012/PLAN.md. Steps API on ports.Steps until W-014. Rework options echoed until RunOptions grows fields. Phase C through PhaseGate.",
-        "blockers": [],
+        "blockers": [
+          {
+            "attempt": 1,
+            "output": "make ci red",
+            "parked": false
+          }
+        ],
         "decisions": []
       },
       "result": {
@@ -11140,8 +11328,10 @@
           "9cb0b3919b85632b12c8"
         ],
         "state": "coding",
-        "stateKey": "684573bfa37afb5068cc"
-      }
+        "stateKey": "684573bfa37afb5068cc",
+        "providerKey": "25f94efbcfcddf776138"
+      },
+      "workerStartedAt": "2026-10-07T20:51:19Z"
     },
     "W-005": {
       "id": "W-005",
@@ -13176,8 +13366,8 @@
         "checks": [
           {
             "name": "make ci",
-            "conclusion": "failure",
-            "log": "make ci red"
+            "conclusion": "success",
+            "log": "make ci green"
           },
           {
             "name": "skill image (skill-go)",
@@ -13235,10 +13425,9 @@
             "log": "trivy rejects a known-vulnerable image green"
           }
         ],
-        "rollup": "pending",
+        "rollup": "green",
         "checkName": "make ci",
-        "check": "red",
-        "checkLog": "make ci red",
+        "check": "green",
         "ciRetries": 1,
         "bugbotRequested": true,
         "bugbotRequestedCycle": 3,
@@ -13347,7 +13536,7 @@
           "to": "coding"
         }
       ],
-      "updatedAt": "2026-10-07T18:56:42Z",
+      "updatedAt": "2026-10-07T20:51:19Z",
       "jiraMapping": "mapped",
       "claimedAt": "2026-10-07T15:07:16Z",
       "workerStartedAt": "2026-10-07T17:43:06Z",
@@ -13398,7 +13587,7 @@
         ],
         "state": "coding",
         "stateKey": "de9db505f921da328b1f",
-        "providerKey": "0ba58d92e6e220de5415"
+        "providerKey": "b7605ffd4d7f0523d9ba"
       },
       "watch": {
         "state": "reviewing",
@@ -15280,12 +15469,76 @@
         "mergedAt": null,
         "agentFinished": true,
         "opened": true,
-        "rollup": "pending",
+        "rollup": "green",
         "bugbotFixed": 0,
         "ciRetries": 1,
         "sha": "531db6bb65e5ba314eee973a3388bc9037c3831f",
         "conflict": true,
-        "mergeable": "CONFLICTING"
+        "mergeable": "CONFLICTING",
+        "checks": [
+          {
+            "name": "make ci",
+            "conclusion": "success",
+            "log": "make ci green"
+          },
+          {
+            "name": "skill image (skill-go)",
+            "conclusion": "success",
+            "log": "skill image (skill-go) green"
+          },
+          {
+            "name": "skill image (skill-node)",
+            "conclusion": "success",
+            "log": "skill image (skill-node) green"
+          },
+          {
+            "name": "skill image (skill-ui)",
+            "conclusion": "success",
+            "log": "skill image (skill-ui) green"
+          },
+          {
+            "name": "skill image (skill-python)",
+            "conclusion": "success",
+            "log": "skill image (skill-python) green"
+          },
+          {
+            "name": "skill image (skill-java)",
+            "conclusion": "success",
+            "log": "skill image (skill-java) green"
+          },
+          {
+            "name": "skill image (skill-k6)",
+            "conclusion": "success",
+            "log": "skill image (skill-k6) green"
+          },
+          {
+            "name": "skill image (skill-zap)",
+            "conclusion": "success",
+            "log": "skill image (skill-zap) green"
+          },
+          {
+            "name": "skill image (skill-sast)",
+            "conclusion": "success",
+            "log": "skill image (skill-sast) green"
+          },
+          {
+            "name": "skill image (skill-voice)",
+            "conclusion": "success",
+            "log": "skill image (skill-voice) green"
+          },
+          {
+            "name": "skill image (qa-worker)",
+            "conclusion": "success",
+            "log": "skill image (qa-worker) green"
+          },
+          {
+            "name": "trivy rejects a known-vulnerable image",
+            "conclusion": "success",
+            "log": "trivy rejects a known-vulnerable image green"
+          }
+        ],
+        "check": "green",
+        "checkName": "make ci"
       },
       "jira": {
         "status": "In Progress",
@@ -15397,7 +15650,7 @@
           "to": "coding"
         }
       ],
-      "updatedAt": "2026-10-07T17:44:45Z",
+      "updatedAt": "2026-10-07T20:51:19Z",
       "jiraMapping": "mapped",
       "recoveries": 2,
       "claimedAt": "2026-10-07T12:27:12Z",
@@ -15438,7 +15691,8 @@
         ],
         "startedAt": "2026-10-07T13:49:17Z",
         "state": "coding",
-        "stateKey": "81fc705222faeb945da6"
+        "stateKey": "81fc705222faeb945da6",
+        "providerKey": "b7605ffd4d7f0523d9ba"
       },
       "watch": {
         "state": "reviewing",
@@ -16749,12 +17003,12 @@
       "acs": null,
       "plannedStart": null,
       "plannedMerge": null,
-      "status": "review",
-      "agent": "shuttle-A-003-r1",
+      "status": "parked",
+      "agent": null,
       "branch": "warp/A-003-FQA-325",
-      "attempts": 4,
+      "attempts": 5,
       "minutes": 0,
-      "alarm": null,
+      "alarm": "parked",
       "pr": {
         "url": "https://github.com/smlsr/ForgeQA/pull/84",
         "id": null,
@@ -16829,7 +17083,7 @@
             "log": "trivy rejects a known-vulnerable image green"
           }
         ],
-        "rollup": "pending",
+        "rollup": "red",
         "checkName": "make ci",
         "check": "red",
         "checkLog": "make ci red",
@@ -16976,7 +17230,7 @@
           "to": "coding"
         }
       ],
-      "updatedAt": "2026-10-07T18:56:42Z",
+      "updatedAt": "2026-10-07T20:51:19Z",
       "jiraMapping": "mapped",
       "recoveries": 2,
       "claimedAt": "2026-10-07T12:27:06Z",
@@ -17008,6 +17262,11 @@
             "attempt": 4,
             "output": "pkg/lib/db/schema_test.go:95-96 expects migrations through 008 and omits 009_skills.sql, so a full install records 009 and the test fails",
             "parked": false
+          },
+          {
+            "attempt": 5,
+            "output": "make ci red",
+            "parked": true
           }
         ],
         "decisions": []
@@ -17039,7 +17298,7 @@
         "startedAt": "2026-10-07T13:48:56Z",
         "state": "coding",
         "stateKey": "4136578e80493f2d8218",
-        "providerKey": "0ba58d92e6e220de5415"
+        "providerKey": "1fa4ca6a5c0d586fc459"
       },
       "watch": {
         "state": "reviewing",
@@ -21459,11 +21718,12 @@
     "total": 145,
     "byStatus": {
       "merged": 55,
-      "fix": 5,
-      "coding": 15,
+      "fix": 7,
+      "coding": 12,
       "review": 4,
       "queued": 65,
       "bugbot_running": 1,
+      "parked": 1,
       "done": 0
     },
     "done": 55,
@@ -21481,7 +21741,7 @@
     "byModule": {
       "null": 145
     },
-    "computedAt": "2026-10-07T18:56:53Z"
+    "computedAt": "2026-10-07T20:51:30Z"
   },
   "runComplete": true,
   "stoppedAt": "2026-10-07T18:56:40Z",
