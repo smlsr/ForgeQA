@@ -1710,3 +1710,6 @@
 {"ts": "2026-10-07T16:10:33Z", "type": "subagent-stop"}
 {"commentId": "10492", "event": "pr-opened", "id": "W-007", "ts": "2026-10-07T16:11:11Z", "type": "jira-comment", "where": "jira"}
 {"commentId": "6041895111", "event": "pr-opened", "id": "W-007", "ts": "2026-10-07T16:11:11Z", "type": "jira-comment", "where": "pr"}
+{"reason": "stop", "ts": "2026-10-07T16:12:20Z", "type": "stopped"}
+{"agentId": "listener-20261007-1345", "ts": "2026-10-07T16:12:20Z", "type": "listener-stop"}
+{"ts": "2026-10-07T16:12:20Z", "type": "session-stop"}
