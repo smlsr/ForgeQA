@@ -1,0 +1,104 @@
+{
+  "tempId": "A-011",
+  "summary": "Plan API (GET/POST /v1/runs/{id}/plan) and the generic approvals inbox (GET /v1/approvals, GET/POST /v1/approvals/{id}) over a new pkg/lib/approvals engine: one decision per approval, registered kind handlers, expiry sweep, per-kind roles, summaries and deep links.",
+  "acs": [
+    {
+      "id": "AC-1",
+      "status": "pass",
+      "test": "TestPlan_AC1_aRunWithStage06OutputReturnsCasesRTMAndDecisions, TestPlan_AC1_beforeStage06TheAnswerIs200WithEmptyArraysAndNullApproval, TestPlan_AC1_viewHasCasesWithSkillAndDecisionAndRTMForEveryAC, TestPlan_AC1_beforeStage06TheViewIsEmptyWithANullApproval",
+      "evidence": "cases[] carry skillKey and decision, rtm[] maps AC-1, AC-2 (and AC-3 in the engine test) to at least one case; before S06: 200, every array [], approval.state null"
+    },
+    {
+      "id": "AC-2",
+      "status": "pass",
+      "test": "TestPlan_AC2_reworkWithoutAReasonIs422ReasonRequired, TestPlan_AC2_aSecondDecisionAfterApproveIs409AlreadyDecided, TestPlan_AC2_reworkWithoutAReasonIsRefusedAndStoresNothing",
+      "evidence": "422 {code:reason_required}; second decision after approve: 409 {code:already_decided}"
+    },
+    {
+      "id": "AC-3",
+      "status": "pass",
+      "test": "TestPlan_AC3_theApproverApprovesTheRunResumesAndTheBusHearsIt, TestPlan_AC3_approveStoresTheDecisionResumesTheRunAndPublishes",
+      "evidence": "tok-t1-approver approve: plan state approved, FakeBus has run.resumed and approval.decided, run status running"
+    },
+    {
+      "id": "AC-4",
+      "status": "pass",
+      "test": "TestApprovals_AC4_approvingACostlySkillRunsItsHandlerOnceAndResumesTheRun, TestApprovals_AC4_costlySkillApprovalResumesTheRunAndRunsItsHandlerOnce, TestApprovals_AC4_aRegisteredHandlerRunsExactlyOncePerApprovalEvenWhenCallersRace",
+      "evidence": "costly_skill approval: run resumes, AllowSkill called once, a second decision is already_decided; 8 racing callers: 1 wins, handler ran once"
+    },
+    {
+      "id": "AC-5",
+      "status": "pass",
+      "test": "TestApprovals_AC5_aQAUserCannotDecideARiskAndAnApproverCannotDecideAStrategyProposal, TestApprovals_AC5_roleSetsPerKind, TestApprovals_AC5_everyRouteHasARoleRuleAndTheRolesFit",
+      "evidence": "tok-t1-qa on risk: 403; tok-t1-approver on strategy_proposal: 403; tenant_admin may decide every kind"
+    },
+    {
+      "id": "AC-6",
+      "status": "pass",
+      "test": "TestApprovals_AC6_* and the Plan and Approvals tests above",
+      "evidence": "go test ./pkg/lib/approvals/... ./cmd/qa-api/... -run 'Plan|Approvals': ok; plan assembly, decision rules, kind handlers with fakes, expiry sweep, role checks"
+    }
+  ],
+  "filesChanged": [
+    "cmd/qa-api/routes.go",
+    "pkg/lib/auth/routes.go"
+  ],
+  "filesAdded": [
+    "cmd/qa-api/handlers/approvals/approvals.go",
+    "cmd/qa-api/handlers/approvals/types.go",
+    "cmd/qa-api/handlers/approvals/helpers_test.go",
+    "cmd/qa-api/handlers/approvals/approvals_test.go",
+    "pkg/lib/approvals/doc.go",
+    "pkg/lib/approvals/types.go",
+    "pkg/lib/approvals/memstore.go",
+    "pkg/lib/approvals/registry.go",
+    "pkg/lib/approvals/service.go",
+    "pkg/lib/approvals/resume.go",
+    "pkg/lib/approvals/plan.go",
+    "pkg/lib/approvals/effects.go",
+    "pkg/lib/approvals/summary.go",
+    "pkg/lib/approvals/templates/plan.md",
+    "pkg/lib/approvals/templates/steps.md",
+    "pkg/lib/approvals/templates/risk.md",
+    "pkg/lib/approvals/templates/costly_skill.md",
+    "pkg/lib/approvals/templates/strategy_proposal.md",
+    "pkg/lib/approvals/templates/memory.md",
+    "pkg/lib/approvals/templates/route_request.md",
+    "pkg/lib/approvals/helpers_test.go",
+    "pkg/lib/approvals/plan_test.go",
+    "pkg/lib/approvals/approvals_test.go",
+    "docs/technical/api/plan-api-approvals-inbox.md",
+    "tasks/A-011/PLAN.md",
+    "tasks/A-011/RESULT.json"
+  ],
+  "docs": [
+    "docs/technical/api/plan-api-approvals-inbox.md"
+  ],
+  "migrations": [],
+  "openapiChanged": false,
+  "busEventsChanged": false,
+  "configKeysAdded": [],
+  "assumptions": [
+    "The frozen console spec already declares the paths; api/openapi and packages/contracts are not edited (generated contracts are outside the locks).",
+    "approvals.ttlHours and pipeline.reworkMode reach the engine through approvals.SettingsFunc (defaults 72 hours and steps_rework) because pkg/common ProjectConfig and CONFIG-KEYS.md are outside the locks.",
+    "A rework resumes the awaiting run from S06 (steps_rework) or S03 (replan) and carries mode and instruction as extra keys on run.resumed; ports.Runs.Start would be refused by the ticket lock the awaiting run holds.",
+    "A plan awaiting approval is a run in status awaiting with an ok S06 row and no S07 row.",
+    "gates[] are the S06 exit criteria; summary templates are embedded from pkg/lib/approvals/templates because templates/approvals is outside the lock units.",
+    "Rejecting a plan approval from the inbox is a rework and needs a reason; accepting a risk needs a reason.",
+    "Role per kind: approver for plan, steps, risk, costly_skill; project_admin for strategy_proposal, memory, route_request."
+  ],
+  "openQuestions": [],
+  "blockers": [
+    "No database-backed approvals.Store or PlanStore, no expiry-sweep timer in qa-poller and no wiring of routeDeps.Approvals in router.go/main (outside the locks).",
+    "Effects collaborators for risk (verdict store), costly skill (selection note) and strategy proposals are interfaces until the tickets that own those stores land; the composition root registers them with Effects.Register."
+  ],
+  "lessons": [],
+  "commands": [
+    "go test -race -count=1 ./pkg/lib/approvals/... ./cmd/qa-api/... -run 'Plan|Approvals': ok",
+    "go test -count=1 ./... (every package outside FORGEQA): ok",
+    "make fmt-check vet forbidden: ok",
+    "golangci-lint run ./pkg/lib/approvals/... ./cmd/qa-api/... ./pkg/lib/auth/...: clean",
+    "go run ./cmd/docs-check: ok",
+    "gitleaks detect --no-git on pkg/lib/approvals and cmd/qa-api/handlers/approvals: no leaks"
+  ]
+}
