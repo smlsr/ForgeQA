@@ -115,9 +115,9 @@
     "reportPath": ".warp/warp-complete.html",
     "baseBranch": "main"
   },
-  "paused": true,
-  "pauseReason": "reset 18 claims before Warp update",
-  "runState": "stopped",
+  "paused": false,
+  "pauseReason": null,
+  "runState": "running",
   "gates": [
     {
       "key": "G0",
@@ -6042,9 +6042,9 @@
       "acs": null,
       "plannedStart": null,
       "plannedMerge": null,
-      "status": "queued",
-      "agent": null,
-      "branch": null,
+      "status": "claimed",
+      "agent": "shuttle-C-003",
+      "branch": "warp/C-003-FQA-257",
       "attempts": 0,
       "minutes": 0,
       "alarm": null,
@@ -6084,11 +6084,21 @@
           "type": "status",
           "from": "queued",
           "to": "claimed"
+        },
+        {
+          "at": "2026-10-07T12:27:10Z",
+          "type": "status",
+          "from": "queued",
+          "to": "claimed"
         }
       ],
-      "updatedAt": "2026-10-07T11:59:57Z",
+      "updatedAt": "2026-10-07T12:27:10Z",
       "jiraMapping": "mapped",
-      "recoveries": 0
+      "recoveries": 0,
+      "claimedAt": "2026-10-07T12:27:10Z",
+      "workerStartedAt": "2026-10-07T12:27:10Z",
+      "lastSeenAt": "2026-10-07T12:27:10Z",
+      "checkout": "cloud-vm"
     },
     "C-004": {
       "id": "C-004",
@@ -6123,9 +6133,9 @@
       "acs": null,
       "plannedStart": null,
       "plannedMerge": null,
-      "status": "queued",
-      "agent": null,
-      "branch": null,
+      "status": "claimed",
+      "agent": "shuttle-C-004",
+      "branch": "warp/C-004-FQA-258",
       "attempts": 0,
       "minutes": 0,
       "alarm": null,
@@ -6165,11 +6175,21 @@
           "type": "status",
           "from": "queued",
           "to": "claimed"
+        },
+        {
+          "at": "2026-10-07T12:27:11Z",
+          "type": "status",
+          "from": "queued",
+          "to": "claimed"
         }
       ],
-      "updatedAt": "2026-10-07T11:59:57Z",
+      "updatedAt": "2026-10-07T12:27:11Z",
       "jiraMapping": "mapped",
-      "recoveries": 0
+      "recoveries": 0,
+      "claimedAt": "2026-10-07T12:27:11Z",
+      "workerStartedAt": "2026-10-07T12:27:11Z",
+      "lastSeenAt": "2026-10-07T12:27:11Z",
+      "checkout": "cloud-vm"
     },
     "C-011": {
       "id": "C-011",
@@ -6379,9 +6399,9 @@
       "acs": null,
       "plannedStart": null,
       "plannedMerge": null,
-      "status": "queued",
-      "agent": null,
-      "branch": null,
+      "status": "claimed",
+      "agent": "shuttle-V-005",
+      "branch": "warp/V-005-FQA-264",
       "attempts": 0,
       "minutes": 0,
       "alarm": null,
@@ -6421,11 +6441,21 @@
           "type": "status",
           "from": "queued",
           "to": "claimed"
+        },
+        {
+          "at": "2026-10-07T12:27:13Z",
+          "type": "status",
+          "from": "queued",
+          "to": "claimed"
         }
       ],
-      "updatedAt": "2026-10-07T11:59:57Z",
+      "updatedAt": "2026-10-07T12:27:14Z",
       "jiraMapping": "mapped",
-      "recoveries": 0
+      "recoveries": 0,
+      "claimedAt": "2026-10-07T12:27:13Z",
+      "workerStartedAt": "2026-10-07T12:27:13Z",
+      "lastSeenAt": "2026-10-07T12:27:14Z",
+      "checkout": "cloud-vm"
     },
     "V-007": {
       "id": "V-007",
@@ -6804,9 +6834,9 @@
       "acs": null,
       "plannedStart": null,
       "plannedMerge": null,
-      "status": "queued",
-      "agent": null,
-      "branch": null,
+      "status": "claimed",
+      "agent": "shuttle-W-026",
+      "branch": "warp/W-026-FQA-267",
       "attempts": 0,
       "minutes": 0,
       "alarm": null,
@@ -6846,11 +6876,21 @@
           "type": "status",
           "from": "queued",
           "to": "claimed"
+        },
+        {
+          "at": "2026-10-07T12:27:09Z",
+          "type": "status",
+          "from": "queued",
+          "to": "claimed"
         }
       ],
-      "updatedAt": "2026-10-07T11:59:57Z",
+      "updatedAt": "2026-10-07T12:27:10Z",
       "jiraMapping": "mapped",
-      "recoveries": 0
+      "recoveries": 0,
+      "claimedAt": "2026-10-07T12:27:09Z",
+      "workerStartedAt": "2026-10-07T12:27:09Z",
+      "lastSeenAt": "2026-10-07T12:27:10Z",
+      "checkout": "cloud-vm"
     },
     "C-005": {
       "id": "C-005",
@@ -6885,9 +6925,9 @@
       "acs": null,
       "plannedStart": null,
       "plannedMerge": null,
-      "status": "queued",
-      "agent": null,
-      "branch": null,
+      "status": "claimed",
+      "agent": "shuttle-C-005",
+      "branch": "warp/C-005-FQA-259",
       "attempts": 0,
       "minutes": 0,
       "alarm": null,
@@ -6927,11 +6967,21 @@
           "type": "status",
           "from": "queued",
           "to": "claimed"
+        },
+        {
+          "at": "2026-10-07T12:27:07Z",
+          "type": "status",
+          "from": "queued",
+          "to": "claimed"
         }
       ],
-      "updatedAt": "2026-10-07T11:59:57Z",
+      "updatedAt": "2026-10-07T12:27:07Z",
       "jiraMapping": "mapped",
-      "recoveries": 0
+      "recoveries": 0,
+      "claimedAt": "2026-10-07T12:27:07Z",
+      "workerStartedAt": "2026-10-07T12:27:07Z",
+      "lastSeenAt": "2026-10-07T12:27:07Z",
+      "checkout": "cloud-vm"
     },
     "W-025": {
       "id": "W-025",
@@ -7689,9 +7739,9 @@
       "acs": null,
       "plannedStart": null,
       "plannedMerge": null,
-      "status": "queued",
-      "agent": null,
-      "branch": null,
+      "status": "claimed",
+      "agent": "shuttle-A-004",
+      "branch": "warp/A-004-FQA-274",
       "attempts": 0,
       "minutes": 0,
       "alarm": null,
@@ -7731,11 +7781,21 @@
           "type": "status",
           "from": "queued",
           "to": "claimed"
+        },
+        {
+          "at": "2026-10-07T12:27:03Z",
+          "type": "status",
+          "from": "queued",
+          "to": "claimed"
         }
       ],
-      "updatedAt": "2026-10-07T11:59:57Z",
+      "updatedAt": "2026-10-07T12:27:04Z",
       "jiraMapping": "mapped",
-      "recoveries": 0
+      "recoveries": 0,
+      "claimedAt": "2026-10-07T12:27:03Z",
+      "workerStartedAt": "2026-10-07T12:27:03Z",
+      "lastSeenAt": "2026-10-07T12:27:04Z",
+      "checkout": "cloud-vm"
     },
     "U-001": {
       "id": "U-001",
@@ -9915,9 +9975,9 @@
       "acs": null,
       "plannedStart": null,
       "plannedMerge": null,
-      "status": "queued",
-      "agent": null,
-      "branch": null,
+      "status": "claimed",
+      "agent": "shuttle-W-020",
+      "branch": "warp/W-020-FQA-305",
       "attempts": 0,
       "minutes": 0,
       "alarm": null,
@@ -9957,11 +10017,21 @@
           "type": "status",
           "from": "queued",
           "to": "claimed"
+        },
+        {
+          "at": "2026-10-07T12:27:14Z",
+          "type": "status",
+          "from": "queued",
+          "to": "claimed"
         }
       ],
-      "updatedAt": "2026-10-07T11:59:57Z",
+      "updatedAt": "2026-10-07T12:27:14Z",
       "jiraMapping": "mapped",
-      "recoveries": 0
+      "recoveries": 0,
+      "claimedAt": "2026-10-07T12:27:14Z",
+      "workerStartedAt": "2026-10-07T12:27:14Z",
+      "lastSeenAt": "2026-10-07T12:27:14Z",
+      "checkout": "cloud-vm"
     },
     "A-017": {
       "id": "A-017",
@@ -10301,9 +10371,9 @@
       "acs": null,
       "plannedStart": null,
       "plannedMerge": null,
-      "status": "queued",
-      "agent": null,
-      "branch": null,
+      "status": "claimed",
+      "agent": "shuttle-W-021",
+      "branch": "warp/W-021-FQA-312",
       "attempts": 0,
       "minutes": 0,
       "alarm": null,
@@ -10343,11 +10413,21 @@
           "type": "status",
           "from": "queued",
           "to": "claimed"
+        },
+        {
+          "at": "2026-10-07T12:27:13Z",
+          "type": "status",
+          "from": "queued",
+          "to": "claimed"
         }
       ],
-      "updatedAt": "2026-10-07T11:59:57Z",
+      "updatedAt": "2026-10-07T12:27:13Z",
       "jiraMapping": "mapped",
-      "recoveries": 0
+      "recoveries": 0,
+      "claimedAt": "2026-10-07T12:27:13Z",
+      "workerStartedAt": "2026-10-07T12:27:13Z",
+      "lastSeenAt": "2026-10-07T12:27:13Z",
+      "checkout": "cloud-vm"
     },
     "W-022": {
       "id": "W-022",
@@ -10508,9 +10588,9 @@
       "acs": null,
       "plannedStart": null,
       "plannedMerge": null,
-      "status": "queued",
-      "agent": null,
-      "branch": null,
+      "status": "claimed",
+      "agent": "shuttle-A-005",
+      "branch": "warp/A-005-FQA-314",
       "attempts": 0,
       "minutes": 0,
       "alarm": null,
@@ -10550,11 +10630,21 @@
           "type": "status",
           "from": "queued",
           "to": "claimed"
+        },
+        {
+          "at": "2026-10-07T12:27:11Z",
+          "type": "status",
+          "from": "queued",
+          "to": "claimed"
         }
       ],
-      "updatedAt": "2026-10-07T11:59:57Z",
+      "updatedAt": "2026-10-07T12:27:12Z",
       "jiraMapping": "mapped",
-      "recoveries": 0
+      "recoveries": 0,
+      "claimedAt": "2026-10-07T12:27:11Z",
+      "workerStartedAt": "2026-10-07T12:27:11Z",
+      "lastSeenAt": "2026-10-07T12:27:12Z",
+      "checkout": "cloud-vm"
     },
     "A-015": {
       "id": "A-015",
@@ -10588,9 +10678,9 @@
       "acs": null,
       "plannedStart": null,
       "plannedMerge": null,
-      "status": "queued",
-      "agent": null,
-      "branch": null,
+      "status": "claimed",
+      "agent": "shuttle-A-015",
+      "branch": "warp/A-015-FQA-316",
       "attempts": 0,
       "minutes": 0,
       "alarm": null,
@@ -10630,11 +10720,21 @@
           "type": "status",
           "from": "queued",
           "to": "claimed"
+        },
+        {
+          "at": "2026-10-07T12:27:12Z",
+          "type": "status",
+          "from": "queued",
+          "to": "claimed"
         }
       ],
-      "updatedAt": "2026-10-07T11:59:57Z",
+      "updatedAt": "2026-10-07T12:27:12Z",
       "jiraMapping": "mapped",
-      "recoveries": 0
+      "recoveries": 0,
+      "claimedAt": "2026-10-07T12:27:12Z",
+      "workerStartedAt": "2026-10-07T12:27:12Z",
+      "lastSeenAt": "2026-10-07T12:27:12Z",
+      "checkout": "cloud-vm"
     },
     "A-016": {
       "id": "A-016",
@@ -11192,9 +11292,9 @@
       "acs": null,
       "plannedStart": null,
       "plannedMerge": null,
-      "status": "queued",
-      "agent": null,
-      "branch": null,
+      "status": "claimed",
+      "agent": "shuttle-A-006",
+      "branch": "warp/A-006-FQA-324",
       "attempts": 0,
       "minutes": 0,
       "alarm": null,
@@ -11234,11 +11334,21 @@
           "type": "status",
           "from": "queued",
           "to": "claimed"
+        },
+        {
+          "at": "2026-10-07T12:27:08Z",
+          "type": "status",
+          "from": "queued",
+          "to": "claimed"
         }
       ],
-      "updatedAt": "2026-10-07T11:59:57Z",
+      "updatedAt": "2026-10-07T12:27:08Z",
       "jiraMapping": "mapped",
-      "recoveries": 0
+      "recoveries": 0,
+      "claimedAt": "2026-10-07T12:27:08Z",
+      "workerStartedAt": "2026-10-07T12:27:08Z",
+      "lastSeenAt": "2026-10-07T12:27:08Z",
+      "checkout": "cloud-vm"
     },
     "A-018": {
       "id": "A-018",
@@ -11272,9 +11382,9 @@
       "acs": null,
       "plannedStart": null,
       "plannedMerge": null,
-      "status": "queued",
-      "agent": null,
-      "branch": null,
+      "status": "claimed",
+      "agent": "shuttle-A-018",
+      "branch": "warp/A-018-FQA-326",
       "attempts": 0,
       "minutes": 0,
       "alarm": null,
@@ -11314,11 +11424,21 @@
           "type": "status",
           "from": "queued",
           "to": "claimed"
+        },
+        {
+          "at": "2026-10-07T12:27:08Z",
+          "type": "status",
+          "from": "queued",
+          "to": "claimed"
         }
       ],
-      "updatedAt": "2026-10-07T11:59:57Z",
+      "updatedAt": "2026-10-07T12:27:08Z",
       "jiraMapping": "mapped",
-      "recoveries": 0
+      "recoveries": 0,
+      "claimedAt": "2026-10-07T12:27:08Z",
+      "workerStartedAt": "2026-10-07T12:27:08Z",
+      "lastSeenAt": "2026-10-07T12:27:08Z",
+      "checkout": "cloud-vm"
     },
     "A-022": {
       "id": "A-022",
@@ -11352,9 +11472,9 @@
       "acs": null,
       "plannedStart": null,
       "plannedMerge": null,
-      "status": "queued",
-      "agent": null,
-      "branch": null,
+      "status": "claimed",
+      "agent": "shuttle-A-022",
+      "branch": "warp/A-022-FQA-328",
       "attempts": 0,
       "minutes": 0,
       "alarm": null,
@@ -11394,11 +11514,21 @@
           "type": "status",
           "from": "queued",
           "to": "claimed"
+        },
+        {
+          "at": "2026-10-07T12:27:09Z",
+          "type": "status",
+          "from": "queued",
+          "to": "claimed"
         }
       ],
-      "updatedAt": "2026-10-07T11:59:57Z",
+      "updatedAt": "2026-10-07T12:27:09Z",
       "jiraMapping": "mapped",
-      "recoveries": 0
+      "recoveries": 0,
+      "claimedAt": "2026-10-07T12:27:09Z",
+      "workerStartedAt": "2026-10-07T12:27:09Z",
+      "lastSeenAt": "2026-10-07T12:27:09Z",
+      "checkout": "cloud-vm"
     },
     "A-003": {
       "id": "A-003",
@@ -11432,9 +11562,9 @@
       "acs": null,
       "plannedStart": null,
       "plannedMerge": null,
-      "status": "queued",
-      "agent": null,
-      "branch": null,
+      "status": "claimed",
+      "agent": "shuttle-A-003",
+      "branch": "warp/A-003-FQA-325",
       "attempts": 0,
       "minutes": 0,
       "alarm": null,
@@ -11474,11 +11604,21 @@
           "type": "status",
           "from": "queued",
           "to": "claimed"
+        },
+        {
+          "at": "2026-10-07T12:27:06Z",
+          "type": "status",
+          "from": "queued",
+          "to": "claimed"
         }
       ],
-      "updatedAt": "2026-10-07T11:59:57Z",
+      "updatedAt": "2026-10-07T12:27:06Z",
       "jiraMapping": "mapped",
-      "recoveries": 0
+      "recoveries": 0,
+      "claimedAt": "2026-10-07T12:27:06Z",
+      "workerStartedAt": "2026-10-07T12:27:06Z",
+      "lastSeenAt": "2026-10-07T12:27:06Z",
+      "checkout": "cloud-vm"
     },
     "A-019": {
       "id": "A-019",
@@ -11512,9 +11652,9 @@
       "acs": null,
       "plannedStart": null,
       "plannedMerge": null,
-      "status": "queued",
-      "agent": null,
-      "branch": null,
+      "status": "claimed",
+      "agent": "shuttle-A-019",
+      "branch": "warp/A-019-FQA-327",
       "attempts": 0,
       "minutes": 0,
       "alarm": null,
@@ -11554,11 +11694,21 @@
           "type": "status",
           "from": "queued",
           "to": "claimed"
+        },
+        {
+          "at": "2026-10-07T12:27:06Z",
+          "type": "status",
+          "from": "queued",
+          "to": "claimed"
         }
       ],
-      "updatedAt": "2026-10-07T11:59:57Z",
+      "updatedAt": "2026-10-07T12:27:07Z",
       "jiraMapping": "mapped",
-      "recoveries": 0
+      "recoveries": 0,
+      "claimedAt": "2026-10-07T12:27:06Z",
+      "workerStartedAt": "2026-10-07T12:27:06Z",
+      "lastSeenAt": "2026-10-07T12:27:07Z",
+      "checkout": "cloud-vm"
     },
     "U-003": {
       "id": "U-003",
@@ -12212,9 +12362,9 @@
       "acs": null,
       "plannedStart": null,
       "plannedMerge": null,
-      "status": "queued",
-      "agent": null,
-      "branch": null,
+      "status": "claimed",
+      "agent": "shuttle-C-006",
+      "branch": "warp/C-006-FQA-337",
       "attempts": 0,
       "minutes": 0,
       "alarm": null,
@@ -12254,11 +12404,21 @@
           "type": "status",
           "from": "queued",
           "to": "claimed"
+        },
+        {
+          "at": "2026-10-07T12:27:05Z",
+          "type": "status",
+          "from": "queued",
+          "to": "claimed"
         }
       ],
-      "updatedAt": "2026-10-07T11:59:57Z",
+      "updatedAt": "2026-10-07T12:27:05Z",
       "jiraMapping": "mapped",
-      "recoveries": 0
+      "recoveries": 0,
+      "claimedAt": "2026-10-07T12:27:05Z",
+      "workerStartedAt": "2026-10-07T12:27:05Z",
+      "lastSeenAt": "2026-10-07T12:27:05Z",
+      "checkout": "cloud-vm"
     },
     "U-006": {
       "id": "U-006",
@@ -12908,9 +13068,9 @@
       "acs": null,
       "plannedStart": null,
       "plannedMerge": null,
-      "status": "queued",
-      "agent": null,
-      "branch": null,
+      "status": "claimed",
+      "agent": "shuttle-A-001",
+      "branch": "warp/A-001-FQA-346",
       "attempts": 0,
       "minutes": 0,
       "alarm": null,
@@ -12950,11 +13110,21 @@
           "type": "status",
           "from": "queued",
           "to": "claimed"
+        },
+        {
+          "at": "2026-10-07T12:27:04Z",
+          "type": "status",
+          "from": "queued",
+          "to": "claimed"
         }
       ],
-      "updatedAt": "2026-10-07T11:59:57Z",
+      "updatedAt": "2026-10-07T12:27:05Z",
       "jiraMapping": "mapped",
-      "recoveries": 0
+      "recoveries": 0,
+      "claimedAt": "2026-10-07T12:27:04Z",
+      "workerStartedAt": "2026-10-07T12:27:04Z",
+      "lastSeenAt": "2026-10-07T12:27:05Z",
+      "checkout": "cloud-vm"
     },
     "K-005": {
       "id": "K-005",
@@ -13174,9 +13344,9 @@
       "acs": null,
       "plannedStart": null,
       "plannedMerge": null,
-      "status": "queued",
-      "agent": null,
-      "branch": null,
+      "status": "claimed",
+      "agent": "shuttle-P-013",
+      "branch": "warp/P-013-FQA-363",
       "attempts": 0,
       "minutes": 0,
       "alarm": null,
@@ -13216,11 +13386,21 @@
           "type": "status",
           "from": "queued",
           "to": "claimed"
+        },
+        {
+          "at": "2026-10-07T12:27:04Z",
+          "type": "status",
+          "from": "queued",
+          "to": "claimed"
         }
       ],
-      "updatedAt": "2026-10-07T11:59:57Z",
+      "updatedAt": "2026-10-07T12:27:04Z",
       "jiraMapping": "mapped",
-      "recoveries": 0
+      "recoveries": 0,
+      "claimedAt": "2026-10-07T12:27:04Z",
+      "workerStartedAt": "2026-10-07T12:27:04Z",
+      "lastSeenAt": "2026-10-07T12:27:04Z",
+      "checkout": "cloud-vm"
     },
     "I-004": {
       "id": "I-004",
@@ -14450,7 +14630,8 @@
     "total": 145,
     "byStatus": {
       "merged": 42,
-      "queued": 103,
+      "claimed": 18,
+      "queued": 85,
       "done": 0
     },
     "done": 42,
@@ -14468,26 +14649,28 @@
     "byModule": {
       "null": 145
     },
-    "computedAt": "2026-10-07T11:59:58Z"
+    "computedAt": "2026-10-07T12:27:14Z"
   },
   "runComplete": false,
-  "stoppedAt": "2026-10-07T11:59:57Z",
+  "stoppedAt": null,
   "listener": {
-    "state": "stopped",
-    "agentId": "listener-20261007-1148",
+    "state": "running",
+    "agentId": "listener-20261007-1225",
     "pid": null,
-    "startedAt": "2026-10-07T11:50:16Z",
-    "stoppedAt": "2026-10-07T11:51:16Z"
+    "startedAt": "2026-10-07T12:26:39Z",
+    "stoppedAt": null,
+    "lastSeenAt": "2026-10-07T12:27:11Z",
+    "turn": "turn-20261007-1225"
   },
   "runStartedAt": "2026-10-06T17:45:47Z",
   "alarmRepair": {
     "tried": [],
     "passOpen": false,
-    "passStartedAt": "2026-10-07T11:50:46Z",
-    "checkedAt": "2026-10-07T11:50:46Z",
+    "passStartedAt": "2026-10-07T12:27:03Z",
+    "checkedAt": "2026-10-07T12:27:03Z",
     "active": null,
     "naming": null
   },
-  "reportGeneratedAt": "2026-10-07T07:52:53Z",
-  "runEndedAt": "2026-10-07T07:52:53Z"
+  "reportGeneratedAt": "2026-10-07T12:00:00Z",
+  "runEndedAt": "2026-10-07T12:00:00Z"
 }
