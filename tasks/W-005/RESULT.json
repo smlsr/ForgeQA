@@ -1,0 +1,85 @@
+{
+  "tempId": "W-005",
+  "summary": "S02 AC sufficiency judge in pkg/lib/stages/s02judge: qa-judge scoring at temperature 0 in batches of 12 over the whole AC set, verdicts and pass rule from thresholds.acSufficiency (min 3, mean 3.8), deterministic set checks (missing negative/edge, unmeasurable NFR, vague phrase), regex-checked rewrites, proposed ACs numbered from max+1 and tagged (proposed), ac-rewrites comment plus pipeline.KickBack, auto-apply (switch on, trust >= L3) that edits only the failing AC lines and labels qa:ac-rewritten, and reuse of stored assessments keyed by sha256(acText).",
+  "acs": [
+    {
+      "id": "AC-1",
+      "status": "pass",
+      "test": "TestS02Judge_AC1_goldenSetVerdictsMatchLabels, TestS02Judge_AC1_everyChunkReadsTheWholeSetAtTemperatureZero",
+      "evidence": "go test ./pkg/lib/stages/s02judge/... -run S02Judge_AC1: 28 of 30 golden verdicts match the labels (bar 27), every rewrite matches the AC regex and starts with its AC id, the proposed AC is AC-31 tagged (proposed), 30 ACs make 3 calls of 12/12/6 at qa-judge temperature 0"
+    },
+    {
+      "id": "AC-2",
+      "status": "pass",
+      "test": "TestS02Judge_AC2_happyPathOnlyIsKickedBackWithProposedNegative",
+      "evidence": "setIssues contains missing_negative, proposed negative AC-5 (max existing is proposed AC-4) tagged (proposed), kicked_back with the table comment, exactly one qa: label (qa:needs-clarification), work item waiting-author, no S03 row"
+    },
+    {
+      "id": "AC-3",
+      "status": "pass",
+      "test": "TestS02Judge_AC3_autoApplyRewritesOnlyTheFailingACsAndContinues, TestS02Judge_AC3_belowTrustL3OrSwitchOffKicksBackAndLeavesTheDescription, TestS02Judge_AC3_aSetIssueRewritesCannotFixStillKicksBack",
+      "evidence": "with autoApplyRewrites and trust 3 the fake tracker description changes only the AC-2 and AC-4 lines (prefixes kept, other lines byte-identical), label qa:ac-rewritten, no comment, S03 row ok; trust 2, switch off and a remaining set issue kick back and leave the description alone"
+    },
+    {
+      "id": "AC-4",
+      "status": "pass",
+      "test": "TestS02Judge_AC4_unchangedACsReuseThePreviousAssessmentWithoutModelCalls, TestS02Judge_AC4_onlyChangedACsAreScoredAgain, TestS02Judge_AC4_anOkRowOfThePreviousPassIsReusedWithoutAStore",
+      "evidence": "pass 2 with unchanged ACs makes 0 model calls and the output has reusedFromPass 1; with one changed AC only that id is scored; works from a kicked-back row (Store) and from an ok row (no Store)"
+    },
+    {
+      "id": "AC-5",
+      "status": "pass",
+      "test": "TestS02Judge_AC5_* (scoringRule, thresholdsDefaultWhenUnset, acRegexAcceptsTheWrittenShapesOnly, customThresholdsChangeTheOutcome, proposalKindsAreNormalizedAndDeduplicated, setIssuesFromTheRules, anInvalidRewriteIsDroppedAndSaidSo, meanBelowTheMark..., modelFailuresFailTheStage, ...)",
+      "evidence": "go test -race -count=1 -cover ./pkg/lib/stages/s02judge/...: ok, 92.1% of statements, 22 AC-named tests plus sub-tests"
+    }
+  ],
+  "filesChanged": [],
+  "filesAdded": [
+    "pkg/lib/stages/s02judge/doc.go",
+    "pkg/lib/stages/s02judge/stage.go",
+    "pkg/lib/stages/s02judge/judge.go",
+    "pkg/lib/stages/s02judge/rules.go",
+    "pkg/lib/stages/s02judge/render.go",
+    "pkg/lib/stages/s02judge/helpers_test.go",
+    "pkg/lib/stages/s02judge/stage_test.go",
+    "pkg/lib/stages/s02judge/rules_test.go",
+    "pkg/lib/stages/s02judge/testdata/golden.json",
+    "skills/roles/qa/s02/embed.go",
+    "skills/roles/qa/s02/S02-ac-sufficiency.md",
+    "templates/comments/ac-rewrites/embed.go",
+    "templates/comments/ac-rewrites/ac-rewrites.md",
+    "docs/technical/worker/s02-ac-sufficiency-judge.md",
+    "tasks/W-005/PLAN.md",
+    "tasks/W-005/RESULT.json"
+  ],
+  "docs": [
+    "docs/technical/worker/s02-ac-sufficiency-judge.md"
+  ],
+  "migrations": [],
+  "openapiChanged": false,
+  "busEventsChanged": false,
+  "configKeysAdded": [],
+  "assumptions": [
+    "The templates and prompt locks are directories, so the comment is templates/comments/ac-rewrites/ac-rewrites.md and the prompt skills/roles/qa/s02/S02-ac-sufficiency.md.",
+    "security proposals are stored as kind negative and a11y as nfr because schemas/stage-S02.json has no other kinds.",
+    "Auto-apply continues the run with status ok and passed false, and only when the rewrites alone repair the set (no set issue).",
+    "acSufficiency.autoApplyRewrites and trust level arrive through Options.AutoApply; the composition root supplies them.",
+    "A vague phrase is a set issue only when its AC has no valid rewrite."
+  ],
+  "openQuestions": [
+    "The ticket renders proposed ACs as 'AC-<n>: (proposed) Given ...' but common.ParseAcceptanceCriterion reads tags before the colon ('AC-<n> (proposed): ...'). Followed the ticket; a pasted ticket-form line is parsed without the proposed tag."
+  ],
+  "blockers": [
+    "W-033 determinism eval against a real model is not built; the golden test uses the mock judge.",
+    "cmd/qa-worker does not register S02 yet (wiring is outside the locks)."
+  ],
+  "lessons": [],
+  "commands": [
+    "go test -race -count=1 -cover ./pkg/lib/stages/s02judge/...  (ok, 92.1%)",
+    "go test ./pkg/lib/pipeline/... ./pkg/lib/stages/...  (ok)",
+    "go vet ./pkg/lib/stages/... ./skills/... ./templates/...  (ok)",
+    "gofmt -l pkg/lib/stages/s02judge  (empty)",
+    "make forbidden  (ok)",
+    "go run ./cmd/docs-check  (ok)"
+  ]
+}
