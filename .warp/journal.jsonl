@@ -1893,3 +1893,6 @@
 {"agentId": "listener-20261007-1743", "reason": "turn-ended", "ts": "2026-10-07T18:26:52Z", "type": "listener-stop"}
 {"agentId": "listener-20261007-1826", "pid": null, "ts": "2026-10-07T18:26:52Z", "turn": "turn-20261007-1826", "type": "listener-start"}
 {"agentId": "listener-20261007-1826", "reason": "recycle", "restarts": 1, "ts": "2026-10-07T18:26:52Z", "type": "listener-restart"}
+{"commentId": "6044211789", "event": "pr-opened", "id": "A-002", "ts": "2026-10-07T18:27:33Z", "type": "jira-comment", "where": "pr"}
+{"commentId": "6044211791", "event": "pr-opened", "id": "P-012", "ts": "2026-10-07T18:27:33Z", "type": "jira-comment", "where": "pr"}
+{"commentId": "6044211792", "event": "pr-opened", "id": "W-006", "ts": "2026-10-07T18:27:33Z", "type": "jira-comment", "where": "pr"}

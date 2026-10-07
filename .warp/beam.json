@@ -8740,7 +8740,13 @@
         "opened": true,
         "sha": "42e89a9af3671da1282a7c1fcf5ce52ff2af8409",
         "bugbotRequested": true,
-        "bugbotRequestedCycle": 0
+        "bugbotRequestedCycle": 0,
+        "comments": {
+          "pr-opened": {
+            "at": "2026-10-07T18:27:33Z",
+            "id": "6044211789"
+          }
+        }
       },
       "jira": {
         "status": "In Progress",
@@ -9476,7 +9482,13 @@
         "opened": true,
         "sha": "01fa82cf60bd68e4e6839cccd4ced5ec3cd0f1b1",
         "bugbotRequested": true,
-        "bugbotRequestedCycle": 0
+        "bugbotRequestedCycle": 0,
+        "comments": {
+          "pr-opened": {
+            "at": "2026-10-07T18:27:33Z",
+            "id": "6044211792"
+          }
+        }
       },
       "jira": {
         "status": "In Progress",
@@ -9915,7 +9927,13 @@
         "opened": true,
         "sha": "13981fbf07a674e5c37307d134b5f9cfaf51b22e",
         "bugbotRequested": true,
-        "bugbotRequestedCycle": 0
+        "bugbotRequestedCycle": 0,
+        "comments": {
+          "pr-opened": {
+            "at": "2026-10-07T18:27:33Z",
+            "id": "6044211791"
+          }
+        }
       },
       "jira": {
         "status": "In Progress",
