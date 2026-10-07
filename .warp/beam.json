@@ -10148,7 +10148,7 @@
       "acs": null,
       "plannedStart": null,
       "plannedMerge": null,
-      "status": "fix",
+      "status": "review",
       "agent": "shuttle-P-011",
       "branch": "warp/P-011-FQA-295",
       "attempts": 1,
@@ -10160,8 +10160,8 @@
         "openedAt": "2026-10-07T15:29:56Z",
         "reviewedAt": null,
         "bugbot": "fail",
-        "bugbotEvidence": "Resolve can remember a plaintext value after Store or Delete has invalidated the cache, so a deleted or overwritten secret stays resolvable until the TTL. pkg/lib/vault/vault.go:206-217.",
-        "ci": null,
+        "bugbotEvidence": "Fix 6ce41dc stops a resolve from caching a value after Invalidate. Re-review not finished. CI not green on that sha.",
+        "ci": "pending",
         "approvedAt": null,
         "mergedAt": null,
         "agentFinished": true,
@@ -10174,13 +10174,23 @@
           "bugbot": {
             "at": "2026-10-07T15:54:58Z",
             "id": "6041590035"
+          },
+          "ci": {
+            "at": "2026-10-07T16:07:32Z",
+            "id": "6041827149"
+          },
+          "bugbot-rerun": {
+            "at": "2026-10-07T16:07:32Z",
+            "id": "6041827149"
           }
         },
-        "bugbotFindings": 1
+        "bugbotFindings": 1,
+        "ciRetries": 1,
+        "rollup": "pending"
       },
       "jira": {
         "status": "In Progress",
-        "lastCommentAt": "2026-10-07T15:54:50Z",
+        "lastCommentAt": "2026-10-07T16:07:32Z",
         "externalId": "P-011",
         "id": "10326",
         "cloudId": "0a6a166e-8729-44fb-8ee6-7fcf65dd9ebe",
@@ -10213,6 +10223,14 @@
           "bugbot": {
             "at": "2026-10-07T15:54:50Z",
             "id": "10483"
+          },
+          "ci": {
+            "at": "2026-10-07T16:07:32Z",
+            "id": "10490"
+          },
+          "bugbot-rerun": {
+            "at": "2026-10-07T16:07:32Z",
+            "id": "10490"
           }
         }
       },
@@ -10233,9 +10251,20 @@
           "at": "2026-10-07T15:54:05Z",
           "type": "bugbot",
           "value": "fail"
+        },
+        {
+          "at": "2026-10-07T16:07:01Z",
+          "type": "status",
+          "from": "fix",
+          "to": "review"
+        },
+        {
+          "at": "2026-10-07T16:07:01Z",
+          "type": "ci",
+          "value": "pending"
         }
       ],
-      "updatedAt": "2026-10-07T15:54:05Z",
+      "updatedAt": "2026-10-07T16:07:01Z",
       "jiraMapping": "mapped",
       "claimedAt": "2026-10-07T15:07:15Z",
       "workerStartedAt": "2026-10-07T15:07:15Z",
@@ -10243,7 +10272,7 @@
       "worktree": ".warp/worktrees/P-011",
       "checkout": "worktree",
       "isolation": "worktree",
-      "subagentResult": "result: P-011 ok hostname=cursor branch=warp/P-011-FQA-295 cwd=/workspace/.warp/worktrees/P-011",
+      "subagentResult": "result: P-011 ok hostname=cursor branch=warp/P-011-FQA-295 cwd=/workspace/.warp/worktrees/P-011 memory=7",
       "reportedHostname": "cursor",
       "parentHostname": "cursor",
       "plan": {
@@ -16909,10 +16938,9 @@
     "total": 145,
     "byStatus": {
       "merged": 50,
-      "review": 15,
+      "review": 16,
       "queued": 77,
       "claimed": 2,
-      "fix": 1,
       "done": 0
     },
     "done": 50,
@@ -16930,7 +16958,7 @@
     "byModule": {
       "null": 145
     },
-    "computedAt": "2026-10-07T16:05:38Z"
+    "computedAt": "2026-10-07T16:07:01Z"
   },
   "runComplete": false,
   "stoppedAt": null,
