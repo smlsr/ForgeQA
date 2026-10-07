@@ -8,70 +8,194 @@ import zod from 'zod';
 
 
 
+/**
+ * tenant_admin and platform_admin list every project of their tenant. Every other role lists the projects its token names plus those it is a member of (qa_project_members). The tenant always comes from the token.
+ * @summary Projects the caller may see
+ */
+export const listProjectsQueryLimitDefault = 50;export const listProjectsQueryCursorMax = 1024;
+
+export const listProjectsQueryParams = zod.object({
+  "limit": zod.number().min(1).default(listProjectsQueryLimitDefault).describe('Page size of a list, default 50. A value above 500 is lowered to 500.'),
+  "cursor": zod.string().max(listProjectsQueryCursorMax).optional().describe('Opaque cursor from nextCursor of the previous page.')
+})
+
 export const listProjectsHeader = zod.object({
   "X-Forge-Project": zod.string().optional()
 })
 
+export const listProjectsResponseItemsItemKeyRegExp = new RegExp('^[A-Z][A-Z0-9]{1,9}$');
+
+
 export const listProjectsResponse = zod.object({
   "items": zod.array(zod.object({
   "id": zod.string(),
-  "key": zod.string(),
+  "key": zod.string().regex(listProjectsResponseItemsItemKeyRegExp),
   "name": zod.string(),
   "tenantId": zod.string(),
-  "archived": zod.boolean()
-}))
+  "archived": zod.boolean(),
+  "scmKind": zod.string().optional(),
+  "trackerKind": zod.string().optional(),
+  "settings": zod.record(zod.string(), zod.any()).optional().describe('The qa.yaml of the project (schemas/project-config.json)'),
+  "createdAt": zod.string().datetime({}).optional()
+})),
+  "nextCursor": zod.string().nullish()
 })
 
-export const createProjectBody = zod.object({
-  "key": zod.string(),
-  "name": zod.string()
+/**
+ * tenant_admin or platform_admin only. The tenant comes from the token; a tenant_id or tenantId in the body is ignored. Clones the base skill pack into qa_project_skills, creates the local-compose environment, writes the first qa configuration revision and the project.created audit row, and adds the caller as project_admin. A repeat with the same Idempotency-Key and body returns the same project with Idempotent-Replayed true.
+ * @summary Create a project in the caller's tenant
+ */
+export const createProjectHeaderIdempotencyKeyMax = 255;
+
+export const createProjectHeader = zod.object({
+  "Idempotency-Key": zod.string().max(createProjectHeaderIdempotencyKeyMax).optional().describe('Creating POSTs inside a project. The same key with the same method, path and body, within 24 hours, returns the stored first 2xx response with the header Idempotent-Replayed true; the same key with a different request is 409 idempotency_conflict.')
 })
+
+export const createProjectBodyKeyRegExp = new RegExp('^[A-Z][A-Z0-9]{1,9}$');
+export const createProjectBodyNameMax = 200;export const createProjectBodyScmKindMax = 64;export const createProjectBodyTrackerKindMax = 64;
+
+export const createProjectBody = zod.object({
+  "key": zod.string().regex(createProjectBodyKeyRegExp).describe('Unique per tenant; 409 on a duplicate'),
+  "name": zod.string().min(1).max(createProjectBodyNameMax),
+  "scmKind": zod.string().max(createProjectBodyScmKindMax).optional(),
+  "trackerKind": zod.string().max(createProjectBodyTrackerKindMax).optional(),
+  "settings": zod.record(zod.string(), zod.any()).optional().describe('Project configuration; skills.basePack defaults to the base skill pack')
+})
+
+export const createProjectResponseKeyRegExp = new RegExp('^[A-Z][A-Z0-9]{1,9}$');
+
 
 export const createProjectResponse = zod.object({
   "id": zod.string(),
-  "key": zod.string(),
+  "key": zod.string().regex(createProjectResponseKeyRegExp),
   "name": zod.string(),
   "tenantId": zod.string(),
-  "archived": zod.boolean()
+  "archived": zod.boolean(),
+  "scmKind": zod.string().optional(),
+  "trackerKind": zod.string().optional(),
+  "settings": zod.record(zod.string(), zod.any()).optional().describe('The qa.yaml of the project (schemas/project-config.json)'),
+  "createdAt": zod.string().datetime({}).optional()
 })
 
+/**
+ * 404 for a project of another tenant (no name in the body), 403 for a project of the tenant the caller has no access to.
+ * @summary One project
+ */
 export const getProjectsByIdParams = zod.object({
   "id": zod.string()
 })
 
+export const getProjectsByIdResponseKeyRegExp = new RegExp('^[A-Z][A-Z0-9]{1,9}$');
+
+
 export const getProjectsByIdResponse = zod.object({
   "id": zod.string(),
-  "key": zod.string(),
+  "key": zod.string().regex(getProjectsByIdResponseKeyRegExp),
   "name": zod.string(),
   "tenantId": zod.string(),
-  "archived": zod.boolean()
+  "archived": zod.boolean(),
+  "scmKind": zod.string().optional(),
+  "trackerKind": zod.string().optional(),
+  "settings": zod.record(zod.string(), zod.any()).optional().describe('The qa.yaml of the project (schemas/project-config.json)'),
+  "createdAt": zod.string().datetime({}).optional()
 })
 
-export const getProjectsByIdMembersParams = zod.object({
+/**
+ * project_admin and above. Settings are validated against schemas/project-config.json (422 on a violation), stored on the project and written as a new qa configuration revision.
+ * @summary Change the name or the settings of a project
+ */
+export const putProjectsByIdParams = zod.object({
   "id": zod.string()
 })
 
-export const getProjectsByIdMembersResponse = zod.any()
+export const putProjectsByIdBodyNameMax = 200;
 
-export const postProjectsByIdMembersParams = zod.object({
-  "id": zod.string()
+export const putProjectsByIdBody = zod.object({
+  "name": zod.string().min(1).max(putProjectsByIdBodyNameMax).optional(),
+  "settings": zod.record(zod.string(), zod.any()).optional()
 })
 
-export const postProjectsByIdMembersBody = zod.object({
-  "subject": zod.string(),
-  "role": zod.enum(['project_admin', 'qa', 'approver', 'viewer'])
-})
+export const putProjectsByIdResponseKeyRegExp = new RegExp('^[A-Z][A-Z0-9]{1,9}$');
 
-export const postProjectsByIdMembersResponse = zod.any()
 
-export const deleteProjectsByIdMembersBySubjectParams = zod.object({
+export const putProjectsByIdResponse = zod.object({
   "id": zod.string(),
-  "subject": zod.string()
+  "key": zod.string().regex(putProjectsByIdResponseKeyRegExp),
+  "name": zod.string(),
+  "tenantId": zod.string(),
+  "archived": zod.boolean(),
+  "scmKind": zod.string().optional(),
+  "trackerKind": zod.string().optional(),
+  "settings": zod.record(zod.string(), zod.any()).optional().describe('The qa.yaml of the project (schemas/project-config.json)'),
+  "createdAt": zod.string().datetime({}).optional()
 })
 
+/**
+ * tenant_admin or platform_admin only. Idempotent. An archived project rejects new runs with 409 and code archived.
+ * @summary Archive a project
+ */
 export const postProjectsByIdArchiveParams = zod.object({
   "id": zod.string()
 })
 
-export const postProjectsByIdArchiveResponse = zod.any()
+export const postProjectsByIdArchiveResponseKeyRegExp = new RegExp('^[A-Z][A-Z0-9]{1,9}$');
+
+
+export const postProjectsByIdArchiveResponse = zod.object({
+  "id": zod.string(),
+  "key": zod.string().regex(postProjectsByIdArchiveResponseKeyRegExp),
+  "name": zod.string(),
+  "tenantId": zod.string(),
+  "archived": zod.boolean(),
+  "scmKind": zod.string().optional(),
+  "trackerKind": zod.string().optional(),
+  "settings": zod.record(zod.string(), zod.any()).optional().describe('The qa.yaml of the project (schemas/project-config.json)'),
+  "createdAt": zod.string().datetime({}).optional()
+})
+
+/**
+ * @summary Members of a project
+ */
+export const getProjectsByIdMembersParams = zod.object({
+  "id": zod.string()
+})
+
+export const getProjectsByIdMembersResponse = zod.object({
+  "items": zod.array(zod.object({
+  "projectId": zod.string(),
+  "subject": zod.string(),
+  "role": zod.enum(['project_admin', 'qa', 'approver', 'viewer'])
+})),
+  "nextCursor": zod.string().nullish()
+})
+
+/**
+ * project_admin and above. A subject that is a member already is 409.
+ * @summary Add a member
+ */
+export const postProjectsByIdMembersParams = zod.object({
+  "id": zod.string()
+})
+
+export const postProjectsByIdMembersBodySubjectMax = 200;
+
+export const postProjectsByIdMembersBody = zod.object({
+  "subject": zod.string().min(1).max(postProjectsByIdMembersBodySubjectMax),
+  "role": zod.enum(['project_admin', 'qa', 'approver', 'viewer'])
+})
+
+export const postProjectsByIdMembersResponse = zod.object({
+  "projectId": zod.string(),
+  "subject": zod.string(),
+  "role": zod.enum(['project_admin', 'qa', 'approver', 'viewer'])
+})
+
+/**
+ * project_admin and above. The last project_admin cannot be removed (409, code last_admin).
+ * @summary Remove a member
+ */
+export const deleteProjectsByIdMembersBySubjectParams = zod.object({
+  "id": zod.string(),
+  "subject": zod.string()
+})
 

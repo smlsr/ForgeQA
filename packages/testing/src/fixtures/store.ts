@@ -1,4 +1,4 @@
-import type { Seed, SeedProject, SeedTenant } from "../seed";
+import type { Seed, SeedProject } from "../seed";
 import { seedApprovals, type ApprovalRow } from "./approvals";
 import { seedAudit, type AuditRow } from "./audit";
 import { seedClarifications, type ClarificationRow } from "./clarifications";
@@ -8,7 +8,7 @@ import { seedInventory, type InventoryRow } from "./inventory";
 import { seedLibrary, type LibraryRow } from "./library";
 import { seedEvidence, seedManualItems, seedWorkItems, type EvidenceRow, type ManualItemRow, type WorkItemRow } from "./manual";
 import { seedMemoryEntries, type MemoryEntryRow } from "./memory";
-import { seedProjects, seedTenants } from "./projects";
+import { seedProjects, seedTenants, type TenantRow } from "./projects";
 import { seedRepoTree, type RepoEntryRow } from "./repo";
 import { seedLedger, type LedgerRow } from "./reports";
 import { extraRunRows, runFailRow, runPassRow, type RunRow } from "./runs";
@@ -21,7 +21,7 @@ import type { Row } from "./common";
 
 /** Every collection the handlers read and write. A fresh store is built from the seed on every reset. */
 export interface Store {
-  tenants: SeedTenant[];
+  tenants: TenantRow[];
   projects: SeedProject[];
   runs: RunRow[];
   tickets: TicketRow[];

@@ -9,9 +9,39 @@ import zod from 'zod';
 
 
 /**
- * @summary platform_admin only
+ * Row level security limits a tenant scoped transaction to the caller's own tenant, so the list holds the tenant of the token.
+ * @summary Tenants (platform_admin only)
  */
-export const getTenantsResponse = zod.any()
+export const getTenantsQueryLimitDefault = 50;export const getTenantsQueryCursorMax = 1024;
 
-export const postTenantsResponse = zod.any()
+export const getTenantsQueryParams = zod.object({
+  "limit": zod.number().min(1).default(getTenantsQueryLimitDefault).describe('Page size of a list, default 50. A value above 500 is lowered to 500.'),
+  "cursor": zod.string().max(getTenantsQueryCursorMax).optional().describe('Opaque cursor from nextCursor of the previous page.')
+})
+
+export const getTenantsResponse = zod.object({
+  "items": zod.array(zod.object({
+  "id": zod.string(),
+  "name": zod.string(),
+  "createdAt": zod.string().datetime({})
+})),
+  "nextCursor": zod.string().nullish()
+})
+
+/**
+ * @summary Create a tenant (platform_admin only)
+ */
+export const postTenantsBodyIdRegExp = new RegExp('^[a-z0-9][a-z0-9-]{0,39}$');
+export const postTenantsBodyNameMax = 200;
+
+export const postTenantsBody = zod.object({
+  "id": zod.string().regex(postTenantsBodyIdRegExp).optional().describe('Generated as t-<ulid> when omitted'),
+  "name": zod.string().min(1).max(postTenantsBodyNameMax)
+})
+
+export const postTenantsResponse = zod.object({
+  "id": zod.string(),
+  "name": zod.string(),
+  "createdAt": zod.string().datetime({})
+})
 
