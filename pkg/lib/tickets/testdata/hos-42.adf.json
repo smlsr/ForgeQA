@@ -1,0 +1,227 @@
+{
+  "key": "HOS-42",
+  "fields": {
+    "summary": "Real-time ES↔EN translation must survive agent barge-in",
+    "issuetype": {
+      "name": "Story"
+    },
+    "components": [
+      {
+        "name": "translation"
+      },
+      {
+        "name": "sip-media"
+      }
+    ],
+    "customfield_10100": {
+      "value": "feature"
+    },
+    "customfield_10101": "https://github.com/ttec/humanifyos-voice",
+    "description": {
+      "type": "doc",
+      "version": 1,
+      "content": [
+        {
+          "type": "heading",
+          "attrs": {
+            "level": 2
+          },
+          "content": [
+            {
+              "type": "text",
+              "text": "Context"
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "content": [
+            {
+              "type": "text",
+              "text": "Customers on the ES trunk see untranslated agent speech when the agent talks over them (barge-in). Design: https://ttec.atlassian.net/wiki/x/abc."
+            }
+          ]
+        },
+        {
+          "type": "heading",
+          "attrs": {
+            "level": 2
+          },
+          "content": [
+            {
+              "type": "text",
+              "text": "Acceptance Criteria"
+            }
+          ]
+        },
+        {
+          "type": "bulletList",
+          "content": [
+            {
+              "type": "listItem",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "AC-1: Given an EN agent and an ES customer on an active call, when the agent begins speaking 3 s after the customer starts, then the ES translation of the agent's utterance is delivered within 1500 ms of the agent's utterance end."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "listItem",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "AC-2: Given overlapping speech of ≥ 700 ms, when both parties are transcribed, then each channel's transcript is attributed to the correct party with WER ≤ 15%."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "listItem",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "AC-3 (negative): Given the translation service returns HTTP 503, when a turn ends, then the call continues untranslated and an "
+                    },
+                    {
+                      "type": "text",
+                      "text": "translation.degraded",
+                      "marks": [
+                        {
+                          "type": "code"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "text": " analytics event is emitted within 2 s."
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "heading",
+          "attrs": {
+            "level": 2
+          },
+          "content": [
+            {
+              "type": "text",
+              "text": "Non-Functional Requirements"
+            }
+          ]
+        },
+        {
+          "type": "bulletList",
+          "content": [
+            {
+              "type": "listItem",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "NFR-1: p95 translation latency < 800 ms at 50 concurrent calls for 10 min."
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "heading",
+          "attrs": {
+            "level": 2
+          },
+          "content": [
+            {
+              "type": "text",
+              "text": "Environment"
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "content": [
+            {
+              "type": "text",
+              "text": "staging"
+            }
+          ]
+        },
+        {
+          "type": "heading",
+          "attrs": {
+            "level": 2
+          },
+          "content": [
+            {
+              "type": "text",
+              "text": "Test Data"
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "content": [
+            {
+              "type": "text",
+              "text": "Synthetic EN/ES conversation set "
+            },
+            {
+              "type": "text",
+              "text": "translation-refund-es-en",
+              "marks": [
+                {
+                  "type": "code"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": "; no production recordings."
+            }
+          ]
+        },
+        {
+          "type": "heading",
+          "attrs": {
+            "level": 2
+          },
+          "content": [
+            {
+              "type": "text",
+              "text": "Out of Scope"
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "content": [
+            {
+              "type": "text",
+              "text": "PT-BR routing."
+            }
+          ]
+        }
+      ]
+    }
+  }
+}
