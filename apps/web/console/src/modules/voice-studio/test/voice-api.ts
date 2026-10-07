@@ -174,7 +174,7 @@ export function installVoiceApi(server: SetupServer, options: VoiceApiOptions = 
       const body = (await record(request)) as Record<string, unknown>;
       const row = scenarioOf(params["id"]);
       if (row === undefined) return json({ code: "not_found", message: "scenario not found" }, 404);
-      const timeline = { ...body, id: row["id"] };
+      const timeline: Record<string, unknown> = { ...body, id: row["id"] };
       const changed = JSON.stringify(timeline) !== JSON.stringify(row["timeline"]);
       Object.assign(row, { name: timeline["name"], route: timeline["route"], timeline, status: changed ? "draft" : row["status"] });
       return json(row);
@@ -249,6 +249,7 @@ export function installVoiceApi(server: SetupServer, options: VoiceApiOptions = 
       json({ items: [{ id: `${String(params["id"])}-S10`, runId: params["id"], stage: "S10", status: runFinished ? "ok" : "awaiting", output: null, costUsdMicros: 0 }], nextCursor: null }),
     ),
     http.get("*/v1/runs/:id/events", ({ request, params }) => {
+      calls.push({ method: request.method, path: new URL(request.url).pathname, body: undefined, accept: request.headers.get("Accept") });
       runFinished = true;
       const runId = String(params["id"]);
       return sseResponse(

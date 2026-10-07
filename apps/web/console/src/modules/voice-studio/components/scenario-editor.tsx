@@ -70,9 +70,9 @@ function CatalogGate({ scenario }: { scenario: Scenario | undefined }) {
   const catalog = useRouteCatalog();
   const registry = useSourceRegistry();
   if (catalog.query.isPending || registry.query.isPending) return <Loading label="Loading routes and artifact sources" rows={4} />;
-  const failed = catalog.query.isError ? catalog.query : registry.query.isError ? registry.query : undefined;
-  if (failed !== undefined) return <ErrorView error={failed.error} onRetry={() => void failed.refetch()} />;
-  return <EditorBody scenario={scenario} routes={catalog.routes ?? []} sources={registry.sources ?? []} />;
+  if (catalog.query.isError) return <ErrorView error={catalog.query.error} onRetry={() => void catalog.query.refetch()} />;
+  // Without the registry the editor still works; only the location suggestions are off.
+  return <EditorBody scenario={scenario} routes={catalog.routes ?? []} sources={registry.sources ?? []} sourcesUnavailable={registry.query.isError} />;
 }
 
 function blankTimeline(routes: readonly VoiceRoute[]): Timeline {
@@ -88,14 +88,15 @@ interface EditorBodyProps {
   scenario: Scenario | undefined;
   routes: readonly VoiceRoute[];
   sources: readonly ArtifactSource[];
+  sourcesUnavailable?: boolean;
 }
 
-function EditorBody({ scenario, routes, sources }: EditorBodyProps) {
+function EditorBody({ scenario, routes, sources, sourcesUnavailable = false }: EditorBodyProps) {
   const [timeline] = useState(() => scenario?.timeline ?? blankTimeline(routes));
   const [store] = useState(() => createDraftStore(initialBody(timeline)));
   return (
     <DraftStoreContext value={store}>
-      <Editor scenario={scenario} timeline={timeline} routes={routes} sources={sources} />
+      <Editor scenario={scenario} timeline={timeline} routes={routes} sources={sources} sourcesUnavailable={sourcesUnavailable} />
     </DraftStoreContext>
   );
 }
@@ -109,7 +110,7 @@ function messageOf(failure: unknown): string {
   return (failure as { message?: string } | null)?.message ?? "The request failed.";
 }
 
-function Editor({ scenario, timeline, routes, sources }: EditorBodyProps & { timeline: Timeline }) {
+function Editor({ scenario, timeline, routes, sources, sourcesUnavailable = false }: EditorBodyProps & { timeline: Timeline }) {
   const store = useDraftStore();
   const search = routeApi.useSearch();
   const navigate = routeApi.useNavigate();
@@ -378,7 +379,12 @@ function Editor({ scenario, timeline, routes, sources }: EditorBodyProps & { tim
             <CardHeader>
               <CardTitle>Expectations</CardTitle>
             </CardHeader>
-            <CardContent>
+            <CardContent className="flex flex-col gap-2">
+              {sourcesUnavailable ? (
+                <p role="note" className="text-[12px] text-muted-foreground">
+                  The artifact registry could not be loaded, so location suggestions are off. Expectations can still be typed.
+                </p>
+              ) : null}
               <ExpectationsTable sources={sources} acIds={splitList(values.acIds)} />
             </CardContent>
           </Card>
