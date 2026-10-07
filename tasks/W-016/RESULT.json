@@ -1,0 +1,77 @@
+{
+  "tempId": "W-016",
+  "summary": "Stage S07 (pkg/lib/stages/s07authoring): renders TestAuthoringTicket[] (ids Q-{ticketRef}-{n}; Inputs, Outputs, ACs, Tests) from the S06 plan, selections, steps revision and write scope; splits by kind family above authoring.maxCasesPerTicket (12); computes exact output paths from skill outputPaths intersected with writeScope (fsx.WithinAny for directory entries, glob match otherwise) and fails with output_outside_scope naming the path; markdown render from templates/authoring/ticket.md with golden files; target inline hands tickets to S08 via the stage output and makes no tracker call; target jira_subtasks creates idempotent sub-tasks by forgeTaskId with Forge Mode, Forge Repo, Forge Budget, labels and an 'is tested by' link; bundle 07-authoring-ticket.json.",
+  "acs": [
+    {
+      "id": "AC-1",
+      "status": "pass",
+      "test": "TestS07_AC1_splitsByKindAndRendersGoldenMarkdown",
+      "evidence": "go test ./pkg/lib/stages/s07authoring/... -run AC1: 14 cases give Q-HOS-1-1 (9 unit) and Q-HOS-1-2 (5 ui); outputs under tests/** or **/*_test.go; markdown equals testdata/Q-HOS-1-*.md"
+    },
+    {
+      "id": "AC-2",
+      "status": "pass",
+      "test": "TestS07_AC2_jiraSubtasksAreCreatedOnceAndCarryTheForgeFields, TestS07_AC2_aMappedFieldIdReplacesTheLogicalName",
+      "evidence": "two stage runs: 4 CreateSubtask calls, 2 sub-tasks under HOS-1 with labels agent:test-coverage, qa:authoring, forgeMode test-coverage, forgeRepo, is tested by link"
+    },
+    {
+      "id": "AC-3",
+      "status": "pass",
+      "test": "TestS07_AC3_aSkillPathOutsideTheWriteScopeFailsTheStage",
+      "evidence": "skill glob src/** with writeScope tests/** gives stage status fail, reason output_outside_scope, path src/u1_test.go; no bundle file"
+    },
+    {
+      "id": "AC-4",
+      "status": "pass",
+      "test": "TestS07_AC4_inlineMakesNoJiraCallsAndCarriesTicketsForS08, TestS07_AC4_s08ReadsTheTicketsFromTheStageOutput",
+      "evidence": "inline: only the seed CreateIssue reached the tracker; S08 decodes the tickets from the S07 output"
+    },
+    {
+      "id": "AC-5",
+      "status": "pass",
+      "test": "every TestS07_* and TestScope_*, TestParseLayout_*, TestConcretize_*, TestLanguage_*, TestSplit_*",
+      "evidence": "go test -race -count=1 -cover ./pkg/lib/stages/s07authoring/...: ok, 89.4% coverage"
+    }
+  ],
+  "filesChanged": [],
+  "filesAdded": [
+    "pkg/lib/stages/s07authoring/stage.go",
+    "pkg/lib/stages/s07authoring/build.go",
+    "pkg/lib/stages/s07authoring/scope.go",
+    "pkg/lib/stages/s07authoring/layout.go",
+    "pkg/lib/stages/s07authoring/markdown.go",
+    "pkg/lib/stages/s07authoring/stage_test.go",
+    "pkg/lib/stages/s07authoring/scope_test.go",
+    "pkg/lib/stages/s07authoring/testdata/Q-HOS-1-1.md",
+    "pkg/lib/stages/s07authoring/testdata/Q-HOS-1-2.md",
+    "templates/authoring/ticket.md",
+    "templates/authoring/embed.go",
+    "docs/technical/worker/s07-authoring-ticket.md",
+    "tasks/W-016/PLAN.md",
+    "tasks/W-016/RESULT.json"
+  ],
+  "docs": [
+    "docs/technical/worker/s07-authoring-ticket.md"
+  ],
+  "migrations": [],
+  "openapiChanged": false,
+  "busEventsChanged": false,
+  "configKeysAdded": [],
+  "assumptions": [
+    "schemas/authoring-ticket.json does not exist; the output is validated against schemas/stage-S07.json.",
+    "The plan id in Inputs is the run id; the plan carries none.",
+    "Skill outputPaths are intersected with writeScope per concrete file: src/** yields src/<slug>_test.go, which a scope allowing **/*_test.go covers.",
+    "Cases that reuse an asset, are manual or have no skill get no ticket.",
+    "Jira link and custom fields travel as logical keys (issueLinks, forgeMode, forgeRepo, forgeBudget) because ports.Tracker has no link call; jira.fields.* maps them to custom field ids."
+  ],
+  "openQuestions": [],
+  "blockers": [],
+  "lessons": [],
+  "commands": [
+    "go test -race -count=1 -cover ./pkg/lib/stages/s07authoring/... (ok, 89.4%)",
+    "go vet ./pkg/... (clean)",
+    "gofmt -l pkg templates (clean)",
+    "go run ./cmd/docs-check (ok)",
+    "scripts/forbidden.sh (ok)"
+  ]
+}
