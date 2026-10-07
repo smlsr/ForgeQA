@@ -1,0 +1,94 @@
+{
+  "tempId": "W-020",
+  "summary": "S10 analyze: pkg/lib/stages/s10analyze classifies every failed or flipped test (deterministic environment, flaky and infra rules first, qa-analyst only for product versus test_defect) and pkg/lib/verdict computes the Verdict: per-AC status, gates, overall, accepted risks, pass diff and validated notes, persisted to qa_verdicts, qa_run_cases.status and bundle 10-verdict.json.",
+  "acs": [
+    {
+      "id": "AC-1",
+      "status": "pass",
+      "test": "TestS10Analyze_AC1_twentyFailureFixturesMatchGolden, TestS10Analyze_AC1_deterministicRulesNeverCallTheModel, TestS10Analyze_AC1_analystOnlyForTheRest, TestS10Analyze_AC1_ruleOrderAndSignatures, TestS10Analyze_AC1_analystProblemsAreRiskNotPass",
+      "evidence": "go test ./pkg/lib/stages/s10analyze/... -run AC1: ok; 20 of 20 fixtures match testdata/golden.json, 14 environment/flaky/infra fixtures decided by rules with exactly 6 model calls for the rest"
+    },
+    {
+      "id": "AC-2",
+      "status": "pass",
+      "test": "TestVerdict_AC2_flakyOnlyFailureIsRiskAndProductIsFail, TestVerdict_AC2_cleanRunPasses, TestVerdict_AC2_missingEvidenceIsRiskNotPass, TestVerdict_AC2_unclassifiedFailureIsAnError, TestS10Analyze_AC2_flakyOnlyFailureIsRiskAndPersisted, TestS10Analyze_AC2_productFailureIsFailAndCostsTheAnalyst, TestS10Analyze_AC2_testDefectIsNeverPass, TestS10Analyze_AC2_invalidAnalystAnswerIsRiskNotFail",
+      "evidence": "go test ./pkg/lib/verdict/... ./pkg/lib/stages/s10analyze/... -run AC2: ok; flaky AC-2 = risk with a note citing junit.xml and overall risk, product AC-2 = fail and overall fail"
+    },
+    {
+      "id": "AC-3",
+      "status": "pass",
+      "test": "TestVerdict_AC3_coverageGateBlocksEvenWhenEveryAcPasses, TestVerdict_AC3_everyGate, TestS10Analyze_AC3_coverageGateFromMeasurementsFailsAPassingRun, TestS10Analyze_AC3_measurementsOfSeveralSuitesTakeTheWorstValue, TestS10Analyze_AC3_brokenMeasurementsFailTheStage",
+      "evidence": "go test ./pkg/lib/verdict/... ./pkg/lib/stages/s10analyze/... -run AC3: ok; gate coverageChangedPct {value 72, threshold 80, passed false}, overall fail with every AC pass"
+    },
+    {
+      "id": "AC-4",
+      "status": "pass",
+      "test": "TestVerdict_AC4_passDiffNewlyFailingAndPassing, TestVerdict_AC4_stillFailingFlakesAndNoPrevious, TestS10Analyze_AC4_passDiffAgainstThePreviousPass, TestVerdictIntegration_AC4_PreviousReadsTheEarlierVerdictAndTests (tag integration)",
+      "evidence": "go test ./pkg/lib/verdict/... -run AC4: ok; newlyFailing=[X] newlyPassing=[Y] coverageDeltaPct 7 costDeltaUsdMicros 1500000"
+    },
+    {
+      "id": "AC-5",
+      "status": "pass",
+      "test": "TestVerdict_AC5_acceptedRiskStaysRiskButOverallIsAccepted, TestS10Analyze_AC5_approvedRiskFromTheInjectedSource",
+      "evidence": "go test ./pkg/lib/verdict/... ./pkg/lib/stages/s10analyze/... -run AC5: ok; AC-3 stays risk in perAc, acceptedRisks[AC-3], overall pass only when nothing else is risk"
+    },
+    {
+      "id": "AC-6",
+      "status": "pass",
+      "test": "TestVerdict_AC6_noExecutedTestsIsRisk, TestS10Analyze_AC6_zeroExecutedTestsFromASuiteSkippedForBudget, TestS10Analyze_AC6_assumedClarificationIsRisk",
+      "evidence": "go test ./pkg/lib/verdict/... ./pkg/lib/stages/s10analyze/... -run AC6: ok; reason no_executed_tests, overall risk"
+    },
+    {
+      "id": "AC-7",
+      "status": "pass",
+      "test": "go test ./pkg/lib/verdict/... ./pkg/lib/stages/s10analyze/... (TestVerdict_AC7_*, TestS10Analyze_AC7_*, TestVerdictIntegration_AC7_*)",
+      "evidence": "go test -race -count=1 ./pkg/lib/verdict/... ./pkg/lib/stages/...: ok; go test -tags integration ./pkg/lib/verdict/...: ok against the compose Postgres"
+    }
+  ],
+  "filesChanged": [],
+  "filesAdded": [
+    "pkg/lib/verdict/ (doc.go, types.go, ac.go, compute.go, gates.go, diff.go, notes.go, store.go, store_gorm.go)",
+    "pkg/lib/verdict/ (helpers_test.go, verdict_test.go, integration_test.go)",
+    "pkg/lib/stages/s10analyze/ (classify.go, analyst.go, measure.go, stage.go)",
+    "pkg/lib/stages/s10analyze/ (classify_test.go, stage_test.go)",
+    "pkg/lib/stages/s10analyze/testdata/golden.json and testdata/failures/ (20 fixtures)",
+    "skills/roles/qa/s10/S10-analyze.md, skills/roles/qa/s10/embed.go",
+    "docs/technical/worker/s10-analyze.md",
+    "tasks/W-020/PLAN.md",
+    "tasks/W-020/RESULT.json"
+  ],
+  "docs": {
+    "technical": [
+      "docs/technical/worker/s10-analyze.md"
+    ],
+    "user": [],
+    "screenshots": []
+  },
+  "migrations": [],
+  "openapiChanged": false,
+  "busEventsChanged": false,
+  "configKeysAdded": [],
+  "assumptions": [
+    "The prompt is skills/roles/qa/s10/S10-analyze.md (the lock unit is skills/roles/qa/s10), not skills/roles/qa/S10-analyze.md as the ticket text says.",
+    "Gate severity uses the schema's fail|risk (the ticket's block is fail). mutationScore is a risk gate (as in the integrity check); apiBreaking follows thresholds.apiBreaking; Options.Severity overrides by name.",
+    "Gate inputs come from a normalized 'measurements' artifact (JSON shaped like verdict.Measurements) that skills write; a gate with no measurement has no row.",
+    "A test that failed and passed on retry (flip) is classified flaky and makes its AC RISK.",
+    "A failed integrity check, a skipped suite, a spent budget, an assumed clarification, or a failed or flipped test that proves no AC make the overall at least RISK.",
+    "common.Verdict has no perTest; the diff matches tests by id from the previous run's S09 output via verdict.Store.Previous, and writes only the fields of common.VerdictDeltas (stillFailing and cases added/removed stay in verdict.Diff).",
+    "Per-AC analyst notes (<= 60 words, naming an artifact) are appended to perAc[].reasons as 'note: ...'; Verdict.notes is a <= 60-word summary. An invalid note is replaced by a deterministic one.",
+    "ports.Approvals has no list call, so risk approvals come from the injected Options.ApprovedRisks; an approval counts when kind=risk, state=approved and subject is the AC id or ends with ':<AC id>'.",
+    "An analyst error or invalid answer classifies the test infra (RISK); budget and context errors propagate."
+  ],
+  "openQuestions": [],
+  "blockers": [
+    "Registering the stage in the worker (a s10analyze.New(Options{Store: verdict.NewGormStore(db)}) registration in cmd/qa-worker) is outside this ticket's lock units; the stage and its options are ready for it. Until then the stub S10 stays registered."
+  ],
+  "lessons": [],
+  "commands": [
+    "go test ./pkg/lib/verdict/... ./pkg/lib/stages/s10analyze/...",
+    "go test -race -count=1 ./pkg/lib/verdict/... ./pkg/lib/stages/...",
+    "DATABASE_URL=postgres://forgeqa:forgeqa@localhost:5432/forgeqa?sslmode=disable go test -tags integration ./pkg/lib/verdict/...",
+    "make fmt-check vet lint forbidden",
+    "go run ./cmd/docs-check"
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "test": {
+    "id": "t18",
+    "caseId": "c-1",
+    "name": "TestOrders_AC1_empty",
+    "status": "fail",
+    "attempts": [
+      {
+        "n": 1,
+        "status": "fail",
+        "error": "expected error code ORDER_EMPTY, got none"
+      }
+    ]
+  },
+  "acs": [
+    {
+      "id": "AC-1",
+      "text": "Given a cart with items, when the customer places the order, then the API answers 201 and stores the order."
+    }
+  ],
+  "skillKey": "gotest-unit",
+  "analyst": {
+    "class": "product",
+    "reasoning": "AC-1 covers an order with items and the product returned no error code for an empty cart, so the assertion is on product output.",
+    "assertion": "expected error code ORDER_EMPTY, got none",
+    "note": "AC-1: no error for an empty cart, see junit.xml."
+  }
+}
