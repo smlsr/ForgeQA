@@ -16,6 +16,8 @@ var (
 	RolesRun = []common.Role{common.RoleQa, common.RoleProjectAdmin, common.RoleTenantAdmin, common.RolePlatformAdmin}
 	// RolesApprove may decide approvals and manual queue items.
 	RolesApprove = []common.Role{common.RoleApprover, common.RoleProjectAdmin, common.RoleTenantAdmin, common.RolePlatformAdmin}
+	// RolesContribute may add facts to the project memory and request a scout run: qa, approver and every role above.
+	RolesContribute = []common.Role{common.RoleQa, common.RoleApprover, common.RoleProjectAdmin, common.RoleTenantAdmin, common.RolePlatformAdmin}
 	// RolesProjectAdmin may change project configuration.
 	RolesProjectAdmin = []common.Role{common.RoleProjectAdmin, common.RoleTenantAdmin, common.RolePlatformAdmin}
 	// RolesTenantAdmin may manage projects and members.
@@ -72,6 +74,18 @@ func (r RouteRule) Allows(roles []common.Role) bool {
 // manages projects and members; platform_admin manages tenants.
 var Routes = Rules{
 	{Method: "POST", Pattern: "/v1/_debug/publish", Roles: RolesPlatformAdmin},
+	{Method: "GET", Pattern: "/v1/memory/entries", Roles: RolesRead, Project: true},
+	{Method: "POST", Pattern: "/v1/memory/entries", Roles: RolesContribute, Project: true},
+	{Method: "PUT", Pattern: "/v1/memory/entries/{id}", Roles: RolesContribute, Project: true},
+	{Method: "DELETE", Pattern: "/v1/memory/entries/{id}", Roles: RolesContribute, Project: true},
+	{Method: "POST", Pattern: "/v1/memory/entries/{id}/confirm", Roles: RolesApprove, Project: true},
+	{Method: "GET", Pattern: "/v1/memory/render", Roles: RolesRead, Project: true},
+	{Method: "POST", Pattern: "/v1/memory/import", Roles: RolesApprove, Project: true},
+	{Method: "POST", Pattern: "/v1/memory/sync", Roles: RolesApprove, Project: true},
+	{Method: "POST", Pattern: "/v1/scout", Roles: RolesContribute, Project: true},
+	{Method: "GET", Pattern: "/v1/scout", Roles: RolesRead, Project: true},
+	{Method: "GET", Pattern: "/v1/scout/{id}", Roles: RolesRead, Project: true},
+	{Method: "POST", Pattern: "/v1/scout/{id}/apply", Roles: RolesApprove, Project: true},
 	{Method: "GET", Pattern: "/v1/skills/catalog", Roles: RolesRead},
 	{Method: "GET", Pattern: "/v1/skills", Roles: RolesRead, Project: true},
 	{Method: "POST", Pattern: "/v1/skills/import", Roles: RolesProjectAdmin, Project: true},
