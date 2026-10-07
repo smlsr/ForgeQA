@@ -8,10 +8,16 @@ import zod from 'zod';
 
 
 
+export const getLibraryQueryLimitDefault = 50;export const getLibraryQueryCursorMax = 1024;
+
 export const getLibraryQueryParams = zod.object({
   "area": zod.string().optional(),
   "skill": zod.string().optional(),
-  "ac": zod.string().optional()
+  "ac": zod.string().optional().describe('Acceptance criterion id; matches provenance.acIds'),
+  "status": zod.enum(['candidate', 'approved', 'retired']).optional().describe('Approval filter; retired assets are listed only with status=retired'),
+  "kind": zod.enum(['test', 'template', 'wav', 'k6', 'dataset', 'verifier', 'scenario']).optional(),
+  "limit": zod.number().min(1).default(getLibraryQueryLimitDefault).describe('Page size of a list, default 50. A value above 500 is lowered to 500.'),
+  "cursor": zod.string().max(getLibraryQueryCursorMax).optional().describe('Opaque cursor from nextCursor of the previous page.')
 })
 
 export const getLibraryHeader = zod.object({
@@ -25,40 +31,76 @@ export const getLibraryResponse = zod.object({
   "path": zod.string(),
   "name": zod.string(),
   "reusable": zod.boolean().optional()
-}))
+})),
+  "nextCursor": zod.string().nullish()
 })
 
+/**
+ * @summary Semantic search by AC text; falls back to trigram when embeddings are unavailable
+ */
+export const postLibrarySearchHeader = zod.object({
+  "X-Forge-Project": zod.string()
+})
+
+export const postLibrarySearchBody = zod.object({
+  "acText": zod.string(),
+  "areas": zod.array(zod.string()).optional(),
+  "skillKey": zod.string().optional()
+})
+
+export const postLibrarySearchResponse = zod.object({
+  "items": zod.array(zod.object({
+  "id": zod.string(),
+  "skillKey": zod.string(),
+  "path": zod.string(),
+  "name": zod.string(),
+  "score": zod.number(),
+  "matchedOn": zod.array(zod.enum(['acText', 'area', 'skill']))
+})),
+  "method": zod.enum(['embedding', 'trigram', 'none'])
+})
+
+/**
+ * @summary Asset with full provenance and versions; an asset of another project is 404
+ */
 export const getLibraryByIdParams = zod.object({
   "id": zod.string()
 })
 
+export const getLibraryByIdHeader = zod.object({
+  "X-Forge-Project": zod.string()
+})
+
 export const getLibraryByIdResponse = zod.any()
 
+/**
+ * @summary Approve, retire or reinstate (approval candidate) an asset; audited; publishes com.forgeqa.asset.approved
+ */
 export const postLibraryByIdApproveParams = zod.object({
   "id": zod.string()
 })
 
+export const postLibraryByIdApproveHeader = zod.object({
+  "X-Forge-Project": zod.string()
+})
+
 export const postLibraryByIdApproveBody = zod.object({
   "approval": zod.enum(['approved', 'retired', 'candidate']),
-  "reason": zod.string().optional()
+  "reason": zod.string().optional().describe('Required to retire')
 })
 
 export const postLibraryByIdApproveResponse = zod.any()
 
+/**
+ * @summary Versions of an asset, oldest first
+ */
 export const getLibraryByIdVersionsParams = zod.object({
   "id": zod.string()
 })
 
-export const getLibraryByIdVersionsResponse = zod.any()
-
-/**
- * @summary Semantic search by AC text + filters
- */
-export const postLibrarySearchBody = zod.object({
-  "acText": zod.string().optional(),
-  "areas": zod.array(zod.any()).optional(),
-  "skillKey": zod.string().optional()
+export const getLibraryByIdVersionsHeader = zod.object({
+  "X-Forge-Project": zod.string()
 })
 
-export const postLibrarySearchResponse = zod.any()
+export const getLibraryByIdVersionsResponse = zod.any()
 

@@ -9,8 +9,11 @@ import (
 
 	"github.com/go-chi/chi/v5"
 
+	"bitbucket.org/ttec-digital-ip/hos-forgeqa/cmd/qa-api/handlers/library"
 	"bitbucket.org/ttec-digital-ip/hos-forgeqa/pkg/common"
 	"bitbucket.org/ttec-digital-ip/hos-forgeqa/pkg/lib/bus"
+	lib "bitbucket.org/ttec-digital-ip/hos-forgeqa/pkg/lib/library"
+	"bitbucket.org/ttec-digital-ip/hos-forgeqa/pkg/lib/ports/fakes"
 )
 
 func TestRoutes_DebugPublishFollowsQAEnv(t *testing.T) {
@@ -32,3 +35,31 @@ func TestRoutes_DebugPublishFollowsQAEnv(t *testing.T) {
 		}
 	}
 }
+
+func TestLibrary_RoutesMountOnlyWithABackend(t *testing.T) {
+	store := lib.NewMemStore()
+	l, err := lib.New(lib.Deps{Store: store, Bus: bus.NewFakeBus("qa-api"), Memory: fakes.NewMemory(), Audit: nopAudit{}}, lib.Options{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	for name, d := range map[string]routeDeps{
+		"without": {},
+		"with":    {Library: library.Backend{Store: store, Engine: l}},
+	} {
+		r := chi.NewRouter()
+		registerRoutes(r, d)
+		rec := httptest.NewRecorder()
+		r.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/v1/library", nil))
+		want := http.StatusNotFound
+		if name == "with" {
+			want = http.StatusBadRequest
+		}
+		if rec.Code != want {
+			t.Errorf("%s a library backend: GET /v1/library = %d, want %d", name, rec.Code, want)
+		}
+	}
+}
+
+type nopAudit struct{}
+
+func (nopAudit) Audit(context.Context, lib.AuditEntry) error { return nil }

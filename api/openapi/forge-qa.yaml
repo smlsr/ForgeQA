@@ -211,7 +211,11 @@ paths:
         - $ref: "#/components/parameters/ProjectHeader"
         - { name: area, in: query, schema: { type: string } }
         - { name: skill, in: query, schema: { type: string } }
-        - { name: ac, in: query, schema: { type: string } }
+        - { name: ac, in: query, description: "Acceptance criterion id; matches provenance.acIds", schema: { type: string } }
+        - { name: status, in: query, description: "Approval filter; retired assets are listed only with status=retired", schema: { enum: [candidate, approved, retired] } }
+        - { name: kind, in: query, schema: { enum: [test, template, wav, k6, dataset, verifier, scenario] } }
+        - $ref: "#/components/parameters/Limit"
+        - $ref: "#/components/parameters/Cursor"
       responses:
         "200":
           content:
@@ -223,7 +227,95 @@ paths:
                   items:
                     type: array
                     items: { $ref: "#/components/schemas/TestAsset" }
+                  nextCursor: { type: [string, "null"] }
+        "400": { $ref: "#/components/responses/BadRequest" }
         "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound" }
+  /v1/library/search:
+    post:
+      summary: Semantic search by AC text; falls back to trigram when embeddings are unavailable
+      parameters:
+        - $ref: "#/components/parameters/ProjectHeader"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [acText]
+              properties:
+                acText: { type: string }
+                areas: { type: array, items: { type: string } }
+                skillKey: { type: string }
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items, method]
+                properties:
+                  items:
+                    type: array
+                    items:
+                      type: object
+                      required: [id, skillKey, path, name, score, matchedOn]
+                      properties:
+                        id: { type: string }
+                        skillKey: { type: string }
+                        path: { type: string }
+                        name: { type: string }
+                        score: { type: number }
+                        matchedOn: { type: array, items: { enum: [acText, area, skill] } }
+                  method: { enum: [embedding, trigram, none] }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "422": { $ref: "#/components/responses/Unprocessable" }
+  /v1/library/{id}:
+    get:
+      summary: Asset with full provenance and versions; an asset of another project is 404
+      parameters:
+        - $ref: "#/components/parameters/Id"
+        - $ref: "#/components/parameters/ProjectHeader"
+      responses:
+        "200": {}
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound" }
+  /v1/library/{id}/approve:
+    post:
+      summary: Approve, retire or reinstate (approval candidate) an asset; audited; publishes com.forgeqa.asset.approved
+      parameters:
+        - $ref: "#/components/parameters/Id"
+        - $ref: "#/components/parameters/ProjectHeader"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [approval]
+              properties:
+                approval: { enum: [approved, retired, candidate] }
+                reason: { type: string, description: Required to retire }
+      responses:
+        "200": {}
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/Conflict" }
+        "422": { $ref: "#/components/responses/Unprocessable" }
+  /v1/library/{id}/versions:
+    get:
+      summary: Versions of an asset, oldest first
+      parameters:
+        - $ref: "#/components/parameters/Id"
+        - $ref: "#/components/parameters/ProjectHeader"
+      responses:
+        "200": {}
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound" }
   /v1/skills:
     get:
       parameters:

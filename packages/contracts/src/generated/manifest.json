@@ -157,6 +157,59 @@
     ]
   },
   {
+    "operationId": "postLibrarySearch",
+    "method": "POST",
+    "path": "/v1/library/search",
+    "resource": "library",
+    "successStatus": "200",
+    "nonJson": false,
+    "exports": [
+      "postLibrarySearchHeader",
+      "postLibrarySearchBody",
+      "postLibrarySearchResponse"
+    ]
+  },
+  {
+    "operationId": "getLibraryById",
+    "method": "GET",
+    "path": "/v1/library/{id}",
+    "resource": "library",
+    "successStatus": "200",
+    "nonJson": false,
+    "exports": [
+      "getLibraryByIdHeader",
+      "getLibraryByIdParams",
+      "getLibraryByIdResponse"
+    ]
+  },
+  {
+    "operationId": "postLibraryByIdApprove",
+    "method": "POST",
+    "path": "/v1/library/{id}/approve",
+    "resource": "library",
+    "successStatus": "200",
+    "nonJson": false,
+    "exports": [
+      "postLibraryByIdApproveHeader",
+      "postLibraryByIdApproveParams",
+      "postLibraryByIdApproveBody",
+      "postLibraryByIdApproveResponse"
+    ]
+  },
+  {
+    "operationId": "getLibraryByIdVersions",
+    "method": "GET",
+    "path": "/v1/library/{id}/versions",
+    "resource": "library",
+    "successStatus": "200",
+    "nonJson": false,
+    "exports": [
+      "getLibraryByIdVersionsHeader",
+      "getLibraryByIdVersionsParams",
+      "getLibraryByIdVersionsResponse"
+    ]
+  },
+  {
     "operationId": "getSkills",
     "method": "GET",
     "path": "/v1/skills",
@@ -1212,55 +1265,6 @@
     "nonJson": false,
     "exports": [
       "getStrategiesSelectionsResponse"
-    ]
-  },
-  {
-    "operationId": "getLibraryById",
-    "method": "GET",
-    "path": "/v1/library/{id}",
-    "resource": "library",
-    "successStatus": "200",
-    "nonJson": false,
-    "exports": [
-      "getLibraryByIdParams",
-      "getLibraryByIdResponse"
-    ]
-  },
-  {
-    "operationId": "postLibraryByIdApprove",
-    "method": "POST",
-    "path": "/v1/library/{id}/approve",
-    "resource": "library",
-    "successStatus": "200",
-    "nonJson": false,
-    "exports": [
-      "postLibraryByIdApproveParams",
-      "postLibraryByIdApproveBody",
-      "postLibraryByIdApproveResponse"
-    ]
-  },
-  {
-    "operationId": "getLibraryByIdVersions",
-    "method": "GET",
-    "path": "/v1/library/{id}/versions",
-    "resource": "library",
-    "successStatus": "200",
-    "nonJson": false,
-    "exports": [
-      "getLibraryByIdVersionsParams",
-      "getLibraryByIdVersionsResponse"
-    ]
-  },
-  {
-    "operationId": "postLibrarySearch",
-    "method": "POST",
-    "path": "/v1/library/search",
-    "resource": "library",
-    "successStatus": "200",
-    "nonJson": false,
-    "exports": [
-      "postLibrarySearchBody",
-      "postLibrarySearchResponse"
     ]
   },
   {
