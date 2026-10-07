@@ -33,6 +33,12 @@ type Learner interface {
 	OnRunFinished(ctx context.Context, run common.Run) error
 }
 
+// StageSource reads the persisted qa_stage_results rows of a run. pipeline.Store
+// satisfies it.
+type StageSource interface {
+	StageResults(ctx context.Context, projectID, runID string) ([]common.StageResult, error)
+}
+
 // Deps are the collaborators of the stage. Store and Renderer are required;
 // every port it uses (library, manual queue, object store, bundle writer, SCM)
 // comes from the run context and is optional.
@@ -41,6 +47,9 @@ type Deps struct {
 	Store Store
 	// Renderer renders the outputs. Nil means render.New().
 	Renderer *render.Engine
+	// Stages supplies the stage timings the rendered header shows as the run
+	// duration. Nil leaves the duration out.
+	Stages StageSource
 	// Assets reads authored test files. Nil reads them from the SCM port.
 	Assets AssetSource
 	// Learner is the W-026 hook. Nil skips it.
@@ -105,7 +114,7 @@ func (s *Stage) Run(ctx context.Context, rc *pipeline.RunContext) (pipeline.Stag
 		return pipeline.StageOutput{}, err
 	}
 	in := render.Input{
-		Bundle: bundleOf(rc, verdict), Run: &run, Previous: previous, WouldWrite: ticketless,
+		Bundle: bundleOf(rc, verdict, s.stageRows(ctx, rc)), Run: &run, Previous: previous, WouldWrite: ticketless,
 		BaseURL: s.deps.BaseURL, EvidenceURLs: s.signEvidence(ctx, rc, verdict),
 	}
 	texts, err := s.renderAll(ctx, in)
@@ -196,7 +205,26 @@ func isTicketless(rc *pipeline.RunContext) bool {
 	return true
 }
 
-func bundleOf(rc *pipeline.RunContext, v common.Verdict) common.RunBundle {
+// stageRows returns the rows persisted for this run, by stage. A read error is
+// logged and yields no rows: the rendering then omits the duration instead of
+// failing a finished verdict.
+func (s *Stage) stageRows(ctx context.Context, rc *pipeline.RunContext) map[common.StageID]common.StageResult {
+	if s.deps.Stages == nil {
+		return nil
+	}
+	rows, err := s.deps.Stages.StageResults(ctx, rc.Run.ProjectID, rc.Run.ID)
+	if err != nil {
+		rc.Logger.Warn().Err(err).Msg("stage timings not read")
+		return nil
+	}
+	byStage := make(map[common.StageID]common.StageResult, len(rows))
+	for _, r := range rows {
+		byStage[r.Stage] = r
+	}
+	return byStage
+}
+
+func bundleOf(rc *pipeline.RunContext, v common.Verdict, rows map[common.StageID]common.StageResult) common.RunBundle {
 	b := common.RunBundle{
 		Index:   common.Bundle{RunID: rc.Run.ID, TicketRef: rc.Run.TicketRef, Pass: v.Pass, Overall: v.Overall},
 		Ticket:  rc.Ticket,
@@ -204,7 +232,11 @@ func bundleOf(rc *pipeline.RunContext, v common.Verdict) common.RunBundle {
 	}
 	for _, id := range pipeline.Stages() {
 		if raw, ok := rc.Output(id); ok {
-			b.Stages = append(b.Stages, common.StageResult{RunID: rc.Run.ID, Stage: id, Status: common.StageStatusOk, Output: raw})
+			res := common.StageResult{RunID: rc.Run.ID, Stage: id, Status: common.StageStatusOk, Output: raw}
+			if row, found := rows[id]; found && row.Status == common.StageStatusOk {
+				res.ID, res.CostUsdMicros, res.StartedAt, res.EndedAt = row.ID, row.CostUsdMicros, row.StartedAt, row.EndedAt
+			}
+			b.Stages = append(b.Stages, res)
 		}
 	}
 	return b

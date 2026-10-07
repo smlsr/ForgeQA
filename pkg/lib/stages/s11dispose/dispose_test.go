@@ -6,6 +6,7 @@ import (
 	"errors"
 	"strings"
 	"testing"
+	"time"
 
 	"bitbucket.org/ttec-digital-ip/hos-forgeqa/pkg/common"
 	"bitbucket.org/ttec-digital-ip/hos-forgeqa/pkg/lib/bus"
@@ -447,3 +448,51 @@ func contains(list []string, s string) bool {
 }
 
 var _ = errors.Is
+
+type stageRowsDouble struct{ rows []common.StageResult }
+
+func (d stageRowsDouble) StageResults(context.Context, string, string) ([]common.StageResult, error) {
+	return d.rows, nil
+}
+
+func TestS11_AC1_persistedStageTimingsRenderTheDuration(t *testing.T) {
+	at := func(s string) *common.Timestamp {
+		ts, err := time.Parse(time.RFC3339, s)
+		if err != nil {
+			t.Fatal(err)
+		}
+		v := common.NewTimestamp(ts)
+		return &v
+	}
+	rows := stageRowsDouble{rows: []common.StageResult{
+		{RunID: runID, Stage: common.StageS00, Status: common.StageStatusOk, StartedAt: at("2026-03-01T10:00:00Z"), EndedAt: at("2026-03-01T10:00:20Z")},
+		{RunID: runID, Stage: common.StageS10, Status: common.StageStatusOk, StartedAt: at("2026-03-01T10:02:00Z"), EndedAt: at("2026-03-01T10:02:30Z")},
+	}}
+	e := newEnv(t, envOpts{
+		verdict: verdictOf(common.OverallPass), ticket: newTicket(ticketRef), ref: prRef,
+		deps: func(d *s11dispose.Deps) { d.Stages = rows },
+	})
+	e.start()
+	e.report()
+
+	for _, kind := range []string{render.KindJiraComment, render.KindPRComment} {
+		r, ok := e.disp.Render(runID, kind)
+		if !ok {
+			t.Fatalf("no %s render", kind)
+		}
+		if !strings.Contains(r.Body, " · PASS · 2m30s · ") {
+			t.Errorf("%s header has no duration from the persisted stage timings:\n%s", kind, r.Body)
+		}
+	}
+}
+
+func TestS11_AC1_noStageSourceKeepsTheHeaderWithoutDuration(t *testing.T) {
+	e := newEnv(t, envOpts{verdict: verdictOf(common.OverallPass), ticket: newTicket(ticketRef), ref: prRef})
+	e.start()
+	e.report()
+
+	jira, _ := e.disp.Render(runID, render.KindJiraComment)
+	if strings.Contains(jira.Body, "m30s") || !strings.Contains(jira.Body, " · PASS · $") {
+		t.Errorf("header should go from the verdict straight to the cost:\n%s", jira.Body)
+	}
+}

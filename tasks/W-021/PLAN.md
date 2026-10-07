@@ -44,10 +44,11 @@ updated: 2026-10-07T14:30
 - A ticketless run is one whose local ticket has no tracker key (or, with no local ticket, S00 source other than `jira`). It plans no tracker part and no check; the PR comment only when `ref.prUrl` exists. A dry-run option is not stored on the run, so dry runs are not detected.
 - The pass-history input is a `Store.PreviousVerdicts` read (qa_verdicts joined to qa_runs), the only way to get earlier bundles' verdicts.
 - Authored test content is read from the SCM at `ref.commit` (else branch); the skill and criteria come from the S06 case with the same path. Anything unreadable is a warning in `11-report.json`.
+- Bugbot 1/3: `bundleOf` now copies `StartedAt`/`EndedAt` (and id, cost) of this run's ok rows onto the stage results the renderer reads. `pipeline.RunContext` keeps its rows private and `pipeline/` is outside the lock, so S11 reads them through the optional `Deps.Stages` (`StageResults`, satisfied by `pipeline.Store`). Rows of the previous pass are not used, so an earlier pass's clock never stretches the duration.
 - No new metric: the otel catalog is outside the lock units and rejects unknown names.
 
 ## Blockers
-- Not registered in `cmd/qa-worker`: the stage needs `s11dispose.NewGormStore(db)` and a `s11dispose.Register` call; `cmd/` is outside the lock units.
+- Not registered in `cmd/qa-worker`: the stage needs `s11dispose.NewGormStore(db)`, `Deps.Stages` set to the worker's `pipeline.Store` (else the header has no duration), and a `s11dispose.Register` call; `cmd/` is outside the lock units.
 - `queue.enqueued` and the real manual queue depend on A-007; only the port and its fake are on main.
 - `learner` is a package interface until W-026 lands.
 - qa-poller (C-007) applies the plan; its `11-report.applied.json` is not part of this ticket.
@@ -56,6 +57,7 @@ updated: 2026-10-07T14:30
 - `go test ./pkg/lib/render/... ./pkg/lib/stages/s11dispose/... -race -cover`: ok.
 - `go test -tags integration ./pkg/lib/stages/s11dispose/ -run Integration` against the compose Postgres: ok.
 - `golangci-lint run` (also with `-tags integration`), `make fmt-check vet forbidden`, `go run ./cmd/docs-check`: clean.
+- Bugbot fix: `TestS11_AC1_persistedStageTimingsRenderTheDuration` fails without the copy (no duration) and passes with it (`2m30s`); `TestS11_AC1_noStageSourceKeepsTheHeaderWithoutDuration` covers the unwired case.
 - `go test ./pkg/lib/pipeline/... ./cmd/...`: ok.
 
 ## Re-plans
