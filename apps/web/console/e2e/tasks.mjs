@@ -1,7 +1,9 @@
 // Task runner for the console package scripts.
 //
 // `pnpm --filter @forge-qa/console test lint typecheck` appends its extra words to the last command of a
-// script, so each script is `node e2e/tasks.mjs <step>` and this runner reads every word as a step name.
+// script, so each script is `node e2e/tasks.mjs <step>` and this runner reads the leading words that name a
+// step as steps. The first word that is not a step starts the pass-through arguments of the last step, so
+// `test -- VoiceStudio` runs `vitest run VoiceStudio`.
 // Each step first makes sure src/app/routeTree.gen.ts exists: tsc, ESLint and Vitest need it before any
 // Vite run has had the chance to generate it.
 import { spawnSync } from "node:child_process";
@@ -37,16 +39,25 @@ function run(command) {
   if (result.status !== 0) process.exit(result.status ?? 1);
 }
 
+export function parseArgs(argv, known) {
+  const names = [];
+  let index = 0;
+  while (index < argv.length && known.includes(argv[index])) names.push(argv[index++]);
+  const rest = argv.slice(index).filter((word, at) => !(word === "--" && at === 0));
+  return { names, rest };
+}
+
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const names = process.argv.slice(2).filter((name) => name !== "--");
   const known = ["gen", ...Object.keys(COMMANDS)];
-  const unknown = names.filter((name) => !known.includes(name));
-  if (names.length === 0 || unknown.length > 0) {
-    console.error(`${unknown.length > 0 ? `unknown step: ${unknown.join(", ")}. ` : ""}Use: ${known.join(", ")}`);
+  const { names, rest } = parseArgs(process.argv.slice(2), known);
+  if (names.length === 0 || (rest.length > 0 && COMMANDS[names[names.length - 1]] === undefined)) {
+    console.error(`unknown step: ${(names.length === 0 ? rest : rest.slice(0, 1)).join(", ")}. Use: ${known.join(", ")}`);
     process.exit(2);
   }
   await generateRouteTree();
-  for (const name of names) {
-    for (const command of COMMANDS[name] ?? []) run(command);
-  }
+  names.forEach((name, at) => {
+    const extra = at === names.length - 1 ? rest : [];
+    const commands = COMMANDS[name] ?? [];
+    commands.forEach((command, i) => run(i === commands.length - 1 ? [...command, ...extra] : command));
+  });
 }

@@ -134,7 +134,7 @@ pnpm --filter @forge-qa/mock-api dev            # API on :8787
 pnpm --filter @forge-qa/console dev             # console on :3100, open /qa/voice with twoway-voice-e2e enabled
 
 pnpm --filter @forge-qa/console exec vitest run VoiceStudio     # component and model tests (MSW)
-pnpm --filter @forge-qa/console exec playwright test --config src/modules/voice-studio/e2e/playwright.config.ts
+pnpm --filter @forge-qa/console e2e -- --grep "Voice Scenario Studio"
 pnpm --filter @forge-qa/console docs:shots -- --only 07         # docs/user/img/07-voice-studio.png
 ```
 

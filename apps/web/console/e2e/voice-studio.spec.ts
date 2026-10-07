@@ -1,6 +1,6 @@
 import type { BrowserContext } from "@playwright/test";
-import { expect, shellReady, test } from "../../../../e2e/fixtures";
-import { API_URL } from "../../../../e2e/stack";
+import { expect, shellReady, test } from "./fixtures";
+import { API_URL } from "./stack";
 
 const VOICE_SKILL = "twoway-voice-e2e";
 
