@@ -171,6 +171,13 @@ func (w *tsWalker) goNode(n *sitter.Node, container string) string {
 		w.symbol(w.text(n.ChildByFieldName("name")), kind, "", n)
 	case "call_expression":
 		w.call(w.leafName(n.ChildByFieldName("function")), n)
+		if args := n.ChildByFieldName("arguments"); args != nil {
+			for i := 0; i < int(args.NamedChildCount()); i++ {
+				if a := args.NamedChild(i); a.Type() == "identifier" || a.Type() == "selector_expression" {
+					w.call(w.leafName(a), a)
+				}
+			}
+		}
 	case "import_spec":
 		if p := n.ChildByFieldName("path"); p != nil {
 			w.out.Imports = append(w.out.Imports, unquote(w.text(p)))

@@ -66,6 +66,15 @@ func (goParser) Parse(lang Language, path string, src []byte) (FileIndex, error)
 		case *ast.SelectorExpr:
 			out.Calls = append(out.Calls, Call{Name: fn.Sel.Name, Line: line(fn.Sel.Pos())})
 		}
+		// A function passed as an argument (a handler registered on a mux) is a reference.
+		for _, a := range c.Args {
+			switch arg := a.(type) {
+			case *ast.Ident:
+				out.Calls = append(out.Calls, Call{Name: arg.Name, Line: line(arg.Pos())})
+			case *ast.SelectorExpr:
+				out.Calls = append(out.Calls, Call{Name: arg.Sel.Name, Line: line(arg.Sel.Pos())})
+			}
+		}
 		return true
 	})
 	out.Imports = dedupe(out.Imports)

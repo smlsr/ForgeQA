@@ -253,6 +253,16 @@ func (ix *Index) link() {
 	}
 }
 
+// ResolveImport maps an import specifier written in file from to the indexed
+// files it names. A third-party specifier resolves to nothing.
+func (ix *Index) ResolveImport(from, spec string) []string {
+	f, ok := ix.files[from]
+	if !ok {
+		return nil
+	}
+	return ix.resolveImport(f, spec)
+}
+
 // Callers returns the symbols that call a function, method or type called name,
 // sorted by file and line. The graph is by name: two definitions with the same
 // name share their callers.
