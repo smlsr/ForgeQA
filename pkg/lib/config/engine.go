@@ -302,7 +302,8 @@ type PutResult struct {
 // writes it as a new revision. The built-in defaults fill every other key, so a
 // kind whose schema requires keys can still be set key by key. An invalid body
 // returns a *ValidationError and writes nothing. A body equal to the current
-// revision returns that revision with Created false.
+// revision returns that revision with Created false; a rollback to a different
+// revision always writes a row.
 func (e *Engine) Put(ctx context.Context, projectID string, kind Kind, body []byte, actor string) (PutResult, error) {
 	return e.put(ctx, projectID, kind, body, actor, "")
 }
@@ -335,7 +336,8 @@ func (e *Engine) put(ctx context.Context, projectID string, kind Kind, body []by
 	before := Defaults(kind)
 	if hadPrev {
 		merge(before, decodeBody(prev))
-		if bytes.Equal(canonical(decodeBody(prev)), canonical(doc)) {
+		sameTarget := rollbackOf == "" || rollbackOf == prev.ID
+		if sameTarget && bytes.Equal(canonical(decodeBody(prev)), canonical(doc)) {
 			return PutResult{Revision: RevisionView{Revision: prev, Diff: []Change{}}}, nil
 		}
 	}

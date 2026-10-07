@@ -384,6 +384,29 @@ func TestConfig_AC5_RollbackWritesANewRevisionEqualToTheTarget(t *testing.T) {
 	}
 }
 
+func TestConfig_AC5_RollbackToAnotherRevisionWithTheHeadBodyStillAppendsARow(t *testing.T) {
+	r := newRig(t)
+	ctx := context.Background()
+	first := r.put(t, config.KindThresholds, `{"coverageChangedPct":85}`).Revision
+	r.put(t, config.KindThresholds, `{"coverageChangedPct":90}`)
+	head := r.put(t, config.KindThresholds, `{"coverageChangedPct":85}`).Revision
+	if head.ID == first.ID {
+		t.Fatal("setup: the third put must be a new revision")
+	}
+
+	res, err := r.engine.Rollback(ctx, project, first.ID, "user-9")
+	if err != nil || !res.Created {
+		t.Fatalf("Rollback = %+v, %v; want a new row", res, err)
+	}
+	if res.Revision.ID == head.ID || res.Revision.RollbackOf != first.ID || res.Revision.Actor != "user-9" {
+		t.Errorf("rollback revision = %+v", res.Revision.Revision)
+	}
+	items, _, _ := r.engine.Revisions(ctx, project, config.KindThresholds, 50, "")
+	if len(items) != 4 || items[0].ID != res.Revision.ID {
+		t.Errorf("%d revisions, want 4 with the rollback row first", len(items))
+	}
+}
+
 func TestConfig_AC5_RollbackErrors(t *testing.T) {
 	r := newRig(t)
 	ctx := context.Background()
