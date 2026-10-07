@@ -353,3 +353,74 @@ func TestSkills_AC6_anImportedSkillRunsForItsProjectAndIsDigestChecked(t *testin
 		t.Errorf("tampered imported skill: %v, want ErrDigestMismatch", err)
 	}
 }
+
+type failingPutStore struct {
+	*MemStore
+	err error
+}
+
+func (s *failingPutStore) PutProjectSkill(ctx context.Context, rec CatalogRecord) error {
+	if s.err != nil {
+		return s.err
+	}
+	return s.MemStore.PutProjectSkill(ctx, rec)
+}
+
+func TestSkills_AC6_aFailedReimportKeepsThePreviousInstallFolder(t *testing.T) {
+	ctx := context.Background()
+	mem := NewMemStore()
+	store := &failingPutStore{MemStore: mem}
+	dir := t.TempDir()
+	reg := NewRegistry(RegistryOptions{Store: store, Objects: fakes.NewObjectStore(), Bus: bus.NewFakeBus("qa-api"), ImportedDir: dir})
+	root := t.TempDir()
+	writeSkill(t, root, skillSpec{key: "bundled-one"})
+	if err := reg.Boot(ctx, root); err != nil {
+		t.Fatal(err)
+	}
+	first, err := reg.InstallImported(ctx, projectA, ImportSource{Zip: makeZip(t, skillFiles("", skillSpec{key: "keep-skill"}))})
+	if err != nil {
+		t.Fatalf("first install: %v", err)
+	}
+	before, _ := DigestDir(first.Dir)
+
+	store.err = errors.New("database is down")
+	second := skillFiles("", skillSpec{key: "keep-skill", version: "1.1.0"})
+	second["extra.txt"] = "x"
+	if _, err := reg.InstallImported(ctx, projectA, ImportSource{Zip: makeZip(t, second)}); err == nil {
+		t.Fatal("reimport succeeded with the store down")
+	}
+	if after, err := DigestDir(first.Dir); err != nil || after != before {
+		t.Fatalf("the previous install folder changed: digest %s, %v, want %s", after, err, before)
+	}
+	if _, err := os.Stat(filepath.Join(first.Dir, "extra.txt")); err == nil {
+		t.Error("the failed reimport's files are in the install folder")
+	}
+	if row, _ := mem.Row(ctx, "keep-skill"); row.Version != first.Manifest.Version || row.Digest != first.Digest {
+		t.Errorf("row = %+v, want the first install", row)
+	}
+	entries, _ := os.ReadDir(filepath.Join(dir, projectA))
+	if len(entries) != 1 || entries[0].Name() != "keep-skill" {
+		t.Errorf("volume entries = %v, want only keep-skill", entries)
+	}
+
+	store.err = nil
+	if sk, err := reg.InstallImported(ctx, projectA, ImportSource{Zip: makeZip(t, second)}); err != nil || sk.Manifest.Version != "1.1.0" {
+		t.Fatalf("reimport after recovery: %v", err)
+	}
+	if entries, _ := os.ReadDir(filepath.Join(dir, projectA)); len(entries) != 1 {
+		t.Errorf("a successful reimport left %d entries on the volume", len(entries))
+	}
+}
+
+func TestSkills_AC6_aFailedFirstInstallLeavesNoFolder(t *testing.T) {
+	ctx := context.Background()
+	store := &failingPutStore{MemStore: NewMemStore(), err: errors.New("database is down")}
+	dir := t.TempDir()
+	reg := NewRegistry(RegistryOptions{Store: store, Bus: bus.NewFakeBus("qa-api"), ImportedDir: dir})
+	if _, err := reg.InstallImported(ctx, projectA, ImportSource{Zip: makeZip(t, skillFiles("", skillSpec{key: "fresh-skill"}))}); err == nil {
+		t.Fatal("install succeeded with the store down")
+	}
+	if entries, _ := os.ReadDir(filepath.Join(dir, projectA)); len(entries) != 0 {
+		t.Errorf("a failed first install left %v on the volume", entries)
+	}
+}

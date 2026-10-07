@@ -120,15 +120,17 @@ func (r *Registry) install(ctx context.Context, projectID string, src ImportSour
 		return nil, fmt.Errorf("skills: install %s: %w", key, err)
 	}
 	dest := r.importedPath(projectID, key)
-	if err := replaceDir(root, dest); err != nil {
+	rollback, commit, err := replaceDir(root, dest)
+	if err != nil {
 		return nil, fmt.Errorf("skills: install %s: %w", key, err)
 	}
 	sk.Dir, sk.Origin, sk.ProjectID = dest, origin, projectID
 	row := CatalogRecord{Key: key, Version: sk.Manifest.Version, Maturity: string(maturity), Manifest: manifest, Digest: sk.Digest, Origin: origin, ProjectID: projectID}
 	if err := r.store.PutProjectSkill(ctx, row); err != nil {
-		_ = os.RemoveAll(dest)
+		rollback()
 		return nil, err
 	}
+	commit()
 	r.keepZip(ctx, projectID, sk, src.Zip)
 	if err := r.changed(ctx, projectID, key, ActionImport); err != nil {
 		return sk, err
@@ -156,15 +158,45 @@ func (r *Registry) keepZip(ctx context.Context, projectID string, sk *Skill, zip
 	}
 }
 
-// replaceDir moves src to dest, replacing an earlier install of the same skill.
-func replaceDir(src, dest string) error {
+// replaceDir moves src to dest. An earlier install of the same skill is moved
+// aside, not deleted: the returned rollback puts it back and commit drops it.
+// If the move itself fails the earlier install is already back in place.
+func replaceDir(src, dest string) (rollback func(), commit func(), err error) {
+	noop := func() {}
 	if err := os.MkdirAll(filepath.Dir(dest), 0o755); err != nil {
-		return err
+		return noop, noop, err
 	}
-	if err := os.RemoveAll(dest); err != nil {
-		return err
+	backup := ""
+	if _, statErr := os.Lstat(dest); statErr == nil {
+		b, err := os.MkdirTemp(filepath.Dir(dest), ".previous-")
+		if err != nil {
+			return noop, noop, err
+		}
+		backup = filepath.Join(b, "install")
+		if err := os.Rename(dest, backup); err != nil {
+			_ = os.RemoveAll(b)
+			return noop, noop, err
+		}
+	} else if !errors.Is(statErr, os.ErrNotExist) {
+		return noop, noop, statErr
 	}
-	return os.Rename(src, dest)
+	restore := func() {
+		_ = os.RemoveAll(dest)
+		if backup != "" {
+			_ = os.Rename(backup, dest)
+			_ = os.RemoveAll(filepath.Dir(backup))
+		}
+	}
+	if err := os.Rename(src, dest); err != nil {
+		restore()
+		return noop, noop, err
+	}
+	commit = func() {
+		if backup != "" {
+			_ = os.RemoveAll(filepath.Dir(backup))
+		}
+	}
+	return restore, commit, nil
 }
 
 // skillRoot finds the folder holding skill.yaml: the stage itself, subDir, or
