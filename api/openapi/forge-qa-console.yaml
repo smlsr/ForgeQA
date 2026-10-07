@@ -16,9 +16,8 @@ paths:
         - { $ref: "#/components/parameters/ProjectHeader" }
       responses:
         "200":
-          description: workbench ticket
+          description: "workbench ticket: components.schemas.TicketDetail"
           headers: { ETag: { schema: { type: string } } }
-          content: { application/json: { schema: { $ref: "#/components/schemas/TicketDetail" } } }
         "401": { description: unauthorized }
         "404": { description: not found }
     put:
@@ -34,16 +33,14 @@ paths:
             schema: { $ref: "#/components/schemas/TicketPutRequest" }
       responses:
         "200":
-          description: saved; gateStatus is the structural result (lenient writes may save a failing ticket)
+          description: "saved: components.schemas.TicketView; gateStatus is the structural result (lenient writes may save a failing ticket)"
           headers: { ETag: { schema: { type: string } } }
-          content: { application/json: { schema: { $ref: "#/components/schemas/TicketView" } } }
         "400": { description: bad request or malformed If-Match }
         "401": { description: unauthorized }
         "404": { description: not found }
         "409": { description: If-Match is stale }
         "422":
-          description: strict and the structural gate fails (code gate_failed, nothing saved), or the payload violates schemas/ticket.json (code invalid_ticket)
-          content: { application/json: { schema: { $ref: "#/components/schemas/GateFailed" } } }
+          description: "strict and the structural gate fails (components.schemas.GateFailed, code gate_failed, nothing saved), or the payload violates schemas/ticket.json (code invalid_ticket)"
   /v1/runs/{id}/plan:
     get:
       parameters: [{ name: id, in: path, required: true, schema: { type: string } }]

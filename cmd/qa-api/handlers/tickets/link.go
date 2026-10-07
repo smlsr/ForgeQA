@@ -98,7 +98,6 @@ func (h *handlers) linkJira(w http.ResponseWriter, r *http.Request) {
 		}
 		rec.JiraKey = key
 		rec.Ticket.Key = key
-		rec.GateStatus = gateStatusOr(rec)
 		saved, err := h.cfg.Store.Update(ctx, claims, project, rec, time.Time{})
 		if storeError(w, r, err) {
 			return
@@ -127,13 +126,6 @@ func (h *handlers) linkJira(w http.ResponseWriter, r *http.Request) {
 	resp.Linked.JiraKey, resp.Linked.Created, resp.Linked.WriteBack = key, created, wb
 	w.Header().Set("ETag", etag(rec.UpdatedAt))
 	_ = httpx.WriteJSON(w, http.StatusOK, resp)
-}
-
-func gateStatusOr(rec Record) string {
-	if rec.GateStatus == "" {
-		return GateUnknown
-	}
-	return rec.GateStatus
 }
 
 // resolveKey reads the Jira issue to link, or creates one from the rendered ticket.

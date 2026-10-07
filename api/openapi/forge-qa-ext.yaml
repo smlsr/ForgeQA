@@ -25,9 +25,8 @@ paths:
             schema: { $ref: "#/components/schemas/TicketCreateRequest" }
       responses:
         "201":
-          description: Ticket normalized and stored
+          description: "Ticket normalized and stored. Body is components.schemas.TicketView; not bound as a response schema yet (see tasks/A-004/PLAN.md Decisions)."
           headers: { ETag: { schema: { type: string } }, Location: { schema: { type: string } } }
-          content: { application/json: { schema: { $ref: "#/components/schemas/TicketView" } } }
         "400": { description: bad request (source, input count, jiraKey, unknown field) }
         "409": { description: ref already exists in the project, or Idempotency-Key reused with another body }
         "422": { description: unparsable input (code unparsable) or payload violates schemas/ticket.json (code invalid_ticket) }
@@ -41,8 +40,7 @@ paths:
         - { name: source, in: query, schema: { enum: [jira, pasted, api, file, pr] } }
       responses:
         "200":
-          description: One page of tickets
-          content: { application/json: { schema: { $ref: "#/components/schemas/TicketListPage" } } }
+          description: "One page of tickets: components.schemas.TicketListPage"
         "400": { description: bad filter or paging parameter }
   /v1/tickets/{ref}/link-jira:
     post:
@@ -60,8 +58,7 @@ paths:
         content: { application/json: { schema: { $ref: "#/components/schemas/LinkJiraRequest" } } }
       responses:
         "200":
-          description: Linked
-          content: { application/json: { schema: { $ref: "#/components/schemas/LinkJiraResponse" } } }
+          description: "Linked. Body is components.schemas.LinkJiraResponse"
         "400": { description: send either jiraKey or create=true }
         "404": { description: ticket not found, or the Jira issue does not exist (code jira_issue_not_found) }
         "409": { description: already linked, key in use by another ticket, or no tracker connector }
@@ -74,8 +71,7 @@ paths:
         - { name: X-Forge-Project, in: header, required: true, schema: { type: string } }
       responses:
         "200":
-          description: Gate summary; completeness and assessment are null before S01 and S02 ran
-          content: { application/json: { schema: { $ref: "#/components/schemas/TicketGate" } } }
+          description: "Gate summary (components.schemas.TicketGate); completeness and assessment are null before S01 and S02 ran"
         "404": { description: ticket not found }
   /v1/phases/run:
     post:

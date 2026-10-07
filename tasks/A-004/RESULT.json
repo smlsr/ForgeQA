@@ -1,0 +1,89 @@
+{
+  "tempId": "A-004",
+  "summary": "pkg/lib/tickets: one pure parser for markdown (template v3 and the pasted/gate layouts), expanded JSON, Jira issue JSON (ADF or wiki) and files; Render to canonical v3 (round-trips); structural gate (also a ports.Gate); AC merge that never renumbers or reuses numbers. cmd/qa-api/handlers/tickets: POST/GET /v1/tickets, GET/PUT /v1/tickets/{ref} (strict/lenient, If-Match), GET .../gate, POST .../link-jira (link or create, writeBack replay, qa_audit), with a GORM store (WithTenant) and an in-memory store. OpenAPI, regenerated contracts, auth route rows, docs page.",
+  "acs": [
+    {
+      "id": "AC-1",
+      "status": "pass",
+      "test": "TestTickets_AC1_pastedExampleIsParsed (pkg), TestTickets_AC1_postPastedGivesLocal1 (handler)",
+      "evidence": "go test ./pkg/lib/tickets/... ./cmd/qa-api/... -run Tickets: POST pasted-ticket.md gives 201 ref LOCAL-1, why/what/ACs populated, [negative]/(negative) kind inferred, absent optional sections are null"
+    },
+    {
+      "id": "AC-2",
+      "status": "pass",
+      "test": "TestTickets_AC2_jsonExampleRoundTrip (PRD-01 and PRD-03), TestTickets_AC2_postJSONStoresTheNormalizedPayload",
+      "evidence": "stored payload equals the normalized JSON; Render re-parses to an equal ticket and Render is stable"
+    },
+    {
+      "id": "AC-3",
+      "status": "pass",
+      "test": "TestTickets_AC3_structuralGateFlagsAShortWhy, TestTickets_AC3_gateFixtures, TestTickets_AC3_putStrictRefusesAndLenientSaves, TestTickets_AC3_putIfMatchGuardsStaleWrites",
+      "evidence": "strict PUT with a 3-word why: 422 {code:gate_failed, missing:[{why, malformed, '40–150 words', '3 words'}]} and the stored ticket is byte-identical; lenient: 200 and gate_status fail"
+    },
+    {
+      "id": "AC-4",
+      "status": "pass",
+      "test": "TestTickets_AC4_declinedAndProposedAreKept, TestTickets_AC4_putAddsAC6AndKeepsTaggedACs",
+      "evidence": "declined and proposed ACs are retained with tags, the gate counts 3 of 5, a PUT adding an AC gets AC-6 and a later one AC-7 after removals"
+    },
+    {
+      "id": "AC-5",
+      "status": "pass",
+      "test": "TestTickets_AC5_adfMatchesMarkdownFixture, TestTickets_AC5_adfMarkdownHasTheFixtureHeadings, TestTickets_AC5_jiraAdfEqualsThePastedMarkdown",
+      "evidence": "fixtures/data/tickets/hos-42.adf.json converts to the same lines as hos-42.md and parses to an equal ticket"
+    },
+    {
+      "id": "AC-6",
+      "status": "pass",
+      "test": "go test ./pkg/lib/tickets/... ./cmd/qa-api/... -run Tickets (12 gate tickets, JSON example, ADF pair, round trip, PUT strict/lenient, numbering, link-jira with the fake tracker, list paging and filters, role/project scoping and idempotency through the real /v1 middleware chain)",
+      "evidence": "all pass, also with -race; integration tests (-tags integration, real Postgres 16 with db/migrations applied) pass for DBStore"
+    }
+  ],
+  "filesChanged": [
+    "cmd/qa-api/routes.go (routeDeps fields Tickets and Tracker, one Mount line)",
+    "pkg/lib/auth/routes.go (six rows)",
+    "api/openapi/forge-qa-ext.yaml, api/openapi/forge-qa-console.yaml (ticket paths and schemas)",
+    "packages/contracts/src/generated/tickets.ts, manifest.json (regenerated)"
+  ],
+  "filesAdded": [
+    "pkg/lib/tickets/ (parser, markdown, ADF/wiki, Jira, render, structural gate, merge, port adapters, tests)",
+    "cmd/qa-api/handlers/tickets/ (handlers, link-jira, Store, MemoryStore, DBStore, tests, integration tests)",
+    "cmd/qa-api/tickets_routes_test.go",
+    "fixtures/data/tickets/hos-42.md, hos-42.adf.json",
+    "docs/technical/api/tickets-api.md",
+    "tasks/A-004/PLAN.md, RESULT.json"
+  ],
+  "docs": [
+    "docs/technical/api/tickets-api.md"
+  ],
+  "migrations": [],
+  "openapiChanged": true,
+  "busEventsChanged": false,
+  "configKeysAdded": [],
+  "assumptions": [
+    "No goldmark: heading split is a small fence-aware line scanner, so go.mod is unchanged.",
+    "A ticket with ## Context and no ## What gets What = the title (warning what_from_summary) so examples/pasted-ticket.md has a populated what.",
+    "Ref stays LOCAL-<n> after link-jira; the Jira key resolves to the same ticket and runs keep their ticket_ref.",
+    "gate_status is the structural gate result on every write (pass/fail); S01 output from stage results is served separately.",
+    "writeBack writes the gate comment (marker forge:qa:gate:<ref>), label qa:needs-clarification when S01 failed, and the steps comment (marker forge:qa:steps:<ref>).",
+    "repos[]: first entry fills forgeRepo when absent, the rest warn repos_ignored (ticket schema has one repo).",
+    "Response bodies of the ticket paths are described by components.schemas but not bound as response schemas: binding them made the console API-layer tests (U-017, mock handlers by U-019) fail, and those are other tickets' lock units."
+  ],
+  "openQuestions": [],
+  "blockers": [
+    "cmd/qa-api/router.go (not a lock unit, not append-only) must pass routeDeps.Tickets = tickets.NewDBStore(pool) and routeDeps.Tracker (from the tracker port) when DATABASE_URL is set; until then every /v1/tickets route answers 503 store_unavailable. Follow-up: one line in router.go (routerOptions field + deps) by the owner of that file.",
+    "Template rules come from code defaults (template v3); config kind template (P-015) is not on Main. tickets.Options.Template takes them when it lands.",
+    "ports.TicketParser / ports.Gate implementations (tickets.Parser, tickets.StructuralGate) are not registered in cmd/*/wire.go: the P-018 test TestWire_AC4_buildDepsStartsFromAnEmptyRegistry pins an empty registry; W-004 wires gate.Structural."
+  ],
+  "lessons": [],
+  "commands": [
+    "go test -count=1 ./pkg/lib/tickets/... ./cmd/qa-api/... -run Tickets -v (pass)",
+    "go test -count=1 -race ./pkg/lib/tickets/... ./cmd/qa-api/... (pass)",
+    "go test -tags integration ./cmd/qa-api/handlers/tickets/ with DATABASE_URL to local Postgres 16 and make schema (pass)",
+    "go test $(go list ./... | grep -v /FORGEQA/) (pass)",
+    "make fmt-check vet forbidden schemas-check rego-test lint (pass); golangci-lint --build-tags integration ./cmd/qa-api/... (pass)",
+    "go run ./cmd/docs-check (ok)",
+    "pnpm turbo run gen --filter=@forge-qa/contracts; pnpm turbo run lint typecheck test: contracts 41/41, console 232/232; @forge-qa/ui#test fails on the VM only because Playwright chromium is not installed (unrelated to this change)",
+    "not run: make docs (needs Docker), gitleaks (not installed)"
+  ]
+}
