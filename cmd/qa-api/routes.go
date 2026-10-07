@@ -6,7 +6,9 @@ import (
 	"github.com/go-chi/chi/v5"
 
 	"bitbucket.org/ttec-digital-ip/hos-forgeqa/cmd/qa-api/handlers/debug"
+	memoryapi "bitbucket.org/ttec-digital-ip/hos-forgeqa/cmd/qa-api/handlers/memory"
 	"bitbucket.org/ttec-digital-ip/hos-forgeqa/pkg/common"
+	"bitbucket.org/ttec-digital-ip/hos-forgeqa/pkg/lib/auth"
 	"bitbucket.org/ttec-digital-ip/hos-forgeqa/pkg/lib/bus"
 )
 
@@ -19,6 +21,8 @@ type routeDeps struct {
 	// Claims reads the caller's claims from the request context, where the
 	// UnpackToken middleware put them.
 	Claims func(ctx context.Context) (common.Claims, bool)
+	// Memory configures the memory and scout routes; a zero value mounts none.
+	Memory memoryapi.Config
 }
 
 // registerRoutes mounts the /v1 routes of qa-api on r, which must already sit
@@ -26,4 +30,7 @@ type routeDeps struct {
 // line here and never edits another ticket's line.
 func registerRoutes(r chi.Router, d routeDeps) {
 	debug.Mount(r, debug.Config{Env: d.Env, Publisher: d.Publisher, Claims: d.Claims})
+	mem := d.Memory
+	mem.Claims, mem.Project, mem.Bus = d.Claims, auth.ProjectFrom, d.Publisher
+	memoryapi.Mount(r, mem)
 }
