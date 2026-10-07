@@ -89,7 +89,7 @@ func Render(t common.Ticket) string {
 	return b.String()
 }
 
-// RenderAC writes one criterion as "AC-n (tags) [kind]: text".
+// renderAC writes one criterion as "AC-n (tags) [kind]: text".
 func renderAC(a common.AcceptanceCriterion) string {
 	var b strings.Builder
 	b.WriteString(a.ID)
