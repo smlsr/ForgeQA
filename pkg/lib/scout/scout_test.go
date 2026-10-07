@@ -415,3 +415,34 @@ func TestScout_GoModIndirectDependenciesAreNotFrameworks(t *testing.T) {
 		t.Errorf("frameworks %v, want only chi", rep.Frameworks)
 	}
 }
+
+func TestScout_ServiceKindEvidence(t *testing.T) {
+	kindsOf := func(files map[string]string) []string {
+		rep := scanMap(t, files, scout.Options{})
+		var all []string
+		for _, s := range rep.Services {
+			all = append(all, s.Kinds...)
+		}
+		return all
+	}
+	noBroker := map[string]string{"go.mod": "module example.com/x\n", "internal/consumer/c.go": "package consumer\n"}
+	if k := kindsOf(noBroker); contains(k, "consumer") {
+		t.Errorf("a package named consumer without a broker is not a consumer: %v", k)
+	}
+	withBroker := map[string]string{"go.mod": "module example.com/x\n\nrequire github.com/redis/go-redis/v9 v9.0.0\n", "internal/consumer/c.go": "package consumer\n"}
+	if k := kindsOf(withBroker); !contains(k, "consumer") {
+		t.Errorf("a consumer package with a redis client must be a consumer: %v", k)
+	}
+	utilityFile := map[string]string{"package.json": `{"dependencies":{"react":"19"}}`, "src/logger.ts": "export {}", "index.html": "<html>"}
+	if k := kindsOf(utilityFile); contains(k, "logger") || !contains(k, "ui") {
+		t.Errorf("a logger.ts helper in a web app is not a logger service: %v", k)
+	}
+	loggerDir := map[string]string{"go.mod": "module example.com/x\n", "cmd/logger/main.go": "package main\n"}
+	if k := kindsOf(loggerDir); !contains(k, "logger") {
+		t.Errorf("a cmd/logger directory is a logger: %v", k)
+	}
+	testPathsDoNotCount := map[string]string{"go.mod": "module example.com/x\n", "test/voice/v_test.go": "package v\n", "docs/sip/readme.txt": "x"}
+	if rep := scanMap(t, testPathsDoNotCount, scout.Options{}); len(rep.VoicePaths) != 0 {
+		t.Errorf("voice paths in test and docs trees counted: %v", rep.VoicePaths)
+	}
+}
