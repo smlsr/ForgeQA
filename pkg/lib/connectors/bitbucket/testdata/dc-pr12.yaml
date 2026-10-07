@@ -1,0 +1,271 @@
+---
+version: 2
+interactions:
+    - id: 0
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: bitbucket.example.test
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://bitbucket.example.test/rest/api/1.0/projects/HOS/repos/demo/pull-requests/12
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 379
+        uncompressed: false
+        body: |
+            {"createdDate":1791187200000,"description":"Adds the login flow.","fromRef":{"displayId":"feature/HOS-7-login","latestCommit":"c1d2e3f4a5b6c7d8e9f0c1d2e3f4a5b6c7d8e9f0"},"id":12,"links":{"self":[{"href":"https://bitbucket.example.test/projects/HOS/repos/demo/pull-requests/12"}]},"state":"OPEN","title":"HOS-7 add login","toRef":{"displayId":"main"},"updatedDate":1791279000000}
+        headers:
+            Content-Length:
+                - "379"
+            Content-Type:
+                - application/json
+            Date:
+                - Wed, 07 Oct 2026 14:01:53 GMT
+        status: 200 OK
+        code: 200
+        duration: 356.475µs
+    - id: 1
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: bitbucket.example.test
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://bitbucket.example.test/rest/api/1.0/projects/HOS/repos/demo/pull-requests/12/changes?limit=1000
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 152
+        uncompressed: false
+        body: |
+            {"isLastPage":true,"size":2,"start":0,"values":[{"path":{"toString":"docs/guide.md"},"type":"ADD"},{"path":{"toString":"src/app.go"},"type":"MODIFY"}]}
+        headers:
+            Content-Length:
+                - "152"
+            Content-Type:
+                - application/json
+            Date:
+                - Wed, 07 Oct 2026 14:01:53 GMT
+        status: 200 OK
+        code: 200
+        duration: 57.665µs
+    - id: 2
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: bitbucket.example.test
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://bitbucket.example.test/rest/api/1.0/projects/HOS/repos/demo/pull-requests/12/activities?limit=100
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 172
+        uncompressed: false
+        body: |
+            {"isLastPage":false,"nextPageStart":2,"size":2,"start":0,"values":[{"action":"OPENED"},{"action":"COMMENTED","comment":{"id":500,"text":"Looks fine to me.","version":0}}]}
+        headers:
+            Content-Length:
+                - "172"
+            Content-Type:
+                - application/json
+            Date:
+                - Wed, 07 Oct 2026 14:01:53 GMT
+        status: 200 OK
+        code: 200
+        duration: 30.854µs
+    - id: 3
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: bitbucket.example.test
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://bitbucket.example.test/rest/api/1.0/projects/HOS/repos/demo/pull-requests/12/activities?limit=100&start=2
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 171
+        uncompressed: false
+        body: |
+            {"isLastPage":true,"size":1,"start":2,"values":[{"action":"COMMENTED","comment":{"id":501,"text":"\u003c!-- qa:verdict --\u003e\nearlier verdict: pending","version":3}}]}
+        headers:
+            Content-Length:
+                - "171"
+            Content-Type:
+                - application/json
+            Date:
+                - Wed, 07 Oct 2026 14:01:53 GMT
+        status: 200 OK
+        code: 200
+        duration: 26.905µs
+    - id: 4
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: bitbucket.example.test
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://bitbucket.example.test/rest/api/1.0/projects/HOS/repos/demo/pull-requests/12/activities?limit=100
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 172
+        uncompressed: false
+        body: |
+            {"isLastPage":false,"nextPageStart":2,"size":2,"start":0,"values":[{"action":"OPENED"},{"action":"COMMENTED","comment":{"id":500,"text":"Looks fine to me.","version":0}}]}
+        headers:
+            Content-Length:
+                - "172"
+            Content-Type:
+                - application/json
+            Date:
+                - Wed, 07 Oct 2026 14:01:53 GMT
+        status: 200 OK
+        code: 200
+        duration: 32.268µs
+    - id: 5
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: bitbucket.example.test
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://bitbucket.example.test/rest/api/1.0/projects/HOS/repos/demo/pull-requests/12/activities?limit=100&start=2
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 171
+        uncompressed: false
+        body: |
+            {"isLastPage":true,"size":1,"start":2,"values":[{"action":"COMMENTED","comment":{"id":501,"text":"\u003c!-- qa:verdict --\u003e\nearlier verdict: pending","version":3}}]}
+        headers:
+            Content-Length:
+                - "171"
+            Content-Type:
+                - application/json
+            Date:
+                - Wed, 07 Oct 2026 14:01:53 GMT
+        status: 200 OK
+        code: 200
+        duration: 25.103µs
+    - id: 6
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 67
+        transfer_encoding: []
+        trailer: {}
+        host: bitbucket.example.test
+        remote_addr: ""
+        request_uri: ""
+        body: '{"text":"\u003c!-- qa:verdict --\u003e\nverdict: pass","version":3}'
+        form: {}
+        headers:
+            Accept:
+                - application/json
+            Content-Type:
+                - application/json
+        url: https://bitbucket.example.test/rest/api/1.0/projects/HOS/repos/demo/pull-requests/12/comments/501
+        method: PUT
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 23
+        uncompressed: false
+        body: |
+            {"id":501,"version":4}
+        headers:
+            Content-Length:
+                - "23"
+            Content-Type:
+                - application/json
+            Date:
+                - Wed, 07 Oct 2026 14:01:53 GMT
+        status: 200 OK
+        code: 200
+        duration: 39.571µs

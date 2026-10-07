@@ -1,0 +1,155 @@
+---
+version: 2
+interactions:
+    - id: 0
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.bitbucket.org
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.bitbucket.org/2.0/repositories/hos/demo/pullrequests/12
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 389
+        uncompressed: false
+        body: |
+            {"created_on":"2026-10-05T08:00:00Z","description":"Adds the login flow.","destination":{"branch":{"name":"main"}},"id":12,"links":{"html":{"href":"https://bitbucket.org/hos/demo/pull-requests/12"}},"source":{"branch":{"name":"feature/HOS-7-login"},"commit":{"hash":"c1d2e3f4a5b6c7d8e9f0c1d2e3f4a5b6c7d8e9f0"}},"state":"OPEN","title":"HOS-7 add login","updated_on":"2026-10-06T09:30:00Z"}
+        headers:
+            Content-Length:
+                - "389"
+            Content-Type:
+                - application/json
+            Date:
+                - Wed, 07 Oct 2026 14:01:53 GMT
+        status: 200 OK
+        code: 200
+        duration: 8.538797ms
+    - id: 1
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.bitbucket.org
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.bitbucket.org/2.0/repositories/hos/demo/pullrequests/12/diffstat?pagelen=100
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 122
+        uncompressed: false
+        body: |
+            {"page":1,"values":[{"new":{"path":"docs/guide.md"},"status":"added"},{"new":{"path":"src/app.go"},"status":"modified"}]}
+        headers:
+            Content-Length:
+                - "122"
+            Content-Type:
+                - application/json
+            Date:
+                - Wed, 07 Oct 2026 14:01:53 GMT
+        status: 200 OK
+        code: 200
+        duration: 130.874µs
+    - id: 2
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.bitbucket.org
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.bitbucket.org/2.0/repositories/hos/demo/pullrequests/12/comments?pagelen=100
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 190
+        uncompressed: false
+        body: |
+            {"page":1,"values":[{"content":{"raw":"Looks fine to me."},"deleted":false,"id":500},{"content":{"raw":"\u003c!-- qa:verdict --\u003e\nearlier verdict: pending"},"deleted":false,"id":501}]}
+        headers:
+            Content-Length:
+                - "190"
+            Content-Type:
+                - application/json
+            Date:
+                - Wed, 07 Oct 2026 14:01:53 GMT
+        status: 200 OK
+        code: 200
+        duration: 58.7µs
+    - id: 3
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.bitbucket.org
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.bitbucket.org/2.0/repositories/hos/demo/pullrequests/12
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 389
+        uncompressed: false
+        body: |
+            {"created_on":"2026-10-05T08:00:00Z","description":"Adds the login flow.","destination":{"branch":{"name":"main"}},"id":12,"links":{"html":{"href":"https://bitbucket.org/hos/demo/pull-requests/12"}},"source":{"branch":{"name":"feature/HOS-7-login"},"commit":{"hash":"c1d2e3f4a5b6c7d8e9f0c1d2e3f4a5b6c7d8e9f0"}},"state":"OPEN","title":"HOS-7 add login","updated_on":"2026-10-06T09:30:00Z"}
+        headers:
+            Content-Length:
+                - "389"
+            Content-Type:
+                - application/json
+            Date:
+                - Wed, 07 Oct 2026 14:01:53 GMT
+        status: 200 OK
+        code: 200
+        duration: 35.38µs

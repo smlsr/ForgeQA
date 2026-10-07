@@ -1,0 +1,1067 @@
+---
+version: 2
+interactions:
+    - id: 0
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: bitbucket.example.test
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - '*/*'
+        url: https://bitbucket.example.test/rest/api/1.0/projects/HOS/repos/demo/raw/no/such/file.txt?at=main
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 22
+        uncompressed: false
+        body: |
+            {"error":"not found"}
+        headers:
+            Content-Length:
+                - "22"
+            Content-Type:
+                - application/json
+            Date:
+                - Wed, 07 Oct 2026 14:01:53 GMT
+        status: 404 Not Found
+        code: 404
+        duration: 142.843µs
+    - id: 1
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: bitbucket.example.test
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://bitbucket.example.test/rest/api/1.0/projects/HOS/repos/demo/pull-requests/999999
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 22
+        uncompressed: false
+        body: |
+            {"error":"not found"}
+        headers:
+            Content-Length:
+                - "22"
+            Content-Type:
+                - application/json
+            Date:
+                - Wed, 07 Oct 2026 14:01:53 GMT
+        status: 404 Not Found
+        code: 404
+        duration: 39.453µs
+    - id: 2
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: bitbucket.example.test
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://bitbucket.example.test/rest/api/1.0/projects/HOS/repos/demo/branches?filterText=qa%2FT-1%2Fpass1&limit=100
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 51
+        uncompressed: false
+        body: |
+            {"isLastPage":true,"size":0,"start":0,"values":[]}
+        headers:
+            Content-Length:
+                - "51"
+            Content-Type:
+                - application/json
+            Date:
+                - Wed, 07 Oct 2026 14:01:53 GMT
+        status: 200 OK
+        code: 200
+        duration: 29.063µs
+    - id: 3
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 43
+        transfer_encoding: []
+        trailer: {}
+        host: bitbucket.example.test
+        remote_addr: ""
+        request_uri: ""
+        body: '{"name":"qa/T-1/pass1","startPoint":"main"}'
+        form: {}
+        headers:
+            Accept:
+                - application/json
+            Content-Type:
+                - application/json
+        url: https://bitbucket.example.test/rest/api/1.0/projects/HOS/repos/demo/branches
+        method: POST
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 29
+        uncompressed: false
+        body: |
+            {"displayId":"qa/T-1/pass1"}
+        headers:
+            Content-Length:
+                - "29"
+            Content-Type:
+                - application/json
+            Date:
+                - Wed, 07 Oct 2026 14:01:53 GMT
+        status: 201 Created
+        code: 201
+        duration: 53.168µs
+    - id: 4
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: bitbucket.example.test
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://bitbucket.example.test/rest/api/1.0/projects/HOS/repos/demo/branches?filterText=qa%2FT-1%2Fpass1&limit=100
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 137
+        uncompressed: false
+        body: |
+            {"isLastPage":true,"size":1,"start":0,"values":[{"displayId":"qa/T-1/pass1","latestCommit":"a1b2c3d4e5f6a7b8c9d0a1b2c3d4e5f6a7b8c9d0"}]}
+        headers:
+            Content-Length:
+                - "137"
+            Content-Type:
+                - application/json
+            Date:
+                - Wed, 07 Oct 2026 14:01:53 GMT
+        status: 200 OK
+        code: 200
+        duration: 28.834µs
+    - id: 5
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: bitbucket.example.test
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://bitbucket.example.test/rest/api/1.0/projects/HOS/repos/demo/pull-requests?at=refs%2Fheads%2Fqa%2FT-1%2Fpass1&direction=OUTGOING&limit=50&state=OPEN
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 793
+        uncompressed: false
+        body: |
+            {"isLastPage":false,"nextPageStart":2,"size":2,"start":0,"values":[{"createdDate":1791187200000,"description":"Adds the login flow.","fromRef":{"displayId":"feature/HOS-7-login","latestCommit":"c1d2e3f4a5b6c7d8e9f0c1d2e3f4a5b6c7d8e9f0"},"id":12,"links":{"self":[{"href":"https://bitbucket.example.test/projects/HOS/repos/demo/pull-requests/12"}]},"state":"OPEN","title":"HOS-7 add login","toRef":{"displayId":"main"},"updatedDate":1791279000000},{"createdDate":1791100800000,"description":"","fromRef":{"displayId":"docs/readme","latestCommit":"b1c2d3e4f5a6b7c8d9e0b1c2d3e4f5a6b7c8d9e0"},"id":14,"links":{"self":[{"href":"https://bitbucket.example.test/projects/HOS/repos/demo/pull-requests/14"}]},"state":"OPEN","title":"docs only","toRef":{"displayId":"main"},"updatedDate":1791108000000}]}
+        headers:
+            Content-Length:
+                - "793"
+            Content-Type:
+                - application/json
+            Date:
+                - Wed, 07 Oct 2026 14:01:53 GMT
+        status: 200 OK
+        code: 200
+        duration: 41.89µs
+    - id: 6
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: bitbucket.example.test
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://bitbucket.example.test/rest/api/1.0/projects/HOS/repos/demo/pull-requests?at=refs%2Fheads%2Fqa%2FT-1%2Fpass1&direction=OUTGOING&limit=50&start=2&state=OPEN
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 395
+        uncompressed: false
+        body: |
+            {"isLastPage":true,"size":1,"start":2,"values":[{"createdDate":1791356400000,"description":"","fromRef":{"displayId":"HOS-9-tidy","latestCommit":"a1b2c3d4e5f6a7b8c9d0a1b2c3d4e5f6a7b8c9d0"},"id":15,"links":{"self":[{"href":"https://bitbucket.example.test/projects/HOS/repos/demo/pull-requests/15"}]},"state":"OPEN","title":"HOS-9 tidy","toRef":{"displayId":"main"},"updatedDate":1791360000000}]}
+        headers:
+            Content-Length:
+                - "395"
+            Content-Type:
+                - application/json
+            Date:
+                - Wed, 07 Oct 2026 14:01:53 GMT
+        status: 200 OK
+        code: 200
+        duration: 32.714µs
+    - id: 7
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 244
+        transfer_encoding: []
+        trailer: {}
+        host: bitbucket.example.test
+        remote_addr: ""
+        request_uri: ""
+        body: '{"description":"body","fromRef":{"id":"refs/heads/qa/T-1/pass1","repository":{"project":{"key":"HOS"},"slug":"demo"}},"state":"OPEN","title":"QA: T-1 pass 1","toRef":{"id":"refs/heads/main","repository":{"project":{"key":"HOS"},"slug":"demo"}}}'
+        form: {}
+        headers:
+            Accept:
+                - application/json
+            Content-Type:
+                - application/json
+        url: https://bitbucket.example.test/rest/api/1.0/projects/HOS/repos/demo/pull-requests
+        method: POST
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 351
+        uncompressed: false
+        body: |
+            {"createdDate":1791360000000,"description":"","fromRef":{"displayId":"qa/T-1/pass1","latestCommit":"a1b2c3d4e5f6a7b8c9d0a1b2c3d4e5f6a7b8c9d0"},"id":13,"links":{"self":[{"href":"https://bitbucket.example.test/projects/HOS/repos/demo/pull-requests/13"}]},"state":"OPEN","title":"QA: T-1 pass 1","toRef":{"displayId":"main"},"updatedDate":1791360000000}
+        headers:
+            Content-Length:
+                - "351"
+            Content-Type:
+                - application/json
+            Date:
+                - Wed, 07 Oct 2026 14:01:53 GMT
+        status: 201 Created
+        code: 201
+        duration: 60.383µs
+    - id: 8
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: bitbucket.example.test
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://bitbucket.example.test/rest/api/1.0/projects/HOS/repos/demo/pull-requests?at=refs%2Fheads%2Fqa%2FT-1%2Fpass1&direction=OUTGOING&limit=50&state=OPEN
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 793
+        uncompressed: false
+        body: |
+            {"isLastPage":false,"nextPageStart":2,"size":2,"start":0,"values":[{"createdDate":1791187200000,"description":"Adds the login flow.","fromRef":{"displayId":"feature/HOS-7-login","latestCommit":"c1d2e3f4a5b6c7d8e9f0c1d2e3f4a5b6c7d8e9f0"},"id":12,"links":{"self":[{"href":"https://bitbucket.example.test/projects/HOS/repos/demo/pull-requests/12"}]},"state":"OPEN","title":"HOS-7 add login","toRef":{"displayId":"main"},"updatedDate":1791279000000},{"createdDate":1791100800000,"description":"","fromRef":{"displayId":"docs/readme","latestCommit":"b1c2d3e4f5a6b7c8d9e0b1c2d3e4f5a6b7c8d9e0"},"id":14,"links":{"self":[{"href":"https://bitbucket.example.test/projects/HOS/repos/demo/pull-requests/14"}]},"state":"OPEN","title":"docs only","toRef":{"displayId":"main"},"updatedDate":1791108000000}]}
+        headers:
+            Content-Length:
+                - "793"
+            Content-Type:
+                - application/json
+            Date:
+                - Wed, 07 Oct 2026 14:01:53 GMT
+        status: 200 OK
+        code: 200
+        duration: 37.756µs
+    - id: 9
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: bitbucket.example.test
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://bitbucket.example.test/rest/api/1.0/projects/HOS/repos/demo/pull-requests?at=refs%2Fheads%2Fqa%2FT-1%2Fpass1&direction=OUTGOING&limit=50&start=2&state=OPEN
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 746
+        uncompressed: false
+        body: |
+            {"isLastPage":true,"size":2,"start":2,"values":[{"createdDate":1791356400000,"description":"","fromRef":{"displayId":"HOS-9-tidy","latestCommit":"a1b2c3d4e5f6a7b8c9d0a1b2c3d4e5f6a7b8c9d0"},"id":15,"links":{"self":[{"href":"https://bitbucket.example.test/projects/HOS/repos/demo/pull-requests/15"}]},"state":"OPEN","title":"HOS-9 tidy","toRef":{"displayId":"main"},"updatedDate":1791360000000},{"createdDate":1791360000000,"description":"","fromRef":{"displayId":"qa/T-1/pass1","latestCommit":"a1b2c3d4e5f6a7b8c9d0a1b2c3d4e5f6a7b8c9d0"},"id":13,"links":{"self":[{"href":"https://bitbucket.example.test/projects/HOS/repos/demo/pull-requests/13"}]},"state":"OPEN","title":"QA: T-1 pass 1","toRef":{"displayId":"main"},"updatedDate":1791360000000}]}
+        headers:
+            Content-Length:
+                - "746"
+            Content-Type:
+                - application/json
+            Date:
+                - Wed, 07 Oct 2026 14:01:53 GMT
+        status: 200 OK
+        code: 200
+        duration: 41.249µs
+    - id: 10
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: bitbucket.example.test
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://bitbucket.example.test/rest/api/1.0/projects/HOS/repos/demo/pull-requests/13
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 351
+        uncompressed: false
+        body: |
+            {"createdDate":1791360000000,"description":"","fromRef":{"displayId":"qa/T-1/pass1","latestCommit":"a1b2c3d4e5f6a7b8c9d0a1b2c3d4e5f6a7b8c9d0"},"id":13,"links":{"self":[{"href":"https://bitbucket.example.test/projects/HOS/repos/demo/pull-requests/13"}]},"state":"OPEN","title":"QA: T-1 pass 1","toRef":{"displayId":"main"},"updatedDate":1791360000000}
+        headers:
+            Content-Length:
+                - "351"
+            Content-Type:
+                - application/json
+            Date:
+                - Wed, 07 Oct 2026 14:01:53 GMT
+        status: 200 OK
+        code: 200
+        duration: 40.831µs
+    - id: 11
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: bitbucket.example.test
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://bitbucket.example.test/rest/api/1.0/projects/HOS/repos/demo/pull-requests?limit=50&state=OPEN
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 793
+        uncompressed: false
+        body: |
+            {"isLastPage":false,"nextPageStart":2,"size":2,"start":0,"values":[{"createdDate":1791187200000,"description":"Adds the login flow.","fromRef":{"displayId":"feature/HOS-7-login","latestCommit":"c1d2e3f4a5b6c7d8e9f0c1d2e3f4a5b6c7d8e9f0"},"id":12,"links":{"self":[{"href":"https://bitbucket.example.test/projects/HOS/repos/demo/pull-requests/12"}]},"state":"OPEN","title":"HOS-7 add login","toRef":{"displayId":"main"},"updatedDate":1791279000000},{"createdDate":1791100800000,"description":"","fromRef":{"displayId":"docs/readme","latestCommit":"b1c2d3e4f5a6b7c8d9e0b1c2d3e4f5a6b7c8d9e0"},"id":14,"links":{"self":[{"href":"https://bitbucket.example.test/projects/HOS/repos/demo/pull-requests/14"}]},"state":"OPEN","title":"docs only","toRef":{"displayId":"main"},"updatedDate":1791108000000}]}
+        headers:
+            Content-Length:
+                - "793"
+            Content-Type:
+                - application/json
+            Date:
+                - Wed, 07 Oct 2026 14:01:53 GMT
+        status: 200 OK
+        code: 200
+        duration: 78.524µs
+    - id: 12
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: bitbucket.example.test
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://bitbucket.example.test/rest/api/1.0/projects/HOS/repos/demo/pull-requests?limit=50&start=2&state=OPEN
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 746
+        uncompressed: false
+        body: |
+            {"isLastPage":true,"size":2,"start":2,"values":[{"createdDate":1791356400000,"description":"","fromRef":{"displayId":"HOS-9-tidy","latestCommit":"a1b2c3d4e5f6a7b8c9d0a1b2c3d4e5f6a7b8c9d0"},"id":15,"links":{"self":[{"href":"https://bitbucket.example.test/projects/HOS/repos/demo/pull-requests/15"}]},"state":"OPEN","title":"HOS-9 tidy","toRef":{"displayId":"main"},"updatedDate":1791360000000},{"createdDate":1791360000000,"description":"","fromRef":{"displayId":"qa/T-1/pass1","latestCommit":"a1b2c3d4e5f6a7b8c9d0a1b2c3d4e5f6a7b8c9d0"},"id":13,"links":{"self":[{"href":"https://bitbucket.example.test/projects/HOS/repos/demo/pull-requests/13"}]},"state":"OPEN","title":"QA: T-1 pass 1","toRef":{"displayId":"main"},"updatedDate":1791360000000}]}
+        headers:
+            Content-Length:
+                - "746"
+            Content-Type:
+                - application/json
+            Date:
+                - Wed, 07 Oct 2026 14:01:53 GMT
+        status: 200 OK
+        code: 200
+        duration: 41.527µs
+    - id: 13
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: bitbucket.example.test
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://bitbucket.example.test/rest/api/1.0/projects/HOS/repos/demo/branches?filterText=qa%2FT-2%2Fpass1&limit=100
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 51
+        uncompressed: false
+        body: |
+            {"isLastPage":true,"size":0,"start":0,"values":[]}
+        headers:
+            Content-Length:
+                - "51"
+            Content-Type:
+                - application/json
+            Date:
+                - Wed, 07 Oct 2026 14:01:53 GMT
+        status: 200 OK
+        code: 200
+        duration: 25.727µs
+    - id: 14
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 43
+        transfer_encoding: []
+        trailer: {}
+        host: bitbucket.example.test
+        remote_addr: ""
+        request_uri: ""
+        body: '{"name":"qa/T-2/pass1","startPoint":"main"}'
+        form: {}
+        headers:
+            Accept:
+                - application/json
+            Content-Type:
+                - application/json
+        url: https://bitbucket.example.test/rest/api/1.0/projects/HOS/repos/demo/branches
+        method: POST
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 29
+        uncompressed: false
+        body: |
+            {"displayId":"qa/T-2/pass1"}
+        headers:
+            Content-Length:
+                - "29"
+            Content-Type:
+                - application/json
+            Date:
+                - Wed, 07 Oct 2026 14:01:53 GMT
+        status: 201 Created
+        code: 201
+        duration: 35.564µs
+    - id: 15
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: bitbucket.example.test
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://bitbucket.example.test/rest/api/1.0/projects/HOS/repos/demo/pull-requests?at=refs%2Fheads%2Fqa%2FT-2%2Fpass1&direction=OUTGOING&limit=50&state=OPEN
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 793
+        uncompressed: false
+        body: |
+            {"isLastPage":false,"nextPageStart":2,"size":2,"start":0,"values":[{"createdDate":1791187200000,"description":"Adds the login flow.","fromRef":{"displayId":"feature/HOS-7-login","latestCommit":"c1d2e3f4a5b6c7d8e9f0c1d2e3f4a5b6c7d8e9f0"},"id":12,"links":{"self":[{"href":"https://bitbucket.example.test/projects/HOS/repos/demo/pull-requests/12"}]},"state":"OPEN","title":"HOS-7 add login","toRef":{"displayId":"main"},"updatedDate":1791279000000},{"createdDate":1791100800000,"description":"","fromRef":{"displayId":"docs/readme","latestCommit":"b1c2d3e4f5a6b7c8d9e0b1c2d3e4f5a6b7c8d9e0"},"id":14,"links":{"self":[{"href":"https://bitbucket.example.test/projects/HOS/repos/demo/pull-requests/14"}]},"state":"OPEN","title":"docs only","toRef":{"displayId":"main"},"updatedDate":1791108000000}]}
+        headers:
+            Content-Length:
+                - "793"
+            Content-Type:
+                - application/json
+            Date:
+                - Wed, 07 Oct 2026 14:01:53 GMT
+        status: 200 OK
+        code: 200
+        duration: 37.541µs
+    - id: 16
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: bitbucket.example.test
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://bitbucket.example.test/rest/api/1.0/projects/HOS/repos/demo/pull-requests?at=refs%2Fheads%2Fqa%2FT-2%2Fpass1&direction=OUTGOING&limit=50&start=2&state=OPEN
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 746
+        uncompressed: false
+        body: |
+            {"isLastPage":true,"size":2,"start":2,"values":[{"createdDate":1791356400000,"description":"","fromRef":{"displayId":"HOS-9-tidy","latestCommit":"a1b2c3d4e5f6a7b8c9d0a1b2c3d4e5f6a7b8c9d0"},"id":15,"links":{"self":[{"href":"https://bitbucket.example.test/projects/HOS/repos/demo/pull-requests/15"}]},"state":"OPEN","title":"HOS-9 tidy","toRef":{"displayId":"main"},"updatedDate":1791360000000},{"createdDate":1791360000000,"description":"","fromRef":{"displayId":"qa/T-1/pass1","latestCommit":"a1b2c3d4e5f6a7b8c9d0a1b2c3d4e5f6a7b8c9d0"},"id":13,"links":{"self":[{"href":"https://bitbucket.example.test/projects/HOS/repos/demo/pull-requests/13"}]},"state":"OPEN","title":"QA: T-1 pass 1","toRef":{"displayId":"main"},"updatedDate":1791360000000}]}
+        headers:
+            Content-Length:
+                - "746"
+            Content-Type:
+                - application/json
+            Date:
+                - Wed, 07 Oct 2026 14:01:53 GMT
+        status: 200 OK
+        code: 200
+        duration: 34.571µs
+    - id: 17
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 237
+        transfer_encoding: []
+        trailer: {}
+        host: bitbucket.example.test
+        remote_addr: ""
+        request_uri: ""
+        body: '{"description":"body","fromRef":{"id":"refs/heads/qa/T-2/pass1","repository":{"project":{"key":"HOS"},"slug":"demo"}},"state":"OPEN","title":"QA: T-2","toRef":{"id":"refs/heads/main","repository":{"project":{"key":"HOS"},"slug":"demo"}}}'
+        form: {}
+        headers:
+            Accept:
+                - application/json
+            Content-Type:
+                - application/json
+        url: https://bitbucket.example.test/rest/api/1.0/projects/HOS/repos/demo/pull-requests
+        method: POST
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 344
+        uncompressed: false
+        body: |
+            {"createdDate":1791360000000,"description":"","fromRef":{"displayId":"qa/T-2/pass1","latestCommit":"a1b2c3d4e5f6a7b8c9d0a1b2c3d4e5f6a7b8c9d0"},"id":14,"links":{"self":[{"href":"https://bitbucket.example.test/projects/HOS/repos/demo/pull-requests/14"}]},"state":"OPEN","title":"QA: T-2","toRef":{"displayId":"main"},"updatedDate":1791360000000}
+        headers:
+            Content-Length:
+                - "344"
+            Content-Type:
+                - application/json
+            Date:
+                - Wed, 07 Oct 2026 14:01:53 GMT
+        status: 201 Created
+        code: 201
+        duration: 45.353µs
+    - id: 18
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: bitbucket.example.test
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://bitbucket.example.test/rest/api/1.0/projects/HOS/repos/demo/pull-requests/14/activities?limit=100
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 70
+        uncompressed: false
+        body: |
+            {"isLastPage":true,"size":1,"start":0,"values":[{"action":"OPENED"}]}
+        headers:
+            Content-Length:
+                - "70"
+            Content-Type:
+                - application/json
+            Date:
+                - Wed, 07 Oct 2026 14:01:53 GMT
+        status: 200 OK
+        code: 200
+        duration: 26.924µs
+    - id: 19
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 47
+        transfer_encoding: []
+        trailer: {}
+        host: bitbucket.example.test
+        remote_addr: ""
+        request_uri: ""
+        body: '{"text":"\u003c!-- qa:verdict --\u003e\nfirst"}'
+        form: {}
+        headers:
+            Accept:
+                - application/json
+            Content-Type:
+                - application/json
+        url: https://bitbucket.example.test/rest/api/1.0/projects/HOS/repos/demo/pull-requests/14/comments
+        method: POST
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 23
+        uncompressed: false
+        body: |
+            {"id":600,"version":0}
+        headers:
+            Content-Length:
+                - "23"
+            Content-Type:
+                - application/json
+            Date:
+                - Wed, 07 Oct 2026 14:01:53 GMT
+        status: 201 Created
+        code: 201
+        duration: 33.931µs
+    - id: 20
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: bitbucket.example.test
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://bitbucket.example.test/rest/api/1.0/projects/HOS/repos/demo/pull-requests/14/activities?limit=100
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 172
+        uncompressed: false
+        body: |
+            {"isLastPage":true,"size":2,"start":0,"values":[{"action":"OPENED"},{"action":"COMMENTED","comment":{"id":600,"text":"\u003c!-- qa:verdict --\u003e\nfirst","version":0}}]}
+        headers:
+            Content-Length:
+                - "172"
+            Content-Type:
+                - application/json
+            Date:
+                - Wed, 07 Oct 2026 14:01:53 GMT
+        status: 200 OK
+        code: 200
+        duration: 26.025µs
+    - id: 21
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 60
+        transfer_encoding: []
+        trailer: {}
+        host: bitbucket.example.test
+        remote_addr: ""
+        request_uri: ""
+        body: '{"text":"\u003c!-- qa:verdict --\u003e\nsecond","version":0}'
+        form: {}
+        headers:
+            Accept:
+                - application/json
+            Content-Type:
+                - application/json
+        url: https://bitbucket.example.test/rest/api/1.0/projects/HOS/repos/demo/pull-requests/14/comments/600
+        method: PUT
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 23
+        uncompressed: false
+        body: |
+            {"id":600,"version":1}
+        headers:
+            Content-Length:
+                - "23"
+            Content-Type:
+                - application/json
+            Date:
+                - Wed, 07 Oct 2026 14:01:53 GMT
+        status: 200 OK
+        code: 200
+        duration: 41.848µs
+    - id: 22
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: bitbucket.example.test
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://bitbucket.example.test/rest/api/1.0/projects/HOS/repos/demo/pull-requests/999999/activities?limit=100
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 22
+        uncompressed: false
+        body: |
+            {"error":"not found"}
+        headers:
+            Content-Length:
+                - "22"
+            Content-Type:
+                - application/json
+            Date:
+                - Wed, 07 Oct 2026 14:01:53 GMT
+        status: 404 Not Found
+        code: 404
+        duration: 41.68µs
+    - id: 23
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 111
+        transfer_encoding: []
+        trailer: {}
+        host: bitbucket.example.test
+        remote_addr: ""
+        request_uri: ""
+        body: '{"description":"desc","key":"forge-qa","name":"forge-qa","state":"INPROGRESS","url":"https://qa.example/run/1"}'
+        form: {}
+        headers:
+            Accept:
+                - application/json
+            Content-Type:
+                - application/json
+        url: https://bitbucket.example.test/rest/build-status/1.0/commits/0123456789abcdef
+        method: POST
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 0
+        uncompressed: false
+        body: ""
+        headers:
+            Date:
+                - Wed, 07 Oct 2026 14:01:53 GMT
+        status: 204 No Content
+        code: 204
+        duration: 34.525µs
+    - id: 24
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 111
+        transfer_encoding: []
+        trailer: {}
+        host: bitbucket.example.test
+        remote_addr: ""
+        request_uri: ""
+        body: '{"description":"desc","key":"forge-qa","name":"forge-qa","state":"SUCCESSFUL","url":"https://qa.example/run/1"}'
+        form: {}
+        headers:
+            Accept:
+                - application/json
+            Content-Type:
+                - application/json
+        url: https://bitbucket.example.test/rest/build-status/1.0/commits/0123456789abcdef
+        method: POST
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 0
+        uncompressed: false
+        body: ""
+        headers:
+            Date:
+                - Wed, 07 Oct 2026 14:01:53 GMT
+        status: 204 No Content
+        code: 204
+        duration: 27.458µs
+    - id: 25
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 107
+        transfer_encoding: []
+        trailer: {}
+        host: bitbucket.example.test
+        remote_addr: ""
+        request_uri: ""
+        body: '{"description":"desc","key":"forge-qa","name":"forge-qa","state":"FAILED","url":"https://qa.example/run/1"}'
+        form: {}
+        headers:
+            Accept:
+                - application/json
+            Content-Type:
+                - application/json
+        url: https://bitbucket.example.test/rest/build-status/1.0/commits/0123456789abcdef
+        method: POST
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 0
+        uncompressed: false
+        body: ""
+        headers:
+            Date:
+                - Wed, 07 Oct 2026 14:01:53 GMT
+        status: 204 No Content
+        code: 204
+        duration: 26.478µs
+    - id: 26
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 107
+        transfer_encoding: []
+        trailer: {}
+        host: bitbucket.example.test
+        remote_addr: ""
+        request_uri: ""
+        body: '{"description":"desc","key":"forge-qa","name":"forge-qa","state":"FAILED","url":"https://qa.example/run/1"}'
+        form: {}
+        headers:
+            Accept:
+                - application/json
+            Content-Type:
+                - application/json
+        url: https://bitbucket.example.test/rest/build-status/1.0/commits/0123456789abcdef
+        method: POST
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 0
+        uncompressed: false
+        body: ""
+        headers:
+            Date:
+                - Wed, 07 Oct 2026 14:01:53 GMT
+        status: 204 No Content
+        code: 204
+        duration: 27.046µs
+    - id: 27
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: bitbucket.example.test
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://bitbucket.example.test/rest/api/1.0/projects/HOS/repos/demo
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 40
+        uncompressed: false
+        body: |
+            {"project":{"key":"HOS"},"slug":"demo"}
+        headers:
+            Content-Length:
+                - "40"
+            Content-Type:
+                - application/json
+            Date:
+                - Wed, 07 Oct 2026 14:01:53 GMT
+        status: 200 OK
+        code: 200
+        duration: 72.904µs

@@ -1,0 +1,143 @@
+---
+version: 2
+interactions:
+    - id: 0
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 135
+        transfer_encoding: []
+        trailer: {}
+        host: bitbucket.example.test
+        remote_addr: ""
+        request_uri: ""
+        body: '{"description":"verdict pass","key":"forge-qa","name":"forge-qa","state":"SUCCESSFUL","url":"https://qa.example.org/console/runs/r-42"}'
+        form: {}
+        headers:
+            Accept:
+                - application/json
+            Content-Type:
+                - application/json
+        url: https://bitbucket.example.test/rest/build-status/1.0/commits/c1d2e3f4a5b6c7d8e9f0c1d2e3f4a5b6c7d8e9f0
+        method: POST
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 0
+        uncompressed: false
+        body: ""
+        headers:
+            Date:
+                - Wed, 07 Oct 2026 14:01:53 GMT
+        status: 204 No Content
+        code: 204
+        duration: 187.591µs
+    - id: 1
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 131
+        transfer_encoding: []
+        trailer: {}
+        host: bitbucket.example.test
+        remote_addr: ""
+        request_uri: ""
+        body: '{"description":"verdict fail","key":"forge-qa","name":"forge-qa","state":"FAILED","url":"https://qa.example.org/console/runs/r-42"}'
+        form: {}
+        headers:
+            Accept:
+                - application/json
+            Content-Type:
+                - application/json
+        url: https://bitbucket.example.test/rest/build-status/1.0/commits/c1d2e3f4a5b6c7d8e9f0c1d2e3f4a5b6c7d8e9f0
+        method: POST
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 0
+        uncompressed: false
+        body: ""
+        headers:
+            Date:
+                - Wed, 07 Oct 2026 14:01:53 GMT
+        status: 204 No Content
+        code: 204
+        duration: 39.267µs
+    - id: 2
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 131
+        transfer_encoding: []
+        trailer: {}
+        host: bitbucket.example.test
+        remote_addr: ""
+        request_uri: ""
+        body: '{"description":"verdict risk","key":"forge-qa","name":"forge-qa","state":"FAILED","url":"https://qa.example.org/console/runs/r-42"}'
+        form: {}
+        headers:
+            Accept:
+                - application/json
+            Content-Type:
+                - application/json
+        url: https://bitbucket.example.test/rest/build-status/1.0/commits/c1d2e3f4a5b6c7d8e9f0c1d2e3f4a5b6c7d8e9f0
+        method: POST
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 0
+        uncompressed: false
+        body: ""
+        headers:
+            Date:
+                - Wed, 07 Oct 2026 14:01:53 GMT
+        status: 204 No Content
+        code: 204
+        duration: 34.841µs
+    - id: 3
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 138
+        transfer_encoding: []
+        trailer: {}
+        host: bitbucket.example.test
+        remote_addr: ""
+        request_uri: ""
+        body: '{"description":"verdict pending","key":"forge-qa","name":"forge-qa","state":"INPROGRESS","url":"https://qa.example.org/console/runs/r-42"}'
+        form: {}
+        headers:
+            Accept:
+                - application/json
+            Content-Type:
+                - application/json
+        url: https://bitbucket.example.test/rest/build-status/1.0/commits/c1d2e3f4a5b6c7d8e9f0c1d2e3f4a5b6c7d8e9f0
+        method: POST
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 0
+        uncompressed: false
+        body: ""
+        headers:
+            Date:
+                - Wed, 07 Oct 2026 14:01:53 GMT
+        status: 204 No Content
+        code: 204
+        duration: 31.187µs

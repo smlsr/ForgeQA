@@ -1,0 +1,235 @@
+---
+version: 2
+interactions:
+    - id: 0
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: bitbucket.example.test
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://bitbucket.example.test/rest/api/1.0/projects/HOS/repos/demo/browse/?at=c1d2e3f4a5b6c7d8e9f0c1d2e3f4a5b6c7d8e9f0&limit=1000
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 210
+        uncompressed: false
+        body: |
+            {"children":{"isLastPage":false,"nextPageStart":2,"size":2,"start":0,"values":[{"path":{"toString":"README.md"},"size":7,"type":"FILE"},{"path":{"toString":"docs"},"type":"DIRECTORY"}]},"path":{"toString":""}}
+        headers:
+            Content-Length:
+                - "210"
+            Content-Type:
+                - application/json
+            Date:
+                - Wed, 07 Oct 2026 14:01:53 GMT
+        status: 200 OK
+        code: 200
+        duration: 170.689µs
+    - id: 1
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: bitbucket.example.test
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://bitbucket.example.test/rest/api/1.0/projects/HOS/repos/demo/browse/?at=c1d2e3f4a5b6c7d8e9f0c1d2e3f4a5b6c7d8e9f0&limit=1000&start=2
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 133
+        uncompressed: false
+        body: |
+            {"children":{"isLastPage":true,"size":1,"start":2,"values":[{"path":{"toString":"src"},"type":"DIRECTORY"}]},"path":{"toString":""}}
+        headers:
+            Content-Length:
+                - "133"
+            Content-Type:
+                - application/json
+            Date:
+                - Wed, 07 Oct 2026 14:01:53 GMT
+        status: 200 OK
+        code: 200
+        duration: 70.171µs
+    - id: 2
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: bitbucket.example.test
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://bitbucket.example.test/rest/api/1.0/projects/HOS/repos/demo/browse/src?at=c1d2e3f4a5b6c7d8e9f0c1d2e3f4a5b6c7d8e9f0&limit=1000
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 144
+        uncompressed: false
+        body: |
+            {"children":{"isLastPage":true,"size":1,"start":0,"values":[{"path":{"toString":"app.go"},"size":50,"type":"FILE"}]},"path":{"toString":"src"}}
+        headers:
+            Content-Length:
+                - "144"
+            Content-Type:
+                - application/json
+            Date:
+                - Wed, 07 Oct 2026 14:01:53 GMT
+        status: 200 OK
+        code: 200
+        duration: 39.981µs
+    - id: 3
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: bitbucket.example.test
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - '*/*'
+        url: https://bitbucket.example.test/rest/api/1.0/projects/HOS/repos/demo/raw/src/app.go?at=c1d2e3f4a5b6c7d8e9f0c1d2e3f4a5b6c7d8e9f0
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 50
+        uncompressed: false
+        body: |
+            package main
+
+            func a() {}
+            func c() {}
+            func b() {}
+        headers:
+            Content-Length:
+                - "50"
+            Content-Type:
+                - text/plain
+            Date:
+                - Wed, 07 Oct 2026 14:01:53 GMT
+        status: 200 OK
+        code: 200
+        duration: 42.57µs
+    - id: 4
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: bitbucket.example.test
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - '*/*'
+        url: https://bitbucket.example.test/rest/api/1.0/projects/HOS/repos/demo/raw/no/such.txt?at=c1d2e3f4a5b6c7d8e9f0c1d2e3f4a5b6c7d8e9f0
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 22
+        uncompressed: false
+        body: |
+            {"error":"not found"}
+        headers:
+            Content-Length:
+                - "22"
+            Content-Type:
+                - application/json
+            Date:
+                - Wed, 07 Oct 2026 14:01:53 GMT
+        status: 404 Not Found
+        code: 404
+        duration: 27.41µs
+    - id: 5
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: bitbucket.example.test
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://bitbucket.example.test/rest/api/1.0/projects/HOS/repos/demo/browse/src/app.go?at=c1d2e3f4a5b6c7d8e9f0c1d2e3f4a5b6c7d8e9f0&blame=true&limit=10000&noContent=true
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 488
+        uncompressed: false
+        body: |
+            {"blame":[{"author":{"displayName":"Ada Lovelace","name":"ada"},"commitId":"a1b2c3d4e5f6a7b8c9d0a1b2c3d4e5f6a7b8c9d0","fromLineNumber":1,"spannedLines":3},{"author":{"displayName":"Alan Turing","name":"alan"},"commitId":"c1d2e3f4a5b6c7d8e9f0c1d2e3f4a5b6c7d8e9f0","fromLineNumber":4,"spannedLines":1},{"author":{"displayName":"Grace Hopper","name":"grace"},"commitId":"b1c2d3e4f5a6b7c8d9e0b1c2d3e4f5a6b7c8d9e0","fromLineNumber":5,"spannedLines":1}],"isLastPage":true,"lines":[],"start":0}
+        headers:
+            Content-Length:
+                - "488"
+            Content-Type:
+                - application/json
+            Date:
+                - Wed, 07 Oct 2026 14:01:53 GMT
+        status: 200 OK
+        code: 200
+        duration: 34.639µs

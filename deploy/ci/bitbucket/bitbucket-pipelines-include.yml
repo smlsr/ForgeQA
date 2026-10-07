@@ -1,0 +1,25 @@
+# FORGE-QA pull request check for Bitbucket Pipelines.
+#
+# Copy the `definitions` step and the `pull-requests` entry into your
+# bitbucket-pipelines.yml (or import this file from a shared repository), then add
+# these repository variables:
+#   FORGE_QA_API_KEY  secured: a FORGE-QA API key with the ci scope
+#   FORGE_QA_URL      the FORGE-QA API address, for example https://qa.example.org
+#
+# The build image must have the `forge-qa` CLI on its PATH. The step runs the
+# project's QA gate for this pull request and fails the pipeline on a FAIL
+# verdict; FORGE-QA also posts the verdict as the `forge-qa` build status and as
+# one updated pull request comment.
+definitions:
+  steps:
+    - step: &forge-qa
+        name: FORGE-QA
+        max-time: 30
+        script:
+          - test -n "$FORGE_QA_API_KEY" || { echo "FORGE_QA_API_KEY is not set (add it as a secured repository variable)"; exit 1; }
+          - command -v forge-qa >/dev/null || { echo "the forge-qa CLI is not on PATH in this image"; exit 1; }
+          - forge-qa ci --pr $BITBUCKET_PR_ID
+pipelines:
+  pull-requests:
+    '**':
+      - step: *forge-qa

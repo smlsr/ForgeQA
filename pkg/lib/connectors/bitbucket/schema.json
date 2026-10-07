@@ -4,8 +4,12 @@
   "type": "object",
   "required": ["workspace", "repo"],
   "properties": {
-    "baseUrl": {"type": "string", "format": "uri", "pattern": "^https?://", "description": "API base URL; defaults to Bitbucket Cloud."},
+    "baseUrl": {"type": "string", "format": "uri", "pattern": "^https?://", "description": "API base URL including /2.0; defaults to Bitbucket Cloud."},
     "workspace": {"type": "string", "minLength": 1, "description": "Bitbucket workspace slug."},
-    "repo": {"type": "string", "minLength": 1, "description": "Repository slug."}
+    "repo": {"type": "string", "minLength": 1, "description": "Repository slug."},
+    "username": {"type": "string", "description": "Account for an app password (Basic auth). Leave empty for an access token or OAuth token (Bearer)."},
+    "jiraKey": {"type": "string", "pattern": "^[A-Za-z][A-Za-z0-9]*$", "description": "Jira project key; ticket keys are extracted from branch, title and description for this project only."},
+    "webhookSecretRef": {"type": "string", "description": "Secret reference of the webhook secret that signs X-Hub-Signature."},
+    "reviewers": {"type": "array", "items": {"type": "string"}, "description": "Reviewer account uuids added to pull requests forge-qa opens."}
   }
 }
