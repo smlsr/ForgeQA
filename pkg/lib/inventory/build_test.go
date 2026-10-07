@@ -399,6 +399,27 @@ func TestInventory_AC3_ParseErrorKeepsTheStoredRowAndLinks(t *testing.T) {
 	}
 }
 
+func TestInventory_AC5_FileHeaderACRefsReachEveryTestAndRow(t *testing.T) {
+	src := &mapSource{files: map[string]string{
+		"hdr_test.go": "// @ac AC-4, AC-6\n// @ticket FQA-9\npackage hdr\n\nfunc TestPlain(t *testing.T) {}\n\n// @ac AC-1\nfunc TestOwn(t *testing.T) {}\n",
+	}}
+	r := newRig(t, inventory.Config{Source: src})
+	res, err := r.b.Build(context.Background(), project, "c1", nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := byName(t, res.Index, "hdr_test.go", "TestPlain").ACRefs; !reflect.DeepEqual(got, []string{"AC-4", "AC-6"}) {
+		t.Errorf("header-only @ac acRefs = %v, want [AC-4 AC-6]", got)
+	}
+	if got := byName(t, res.Index, "hdr_test.go", "TestOwn").ACRefs; !reflect.DeepEqual(got, []string{"AC-1", "AC-4", "AC-6"}) {
+		t.Errorf("header and own @ac acRefs = %v, want [AC-1 AC-4 AC-6]", got)
+	}
+	row := rowOf(r.store.Rows(project.ID), "hdr_test.go")
+	if row == nil || len(row.ACs) != 3 {
+		t.Fatalf("qa_inventory_ac_map links of hdr_test.go = %+v, want AC-1, AC-4, AC-6 under FQA-9", row)
+	}
+}
+
 func rowOf(rows []inventory.FileRow, file string) *inventory.FileRow {
 	for i := range rows {
 		if rows[i].Path == file {

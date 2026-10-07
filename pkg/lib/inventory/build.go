@@ -553,7 +553,7 @@ func (r *buildRun) entries(file string, parsed Parsed, pkg []Framework) []Entry 
 			Kind:              classifyKind(file, fw, annotated, tags),
 			Tags:              tags,
 			Areas:             mergeStrings(ann.Areas, fileAnn.Areas, areas),
-			ACRefs:            ann.ACRefs,
+			ACRefs:            mergeStrings(ann.ACRefs, fileAnn.ACRefs),
 			Ticket:            ticket,
 			SymbolsReferenced: r.symbolsOf(imports, t.Body),
 		})
