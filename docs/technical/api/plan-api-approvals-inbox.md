@@ -86,7 +86,7 @@ Before S06 has an output every array is `[]` and `approval.state` is `null` (200
 
 1. 404 `not_found`: unknown run, or a run of another project.
 2. 422 `reason_required`: rework without a reason.
-3. 409 `already_decided`: the run already has a plan decision.
+3. 409 `already_decided`: the plan of the run is already approved. A rework is not final: once the reworked plan awaits approval again, it can be approved or sent back again.
 4. 409 `conflict`: the run is not `awaiting`, S06 has no `ok` row, or S07 already ran (the run is not waiting for its plan).
 
 On approve the run resumes from S07. On rework it resumes in `pipeline.reworkMode`: `steps_rework` (default) from S06, or `replan` from S03; the reason travels in `run.resumed` as `instruction` with `mode`. If `Runs.Resume` fails, the plan decision is deleted and the approval is back to pending, so the call can be repeated. The `qa_plan_approvals.state` is `approved` or `rework`; the inbox approval is `approved` or `rejected`.

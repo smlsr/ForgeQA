@@ -22,7 +22,9 @@ const (
 	PlanRework   = "rework"
 )
 
-// PlanApproval is a qa_plan_approvals row: the one decision of a run's plan.
+// PlanApproval is a qa_plan_approvals row: the latest decision of a run's plan.
+// An approval is final; a rework is superseded by the next decision once the
+// reworked plan awaits approval again.
 type PlanApproval struct {
 	RunID     string
 	State     string
@@ -30,12 +32,12 @@ type PlanApproval struct {
 	DecidedAt time.Time
 }
 
-// PlanStore keeps qa_plan_approvals, one row per run.
+// PlanStore keeps qa_plan_approvals, one row per run: the latest decision.
 type PlanStore interface {
 	// Get returns the decision of a run; false when none was made.
 	Get(ctx context.Context, runID string) (PlanApproval, bool, error)
-	// Decide stores the decision. A run that already has one returns
-	// ports.ErrAlreadyDecided.
+	// Decide stores the decision. A run whose plan is already approved returns
+	// ports.ErrAlreadyDecided; a stored rework is replaced.
 	Decide(ctx context.Context, pa PlanApproval) error
 	// Reset deletes the decision, for one whose effect could not be applied.
 	Reset(ctx context.Context, runID string) error
@@ -64,7 +66,7 @@ func (s *MemPlanStore) Get(_ context.Context, runID string) (PlanApproval, bool,
 func (s *MemPlanStore) Decide(_ context.Context, pa PlanApproval) error {
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	if prev, ok := s.rows[pa.RunID]; ok {
+	if prev, ok := s.rows[pa.RunID]; ok && prev.State != PlanRework {
 		return fmt.Errorf("%w: plan of run %s is %s", ports.ErrAlreadyDecided, pa.RunID, prev.State)
 	}
 	s.rows[pa.RunID] = pa
@@ -360,7 +362,9 @@ func nonNil(in []string) []string {
 }
 
 // check refuses a decision that cannot be taken now: a rework without a
-// reason, a plan already decided, a run that is not waiting for its plan.
+// reason, a plan already approved, a run that is not waiting for its plan. A
+// stored rework does not refuse: the run went back to S06 or S03 and, once it
+// awaits approval again, the reworked plan is decided anew.
 func (p *Plans) check(ctx context.Context, projectID, runID string, d PlanDecision) (common.Run, error) {
 	run, err := p.run(ctx, projectID, runID)
 	if err != nil {
@@ -371,7 +375,7 @@ func (p *Plans) check(ctx context.Context, projectID, runID string, d PlanDecisi
 	}
 	if pa, ok, err := p.deps.Store.Get(ctx, runID); err != nil {
 		return common.Run{}, fmt.Errorf("approvals: read plan approval: %w", err)
-	} else if ok {
+	} else if ok && pa.State != PlanRework {
 		return common.Run{}, fmt.Errorf("%w: plan of run %s is %s", ports.ErrAlreadyDecided, runID, pa.State)
 	}
 	if run.Status != common.RunStatusAwaiting {

@@ -132,6 +132,59 @@ func TestPlan_AC2_reworkWithoutAReasonIsRefusedAndStoresNothing(t *testing.T) {
 	}
 }
 
+func (g *rig) awaitAgain(t *testing.T) {
+	t.Helper()
+	if err := g.runs.SetStatus(g.run.ID, common.RunStatusAwaiting); err != nil {
+		t.Fatal(err)
+	}
+	g.stages.SetRunStatus(g.run.ID, common.RunStatusAwaiting)
+}
+
+func TestPlan_AC2_aReworkedPlanAwaitingAgainCanBeReworkedThenApproved(t *testing.T) {
+	g := newRig(t)
+	ctx := context.Background()
+	if _, err := g.plans.Decide(ctx, projectID, g.run.ID, approvals.PlanDecision{Actor: "u-appr", Reason: "cover AC-3"}); err != nil {
+		t.Fatal(err)
+	}
+	if got := g.runStatus(t, "FQA-1"); got != common.RunStatusRunning {
+		t.Fatalf("run status after rework = %s, want running", got)
+	}
+
+	g.awaitAgain(t)
+	pa, err := g.plans.Decide(ctx, projectID, g.run.ID, approvals.PlanDecision{Actor: "u-appr", Reason: "still missing AC-4"})
+	if errors.Is(err, ports.ErrAlreadyDecided) {
+		t.Fatalf("a rework must not make the next decision already_decided: %v", err)
+	}
+	if err != nil || pa.State != approvals.PlanRework {
+		t.Fatalf("second rework = %+v, %v", pa, err)
+	}
+
+	g.awaitAgain(t)
+	pa, err = g.plans.Decide(ctx, projectID, g.run.ID, approvals.PlanDecision{Approve: true, Actor: "u-appr"})
+	if errors.Is(err, ports.ErrAlreadyDecided) {
+		t.Fatalf("approve after rework is already_decided: %v", err)
+	}
+	if err != nil || pa.State != approvals.PlanApproved {
+		t.Fatalf("approve after rework = %+v, %v", pa, err)
+	}
+	stored, ok, _ := g.pstore.Get(ctx, g.run.ID)
+	if !ok || stored.State != approvals.PlanApproved {
+		t.Fatalf("stored plan approval = %+v %v, want approved", stored, ok)
+	}
+	if got := g.runStatus(t, "FQA-1"); got != common.RunStatusRunning {
+		t.Fatalf("run status = %s, want running", got)
+	}
+	resumed := g.bus.EventsOfType(bus.TypeRunResumed)
+	if len(resumed) != 3 || resumed[2].Data["fromStage"] != "S07" {
+		t.Fatalf("run.resumed = %+v", resumed)
+	}
+
+	g.awaitAgain(t)
+	if _, err := g.plans.Decide(ctx, projectID, g.run.ID, approvals.PlanDecision{Approve: true, Actor: "u-appr"}); !errors.Is(err, ports.ErrAlreadyDecided) {
+		t.Fatalf("decision after approval: err = %v, want ErrAlreadyDecided", err)
+	}
+}
+
 func TestPlan_AC2_aSecondDecisionAfterApproveIsAlreadyDecided(t *testing.T) {
 	g := newRig(t)
 	ctx := context.Background()
