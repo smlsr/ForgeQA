@@ -10,6 +10,7 @@ Versioned SQL for the FORGE-QA system of record. These files are the only schema
 | `004_full_pipeline.sql` | full pipeline tables and columns (idempotent) |
 | `006_idempotency.sql` | `qa_idempotency_keys`: stored first responses of creating POSTs, TTL 24 h |
 | `009_skills.sql` | `qa_skill_selftests`: skill self-test runs started by `POST /v1/skills/{skillKey}/selftest` |
+| `010_artifacts.sql` | `qa_artifacts.created_at` for the evidence TTL sweeper, index `qa_artifacts_run_kind`, unique `(run_id, object_key)` |
 
 ## Apply
 
