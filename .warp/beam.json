@@ -10123,10 +10123,10 @@
       "acs": null,
       "plannedStart": null,
       "plannedMerge": null,
-      "status": "review",
+      "status": "fix",
       "agent": "shuttle-P-011",
       "branch": "warp/P-011-FQA-295",
-      "attempts": 0,
+      "attempts": 1,
       "minutes": 0,
       "alarm": null,
       "pr": {
@@ -10134,8 +10134,8 @@
         "id": null,
         "openedAt": "2026-10-07T15:29:56Z",
         "reviewedAt": null,
-        "bugbot": null,
-        "bugbotEvidence": null,
+        "bugbot": "fail",
+        "bugbotEvidence": "Resolve can remember a plaintext value after Store or Delete has invalidated the cache, so a deleted or overwritten secret stays resolvable until the TTL. pkg/lib/vault/vault.go:206-217.",
         "ci": null,
         "approvedAt": null,
         "mergedAt": null,
@@ -10145,12 +10145,17 @@
           "pr-opened": {
             "at": "2026-10-07T15:33:45Z",
             "id": "6041193328"
+          },
+          "bugbot": {
+            "at": "2026-10-07T15:54:58Z",
+            "id": "6041590035"
           }
-        }
+        },
+        "bugbotFindings": 1
       },
       "jira": {
         "status": "In Progress",
-        "lastCommentAt": "2026-10-07T15:08:16Z",
+        "lastCommentAt": "2026-10-07T15:54:50Z",
         "externalId": "P-011",
         "id": "10326",
         "cloudId": "0a6a166e-8729-44fb-8ee6-7fcf65dd9ebe",
@@ -10179,6 +10184,10 @@
           "pr-opened": {
             "at": "2026-10-07T15:33:33Z",
             "id": "10469"
+          },
+          "bugbot": {
+            "at": "2026-10-07T15:54:50Z",
+            "id": "10483"
           }
         }
       },
@@ -10188,9 +10197,20 @@
           "type": "status",
           "from": "queued",
           "to": "claimed"
+        },
+        {
+          "at": "2026-10-07T15:54:05Z",
+          "type": "status",
+          "from": "review",
+          "to": "fix"
+        },
+        {
+          "at": "2026-10-07T15:54:05Z",
+          "type": "bugbot",
+          "value": "fail"
         }
       ],
-      "updatedAt": "2026-10-07T15:07:15Z",
+      "updatedAt": "2026-10-07T15:54:05Z",
       "jiraMapping": "mapped",
       "claimedAt": "2026-10-07T15:07:15Z",
       "workerStartedAt": "2026-10-07T15:07:15Z",
@@ -10479,10 +10499,10 @@
       "acs": null,
       "plannedStart": null,
       "plannedMerge": null,
-      "status": "review",
+      "status": "fix",
       "agent": "shuttle-W-017",
       "branch": "warp/W-017-FQA-299",
-      "attempts": 0,
+      "attempts": 1,
       "minutes": 0,
       "alarm": null,
       "pr": {
@@ -10490,8 +10510,8 @@
         "id": null,
         "openedAt": "2026-10-07T15:36:25Z",
         "reviewedAt": null,
-        "bugbot": null,
-        "bugbotEvidence": null,
+        "bugbot": "fail",
+        "bugbotEvidence": "publish skips CreateBranch when Continue is set but still calls Scm.OpenPR, so a second ticket on the same pass branch opens a duplicate PR. pkg/lib/stages/s08author/worker.go:646-654.",
         "ci": null,
         "approvedAt": null,
         "mergedAt": null,
@@ -10501,12 +10521,17 @@
           "pr-opened": {
             "at": "2026-10-07T15:36:42Z",
             "id": "6041251727"
+          },
+          "bugbot": {
+            "at": "2026-10-07T15:54:58Z",
+            "id": "6041591851"
           }
-        }
+        },
+        "bugbotFindings": 1
       },
       "jira": {
         "status": "In Progress",
-        "lastCommentAt": "2026-10-07T15:36:37Z",
+        "lastCommentAt": "2026-10-07T15:54:50Z",
         "externalId": "W-017",
         "id": "10330",
         "cloudId": "0a6a166e-8729-44fb-8ee6-7fcf65dd9ebe",
@@ -10535,6 +10560,10 @@
           "pr-opened": {
             "at": "2026-10-07T15:36:37Z",
             "id": "10473"
+          },
+          "bugbot": {
+            "at": "2026-10-07T15:54:50Z",
+            "id": "10484"
           }
         }
       },
@@ -10544,9 +10573,20 @@
           "type": "status",
           "from": "queued",
           "to": "claimed"
+        },
+        {
+          "at": "2026-10-07T15:54:06Z",
+          "type": "status",
+          "from": "review",
+          "to": "fix"
+        },
+        {
+          "at": "2026-10-07T15:54:06Z",
+          "type": "bugbot",
+          "value": "fail"
         }
       ],
-      "updatedAt": "2026-10-07T15:07:15Z",
+      "updatedAt": "2026-10-07T15:54:06Z",
       "jiraMapping": "mapped",
       "claimedAt": "2026-10-07T15:07:15Z",
       "workerStartedAt": "2026-10-07T15:07:15Z",
@@ -14099,7 +14139,7 @@
       "acs": null,
       "plannedStart": null,
       "plannedMerge": null,
-      "status": "fix",
+      "status": "review",
       "agent": "shuttle-C-006-r1",
       "branch": "warp/C-006-FQA-337",
       "attempts": 1,
@@ -14110,15 +14150,27 @@
         "id": null,
         "openedAt": "2026-10-07T14:07:08Z",
         "reviewedAt": null,
-        "bugbot": "fail",
-        "bugbotEvidence": "On a cache miss, prepare clones with an empty ref, so a shallow cache cannot check out the requested qa/* or feature/* ref. pkg/lib/git/cache.go:170-183.",
-        "ci": "green",
+        "bugbot": "pass",
+        "bugbotEvidence": "Re-review of the shallow-fetch fix found no bugs. make ci still running on f2b43e7.",
+        "ci": "pending",
         "approvedAt": null,
         "mergedAt": null,
         "agentFinished": true,
         "opened": true,
-        "rollup": "green",
-        "bugbotFindings": 1
+        "rollup": "pending",
+        "bugbotFindings": 1,
+        "bugbotFixed": 1,
+        "ciRetries": 1,
+        "comments": {
+          "bugbot": {
+            "at": "2026-10-07T15:54:58Z",
+            "id": "6041590316"
+          },
+          "ci": {
+            "at": "2026-10-07T15:54:58Z",
+            "id": "6041590316"
+          }
+        }
       },
       "jira": {
         "status": "In Progress",
@@ -14214,9 +14266,25 @@
           "at": "2026-10-07T15:10:15Z",
           "type": "ci",
           "value": "green"
+        },
+        {
+          "at": "2026-10-07T15:54:05Z",
+          "type": "status",
+          "from": "fix",
+          "to": "review"
+        },
+        {
+          "at": "2026-10-07T15:54:05Z",
+          "type": "bugbot",
+          "value": "pass"
+        },
+        {
+          "at": "2026-10-07T15:54:05Z",
+          "type": "ci",
+          "value": "pending"
         }
       ],
-      "updatedAt": "2026-10-07T15:10:15Z",
+      "updatedAt": "2026-10-07T15:54:05Z",
       "jiraMapping": "mapped",
       "recoveries": 1,
       "claimedAt": "2026-10-07T12:27:05Z",
@@ -15026,17 +15094,30 @@
         "id": null,
         "openedAt": "2026-10-07T14:46:55Z",
         "reviewedAt": null,
-        "bugbot": null,
-        "bugbotEvidence": null,
-        "ci": null,
+        "bugbot": "pass",
+        "bugbotEvidence": "Bugbot found no bugs. Route files merged with main in b46a209. CI not green on that sha yet.",
+        "ci": "pending",
         "approvedAt": null,
         "mergedAt": null,
         "agentFinished": true,
-        "opened": true
+        "opened": true,
+        "bugbotFixed": 0,
+        "ciRetries": 1,
+        "rollup": "pending",
+        "comments": {
+          "bugbot": {
+            "at": "2026-10-07T15:54:58Z",
+            "id": "6041590172"
+          },
+          "ci": {
+            "at": "2026-10-07T15:54:58Z",
+            "id": "6041590172"
+          }
+        }
       },
       "jira": {
         "status": "In Progress",
-        "lastCommentAt": "2026-10-07T14:47:49Z",
+        "lastCommentAt": "2026-10-07T15:54:49Z",
         "externalId": "A-001",
         "id": "10377",
         "cloudId": "0a6a166e-8729-44fb-8ee6-7fcf65dd9ebe",
@@ -15063,6 +15144,14 @@
           "pr-opened": {
             "at": "2026-10-07T14:47:49Z",
             "id": "10437"
+          },
+          "bugbot": {
+            "at": "2026-10-07T15:54:49Z",
+            "id": "10485"
+          },
+          "ci": {
+            "at": "2026-10-07T15:54:49Z",
+            "id": "10485"
           }
         }
       },
@@ -15102,9 +15191,19 @@
           "type": "recovery",
           "recoveries": 1,
           "agent": "shuttle-A-001-r1"
+        },
+        {
+          "at": "2026-10-07T15:54:05Z",
+          "type": "bugbot",
+          "value": "pass"
+        },
+        {
+          "at": "2026-10-07T15:54:05Z",
+          "type": "ci",
+          "value": "pending"
         }
       ],
-      "updatedAt": "2026-10-07T13:51:14Z",
+      "updatedAt": "2026-10-07T15:54:05Z",
       "jiraMapping": "mapped",
       "recoveries": 1,
       "claimedAt": "2026-10-07T12:27:04Z",
@@ -16728,10 +16827,10 @@
     "total": 145,
     "byStatus": {
       "merged": 50,
-      "review": 13,
+      "review": 12,
       "queued": 77,
       "claimed": 4,
-      "fix": 1,
+      "fix": 2,
       "done": 0
     },
     "done": 50,
@@ -16749,7 +16848,7 @@
     "byModule": {
       "null": 145
     },
-    "computedAt": "2026-10-07T15:51:09Z"
+    "computedAt": "2026-10-07T15:54:06Z"
   },
   "runComplete": false,
   "stoppedAt": null,

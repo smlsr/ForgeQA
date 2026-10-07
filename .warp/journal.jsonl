@@ -1666,3 +1666,21 @@
 {"action": "paths", "escaped": ["apps/web/console/src/app/coming-soon.test.tsx", "apps/web/console/e2e/smoke.spec.ts", "apps/web/console/e2e/tasks.mjs", "apps/web/console/e2e/voice-studio.spec.ts"], "id": "U-010", "ts": "2026-10-07T15:51:09Z", "type": "alarm-repair"}
 {"action": "start", "added": ["apps/web/console/src/app/coming-soon.test.tsx", "apps/web/console/e2e/smoke.spec.ts", "apps/web/console/e2e/tasks.mjs", "apps/web/console/e2e/voice-studio.spec.ts"], "agent": "repair-U-010-1", "attempts": 1, "id": "U-010", "ts": "2026-10-07T15:51:09Z", "type": "alarm-repair"}
 {"commentId": "10481", "event": "alarm", "id": "U-010", "ts": "2026-10-07T15:51:44Z", "type": "jira-comment", "where": "jira"}
+{"agent": "shuttle-C-006-r1", "from": "fix", "id": "C-006", "to": "review", "ts": "2026-10-07T15:54:05Z", "type": "set"}
+{"actions": ["bugbot", "ci"], "id": "C-006", "ts": "2026-10-07T15:54:05Z", "type": "jira-intent"}
+{"agent": "shuttle-A-001-r1", "from": "review", "id": "A-001", "to": "review", "ts": "2026-10-07T15:54:05Z", "type": "set"}
+{"actions": ["bugbot", "bugbot", "ci", "ci"], "id": "A-001", "ts": "2026-10-07T15:54:05Z", "type": "jira-intent"}
+{"agent": "shuttle-P-011", "from": "review", "id": "P-011", "to": "fix", "ts": "2026-10-07T15:54:05Z", "type": "set"}
+{"actions": ["bugbot", "bugbot"], "id": "P-011", "ts": "2026-10-07T15:54:05Z", "type": "jira-intent"}
+{"agent": "shuttle-W-017", "from": "review", "id": "W-017", "to": "fix", "ts": "2026-10-07T15:54:06Z", "type": "set"}
+{"actions": ["bugbot", "bugbot"], "id": "W-017", "ts": "2026-10-07T15:54:06Z", "type": "jira-intent"}
+{"commentId": "10485", "event": "bugbot", "id": "A-001", "ts": "2026-10-07T15:54:49Z", "type": "jira-comment", "where": "jira"}
+{"commentId": "10485", "event": "ci", "id": "A-001", "ts": "2026-10-07T15:54:49Z", "type": "jira-comment", "where": "jira"}
+{"commentId": "10483", "event": "bugbot", "id": "P-011", "ts": "2026-10-07T15:54:50Z", "type": "jira-comment", "where": "jira"}
+{"commentId": "10484", "event": "bugbot", "id": "W-017", "ts": "2026-10-07T15:54:50Z", "type": "jira-comment", "where": "jira"}
+{"commentId": "6041590316", "event": "bugbot", "id": "C-006", "ts": "2026-10-07T15:54:58Z", "type": "jira-comment", "where": "pr"}
+{"commentId": "6041590316", "event": "ci", "id": "C-006", "ts": "2026-10-07T15:54:58Z", "type": "jira-comment", "where": "pr"}
+{"commentId": "6041590172", "event": "bugbot", "id": "A-001", "ts": "2026-10-07T15:54:58Z", "type": "jira-comment", "where": "pr"}
+{"commentId": "6041590172", "event": "ci", "id": "A-001", "ts": "2026-10-07T15:54:58Z", "type": "jira-comment", "where": "pr"}
+{"commentId": "6041590035", "event": "bugbot", "id": "P-011", "ts": "2026-10-07T15:54:58Z", "type": "jira-comment", "where": "pr"}
+{"commentId": "6041591851", "event": "bugbot", "id": "W-017", "ts": "2026-10-07T15:54:58Z", "type": "jira-comment", "where": "pr"}

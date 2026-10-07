@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-10-07T15:51:44Z",
+  "updatedAt": "2026-10-07T15:54:58Z",
   "runState": "running",
   "paused": false,
   "done": [
@@ -812,8 +812,8 @@
       "size": "L",
       "autoMerge": true,
       "pr": "https://github.com/smlsr/ForgeQA/pull/82",
-      "bugbot": null,
-      "ci": null,
+      "bugbot": "pass",
+      "ci": "pending",
       "bugbotFixed": 0,
       "sha": null,
       "via": null,
@@ -951,14 +951,14 @@
     },
     {
       "id": "C-006",
-      "status": "fix",
+      "status": "review",
       "summary": "Git operations library and local_fs SCM: clone, branch, commit trailers, push",
       "size": "M",
       "autoMerge": true,
       "pr": "https://github.com/smlsr/ForgeQA/pull/70",
-      "bugbot": "fail",
-      "ci": "green",
-      "bugbotFixed": 0,
+      "bugbot": "pass",
+      "ci": "pending",
+      "bugbotFixed": 1,
       "sha": null,
       "via": null,
       "jiraDone": false,
@@ -967,12 +967,12 @@
     },
     {
       "id": "P-011",
-      "status": "review",
+      "status": "fix",
       "summary": "Secret vault: AES-GCM store, secret_ref resolver, write-only API",
       "size": "M",
       "autoMerge": true,
       "pr": "https://github.com/smlsr/ForgeQA/pull/86",
-      "bugbot": null,
+      "bugbot": "fail",
       "ci": null,
       "bugbotFixed": 0,
       "sha": null,
@@ -1031,12 +1031,12 @@
     },
     {
       "id": "W-017",
-      "status": "review",
+      "status": "fix",
       "summary": "S08 authoring worker: harness adapter, skill injection, RESULT.json, commit, PR",
       "size": "L",
       "autoMerge": true,
       "pr": "https://github.com/smlsr/ForgeQA/pull/88",
-      "bugbot": null,
+      "bugbot": "fail",
       "ci": null,
       "bugbotFixed": 0,
       "sha": null,
@@ -2337,10 +2337,10 @@
     "total": 145,
     "byStatus": {
       "merged": 50,
-      "review": 13,
+      "review": 12,
       "queued": 77,
       "claimed": 4,
-      "fix": 1,
+      "fix": 2,
       "done": 0
     },
     "done": 50,
@@ -2358,6 +2358,6 @@
     "byModule": {
       "null": 145
     },
-    "computedAt": "2026-10-07T15:51:44Z"
+    "computedAt": "2026-10-07T15:54:58Z"
   }
 }
