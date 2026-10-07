@@ -104,4 +104,12 @@ var Routes = Rules{
 	{Method: "GET", Pattern: "/v1/models/routes", Roles: RolesRead, Project: true},
 	{Method: "PUT", Pattern: "/v1/models/routes", Roles: RolesProjectAdmin, Project: true},
 	{Method: "POST", Pattern: "/v1/models/probe", Roles: RolesProjectAdmin, Project: true},
+	{Method: "POST", Pattern: "/v1/runs", Roles: RolesRun},
+	{Method: "POST", Pattern: "/v1/phases/run", Roles: RolesRun},
+	{Method: "GET", Pattern: "/v1/runs", Roles: RolesRead, Project: true},
+	{Method: "GET", Pattern: "/v1/runs/{id}", Roles: RolesRead},
+	{Method: "GET", Pattern: "/v1/runs/{id}/stages", Roles: RolesRead},
+	{Method: "GET", Pattern: "/v1/runs/{id}/events", Roles: RolesRead},
+	{Method: "POST", Pattern: "/v1/runs/{id}/cancel", Roles: RolesRun},
+	{Method: "POST", Pattern: "/v1/runs/{id}/resume", Roles: RolesRun},
 }

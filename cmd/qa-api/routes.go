@@ -8,6 +8,7 @@ import (
 	"bitbucket.org/ttec-digital-ip/hos-forgeqa/cmd/qa-api/handlers/debug"
 	libraryapi "bitbucket.org/ttec-digital-ip/hos-forgeqa/cmd/qa-api/handlers/library"
 	modelsapi "bitbucket.org/ttec-digital-ip/hos-forgeqa/cmd/qa-api/handlers/models"
+	runsapi "bitbucket.org/ttec-digital-ip/hos-forgeqa/cmd/qa-api/handlers/runs"
 	"bitbucket.org/ttec-digital-ip/hos-forgeqa/cmd/qa-api/handlers/skills"
 	"bitbucket.org/ttec-digital-ip/hos-forgeqa/cmd/qa-api/handlers/voice"
 	"bitbucket.org/ttec-digital-ip/hos-forgeqa/pkg/common"
@@ -39,6 +40,9 @@ type routeDeps struct {
 	ModelRoutes models.Resolver
 	// ModelProber serves POST /v1/models/probe; nil leaves it unmounted.
 	ModelProber modelsapi.Prober
+	// Runs serves /v1/runs and /v1/phases/run. Without a Service and a Hub the
+	// routes are not mounted.
+	Runs runsapi.Config
 }
 
 // registerRoutes mounts the /v1 routes of qa-api on r, which must already sit
@@ -52,4 +56,5 @@ func registerRoutes(r chi.Router, d routeDeps) {
 	}
 	libraryapi.Mount(r, d.Library)
 	modelsapi.Mount(r, modelsapi.Config{Resolver: d.ModelRoutes, Prober: d.ModelProber, Project: auth.ProjectFrom})
+	runsapi.Mount(r, d.Runs)
 }
