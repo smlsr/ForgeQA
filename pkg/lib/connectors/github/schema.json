@@ -4,8 +4,15 @@
   "type": "object",
   "required": ["owner", "repo"],
   "properties": {
-    "baseUrl": {"type": "string", "format": "uri", "pattern": "^https?://", "description": "API base URL; defaults to api.github.com."},
+    "baseUrl": {"type": "string", "format": "uri", "pattern": "^https?://", "description": "API base URL; defaults to https://api.github.com. For GitHub Enterprise Server use https://HOST/api/v3."},
     "owner": {"type": "string", "minLength": 1, "description": "User or organisation."},
-    "repo": {"type": "string", "minLength": 1, "description": "Repository name."}
-  }
+    "repo": {"type": "string", "minLength": 1, "description": "Repository name."},
+    "auth": {"type": "string", "enum": ["pat", "app"], "description": "pat (default): secretRef holds a personal access token. app: secretRef holds the GitHub App private key in PEM."},
+    "appId": {"type": "string", "minLength": 1, "description": "GitHub App id; required when auth is app."},
+    "installationId": {"type": "string", "minLength": 1, "description": "Installation id of the App on this repository; required when auth is app."},
+    "webhookSecretRef": {"type": "string", "minLength": 1, "description": "Secret reference holding the webhook signing secret."},
+    "ticketKeyProject": {"type": "string", "pattern": "^[A-Z][A-Z0-9]+$", "description": "Only extract issue keys of this tracker project from branch, title and description."}
+  },
+  "if": {"properties": {"auth": {"const": "app"}}, "required": ["auth"]},
+  "then": {"required": ["appId", "installationId"]}
 }

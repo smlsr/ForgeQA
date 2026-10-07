@@ -1,0 +1,32 @@
+# .github/workflows/forge-qa.yml in a repository under test
+name: forge-qa
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+  issue_comment:
+    types: [created]          # /forge-qa retest | fix | approve-plan | accept-risk
+
+jobs:
+  qa:
+    # Comments trigger the job only on pull requests, and only for the commands the
+    # webhook handler understands; the verdict is published as the check run "forge-qa".
+    if: github.event_name == 'pull_request' || (github.event.issue.pull_request && startsWith(github.event.comment.body, '/forge-qa'))
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+      checks: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: ttec/forge-qa-action@v1
+        id: qa
+        with:
+          api-url: https://qa.example.com
+          api-key: ${{ secrets.FORGE_QA_API_KEY }}
+          project: shop
+          timeout: 60m
+          artifacts: 'true'
+          risk-exit: '0'
+      - run: echo "forge-qa verdict ${{ steps.qa.outputs.overall }} at ${{ steps.qa.outputs.run-url }}"
