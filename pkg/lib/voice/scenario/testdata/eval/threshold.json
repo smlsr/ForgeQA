@@ -1,0 +1,4 @@
+{
+  "minScore": 1.0,
+  "note": "share of golden cases that pass every check; W-032 (tools/qa-eval) may load these files"
+}

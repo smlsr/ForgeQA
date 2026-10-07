@@ -1,0 +1,153 @@
+[
+  {
+    "dest": "12345",
+    "features": [
+      "translation"
+    ],
+    "languages": [
+      "en",
+      "fr"
+    ],
+    "enabledIn": [
+      "ci",
+      "local"
+    ],
+    "costClass": "low",
+    "greetingLeadInMs": 3000
+  },
+  {
+    "dest": "glossary",
+    "features": [
+      "translation",
+      "glossary"
+    ],
+    "languages": [
+      "en",
+      "es"
+    ],
+    "enabledIn": [
+      "ci",
+      "local"
+    ],
+    "costClass": "low",
+    "greetingLeadInMs": 3000
+  },
+  {
+    "dest": "12345-ignoretags",
+    "features": [
+      "translation",
+      "ignoretags",
+      "acronyms"
+    ],
+    "languages": [
+      "en",
+      "es"
+    ],
+    "enabledIn": [
+      "ci",
+      "local"
+    ],
+    "costClass": "low",
+    "greetingLeadInMs": 3000
+  },
+  {
+    "dest": "12345-dlp",
+    "features": [
+      "dlp"
+    ],
+    "languages": [
+      "en"
+    ],
+    "enabledIn": [
+      "ci",
+      "local"
+    ],
+    "costClass": "low",
+    "greetingLeadInMs": 3000
+  },
+  {
+    "dest": "12345-deepl",
+    "features": [
+      "translation",
+      "deepl",
+      "deepgram_asr",
+      "google_tts",
+      "numbers"
+    ],
+    "languages": [
+      "en",
+      "es"
+    ],
+    "vendors": [
+      "deepgram",
+      "google",
+      "deepl"
+    ],
+    "enabledIn": [
+      "ci",
+      "local"
+    ],
+    "costClass": "medium",
+    "greetingLeadInMs": 3500
+  },
+  {
+    "dest": "12345_deepgramASR_deepgramTTS_deeplTranslate",
+    "features": [
+      "translation",
+      "deepl",
+      "deepgram_asr",
+      "deepgram_tts"
+    ],
+    "languages": [
+      "en",
+      "es"
+    ],
+    "vendors": [
+      "deepgram",
+      "deepl"
+    ],
+    "enabledIn": [
+      "ci",
+      "local"
+    ],
+    "costClass": "medium",
+    "greetingLeadInMs": 3500
+  },
+  {
+    "dest": "12345_deepgramTTS_stream",
+    "features": [
+      "translation",
+      "tts_stream",
+      "deepgram_tts"
+    ],
+    "languages": [
+      "en",
+      "es"
+    ],
+    "requiredSecrets": [
+      "DEEPGRAM_TTS_MODEL"
+    ],
+    "enabledIn": [
+      "local"
+    ],
+    "costClass": "medium"
+  },
+  {
+    "dest": "12345_assemblyaiASR_googleTTS_deepl",
+    "features": [
+      "translation",
+      "assemblyai_asr"
+    ],
+    "languages": [
+      "en",
+      "es"
+    ],
+    "requiredSecrets": [
+      "ASSEMBLYAI_API_KEY"
+    ],
+    "enabledIn": [
+      "local"
+    ],
+    "costClass": "high"
+  }
+]
