@@ -391,6 +391,18 @@ func TestS07_AC5_reuseManualAndSkilllessCasesGetNoTicket(t *testing.T) {
 	}
 }
 
+func TestS07_AC5_aSelectionGapSkipsACaseThatStillNamesASkill(t *testing.T) {
+	p := plan(1, 0)
+	p.Plan.Cases = append(p.Plan.Cases,
+		common.TestCase{ID: "g2", ACIDs: []string{"AC-9"}, Kind: common.TestKindUnit, SkillKey: "gotest-unit"},
+	)
+	p.Selections = []common.StrategySelection{{CaseID: "g2", Gap: true}}
+	got := run(t, scenario{plan: p}).tickets(t)
+	if len(got) != 1 || strings.Join(got[0].Tests, ",") != "u1" {
+		t.Fatalf("tickets = %+v, want one ticket with only u1", got)
+	}
+}
+
 func TestS07_AC5_aSelectionOverridesTheCaseSkill(t *testing.T) {
 	p := plan(1, 0)
 	p.Selections = []common.StrategySelection{{CaseID: "u1", SkillKey: "playwright-ui"}}

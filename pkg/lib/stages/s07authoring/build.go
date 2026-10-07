@@ -104,7 +104,7 @@ func familyIndex(k common.TestKind) int {
 }
 
 // Build renders the authoring tickets of a plan. Cases that reuse a library
-// asset, are manual, or have no skill need no authored file and get no ticket.
+// asset, are manual, sit in a selection gap, or have no skill need no authored file and get no ticket.
 // When the plan has more cases than MaxCases, tickets are split by kind family
 // and batched. Every output path lies inside the write scope; the first that
 // does not fails the build with ReasonOutputOutsideScope.
@@ -131,8 +131,14 @@ func Build(in Input) (Result, error) {
 			continue
 		}
 		key := c.SkillKey
-		if s, ok := selected[c.ID]; ok && !s.Gap && s.SkillKey != "" {
-			key = s.SkillKey
+		if s, ok := selected[c.ID]; ok {
+			if s.Gap {
+				res.Skipped = append(res.Skipped, Skipped{CaseID: c.ID, Reason: "gap"})
+				continue
+			}
+			if s.SkillKey != "" {
+				key = s.SkillKey
+			}
 		}
 		if key == "" {
 			res.Skipped = append(res.Skipped, Skipped{CaseID: c.ID, Reason: "no_skill"})
