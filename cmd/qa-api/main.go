@@ -78,7 +78,13 @@ func run(args []string, stdout, stderr io.Writer, getenv func(string) string) in
 
 	logger.Info().Str("service", serviceName).Str("module", "main").
 		Str("version", version).Str("addr", cfg.HTTPAddr).Msg("starting")
-	if err := serve(ctx, cfg.HTTPAddr, newRouter(NewRegistry(), logger)); err != nil {
+	opts, closeOpts, err := loadRouterOptions(ctx, getenv, NewRegistry(), logger)
+	if err != nil {
+		logger.Error().Str("service", serviceName).Str("module", "main").Err(err).Msg("router configuration failed")
+		return 1
+	}
+	defer closeOpts()
+	if err := serve(ctx, cfg.HTTPAddr, newAPIRouter(opts)); err != nil {
 		logger.Error().Str("service", serviceName).Str("module", "main").Err(err).Msg("server stopped")
 		return 1
 	}
