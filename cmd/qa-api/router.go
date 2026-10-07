@@ -17,6 +17,7 @@ import (
 	"bitbucket.org/ttec-digital-ip/hos-forgeqa/pkg/lib/bus"
 	"bitbucket.org/ttec-digital-ip/hos-forgeqa/pkg/lib/db"
 	"bitbucket.org/ttec-digital-ip/hos-forgeqa/pkg/lib/httpx"
+	"bitbucket.org/ttec-digital-ip/hos-forgeqa/pkg/lib/ports"
 	"bitbucket.org/ttec-digital-ip/hos-forgeqa/pkg/util/log"
 	qaotel "bitbucket.org/ttec-digital-ip/hos-forgeqa/pkg/util/otel"
 )
@@ -60,6 +61,10 @@ type routerOptions struct {
 	// Publisher is the bus publisher the debug route uses. Nil leaves the debug
 	// route unmounted even when Env is dev.
 	Publisher bus.Publisher
+	// Ports are the ports route handlers call; the zero value leaves them nil.
+	Ports ports.Deps
+	// DB is the Postgres pool of route handlers; nil keeps their stores in memory.
+	DB *db.DB
 	// Public mounts routes that must answer without a token (/openapi.json,
 	// /intake/*). It receives the root router, outside the Bearer group.
 	Public func(r chi.Router)
@@ -108,7 +113,7 @@ func newAPIRouter(o routerOptions) http.Handler {
 		o.Public(r)
 	}
 
-	deps := routeDeps{Env: o.Env, Publisher: o.Publisher, Claims: auth.ClaimsFrom}
+	deps := routeDeps{Env: o.Env, Publisher: o.Publisher, Claims: auth.ClaimsFrom, Ports: o.Ports, DB: o.DB}
 	if o.Publisher == nil {
 		deps.Env = ""
 	}
@@ -188,6 +193,7 @@ func loadRouterOptions(ctx context.Context, getenv func(string) string, reg *Reg
 		closeFn()
 		return opts, func() {}, err
 	}
+	opts.DB = pool
 	opts.Directory = auth.NewDBDirectory(pool)
 	opts.Auditor = auth.NewDBAuditor(pool)
 	opts.Idempotency = auth.NewDBIdempotencyStore(pool)

@@ -72,4 +72,20 @@ func (r RouteRule) Allows(roles []common.Role) bool {
 // manages projects and members; platform_admin manages tenants.
 var Routes = Rules{
 	{Method: "POST", Pattern: "/v1/_debug/publish", Roles: RolesPlatformAdmin},
+
+	{Method: "GET", Pattern: "/v1/voice/scenarios", Roles: RolesRead, Project: true},
+	{Method: "POST", Pattern: "/v1/voice/scenarios", Roles: RolesRun, Project: true},
+	{Method: "GET", Pattern: "/v1/voice/scenarios/{id}", Roles: RolesRead, Project: true},
+	{Method: "PUT", Pattern: "/v1/voice/scenarios/{id}", Roles: RolesRun, Project: true},
+	{Method: "DELETE", Pattern: "/v1/voice/scenarios/{id}", Roles: RolesRun, Project: true},
+	{Method: "POST", Pattern: "/v1/voice/scenarios/{id}/compile", Roles: RolesRun, Project: true},
+	{Method: "POST", Pattern: "/v1/voice/scenarios/{id}/run", Roles: RolesRun, Project: true},
+	{Method: "GET", Pattern: "/v1/voice/scenarios/{id}/replay", Roles: RolesRead, Project: true},
+	{Method: "POST", Pattern: "/v1/voice/scenarios/{id}/promote", Roles: RolesApprove, Project: true},
+	{Method: "GET", Pattern: "/v1/voice/routes", Roles: RolesRead, Project: true},
+	{Method: "POST", Pattern: "/v1/voice/routes", Roles: RolesProjectAdmin, Project: true},
+	{Method: "PUT", Pattern: "/v1/voice/routes/{dest}", Roles: RolesProjectAdmin, Project: true},
+	{Method: "GET", Pattern: "/v1/voice/artifact-sources", Roles: RolesRead, Project: true},
+	{Method: "POST", Pattern: "/v1/voice/artifact-sources", Roles: RolesProjectAdmin, Project: true},
+	{Method: "POST", Pattern: "/v1/voice/route-requests", Roles: RolesRun, Project: true},
 }

@@ -1,0 +1,48 @@
+{
+  "tempId": "A-018",
+  "summary": "Voice API in qa-api: /v1/voice/* scenarios (CRUD, compile, run, replay, promote), route catalog, artifact registry and route requests, all behind a 30 s cached twoway-voice-e2e skill gate (403 skill_disabled), seeded from voice.yaml on first enable; memory and Postgres stores; compile/run/replay/promote answer 501 when their engine is not wired.",
+  "acs": [
+    {"id": "AC-1", "status": "pass", "test": "TestVoice_AC1_DisabledSkillIs403OnEveryRoute, TestVoice_AC1_EnablingOpensRoutesAndSeedsFromVoiceYaml", "evidence": "go test ./cmd/qa-api/... -run Voice: ok; 15 routes 403 skill_disabled when off, then 200 {items:[]}, 8 routes and 4 artifact sources seeded"},
+    {"id": "AC-2", "status": "pass", "test": "TestVoice_AC2_CreateExampleScenarioListsItAsDraftOnRoute", "evidence": "go test ./cmd/qa-api/... -run Voice: ok; POST 201, GET lists it status draft, route 12345-deepl"},
+    {"id": "AC-3", "status": "pass", "test": "TestVoice_AC3_CompileNumericNotEqualIs422WithLintRule, TestVoice_AC3_CompileUnknownRouteIs422", "evidence": "go test ./cmd/qa-api/... -run Voice: ok; 422 lint_failed with rule no_numeric_not_equal from the V-004 compiler; 422 unknown_route"},
+    {"id": "AC-4", "status": "pass", "test": "TestVoice_AC4_RouteRequestOpensPendingApprovalWithMarkdown", "evidence": "go test ./cmd/qa-api/... -run Voice: ok; ports.Approvals holds a pending route_request with markdown in its payload and in the 201 body. GET /v1/approvals itself is A-011."},
+    {"id": "AC-5", "status": "pass", "test": "TestVoice_AC5_FakeEnginesServeGatingCrudValidationCompileAndRouteRequest and every other TestVoice_*", "evidence": "go test ./cmd/qa-api/... -run Voice: ok (32 tests, fake synthesizer, mixer, compiler, object store, runs, approvals, skills); with Postgres: go test -tags integration ./cmd/qa-api/handlers/voice: ok, 91.1% coverage"}
+  ],
+  "filesChanged": ["cmd/qa-api/routes.go", "cmd/qa-api/router.go", "pkg/lib/auth/routes.go"],
+  "filesAdded": [
+    "cmd/qa-api/handlers/voice/voice.go", "cmd/qa-api/handlers/voice/types.go", "cmd/qa-api/handlers/voice/gate.go",
+    "cmd/qa-api/handlers/voice/seed.go", "cmd/qa-api/handlers/voice/scenarios.go", "cmd/qa-api/handlers/voice/actions.go",
+    "cmd/qa-api/handlers/voice/catalog.go", "cmd/qa-api/handlers/voice/routerequests.go", "cmd/qa-api/handlers/voice/memstore.go",
+    "cmd/qa-api/handlers/voice/gormstore.go", "cmd/qa-api/handlers/voice/helpers_test.go", "cmd/qa-api/handlers/voice/voice_test.go",
+    "cmd/qa-api/handlers/voice/roles_test.go", "cmd/qa-api/handlers/voice/store_test.go", "cmd/qa-api/handlers/voice/gormstore_integration_test.go",
+    "docs/technical/api/voice-api.md", "tasks/A-018/PLAN.md", "tasks/A-018/RESULT.json"
+  ],
+  "docs": {"technical": ["docs/technical/api/voice-api.md"], "user": [], "screenshots": []},
+  "migrations": [],
+  "openapiChanged": false,
+  "busEventsChanged": false,
+  "configKeysAdded": [],
+  "assumptions": [
+    "The example translation-refund-es-en.json predates schemas/voice-scenario.json (personas, per-turn expect, no route); the API validates against the schema, so the AC-2 test maps the example to the schema shape and picks route 12345-deepl.",
+    "A route's dest is the twoway user of voice.yaml (12345-deepl), the key scenarios and route requests use.",
+    "RunOptions in pkg/common has no voiceScenarioId and is outside this lock: POST .../run starts the run with ticketRef voice:<scenarioId>; attaching to a run takes {runId, ticketRef} and is checked with Runs.History.",
+    "ports.Approvals carries no payload column in qa_approvals: the route_request approval has subject = dest and the request plus its markdown in ApprovalRequest.Payload; the 201 body also returns the markdown.",
+    "Promote needs roles approver and above; compile, run and route requests need qa; catalog and registry writes need project_admin.",
+    "No composition root builds ports in qa-api yet, so routeDeps.Ports is empty in main and the gate keeps voice routes disabled until it is wired; the openapi voice paths already exist in api/openapi and api/openapi is untracked in this checkout, so it was not touched."
+  ],
+  "openQuestions": [
+    "Ticket vs pack: AC-2 posts the example file as is, which cannot satisfy schemas/voice-scenario.json (no route, personas instead of turns' party). Resolved in the ticket's favour of the schema (body validated against it).",
+    "com.forgeqa.skill.changed lists qa-worker as its only subscriber in pkg/lib/bus/types.go and BUS_EVENTS.md (outside this lock); qa-api must be added and Gate.HandleSkillChanged subscribed by the composition root. Until then staleness is bounded by the 30 s cache."
+  ],
+  "blockers": [
+    "GET /v1/approvals (A-011) is not on Main, so the approval list view of AC-4 is asserted through ports.Approvals.Await and the recorded request payload.",
+    "No ReplaySource (needs the V-005 driver run results) and no Promoter (SCM file commit port) exist yet; routes answer 501 not_implemented until the composition root injects them."
+  ],
+  "lessons": [],
+  "commands": [
+    "go test ./cmd/qa-api/... -run Voice",
+    "go test ./cmd/qa-api/... ./pkg/lib/auth/...",
+    "DATABASE_URL=postgres://forgeqa:forgeqa@localhost:5432/forgeqa?sslmode=disable go test -tags integration ./cmd/qa-api/handlers/voice",
+    "make fmt-check vet forbidden; go run ./cmd/docs-check; golangci-lint run ./cmd/qa-api/... ./pkg/lib/auth/... (clean); gitleaks detect (no leaks); go test over every package outside FORGEQA (ok)"
+  ]
+}
