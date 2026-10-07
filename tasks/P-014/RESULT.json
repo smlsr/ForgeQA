@@ -1,0 +1,82 @@
+{
+  "tempId": "P-014",
+  "summary": "scripts/seed-dev.sh and pkg/lib/seed upsert tenants, projects, members, mock model routes, base-pack skills, environments, one test asset and two seeded runs; fixtures/data gains the token, run, webhook, failure-log, gate-ticket and AC-sample fixtures; fixtures/qa holds six runnable systems under test (web-app, api-service, go-service, logger-service, voice-mock, python-service) with .forge/qa config, compose files, FIXTURE_BUG and FIXTURE_FLAKY switches, and make e2e-fixtures-up.",
+  "acs": [
+    {
+      "id": "AC-1",
+      "status": "pass",
+      "test": "TestSeed_AC1_ProjectsMembersAndModelRoutes, TestSeed_AC1_SeededRowsMatchTheFixtures",
+      "evidence": "go test -tags integration ./pkg/lib/seed (scratch schema); also make schema && make seed on a fresh database: HOS, LOOM, OTH; members u-qa/u-appr/u-view on p-hos, u-loom on p-loom; eight platform routes with provider mock"
+    },
+    {
+      "id": "AC-2",
+      "status": "pass",
+      "test": "TestSeed_AC2_SecondRunIsAPureUpsert, TestSeed_AC2_MinimalThenFullKeepsEveryRowUnique",
+      "evidence": "two runs, identical RowCounts, no error; a second make seed also exits 0 and leaves 3 projects and 7 members"
+    },
+    {
+      "id": "AC-3",
+      "status": "pass",
+      "test": "TestFixtures_AC3_EveryFixtureDeclaresItsPortAndHealthcheck, TestFixtures_AC3_MakeTargetBootsThem, TestFixtures_AC3_E2E_AllSixRespondWithinNinetySeconds (tag e2e)",
+      "evidence": "go test -tags e2e ./fixtures/qa -run AC3_E2E: make e2e-fixtures-up then all six healthchecks ok in 23.6 s total (web-app :5173, api-service :3001/openapi.json, go-service :8085/healthz, logger heartbeat, python-service :8000/docs, voice-mock --version)"
+    },
+    {
+      "id": "AC-4",
+      "status": "pass",
+      "test": "TestFixtures_AC4_GoServiceBugFailsExactlyTheTestTaggedAC2",
+      "evidence": "go test ./fixtures/qa -run AC4: without FIXTURE_BUG no test fails; with FIXTURE_BUG=1 only TestService_AC2_TotalIncludesTax (tagged // @ac AC-2) fails; make -C fixtures/qa/go-service selftest-bug prints 'only AC-2 failed as designed'"
+    },
+    {
+      "id": "AC-5",
+      "status": "pass",
+      "test": "TestFixtures_AC5_InventoryListsEveryFile, TestFixtures_AC5_EverySystemHasItsFiles, TestFixtures_AC5_DataSetsHaveTheirSizes, TestFixtures_AC5_ACSamplesAreFifteenGoodAndFifteenBad, TestFixtures_AC5_WebhookSignaturesMatchTheirValidity, TestFixtures_AC5_ProjectConfigsValidateAgainstTheirSchemas, TestVoiceMock_*",
+      "evidence": "go test ./pkg/lib/seed/... ./fixtures/qa/... green; make test in all six fixtures green (web-app 7, api-service 5, go-service 5, logger-service 4, voice-mock 5, python-service 5 tests) and selftest-pass/selftest-bug behave"
+    }
+  ],
+  "filesChanged": [
+    "scripts/seed-dev.sh (new)",
+    "mk/fixtures.mk (new)"
+  ],
+  "filesAdded": [
+    "pkg/lib/seed/**",
+    "fixtures/data/*.json",
+    "fixtures/data/{events,failures,twoway,tickets}/**",
+    "fixtures/qa/**",
+    "docs/technical/platform/seed-dev-fixtures-fixtures-qa.md",
+    "tasks/P-014/**"
+  ],
+  "docs": [
+    "docs/technical/platform/seed-dev-fixtures-fixtures-qa.md"
+  ],
+  "migrations": [],
+  "openapiChanged": false,
+  "busEventsChanged": false,
+  "configKeysAdded": [],
+  "assumptions": [
+    "mk/fixtures.mk is outside the lock units but is the append-only pattern the Makefile prescribes (mk/<name>.mk, no Makefile edit); make e2e-fixtures-up needs it.",
+    "The forge-qa CLI (cmd/forge-qa) does not exist yet; pkg/lib/seed.Run is the entry it will call. scripts/seed-dev.sh uses cmd/seed-dev under pkg/lib/seed.",
+    "--minimal seeds the first tenant, its first project and the tenant admins as members, because qa_project_members needs a project.",
+    "A tenant admin (token with no project ids) is a member of every seeded project of its tenant; expired tokens get no member row.",
+    "The 12 gate tickets, 30 AC samples, 20 failure logs and webhook samples did not exist in the pack (FIXTURES.md names FORGEQA/tickets, which holds the build tickets), so they are new files under fixtures/data/tickets, failures and events. Class of a failure log is its file name prefix.",
+    "fixtures/data/{tokens,seed-projects,run-pass,run-fail-not-queued,idor-run,manual-evidence-meta}.json are byte copies of FORGEQA/spec/fixtures; the loaders of other tickets already prefer fixtures/data and fall back to the copy.",
+    "go-service and logger-service are separate Go modules so their dependencies (go-redis, pgx) stay out of the root go.mod; their tests run from fixtures/qa/inventory tests via go test in the nested directory (needs the module proxy the first time).",
+    "go-service uses redis.NewUniversalClient because scripts/forbidden.sh rejects the token redis.NewClient outside pkg/lib/bus.",
+    "web-app and api-service use npm with committed lock files and stay outside pnpm-workspace.yaml; python-service installs into .deps (no venv needed)."
+  ],
+  "openQuestions": [],
+  "blockers": [
+    "The integration tests (-tags integration) and the e2e boot test (-tags e2e) are not part of make check, like the other database suites; CI does not run them."
+  ],
+  "lessons": [
+    "tasks/lessons/platform--P-014--forbidden-sh-scans-nested-fixture-modules.md",
+    "tasks/lessons/general--P-014--go-mod-tidy-raises-the-go-directive.md"
+  ],
+  "commands": [
+    "make schema && make seed (fresh database): 3 projects, 7 members, 8 routes; second make seed exit 0",
+    "go test -tags integration ./pkg/lib/seed/... -count=1",
+    "go test ./pkg/lib/seed/... ./fixtures/qa/... -count=1",
+    "go test -tags e2e ./fixtures/qa -run AC3_E2E -timeout 15m",
+    "make -C fixtures/qa/<fixture> test selftest-pass selftest-bug (six fixtures)",
+    "make fmt-check vet lint forbidden test; go run ./cmd/docs-check; make docs-check (mkdocs strict + lychee); pnpm turbo run lint typecheck test (Node 22.22.2); node scripts/check-boundaries.mjs; gitleaks detect origin/main..HEAD"
+  ]
+}
