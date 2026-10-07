@@ -6135,7 +6135,15 @@
       "recoveredAt": "2026-10-07T13:44:49Z",
       "worktree": ".warp/worktrees/C-003",
       "isolation": "worktree",
-      "lastSeenAt": "2026-10-07T13:51:14Z"
+      "lastSeenAt": "2026-10-07T13:51:14Z",
+      "plan": {
+        "body": "/workspace/.warp/worktrees/C-003/tasks/C-003/PLAN.md",
+        "blockers": [],
+        "decisions": []
+      },
+      "result": {
+        "body": "/workspace/.warp/worktrees/C-003/tasks/C-003/RESULT.json"
+      }
     },
     "C-004": {
       "id": "C-004",
@@ -7078,7 +7086,15 @@
       "recoveredAt": "2026-10-07T13:44:49Z",
       "worktree": ".warp/worktrees/W-026",
       "isolation": "worktree",
-      "lastSeenAt": "2026-10-07T13:51:14Z"
+      "lastSeenAt": "2026-10-07T13:51:14Z",
+      "plan": {
+        "body": "tasks/W-026/PLAN.md",
+        "blockers": [],
+        "decisions": []
+      },
+      "result": {
+        "body": "tasks/W-026/RESULT.json"
+      }
     },
     "C-005": {
       "id": "C-005",
@@ -7113,26 +7129,28 @@
       "acs": null,
       "plannedStart": null,
       "plannedMerge": null,
-      "status": "recovering",
+      "status": "review",
       "agent": "shuttle-C-005-r1",
       "branch": "warp/C-005-FQA-259",
       "attempts": 0,
       "minutes": 0,
       "alarm": null,
       "pr": {
-        "url": null,
+        "url": "https://github.com/smlsr/ForgeQA/pull/74",
         "id": null,
-        "openedAt": null,
+        "openedAt": "2026-10-07T14:11:19Z",
         "reviewedAt": null,
         "bugbot": null,
         "bugbotEvidence": null,
         "ci": null,
         "approvedAt": null,
-        "mergedAt": null
+        "mergedAt": null,
+        "agentFinished": true,
+        "opened": true
       },
       "jira": {
         "status": "In Progress",
-        "lastCommentAt": "2026-10-07T13:54:09Z",
+        "lastCommentAt": "2026-10-07T14:11:27Z",
         "externalId": "C-005",
         "id": "10290",
         "cloudId": "0a6a166e-8729-44fb-8ee6-7fcf65dd9ebe",
@@ -7155,6 +7173,10 @@
           "claim": {
             "at": "2026-10-07T13:54:09Z",
             "id": "10415"
+          },
+          "pr-opened": {
+            "at": "2026-10-07T14:11:27Z",
+            "id": "10428"
           }
         }
       },
@@ -7214,7 +7236,10 @@
       },
       "result": {
         "body": "tasks/C-005/RESULT.json"
-      }
+      },
+      "subagentResult": "result: C-005 ok hostname=cursor branch=warp/C-005-FQA-259 cwd=/workspace/.warp/worktrees/C-005 memory=2",
+      "reportedHostname": "cursor",
+      "parentHostname": "cursor"
     },
     "W-025": {
       "id": "W-025",
@@ -10680,26 +10705,28 @@
       "acs": null,
       "plannedStart": null,
       "plannedMerge": null,
-      "status": "recovering",
+      "status": "review",
       "agent": "shuttle-W-021-r1",
       "branch": "warp/W-021-FQA-312",
       "attempts": 0,
       "minutes": 0,
       "alarm": null,
       "pr": {
-        "url": null,
+        "url": "https://github.com/smlsr/ForgeQA/pull/73",
         "id": null,
-        "openedAt": null,
+        "openedAt": "2026-10-07T14:11:19Z",
         "reviewedAt": null,
         "bugbot": null,
         "bugbotEvidence": null,
         "ci": null,
         "approvedAt": null,
-        "mergedAt": null
+        "mergedAt": null,
+        "agentFinished": true,
+        "opened": true
       },
       "jira": {
         "status": "In Progress",
-        "lastCommentAt": "2026-10-07T13:54:09Z",
+        "lastCommentAt": "2026-10-07T14:11:27Z",
         "externalId": "W-021",
         "id": "10343",
         "cloudId": "0a6a166e-8729-44fb-8ee6-7fcf65dd9ebe",
@@ -10722,6 +10749,10 @@
           "claim": {
             "at": "2026-10-07T13:54:09Z",
             "id": "10420"
+          },
+          "pr-opened": {
+            "at": "2026-10-07T14:11:27Z",
+            "id": "10429"
           }
         }
       },
@@ -10781,7 +10812,10 @@
       },
       "result": {
         "body": "tasks/W-021/RESULT.json"
-      }
+      },
+      "subagentResult": "result: W-021 ok hostname=cursor branch=warp/W-021-FQA-312 cwd=/workspace/.warp/worktrees/W-021 memory=1",
+      "reportedHostname": "cursor",
+      "parentHostname": "cursor"
     },
     "W-022": {
       "id": "W-022",
@@ -11897,7 +11931,10 @@
       "locks": [
         "cmd/qa-api/handlers/voice",
         "tasks/A-018",
-        "docs/technical/api/voice-api.md"
+        "docs/technical/api/voice-api.md",
+        "cmd/qa-api/routes.go",
+        "cmd/qa-api/routes_voice_test.go",
+        "pkg/lib/auth/routes.go"
       ],
       "critical": false,
       "rankDays": 4.222222222222222,
@@ -11906,26 +11943,28 @@
       "acs": null,
       "plannedStart": null,
       "plannedMerge": null,
-      "status": "recovering",
+      "status": "review",
       "agent": "shuttle-A-018-r1",
       "branch": "warp/A-018-FQA-326",
       "attempts": 0,
       "minutes": 0,
       "alarm": null,
       "pr": {
-        "url": null,
+        "url": "https://github.com/smlsr/ForgeQA/pull/75",
         "id": null,
-        "openedAt": null,
+        "openedAt": "2026-10-07T14:11:20Z",
         "reviewedAt": null,
         "bugbot": null,
         "bugbotEvidence": null,
         "ci": null,
         "approvedAt": null,
-        "mergedAt": null
+        "mergedAt": null,
+        "agentFinished": true,
+        "opened": true
       },
       "jira": {
         "status": "In Progress",
-        "lastCommentAt": "2026-10-07T13:54:07Z",
+        "lastCommentAt": "2026-10-07T14:11:27Z",
         "externalId": "A-018",
         "id": "10357",
         "cloudId": "0a6a166e-8729-44fb-8ee6-7fcf65dd9ebe",
@@ -11950,6 +11989,10 @@
           "claim": {
             "at": "2026-10-07T13:54:07Z",
             "id": "10410"
+          },
+          "pr-opened": {
+            "at": "2026-10-07T14:11:27Z",
+            "id": "10430"
           }
         }
       },
@@ -12009,7 +12052,13 @@
       },
       "result": {
         "body": "tasks/A-018/RESULT.json"
-      }
+      },
+      "subagentResult": "result: A-018 ok hostname=cursor branch=warp/A-018-FQA-326 cwd=/workspace/.warp/worktrees/A-018 memory=7",
+      "reportedHostname": "cursor",
+      "parentHostname": "cursor",
+      "assumptions": [
+        "cmd/qa-api/routes.go and pkg/lib/auth/routes.go are the append-only route files this repo allows for a new route."
+      ]
     },
     "A-022": {
       "id": "A-022",
@@ -12136,7 +12185,15 @@
       "recoveredAt": "2026-10-07T13:44:49Z",
       "worktree": ".warp/worktrees/A-022",
       "isolation": "worktree",
-      "lastSeenAt": "2026-10-07T13:51:14Z"
+      "lastSeenAt": "2026-10-07T13:51:14Z",
+      "plan": {
+        "body": "tasks/A-022/PLAN.md",
+        "blockers": [],
+        "decisions": []
+      },
+      "result": {
+        "body": "tasks/A-022/RESULT.json"
+      }
     },
     "A-003": {
       "id": "A-003",
@@ -15472,8 +15529,8 @@
     "total": 145,
     "byStatus": {
       "merged": 42,
-      "recovering": 12,
-      "review": 6,
+      "recovering": 9,
+      "review": 9,
       "queued": 85,
       "done": 0
     },
@@ -15492,7 +15549,7 @@
     "byModule": {
       "null": 145
     },
-    "computedAt": "2026-10-07T14:09:48Z"
+    "computedAt": "2026-10-07T14:11:20Z"
   },
   "runComplete": false,
   "stoppedAt": null,

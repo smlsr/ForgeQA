@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-10-07T14:09:54Z",
+  "updatedAt": "2026-10-07T14:11:27Z",
   "runState": "running",
   "paused": false,
   "done": [
@@ -775,11 +775,11 @@
     },
     {
       "id": "A-018",
-      "status": "recovering",
+      "status": "review",
       "summary": "Voice API: scenarios, compile/run/replay/promote, routes, artifacts, gating",
       "size": "S",
       "autoMerge": true,
-      "pr": null,
+      "pr": "https://github.com/smlsr/ForgeQA/pull/75",
       "bugbot": null,
       "ci": null,
       "bugbotFixed": 0,
@@ -855,11 +855,11 @@
     },
     {
       "id": "C-005",
-      "status": "recovering",
+      "status": "review",
       "summary": "GitLab SCM connector: MR notes, commit statuses, webhooks, browse, CI template",
       "size": "S",
       "autoMerge": true,
-      "pr": null,
+      "pr": "https://github.com/smlsr/ForgeQA/pull/74",
       "bugbot": null,
       "ci": null,
       "bugbotFixed": 0,
@@ -935,11 +935,11 @@
     },
     {
       "id": "W-021",
-      "status": "recovering",
+      "status": "review",
       "summary": "S11 dispose: render engine, Jira/PR write plan, queue XOR kick-back, assets",
       "size": "L",
       "autoMerge": true,
-      "pr": null,
+      "pr": "https://github.com/smlsr/ForgeQA/pull/73",
       "bugbot": null,
       "ci": null,
       "bugbotFixed": 0,
@@ -2337,8 +2337,8 @@
     "total": 145,
     "byStatus": {
       "merged": 42,
-      "recovering": 12,
-      "review": 6,
+      "recovering": 9,
+      "review": 9,
       "queued": 85,
       "done": 0
     },
@@ -2357,6 +2357,6 @@
     "byModule": {
       "null": 145
     },
-    "computedAt": "2026-10-07T14:09:54Z"
+    "computedAt": "2026-10-07T14:11:27Z"
   }
 }

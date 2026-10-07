@@ -4,7 +4,7 @@ Warp v1.4.14
 
 effective: runner=cloud subagentVm=false memoryCheck=false maxLocalSubagents=18 launch=worktree
 
-Updated 2026-10-07T14:09:54Z · runState=running
+Updated 2026-10-07T14:11:27Z · runState=running
 
 Done 42 · working 18 · left 85
 
@@ -18,17 +18,17 @@ Estimate · agent 1421.5h · human 1.0h · elapsed 116.0h
 - **A-005** recovering bugbot=none ci=none fixed=0 agent=shuttle-A-005-r1 pr=— — Skills API: catalog, project pins, import, selftest, manifest, delete guard
 - **A-006** review bugbot=none ci=none fixed=0 agent=shuttle-A-006-r1 pr=https://github.com/smlsr/ForgeQA/pull/67 — Library API: list, search by AC text, approve/retire, versions, provenance
 - **A-015** review bugbot=none ci=none fixed=0 agent=shuttle-A-015-r1 pr=https://github.com/smlsr/ForgeQA/pull/72 — Memory and Scout API: entries, confirm/reject, render, import, scout run/apply
-- **A-018** recovering bugbot=none ci=none fixed=0 agent=shuttle-A-018-r1 pr=— — Voice API: scenarios, compile/run/replay/promote, routes, artifacts, gating
+- **A-018** review bugbot=none ci=none fixed=0 agent=shuttle-A-018-r1 pr=https://github.com/smlsr/ForgeQA/pull/75 — Voice API: scenarios, compile/run/replay/promote, routes, artifacts, gating
 - **A-019** review bugbot=none ci=none fixed=0 agent=shuttle-A-019-r1 pr=https://github.com/smlsr/ForgeQA/pull/68 — Repository API: tree, file, blame, PRs, search, propose test-path patch
 - **A-022** recovering bugbot=none ci=none fixed=0 agent=shuttle-A-022-r1 pr=— — Datasets and custom verifiers API
 - **C-003** recovering bugbot=none ci=none fixed=0 agent=shuttle-C-003-r1 pr=— — Bitbucket Cloud and DC SCM connector: PRs, comments, build status, webhooks
 - **C-004** review bugbot=none ci=none fixed=0 agent=shuttle-C-004-r1 pr=https://github.com/smlsr/ForgeQA/pull/71 — GitHub SCM connector: App/PAT auth, check runs, comments, webhooks, Action
-- **C-005** recovering bugbot=none ci=none fixed=0 agent=shuttle-C-005-r1 pr=— — GitLab SCM connector: MR notes, commit statuses, webhooks, browse, CI template
+- **C-005** review bugbot=none ci=none fixed=0 agent=shuttle-C-005-r1 pr=https://github.com/smlsr/ForgeQA/pull/74 — GitLab SCM connector: MR notes, commit statuses, webhooks, browse, CI template
 - **C-006** review bugbot=none ci=none fixed=0 agent=shuttle-C-006-r1 pr=https://github.com/smlsr/ForgeQA/pull/70 — Git operations library and local_fs SCM: clone, branch, commit trailers, push
 - **P-013** recovering bugbot=none ci=none fixed=0 agent=shuttle-P-013-r1 pr=— — Model router: logical models, providers, JSON-mode, pricing, ledger, budgets
 - **V-005** review bugbot=none ci=none fixed=0 agent=shuttle-V-005-r1 pr=https://github.com/smlsr/ForgeQA/pull/69 — twoway driver: route catalog, invocation, ports, bucket artifacts, ingestion
 - **W-020** recovering bugbot=none ci=none fixed=0 agent=shuttle-W-020-r1 pr=— — S10 analyze: classification, per-AC verdict, gates, pass diff, analyst notes
-- **W-021** recovering bugbot=none ci=none fixed=0 agent=shuttle-W-021-r1 pr=— — S11 dispose: render engine, Jira/PR write plan, queue XOR kick-back, assets
+- **W-021** review bugbot=none ci=none fixed=0 agent=shuttle-W-021-r1 pr=https://github.com/smlsr/ForgeQA/pull/73 — S11 dispose: render engine, Jira/PR write plan, queue XOR kick-back, assets
 - **W-026** recovering bugbot=none ci=none fixed=0 agent=shuttle-W-026-r1 pr=— — Learning engine: proposals from gaps, verifiers, patterns, failures, humans
 
 ## Done
