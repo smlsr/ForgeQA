@@ -4,9 +4,9 @@ Warp v1.4.14
 
 effective: runner=cloud subagentVm=false memoryCheck=false maxLocalSubagents=18 launch=worktree
 
-Updated 2026-10-07T15:36:43Z · runState=running
+Updated 2026-10-07T15:48:37Z · runState=running
 
-Done 48 · working 17 · left 80
+Done 50 · working 15 · left 80
 
 Estimate · agent 1421.5h · human 1.0h · elapsed 116.0h
 
@@ -15,7 +15,6 @@ Estimate · agent 1421.5h · human 1.0h · elapsed 116.0h
 - **A-001** review bugbot=none ci=none fixed=0 agent=shuttle-A-001-r1 pr=https://github.com/smlsr/ForgeQA/pull/82 — Projects, members, tenants, archive and audit API with tenancy enforcement
 - **A-003** review bugbot=none ci=none fixed=0 agent=shuttle-A-003-r1 pr=https://github.com/smlsr/ForgeQA/pull/84 — Work queue API and dashboard counters
 - **A-004** review bugbot=pass ci=pending fixed=1 agent=shuttle-A-004-r1 pr=https://github.com/smlsr/ForgeQA/pull/83 — Tickets API: one parser (Jira/paste/JSON/file), workbench GET/PUT, gate, link
-- **A-005** review bugbot=pass ci=pending fixed=1 agent=shuttle-A-005-r1 pr=https://github.com/smlsr/ForgeQA/pull/77 — Skills API: catalog, project pins, import, selftest, manifest, delete guard
 - **A-011** review bugbot=none ci=none fixed=0 agent=shuttle-A-011 pr=https://github.com/smlsr/ForgeQA/pull/87 — Plan API and approvals inbox: approve/rework plan, generic approval kinds
 - **A-015** review bugbot=pass ci=pending fixed=0 agent=shuttle-A-015-r1 pr=https://github.com/smlsr/ForgeQA/pull/72 — Memory and Scout API: entries, confirm/reject, render, import, scout run/apply
 - **A-019** review bugbot=pass ci=pending fixed=1 agent=shuttle-A-019-r1 pr=https://github.com/smlsr/ForgeQA/pull/68 — Repository API: tree, file, blame, PRs, search, propose test-path patch
@@ -26,12 +25,12 @@ Estimate · agent 1421.5h · human 1.0h · elapsed 116.0h
 - **U-010** claimed bugbot=none ci=none fixed=0 agent=shuttle-U-010 pr=— — Voice Scenario Studio: timeline, compile lint, run, replay, routes, artifacts
 - **W-008** review bugbot=none ci=none fixed=0 agent=shuttle-W-008 pr=https://github.com/smlsr/ForgeQA/pull/85 — S04 complexity scores and blast radius: deterministic factors, Jira fields
 - **W-017** review bugbot=none ci=none fixed=0 agent=shuttle-W-017 pr=https://github.com/smlsr/ForgeQA/pull/88 — S08 authoring worker: harness adapter, skill injection, RESULT.json, commit, PR
-- **W-020** review bugbot=pass ci=pending fixed=1 agent=shuttle-W-020-r1 pr=https://github.com/smlsr/ForgeQA/pull/81 — S10 analyze: classification, per-AC verdict, gates, pass diff, analyst notes
 - **W-021** review bugbot=pass ci=pending fixed=1 agent=shuttle-W-021-r1 pr=https://github.com/smlsr/ForgeQA/pull/73 — S11 dispose: render engine, Jira/PR write plan, queue XOR kick-back, assets
 - **W-026** review bugbot=pass ci=pending fixed=1 agent=shuttle-W-026-r1 pr=https://github.com/smlsr/ForgeQA/pull/79 — Learning engine: proposals from gaps, verifiers, patterns, failures, humans
 
 ## Done
 
+- **A-005** merged sha=1be3a7fb7cd4d6e1a8f0b76a044ac10a3e7c285c via=local jira=Done — Skills API: catalog, project pins, import, selftest, manifest, delete guard
 - **A-006** merged sha=1c42e7d480272cdb13937b2e5cd8a1c704a9a877 via=local jira=Done — Library API: list, search by AC text, approve/retire, versions, provenance
 - **A-018** merged sha=6505713b1fbcf20eab77ad3acfbfb1e4cb649430 via=local jira=Done — Voice API: scenarios, compile/run/replay/promote, routes, artifacts, gating
 - **C-001** merged sha=ce34956278e38ada53ef09bfffd698f3d9e62d65 via=connected jira=Done — Connector framework: tracker/SCM interfaces, registry, probe, recorded HTTP
@@ -71,8 +70,7 @@ Estimate · agent 1421.5h · human 1.0h · elapsed 116.0h
 - **V-007** merged sha=38c4cab993fa7832a0c69a8b1a17a55e04b9d19d via=connected jira=Done — Voice replay: two-column transcript HTML, timeline, audio, twoway-native results
 - **W-001** merged sha=8240a8e80dc67fc1a7704884646d73d7e71583b3 via=connected jira=Done — Worker skeleton: bus subscriber, pipeline runner, awaiting/resume, stub stages
 - **W-011** merged sha=a37173ccc5d8c0f4b316bba4570686b73f4f9a8b via=connected jira=Done — S05a applicability engine: nothing mandatory, voice strictly opt-in, overrides
-- **W-012** merged sha=1f2e3a60f09a1781b620a9189324733163fb94f6 via=connected jira=Done — Strategy selection engine: signals, maturity, history, vetoes, gaps → proposals
-- … 8 more in status.json
+- … 10 more in status.json
 
 ## Left
 

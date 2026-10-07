@@ -1632,3 +1632,19 @@
 {"ts": "2026-10-07T15:30:03Z", "type": "subagent-stop"}
 {"commentId": "10473", "event": "pr-opened", "id": "W-017", "ts": "2026-10-07T15:36:37Z", "type": "jira-comment", "where": "jira"}
 {"commentId": "6041251727", "event": "pr-opened", "id": "W-017", "ts": "2026-10-07T15:36:43Z", "type": "jira-comment", "where": "pr"}
+{"agent": "shuttle-A-005-r1", "from": "review", "id": "A-005", "to": "review", "ts": "2026-10-07T15:41:26Z", "type": "set"}
+{"actions": ["ci", "ci"], "id": "A-005", "ts": "2026-10-07T15:41:26Z", "type": "jira-intent"}
+{"agent": "shuttle-W-020-r1", "from": "review", "id": "W-020", "to": "review", "ts": "2026-10-07T15:41:27Z", "type": "set"}
+{"actions": ["ci", "ci"], "id": "W-020", "ts": "2026-10-07T15:41:27Z", "type": "jira-intent"}
+{"agent": "shuttle-A-019-r1", "from": "review", "id": "A-019", "to": "review", "ts": "2026-10-07T15:41:27Z", "type": "set"}
+{"agent": "shuttle-A-005-r1", "from": "review", "id": "A-005", "to": "merged", "ts": "2026-10-07T15:41:32Z", "type": "set"}
+{"actions": ["done", "merged"], "id": "A-005", "ts": "2026-10-07T15:41:33Z", "type": "jira-intent"}
+{"detail": null, "event": "done", "from": "In Progress", "id": "A-005", "result": "moved", "to": "Done", "ts": "2026-10-07T15:41:59Z", "type": "jira"}
+{"commentId": "10474", "event": "merged", "id": "A-005", "ts": "2026-10-07T15:41:59Z", "type": "jira-comment", "where": "jira"}
+{"ts": "2026-10-07T15:42:43Z", "type": "subagent-stop"}
+{"agent": "shuttle-W-020-r1", "from": "review", "id": "W-020", "to": "merged", "ts": "2026-10-07T15:42:49Z", "type": "set"}
+{"actions": ["done", "merged"], "id": "W-020", "ts": "2026-10-07T15:42:49Z", "type": "jira-intent"}
+{"detail": null, "event": "done", "from": "In Progress", "id": "W-020", "result": "moved", "to": "Done", "ts": "2026-10-07T15:43:42Z", "type": "jira"}
+{"commentId": "10475", "event": "merged", "id": "W-020", "ts": "2026-10-07T15:43:42Z", "type": "jira-comment", "where": "jira"}
+{"commentId": "10476", "event": "ci", "id": "A-003", "ts": "2026-10-07T15:48:37Z", "type": "jira-comment", "where": "jira"}
+{"commentId": "10477", "event": "ci", "id": "C-006", "ts": "2026-10-07T15:48:37Z", "type": "jira-comment", "where": "jira"}

@@ -1,8 +1,24 @@
 {
-  "updatedAt": "2026-10-07T15:36:43Z",
+  "updatedAt": "2026-10-07T15:48:37Z",
   "runState": "running",
   "paused": false,
   "done": [
+    {
+      "id": "A-005",
+      "status": "merged",
+      "summary": "Skills API: catalog, project pins, import, selftest, manifest, delete guard",
+      "size": "M",
+      "autoMerge": true,
+      "pr": "https://github.com/smlsr/ForgeQA/pull/77",
+      "bugbot": "pass",
+      "ci": "green",
+      "bugbotFixed": 1,
+      "sha": "1be3a7fb7cd4d6e1a8f0b76a044ac10a3e7c285c",
+      "via": "local",
+      "jiraDone": true,
+      "agent": "shuttle-A-005-r1",
+      "minutes": 0
+    },
     {
       "id": "A-006",
       "status": "merged",
@@ -660,6 +676,22 @@
       "minutes": 0
     },
     {
+      "id": "W-020",
+      "status": "merged",
+      "summary": "S10 analyze: classification, per-AC verdict, gates, pass diff, analyst notes",
+      "size": "XL",
+      "autoMerge": true,
+      "pr": "https://github.com/smlsr/ForgeQA/pull/81",
+      "bugbot": "pass",
+      "ci": "green",
+      "bugbotFixed": 1,
+      "sha": "dcc34e485b17921aade79d2dee676dfab323a414",
+      "via": "local",
+      "jiraDone": true,
+      "agent": "shuttle-W-020-r1",
+      "minutes": 0
+    },
+    {
       "id": "W-024",
       "status": "merged",
       "summary": "Memory engine: entries, injection budget, learning, render, import, repo sync",
@@ -822,22 +854,6 @@
       "minutes": 0
     },
     {
-      "id": "A-005",
-      "status": "review",
-      "summary": "Skills API: catalog, project pins, import, selftest, manifest, delete guard",
-      "size": "M",
-      "autoMerge": true,
-      "pr": "https://github.com/smlsr/ForgeQA/pull/77",
-      "bugbot": "pass",
-      "ci": "pending",
-      "bugbotFixed": 1,
-      "sha": null,
-      "via": null,
-      "jiraDone": false,
-      "agent": "shuttle-A-005-r1",
-      "minutes": 0
-    },
-    {
       "id": "A-011",
       "status": "review",
       "summary": "Plan API and approvals inbox: approve/rework plan, generic approval kinds",
@@ -995,22 +1011,6 @@
       "via": null,
       "jiraDone": false,
       "agent": "shuttle-W-017",
-      "minutes": 0
-    },
-    {
-      "id": "W-020",
-      "status": "review",
-      "summary": "S10 analyze: classification, per-AC verdict, gates, pass diff, analyst notes",
-      "size": "XL",
-      "autoMerge": true,
-      "pr": "https://github.com/smlsr/ForgeQA/pull/81",
-      "bugbot": "pass",
-      "ci": "pending",
-      "bugbotFixed": 1,
-      "sha": null,
-      "via": null,
-      "jiraDone": false,
-      "agent": "shuttle-W-020-r1",
       "minutes": 0
     },
     {
@@ -2329,26 +2329,26 @@
     }
   ],
   "counts": {
-    "done": 48,
-    "working": 17,
+    "done": 50,
+    "working": 15,
     "left": 80
   },
   "metrics": {
     "total": 145,
     "byStatus": {
-      "merged": 48,
-      "review": 15,
+      "merged": 50,
+      "review": 13,
       "queued": 80,
       "fix": 1,
       "claimed": 1,
       "done": 0
     },
-    "done": 48,
-    "pct": 33.1,
+    "done": 50,
+    "pct": 34.5,
     "minutes": 762,
-    "remainingHours": 964.5,
+    "remainingHours": 940.5,
     "criticalHoursLeft": 68.0,
-    "etaHours": 120.6,
+    "etaHours": 117.6,
     "bySize": {
       "M": 58,
       "L": 39,
@@ -2358,6 +2358,6 @@
     "byModule": {
       "null": 145
     },
-    "computedAt": "2026-10-07T15:36:43Z"
+    "computedAt": "2026-10-07T15:48:37Z"
   }
 }

@@ -1,10 +1,10 @@
 # Warp board
 
-Updated 2026-10-07T15:36:43Z · paused=False
+Updated 2026-10-07T15:48:37Z · paused=False
 
-- Tickets: **48/145** (33.1%)
+- Tickets: **50/145** (34.5%)
 - Tokens: **0** · agent minutes: **762**
-- Remaining agent-hours: **964.5** · critical path left: **68.0h** · ETA ~**120.6h** at current cap
+- Remaining agent-hours: **940.5** · critical path left: **68.0h** · ETA ~**117.6h** at current cap
 - Cap: 18 agents · model `claude-sonnet-5-5-high`
 
 ## Status
@@ -13,9 +13,9 @@ Updated 2026-10-07T15:36:43Z · paused=False
 |---|---|
 | queued | 80 |
 | claimed | 1 |
-| review | 15 |
+| review | 13 |
 | fix | 1 |
-| merged | 48 |
+| merged | 50 |
 
 ## Gates
 
@@ -48,9 +48,7 @@ None.
 - **A-011** review agent=shuttle-A-011 locks=cmd/qa-api/handlers/approvals, pkg/lib/approvals, …
 - **W-008** review agent=shuttle-W-008 locks=pkg/lib/stages/s04scores, tasks/W-008, …
 - **W-017** review agent=shuttle-W-017 locks=pkg/lib/stages/s08author, pkg/lib/harness, …
-- **W-020** review agent=shuttle-W-020-r1 locks=pkg/lib/stages/s10analyze, pkg/lib/verdict, …
 - **W-021** review agent=shuttle-W-021-r1 locks=pkg/lib/stages/s11dispose, pkg/lib/render, …
-- **A-005** review agent=shuttle-A-005-r1 locks=cmd/qa-api/handlers/skills, tasks/A-005, …
 - **A-015** review agent=shuttle-A-015-r1 locks=cmd/qa-api/handlers/memory, tasks/A-015, …
 - **A-022** review agent=shuttle-A-022-r1 locks=cmd/qa-api/handlers/datasets, tasks/A-022, …
 - **A-003** review agent=shuttle-A-003-r1 locks=cmd/qa-api/handlers/queue, cmd/qa-api/handlers/dashboard, …
@@ -61,6 +59,7 @@ None.
 
 ## Merged
 
+- **A-005** sha=1be3a7fb7cd4d6e1a8f0b76a044ac10a3e7c285c via=local jira=Done — Skills API: catalog, project pins, import, selftest, manifest, delete guard
 - **A-006** sha=1c42e7d480272cdb13937b2e5cd8a1c704a9a877 via=local jira=Done — Library API: list, search by AC text, approve/retire, versions, provenance
 - **A-018** sha=6505713b1fbcf20eab77ad3acfbfb1e4cb649430 via=local jira=Done — Voice API: scenarios, compile/run/replay/promote, routes, artifacts, gating
 - **C-001** sha=ce34956278e38ada53ef09bfffd698f3d9e62d65 via=connected jira=Done — Connector framework: tracker/SCM interfaces, registry, probe, recorded HTTP
@@ -80,9 +79,10 @@ None.
 - **P-010** sha=950422e87905c2f2e9b9a0b29032afac3afb56f9 via=connected jira=Done — Dapr qa-bus pub/sub, CloudEvents publisher/subscriber, type catalog, dedupe
 - **P-013** sha=5307ce432f0af6bf2697f772f060bb3f22226720 via=local jira=Done — Model router: logical models, providers, JSON-mode, pricing, ledger, budgets
 - **P-014** sha=791377fa0701b564d2dae207e81f5304255b9b4c via=connected jira=Done — seed-dev fixtures and fixtures/qa systems under test (6 tiny projects)
-- **P-016** sha=5d034978e2832d1ca8ab1770c37ad02cfa952dfb via=connected jira=Done — Policy engine: embedded OPA, qa.rego write-scope and tool rules, fail-closed
-- … 28 more
+- … 30 more
 
 ## Next ready (starred, then rank)
 
 - **W-019** XL/CRITICAL AUTO — S09 execute and capture: skill runners, evidence rules, probes, retries, budget
+- **A-013** S/LOW AUTO — Clarifications API: list, answer, resume run, memory qa_answers
+- **W-007** M/MEDIUM AUTO — S03b code brief: read-only whole-repo research worker with budget

@@ -10739,7 +10739,7 @@
       "acs": null,
       "plannedStart": null,
       "plannedMerge": null,
-      "status": "review",
+      "status": "merged",
       "agent": "shuttle-W-020-r1",
       "branch": "warp/W-020-FQA-305",
       "attempts": 1,
@@ -10752,34 +10752,37 @@
         "reviewedAt": null,
         "bugbot": "pass",
         "bugbotEvidence": "checkAnswer accepts reasoning when strings.Contains(reasoning, ac.ID), so AC-1 matches inside AC-10. pkg/lib/stages/s10analyze/analyst.go:153-157.",
-        "ci": "pending",
+        "ci": "green",
         "approvedAt": null,
-        "mergedAt": null,
+        "mergedAt": "2026-10-07T15:42:49Z",
         "agentFinished": true,
         "opened": true,
-        "rollup": "pending",
+        "rollup": "green",
         "bugbotFindings": 1,
         "bugbotFixed": 1,
-        "ciRetries": 1
+        "ciRetries": 1,
+        "via": "local",
+        "sha": "dcc34e485b17921aade79d2dee676dfab323a414",
+        "mergeMethod": "squash"
       },
       "jira": {
-        "status": "In Progress",
-        "lastCommentAt": "2026-10-07T15:11:11Z",
+        "status": "Done",
+        "lastCommentAt": "2026-10-07T15:43:42Z",
         "externalId": "W-020",
         "id": "10336",
         "cloudId": "0a6a166e-8729-44fb-8ee6-7fcf65dd9ebe",
         "lastSync": {
-          "event": "claim",
+          "event": "done",
           "result": "moved",
-          "at": "2026-10-07T13:54:07Z",
+          "at": "2026-10-07T15:43:42Z",
           "detail": null
         },
         "lastAttempt": {
-          "event": "claim",
+          "event": "done",
           "result": "moved",
-          "at": "2026-10-07T13:54:07Z",
-          "from": "To Do",
-          "to": "In Progress",
+          "at": "2026-10-07T15:43:42Z",
+          "from": "In Progress",
+          "to": "Done",
           "error": null,
           "detail": null
         },
@@ -10797,8 +10800,13 @@
           "bugbot": {
             "at": "2026-10-07T15:11:11Z",
             "id": "10452"
+          },
+          "merged": {
+            "at": "2026-10-07T15:43:42Z",
+            "id": "10475"
           }
-        }
+        },
+        "doneAt": "2026-10-07T15:43:42Z"
       },
       "events": [
         {
@@ -10868,9 +10876,20 @@
           "at": "2026-10-07T15:24:15Z",
           "type": "ci",
           "value": "pending"
+        },
+        {
+          "at": "2026-10-07T15:41:27Z",
+          "type": "ci",
+          "value": "green"
+        },
+        {
+          "at": "2026-10-07T15:42:49Z",
+          "type": "status",
+          "from": "review",
+          "to": "merged"
         }
       ],
-      "updatedAt": "2026-10-07T15:24:15Z",
+      "updatedAt": "2026-10-07T15:42:49Z",
       "jiraMapping": "mapped",
       "recoveries": 1,
       "claimedAt": "2026-10-07T12:27:14Z",
@@ -10878,7 +10897,7 @@
       "checkout": "worktree",
       "recoveryPriorStatus": "claimed",
       "recoveredAt": "2026-10-07T13:44:49Z",
-      "worktree": ".warp/worktrees/W-020",
+      "worktree": null,
       "isolation": "worktree",
       "lastSeenAt": "2026-10-07T13:51:14Z",
       "plan": {
@@ -11551,7 +11570,7 @@
       "acs": null,
       "plannedStart": null,
       "plannedMerge": null,
-      "status": "review",
+      "status": "merged",
       "agent": "shuttle-A-005-r1",
       "branch": "warp/A-005-FQA-314",
       "attempts": 1,
@@ -11564,34 +11583,37 @@
         "reviewedAt": null,
         "bugbot": "pass",
         "bugbotEvidence": "runSelfTest calls UpdateSelfTest with the sandbox deadline context. When that context is canceled, the row stays running while the SSE says completed. cmd/qa-api/handlers/skills/selftest.go:103-109.",
-        "ci": "pending",
+        "ci": "green",
         "approvedAt": null,
-        "mergedAt": null,
+        "mergedAt": "2026-10-07T15:41:32Z",
         "agentFinished": true,
         "opened": true,
-        "rollup": "pending",
+        "rollup": "green",
         "bugbotFindings": 1,
         "bugbotFixed": 1,
-        "ciRetries": 1
+        "ciRetries": 1,
+        "via": "local",
+        "sha": "1be3a7fb7cd4d6e1a8f0b76a044ac10a3e7c285c",
+        "mergeMethod": "squash"
       },
       "jira": {
-        "status": "In Progress",
-        "lastCommentAt": "2026-10-07T15:11:11Z",
+        "status": "Done",
+        "lastCommentAt": "2026-10-07T15:41:59Z",
         "externalId": "A-005",
         "id": "10345",
         "cloudId": "0a6a166e-8729-44fb-8ee6-7fcf65dd9ebe",
         "lastSync": {
-          "event": "claim",
-          "result": "already",
-          "at": "2026-10-07T13:54:08Z",
+          "event": "done",
+          "result": "moved",
+          "at": "2026-10-07T15:41:59Z",
           "detail": null
         },
         "lastAttempt": {
-          "event": "claim",
-          "result": "already",
-          "at": "2026-10-07T13:54:08Z",
+          "event": "done",
+          "result": "moved",
+          "at": "2026-10-07T15:41:59Z",
           "from": "In Progress",
-          "to": "In Progress",
+          "to": "Done",
           "error": null,
           "detail": null
         },
@@ -11607,8 +11629,13 @@
           "bugbot": {
             "at": "2026-10-07T15:11:11Z",
             "id": "10454"
+          },
+          "merged": {
+            "at": "2026-10-07T15:41:59Z",
+            "id": "10474"
           }
-        }
+        },
+        "doneAt": "2026-10-07T15:41:59Z"
       },
       "events": [
         {
@@ -11678,9 +11705,20 @@
           "at": "2026-10-07T15:24:14Z",
           "type": "ci",
           "value": "pending"
+        },
+        {
+          "at": "2026-10-07T15:41:26Z",
+          "type": "ci",
+          "value": "green"
+        },
+        {
+          "at": "2026-10-07T15:41:32Z",
+          "type": "status",
+          "from": "review",
+          "to": "merged"
         }
       ],
-      "updatedAt": "2026-10-07T15:24:14Z",
+      "updatedAt": "2026-10-07T15:41:32Z",
       "jiraMapping": "mapped",
       "recoveries": 1,
       "claimedAt": "2026-10-07T12:27:11Z",
@@ -11688,7 +11726,7 @@
       "checkout": "worktree",
       "recoveryPriorStatus": "claimed",
       "recoveredAt": "2026-10-07T13:44:49Z",
-      "worktree": ".warp/worktrees/A-005",
+      "worktree": null,
       "isolation": "worktree",
       "lastSeenAt": "2026-10-07T13:51:14Z",
       "plan": {
@@ -12994,7 +13032,7 @@
       },
       "jira": {
         "status": "In Progress",
-        "lastCommentAt": "2026-10-07T14:47:49Z",
+        "lastCommentAt": "2026-10-07T15:48:37Z",
         "externalId": "A-003",
         "id": "10356",
         "cloudId": "0a6a166e-8729-44fb-8ee6-7fcf65dd9ebe",
@@ -13021,6 +13059,10 @@
           "pr-opened": {
             "at": "2026-10-07T14:47:49Z",
             "id": "10438"
+          },
+          "ci": {
+            "at": "2026-10-07T15:48:37Z",
+            "id": "10476"
           }
         }
       },
@@ -13259,9 +13301,14 @@
           "at": "2026-10-07T15:34:27Z",
           "type": "ci",
           "value": "pending"
+        },
+        {
+          "at": "2026-10-07T15:41:27Z",
+          "type": "ci",
+          "value": "green"
         }
       ],
-      "updatedAt": "2026-10-07T15:34:27Z",
+      "updatedAt": "2026-10-07T15:41:27Z",
       "jiraMapping": "mapped",
       "recoveries": 1,
       "claimedAt": "2026-10-07T12:27:06Z",
@@ -13967,7 +14014,7 @@
       },
       "jira": {
         "status": "In Progress",
-        "lastCommentAt": "2026-10-07T15:11:11Z",
+        "lastCommentAt": "2026-10-07T15:48:37Z",
         "externalId": "C-006",
         "id": "10368",
         "cloudId": "0a6a166e-8729-44fb-8ee6-7fcf65dd9ebe",
@@ -14000,6 +14047,10 @@
           "bugbot": {
             "at": "2026-10-07T15:11:11Z",
             "id": "10453"
+          },
+          "ci": {
+            "at": "2026-10-07T15:48:37Z",
+            "id": "10477"
           }
         }
       },
@@ -14454,7 +14505,15 @@
       "recoveries": 0,
       "worktree": ".warp/worktrees/U-010",
       "checkout": "worktree",
-      "isolation": "worktree"
+      "isolation": "worktree",
+      "plan": {
+        "body": "tasks/U-010/PLAN.md",
+        "blockers": [],
+        "decisions": []
+      },
+      "result": {
+        "body": "tasks/U-010/RESULT.json"
+      }
     },
     "U-002": {
       "id": "U-002",
@@ -16494,19 +16553,19 @@
   "metrics": {
     "total": 145,
     "byStatus": {
-      "merged": 48,
-      "review": 11,
+      "merged": 50,
+      "review": 13,
       "queued": 80,
-      "claimed": 4,
-      "fix": 2,
+      "fix": 1,
+      "claimed": 1,
       "done": 0
     },
-    "done": 48,
-    "pct": 33.1,
+    "done": 50,
+    "pct": 34.5,
     "minutes": 762,
-    "remainingHours": 964.5,
+    "remainingHours": 940.5,
     "criticalHoursLeft": 68.0,
-    "etaHours": 120.6,
+    "etaHours": 117.6,
     "bySize": {
       "M": 58,
       "L": 39,
@@ -16516,7 +16575,7 @@
     "byModule": {
       "null": 145
     },
-    "computedAt": "2026-10-07T15:25:45Z"
+    "computedAt": "2026-10-07T15:42:49Z"
   },
   "runComplete": false,
   "stoppedAt": null,
