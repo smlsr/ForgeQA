@@ -40,13 +40,44 @@ func normalize(s string) string {
 	return b.String()
 }
 
-// MentionedFactors returns the factors of score that text names, by factor name
-// or by its label, in factor order.
+// words lower-cases s and splits it into runs of letters and digits.
+func words(s string) []string {
+	return strings.FieldsFunc(strings.ToLower(s), func(r rune) bool {
+		return !unicode.IsLetter(r) && !unicode.IsDigit(r)
+	})
+}
+
+// containsPhrase reports whether the word list names phrase as whole words:
+// a run of consecutive words whose concatenation equals normalize(phrase). So
+// "fan-in", "Fan In" and "fanIn" match "fan-in", but "metadata state" does not
+// match "dataState".
+func containsPhrase(ws []string, phrase string) bool {
+	target := normalize(phrase)
+	if target == "" {
+		return false
+	}
+	for i := range ws {
+		acc := ""
+		for j := i; j < len(ws); j++ {
+			acc += ws[j]
+			if acc == target {
+				return true
+			}
+			if !strings.HasPrefix(target, acc) {
+				break
+			}
+		}
+	}
+	return false
+}
+
+// MentionedFactors returns the factors of score that text names as whole
+// words, by factor name or by its label, in factor order.
 func MentionedFactors(text string, score common.ComplexityScore) []string {
-	flat := normalize(text)
+	ws := words(text)
 	var out []string
 	for _, f := range score.Factors {
-		if strings.Contains(flat, normalize(f.Name)) || strings.Contains(flat, normalize(labelOf(score.Kind, f.Name))) {
+		if containsPhrase(ws, f.Name) || containsPhrase(ws, labelOf(score.Kind, f.Name)) {
 			out = append(out, f.Name)
 		}
 	}

@@ -312,3 +312,25 @@ func TestS04_AC5_stageCostIsTheRationaleSpend(t *testing.T) {
 		}
 	}
 }
+
+func TestS04_AC3_factorsAreMatchedAsWholeWordsNotSubstrings(t *testing.T) {
+	score := s04scores.Compute(s04scores.Input{Impact: heavyImpact(), Callers: 45}, s04scores.DefaultWeights()).Task
+
+	prose := "Integrations and novelty matter, and the metadata state is irrelevant."
+	if got := s04scores.MentionedFactors(prose, score); len(got) != 2 {
+		t.Errorf("MentionedFactors(%q) = %v, want only integrations and novelty", prose, got)
+	}
+	if s04scores.ValidRationale(prose, score) {
+		t.Errorf("ValidRationale accepted %q, which names only two factors", prose)
+	}
+
+	for _, ok := range []string{
+		"Integrations, novelty and data state drive this score.",
+		"Integrations, novelty and dataState drive this score.",
+		"Integrations, novelty and data-and-state drive this score.",
+	} {
+		if !s04scores.ValidRationale(ok, score) {
+			t.Errorf("ValidRationale rejected %q", ok)
+		}
+	}
+}
