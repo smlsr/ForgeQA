@@ -1,0 +1,339 @@
+---
+version: 2
+interactions:
+    - id: 0
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 128
+        transfer_encoding: []
+        trailer: {}
+        host: gitlab.com
+        remote_addr: ""
+        request_uri: ""
+        body: '{"description":"QA verdict success","name":"forge-qa","state":"success","target_url":"https://qa.example.test/console/runs/R-7"}'
+        form: {}
+        headers:
+            Accept:
+                - application/json
+            Content-Type:
+                - application/json
+            Private-Token:
+                - '[REDACTED]'
+        url: https://gitlab.com/api/v4/projects/acme%2Fapp/statuses/79b4301f0a6a1f8bace3010aa3f14ccb169434cd
+        method: POST
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 102
+        uncompressed: false
+        body: |
+            {"id":1,"name":"forge-qa","status":"success","target_url":"https://qa.example.test/console/runs/R-7"}
+        headers:
+            Content-Length:
+                - "102"
+            Content-Type:
+                - application/json
+            Date:
+                - Wed, 07 Oct 2026 14:00:26 GMT
+        status: 201 Created
+        code: 201
+        duration: 660.759µs
+    - id: 1
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 127
+        transfer_encoding: []
+        trailer: {}
+        host: gitlab.com
+        remote_addr: ""
+        request_uri: ""
+        body: '{"description":"QA verdict failure","name":"forge-qa","state":"failed","target_url":"https://qa.example.test/console/runs/R-7"}'
+        form: {}
+        headers:
+            Accept:
+                - application/json
+            Content-Type:
+                - application/json
+            Private-Token:
+                - '[REDACTED]'
+        url: https://gitlab.com/api/v4/projects/acme%2Fapp/statuses/79b4301f0a6a1f8bace3010aa3f14ccb169434cd
+        method: POST
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 101
+        uncompressed: false
+        body: |
+            {"id":2,"name":"forge-qa","status":"failed","target_url":"https://qa.example.test/console/runs/R-7"}
+        headers:
+            Content-Length:
+                - "101"
+            Content-Type:
+                - application/json
+            Date:
+                - Wed, 07 Oct 2026 14:00:26 GMT
+        status: 201 Created
+        code: 201
+        duration: 111.158µs
+    - id: 2
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 127
+        transfer_encoding: []
+        trailer: {}
+        host: gitlab.com
+        remote_addr: ""
+        request_uri: ""
+        body: '{"description":"QA verdict error","name":"forge-qa","state":"canceled","target_url":"https://qa.example.test/console/runs/R-7"}'
+        form: {}
+        headers:
+            Accept:
+                - application/json
+            Content-Type:
+                - application/json
+            Private-Token:
+                - '[REDACTED]'
+        url: https://gitlab.com/api/v4/projects/acme%2Fapp/statuses/79b4301f0a6a1f8bace3010aa3f14ccb169434cd
+        method: POST
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 103
+        uncompressed: false
+        body: |
+            {"id":3,"name":"forge-qa","status":"canceled","target_url":"https://qa.example.test/console/runs/R-7"}
+        headers:
+            Content-Length:
+                - "103"
+            Content-Type:
+                - application/json
+            Date:
+                - Wed, 07 Oct 2026 14:00:26 GMT
+        status: 201 Created
+        code: 201
+        duration: 149.446µs
+    - id: 3
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 125
+        transfer_encoding: []
+        trailer: {}
+        host: gitlab.com
+        remote_addr: ""
+        request_uri: ""
+        body: '{"description":"QA verdict pass","name":"forge-qa","state":"success","target_url":"https://qa.example.test/console/runs/R-7"}'
+        form: {}
+        headers:
+            Accept:
+                - application/json
+            Content-Type:
+                - application/json
+            Private-Token:
+                - '[REDACTED]'
+        url: https://gitlab.com/api/v4/projects/acme%2Fapp/statuses/79b4301f0a6a1f8bace3010aa3f14ccb169434cd
+        method: POST
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 102
+        uncompressed: false
+        body: |
+            {"id":4,"name":"forge-qa","status":"success","target_url":"https://qa.example.test/console/runs/R-7"}
+        headers:
+            Content-Length:
+                - "102"
+            Content-Type:
+                - application/json
+            Date:
+                - Wed, 07 Oct 2026 14:00:26 GMT
+        status: 201 Created
+        code: 201
+        duration: 89.079µs
+    - id: 4
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 124
+        transfer_encoding: []
+        trailer: {}
+        host: gitlab.com
+        remote_addr: ""
+        request_uri: ""
+        body: '{"description":"QA verdict fail","name":"forge-qa","state":"failed","target_url":"https://qa.example.test/console/runs/R-7"}'
+        form: {}
+        headers:
+            Accept:
+                - application/json
+            Content-Type:
+                - application/json
+            Private-Token:
+                - '[REDACTED]'
+        url: https://gitlab.com/api/v4/projects/acme%2Fapp/statuses/79b4301f0a6a1f8bace3010aa3f14ccb169434cd
+        method: POST
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 101
+        uncompressed: false
+        body: |
+            {"id":5,"name":"forge-qa","status":"failed","target_url":"https://qa.example.test/console/runs/R-7"}
+        headers:
+            Content-Length:
+                - "101"
+            Content-Type:
+                - application/json
+            Date:
+                - Wed, 07 Oct 2026 14:00:26 GMT
+        status: 201 Created
+        code: 201
+        duration: 66.527µs
+    - id: 5
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 126
+        transfer_encoding: []
+        trailer: {}
+        host: gitlab.com
+        remote_addr: ""
+        request_uri: ""
+        body: '{"description":"QA verdict risk","name":"forge-qa","state":"canceled","target_url":"https://qa.example.test/console/runs/R-7"}'
+        form: {}
+        headers:
+            Accept:
+                - application/json
+            Content-Type:
+                - application/json
+            Private-Token:
+                - '[REDACTED]'
+        url: https://gitlab.com/api/v4/projects/acme%2Fapp/statuses/79b4301f0a6a1f8bace3010aa3f14ccb169434cd
+        method: POST
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 103
+        uncompressed: false
+        body: |
+            {"id":6,"name":"forge-qa","status":"canceled","target_url":"https://qa.example.test/console/runs/R-7"}
+        headers:
+            Content-Length:
+                - "103"
+            Content-Type:
+                - application/json
+            Date:
+                - Wed, 07 Oct 2026 14:00:26 GMT
+        status: 201 Created
+        code: 201
+        duration: 43.664µs
+    - id: 6
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 37
+        transfer_encoding: []
+        trailer: {}
+        host: gitlab.com
+        remote_addr: ""
+        request_uri: ""
+        body: '{"name":"forge-qa","state":"pending"}'
+        form: {}
+        headers:
+            Accept:
+                - application/json
+            Content-Type:
+                - application/json
+            Private-Token:
+                - '[REDACTED]'
+        url: https://gitlab.com/api/v4/projects/acme%2Fapp/statuses/79b4301f0a6a1f8bace3010aa3f14ccb169434cd
+        method: POST
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 62
+        uncompressed: false
+        body: |
+            {"id":7,"name":"forge-qa","status":"pending","target_url":""}
+        headers:
+            Content-Length:
+                - "62"
+            Content-Type:
+                - application/json
+            Date:
+                - Wed, 07 Oct 2026 14:00:26 GMT
+        status: 201 Created
+        code: 201
+        duration: 84.193µs
+    - id: 7
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 37
+        transfer_encoding: []
+        trailer: {}
+        host: gitlab.com
+        remote_addr: ""
+        request_uri: ""
+        body: '{"name":"forge-qa","state":"pending"}'
+        form: {}
+        headers:
+            Accept:
+                - application/json
+            Content-Type:
+                - application/json
+            Private-Token:
+                - '[REDACTED]'
+        url: https://gitlab.com/api/v4/projects/acme%2Fapp/statuses/79b4301f0a6a1f8bace3010aa3f14ccb169434cd
+        method: POST
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 66
+        uncompressed: false
+        body: |
+            {"message":"Cannot transition status via :enqueue from :pending"}
+        headers:
+            Content-Length:
+                - "66"
+            Content-Type:
+                - application/json
+            Date:
+                - Wed, 07 Oct 2026 14:00:26 GMT
+        status: 400 Bad Request
+        code: 400
+        duration: 108.313µs

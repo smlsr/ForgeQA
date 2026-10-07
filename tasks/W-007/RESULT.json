@@ -1,0 +1,95 @@
+{
+  "tempId": "W-007",
+  "summary": "pkg/lib/brief and pkg/lib/stages/s03bbrief implement S03b. The stage starts a read-only sandbox at the run's ref and drives qa-researcher through a bounded tool loop (search, open_file, list_files, list_symbols, find_references, read_openapi, read_schema, read_docs, read_memory; 40 calls, brief.maxTokens, brief.maxMinutes). The CodeBrief keeps every field of schemas/code-brief.json and adds stepRefs, existingTestRefs, unknownQuestions, howTo.sources, truncated and integrityNote. A budget stop makes one final call for a partial brief with truncated=true; a denied write is logged with reason outside_write_scope and noted in integrityNote; memory-sourced how-to commands are checked against MEMORY; blocking unknowns go to ports.Clarify. The brief is stored in qa_code_briefs, written to 03b-code-brief.json and ledgered.",
+  "acs": [
+    {
+      "id": "AC-1",
+      "status": "pass",
+      "test": "TestStage_AC1_goServiceBriefListsEntryStructureWorkflowAndMemoryHowTo",
+      "evidence": "go-service fixture, HOS-77 ticket, scripted researcher calls search/open_file/list_symbols/read_openapi/read_memory; brief lists Consume, Message with fields, a 3-step workflow with file:line checked against the fixture and a sequenceDiagram, howTo.test=make test sourced from memory; qa_code_briefs row stored; output validates against stage-S03b.json"
+    },
+    {
+      "id": "AC-2",
+      "status": "pass",
+      "test": "TestWorker_AC2_deniedWriteIsLoggedAndMarksIntegrityNote, TestStage_AC2_deniedWriteStillCompletes",
+      "evidence": "write_file reaches the read-only session, is denied; brief completes; integrityNote names the path; error log has reason=outside_write_scope and no content"
+    },
+    {
+      "id": "AC-3",
+      "status": "pass",
+      "test": "TestWorker_AC3_tokenBudgetStopsWithPartialTruncatedBrief, TestStage_AC3_ledgerStaysWithinBudgetPlusOneFinalCall",
+      "evidence": "brief.maxTokens=2000: 3 tool calls of 600 tokens, one final call of 300; ledger tokens 2100 <= 2000 + 300; truncated=true"
+    },
+    {
+      "id": "AC-4",
+      "status": "pass",
+      "test": "TestWorker_AC4_unknownRunWithCriteriaGetsABlockingQuestion, TestStage_AC4_unknownRunBlocksAnACAndAsksTheClarificationPort",
+      "evidence": "howTo.run unknown: unknownQuestions has one question with why and blocks AC-1,AC-2; fakes.Clarify received Request for stage S03b; output carries clarificationId; the run is not parked"
+    },
+    {
+      "id": "AC-5",
+      "status": "pass",
+      "test": "go test ./pkg/lib/brief/... ./pkg/lib/stages/s03bbrief/...",
+      "evidence": "tool loop, budget stop (tokens, time, tool calls), read-only enforcement, schema validation, skip conditions (brief_disabled, pr_ticket_kicked_back), reuse of a stored brief and clarification hand-off all pass with -race; coverage 82.8% and 85.6%"
+    }
+  ],
+  "filesChanged": [],
+  "filesAdded": [
+    "pkg/lib/brief/doc.go",
+    "pkg/lib/brief/brief.go",
+    "pkg/lib/brief/limits.go",
+    "pkg/lib/brief/tools.go",
+    "pkg/lib/brief/researcher.go",
+    "pkg/lib/brief/worker.go",
+    "pkg/lib/brief/store.go",
+    "pkg/lib/brief/store_gorm.go",
+    "pkg/lib/brief/helpers_test.go",
+    "pkg/lib/brief/brief_test.go",
+    "pkg/lib/brief/tools_test.go",
+    "pkg/lib/brief/researcher_test.go",
+    "pkg/lib/brief/worker_test.go",
+    "pkg/lib/brief/integration_test.go",
+    "pkg/lib/stages/s03bbrief/stage.go",
+    "pkg/lib/stages/s03bbrief/stage_test.go",
+    "skills/roles/qa/s03b/S03b-brief.md",
+    "skills/roles/qa/s03b/embed.go",
+    "docs/technical/worker/s03b-code-brief.md",
+    "tasks/W-007/PLAN.md",
+    "tasks/W-007/RESULT.json"
+  ],
+  "docs": [
+    "docs/technical/worker/s03b-code-brief.md"
+  ],
+  "migrations": [],
+  "openapiChanged": false,
+  "busEventsChanged": false,
+  "configKeysAdded": [],
+  "assumptions": [
+    "schemas/code-brief.json and common.CodeBrief (outside the lock) type entry points, steps, tests and unknowns as strings, and the runner validates stage output against them. The brief keeps those fields and adds the ticket's richer ones beside them (stepRefs, existingTestRefs, unknownQuestions, howTo.sources, truncated, integrityNote); Normalize derives the string fields.",
+    "ports.Models has no tool-call fields: ModelResearcher uses a JSON action protocol over Complete; a scripted Researcher replaces it in tests.",
+    "common.BriefConfig has no enabled key and pkg/common is outside the lock: Options.Enabled is the hook, nil means enabled.",
+    "S03b never parks the run; it asks ports.Clarify for the blocking unknowns and carries the request id in its output. S06 owns the wait.",
+    "A pr-source ticket with no ok S01 output is treated as kicked back by S01 and S03b is skipped with reason pr_ticket_kicked_back.",
+    "The stage ledger entry is kind tool with tokens and wall time and cost 0, because the model router already ledgers each call; the stage cost reported to the runner is the sum of the router's costs.",
+    "The token bound stops the loop before a call that, going by the previous one, would cross brief.maxTokens; the final call comes on top.",
+    "Sandbox image defaults to skill-base (Options.Image overrides)."
+  ],
+  "openQuestions": [
+    "schemas/code-brief.json should type workflow steps, existing tests and unknowns as the ticket describes (steps[{symbol,file,line}], existingTests[{file,relatesToAc[]}], unknowns[{text,why,blocks[]}]) and add howTo sources, truncated and integrityNote; the owner of P-003 would change common.CodeBrief and the schema, after which the extra fields here can fold into the live ones.",
+    "common.BriefConfig needs an enabled key for brief.enabled (P-003)."
+  ],
+  "blockers": [
+    "W-006 (tree-sitter code index) is not on main: symbols come through ports.CodeIndex and its fake.",
+    "W-015 (clarification engine) is not on main: the stage uses ports.Clarify and its fake.",
+    "Not registered in cmd/qa-worker/wire.go: needs the researcher image, a persistence wiring and the enabled switch owned by other tickets, and cmd/ is outside the lock units."
+  ],
+  "lessons": [],
+  "commands": [
+    "go test ./pkg/lib/brief/... ./pkg/lib/stages/s03bbrief/... -race -cover",
+    "go test -tags integration ./pkg/lib/brief/...",
+    "golangci-lint run ./pkg/lib/brief/... ./pkg/lib/stages/s03bbrief/... ./skills/roles/qa/s03b/...",
+    "make fmt-check forbidden vet",
+    "go run ./cmd/docs-check",
+    "go test ./pkg/... ./skills/... ./cmd/... ./images/... ./schemas/... ./ci/..."
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "name": "sip-header-diff",
+  "version": "0.1.0",
+  "description": "Compares the SIP INVITE headers captured by an E2E run with the expected header set of a routing acceptance criterion.",
+  "language": "python",
+  "entry": "check.py",
+  "inputs": [
+    {
+      "name": "expected",
+      "kind": "file",
+      "required": true
+    },
+    {
+      "name": "observed",
+      "kind": "file",
+      "required": true
+    }
+  ],
+  "outputs": [
+    {
+      "name": "junit",
+      "kind": "junit",
+      "path": "out/results.xml"
+    },
+    {
+      "name": "diff",
+      "kind": "json",
+      "path": "out/diff.json"
+    }
+  ],
+  "assertions": [
+    "Every expected SIP header is present in the capture with the same values, in the same order",
+    "The diff lists missing, changed and unexpected headers"
+  ],
+  "timeoutSeconds": 60,
+  "needs": {
+    "tools": [
+      "python3"
+    ],
+    "network": []
+  }
+}

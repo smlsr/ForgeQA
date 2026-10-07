@@ -1,0 +1,20 @@
+<!-- forge:qa:FQA-7:pr -->
+## FORGE-QA · pass 3 · RISK
+
+pass 3 · commit `0123456` · RISK · 7m5s · $1.23
+
+| AC | Status | Evidence |
+|---|---|---|
+| AC-1 | pass | [c1.xml](https://objects.example.test/c1.xml?sig=abc) |
+| AC-2 | pass | – |
+| AC-10 | risk | [a\|b.log](https://console.example.test/runs/run-3?evidence=qa%2Ft1%2Fp-hos%2FFQA-7%2Fpass3%2Flogs%2Fa%7Cb.log) |
+
+| Gate | Value | Threshold | Passed |
+|---|---|---|---|
+| coverageChangedPct | 87.5 | 80 | true |
+| flakeRate | 0.06 | 0.05 | false |
+
+Accepted steps revision: 2
+Ledger: $1.23 total spend, run run-3
+
+[Run in console](https://console.example.test/runs/run-3)

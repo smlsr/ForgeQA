@@ -1,0 +1,86 @@
+{
+  "tempId": "V-005",
+  "summary": "pkg/lib/voice/twoway/driver: route catalog seeded from voice.yaml with Select (ErrNoRoute plus a rendered route request), Run (costly_skill gate, WAV and template into the sandbox, free listen port, unique out prefix, gotestsum + twoway, ids from stdout, bucket artifacts from disk or GCS, evidence, JUnit into native results with Have/Expected, missing-source hints) and the ports.TwowayDriver adapter. The skill-voice image sets QA_TWOWAY_BIN.",
+  "acs": [
+    {
+      "id": "AC-1",
+      "status": "pass",
+      "test": "TestIntegration_AC1_voiceMockRunReturnsIdsJUnitAndArtifacts, TestDriver_AC1_runStoresIdsNativeResultsAndArtifacts",
+      "evidence": "go test -tags integration ./pkg/lib/voice/twoway/driver/... -run AC1 -v: real gotestsum against fixtures/qa/voice-mock, bucket disk, compiled translation-refund template: junit stored, one native result per template test, ids parsed, TRANSCRIPT/STATS/QA/SCORE stored as evidence, Missing empty"
+    },
+    {
+      "id": "AC-2",
+      "status": "pass",
+      "test": "TestIntegration_AC2_voiceMockWithoutScoreIsAnEnvironmentProblem, TestDriver_AC2_missingScoreIsAnEnvironmentProblem",
+      "evidence": "go test -tags integration ... -run AC2 -v: Missing=[SCORE], classificationHint=environment, hint 'route must enable qa_scoring/translation_scoring', every SCORE test is error, not pass"
+    },
+    {
+      "id": "AC-3",
+      "status": "pass",
+      "test": "TestIntegration_AC3_concurrentVoiceMockRunsDoNotCollide, TestDriver_AC3_concurrentRunsUseDistinctPortsAndPrefixes",
+      "evidence": "go test -tags integration ... -run AC3 -v: two concurrent runs use different -listen ports, -out prefixes and junit files (recorded argv), and different evidence keys"
+    },
+    {
+      "id": "AC-4",
+      "status": "pass",
+      "test": "TestDriver_AC4_costlyRouteNeedsAnApproval, TestDriver_AC4_aRejectedOrForeignApprovalDoesNotUnlockTheRoute, TestDriver_AC4_allowCostlyRunsWithoutApproval",
+      "evidence": "go test ./pkg/lib/voice/twoway/driver/... -run AC4 -v: ErrApprovalRequired and one costly_skill request on the approvals fake; pending, rejected and foreign approvals do not unlock; an approved approval id proceeds; QA_ALLOW_COSTLY_SKILLS skips the gate"
+    },
+    {
+      "id": "AC-5",
+      "status": "pass",
+      "test": "TestCatalog_AC5_noEsRouteReturnsErrNoRouteWithARouteRequest, TestCatalog_AC5_featuresAndLanguagesAreMatchedCaseInsensitively",
+      "evidence": "go test ./pkg/lib/voice/twoway/driver/... -run AC5 -v: ErrNoRoute wrapped in *NoRouteError with dest suggestion 12345-translation-es, features, languages and rendered text"
+    },
+    {
+      "id": "AC-6",
+      "status": "pass",
+      "test": "TestCatalog_AC6_*, TestDriver_AC6_*, TestPortPool_AC6_*, TestJUnit_AC6_*, TestPort_AC6_*, TestConfig_AC6_*, TestNew_AC6_needsAnObjectStore",
+      "evidence": "go test -tags integration -race ./pkg/lib/voice/twoway/driver/...: ok; covers catalog seeding and select, argv golden (testdata/argv.golden), port allocation, GCS artifact download, junit parsing, missing-source hints and costly gating; 90.6% statement coverage without the integration tag"
+    }
+  ],
+  "filesChanged": [
+    "images/skill-voice/Dockerfile"
+  ],
+  "filesAdded": [
+    "pkg/lib/voice/twoway/driver/ (doc.go, config.go, catalog.go, portpool.go, junit.go, driver.go, port.go, tests, testdata/argv.golden, testdata/twowaywrap/main.go)",
+    "docs/technical/voice/twoway-driver.md",
+    "tasks/V-005/PLAN.md",
+    "tasks/V-005/RESULT.json"
+  ],
+  "docs": {
+    "technical": [
+      "docs/technical/voice/twoway-driver.md"
+    ],
+    "user": [],
+    "screenshots": []
+  },
+  "migrations": [],
+  "openapiChanged": false,
+  "busEventsChanged": false,
+  "configKeysAdded": [],
+  "assumptions": [
+    "pkg/common is outside the lock, so the driver has its own RunSpec (route row, bind, port range, approval id) and RunResult (embeds common.TwowayRunResult, adds Hints, Native, Evidence, Argv); Port adapts the port types.",
+    "The argv adds --format standard-verbose to the ticket's command: gotestsum prints only failures by default, so the call ids would never reach stdout (RUNNING.md uses the same format).",
+    "fixtures/qa/voice-mock prints plain lines that gotestsum --raw-command rejects; the fixture is outside the locks, so the integration tests wrap it with testdata/twowaywrap, which also models 'mock omits _score.json'.",
+    "twoway has no header flag in RUNNING.md; X-ADDI-Tenant is passed as a SIP URI header (?X-ADDI-Tenant=<value>) when the route has a tenantHeader.",
+    "Route.Dest is the route user (as in scenario.Route); the SIP URI comes from Config.DestTemplate (sip:{route}@127.0.0.1:5060).",
+    "voice.yaml rows are read in both shapes: the file shape (languages source/target, vendors asr/tts/mt, ciEnabled/localEnabled) and the table shape (lists, enabledIn).",
+    "Tests read FORGEQA/examples and FORGEQA/e2e-spec/examples (read-only) because examples/ is not on main yet, as V-004 does."
+  ],
+  "openQuestions": [
+    "Does the ADDI twoway accept the tenant header as a SIP URI header, or does it need a flag (VOICE-TWOWAY open question 4)?",
+    "Where does the ADDI twoway with -bucket disk write objects relative to its cwd (RUNNING.md: ../../data/buckets)? Config.DiskBucketDir must be set to data/buckets for it."
+  ],
+  "blockers": [],
+  "lessons": [],
+  "commands": [
+    "go test -race -count=1 -cover ./pkg/lib/voice/twoway/driver/...",
+    "go test -tags integration -race -count=1 ./pkg/lib/voice/twoway/driver/...",
+    "go test ./pkg/lib/voice/... ./pkg/lib/ports/... ./images/... ./ci/...",
+    "golangci-lint run ./pkg/lib/voice/twoway/driver/... (also --build-tags integration)",
+    "make fmt-check vet forbidden",
+    "go run ./cmd/docs-check",
+    "gitleaks git --log-opts=origin/main..HEAD"
+  ]
+}

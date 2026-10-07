@@ -1,0 +1,16 @@
+{
+  "id": "translation-refund-es-en",
+  "name": "translation-refund-es-en",
+  "acIds": ["AC-1", "AC-2"],
+  "route": "12345-deepl",
+  "languages": { "caller": "es-MX", "agent": "en-US" },
+  "turns": [
+    { "party": "caller", "lang": "es-MX", "text": "Me cobraron dos veces mil doscientos cuarenta dólares y nadie me ha respondido." },
+    { "party": "agent", "lang": "en-US", "text": "I am sorry. I can see the duplicate charge and I will refund it right now.", "gapMs": 600 }
+  ],
+  "expectations": [
+    { "source": "TRANSCRIPT", "location": "elements[].translated", "op": "ContainsAnyI", "expected": "charged twice|double charge|charged me two times", "acId": "AC-1" },
+    { "source": "TRANSCRIPT", "location": "elements[].text", "op": "ContainsI", "expected": "duplicate charge", "acId": "AC-2" }
+  ],
+  "audio": { "sampleRate": 8000, "channels": { "caller": "L", "agent": "R" }, "codec": "pcmu" }
+}
