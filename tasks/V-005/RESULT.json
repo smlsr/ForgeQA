@@ -1,0 +1,94 @@
+{
+  "tempId": "V-005",
+  "summary": "twoway driver: route catalog (voice.yaml seeding, Select, route request), Run (cost gate, free port lease, unique prefix, gotestsum+twoway invocation, JUnit and stdout parsing, bucket artifact download for disk and GCS, evidence, classification hints) and a ports.TwowayDriver adapter.",
+  "acs": [
+    {
+      "id": "AC-1",
+      "status": "pass",
+      "test": "TestDriver_AC1_voiceMockRunIngestsEverything",
+      "evidence": "go test -tags integration ./pkg/lib/voice/twoway/driver/... -run AC1: ok"
+    },
+    {
+      "id": "AC-2",
+      "status": "pass",
+      "test": "TestDriver_AC2_missingScoreIsAnEnvironmentHint",
+      "evidence": "go test -tags integration ./pkg/lib/voice/twoway/driver/... -run AC2: ok; fails when the SCORE downgrade is disabled"
+    },
+    {
+      "id": "AC-3",
+      "status": "pass",
+      "test": "TestDriver_AC3_concurrentRunsUseDistinctPortsAndPrefixes",
+      "evidence": "go test -tags integration ./pkg/lib/voice/twoway/driver/... -run AC3: ok (two overlapping host-sandbox runs, argv recorded)"
+    },
+    {
+      "id": "AC-4",
+      "status": "pass",
+      "test": "TestDriver_AC4_costlyRouteNeedsAnApproval",
+      "evidence": "go test ./pkg/lib/voice/twoway/driver/... -run AC4: ok (costly_skill request recorded, approved run proceeds)"
+    },
+    {
+      "id": "AC-5",
+      "status": "pass",
+      "test": "TestCatalog_AC5_noEsRouteRendersARouteRequest",
+      "evidence": "go test ./pkg/lib/voice/twoway/driver/... -run AC5: ok"
+    },
+    {
+      "id": "AC-6",
+      "status": "pass",
+      "test": "TestCatalog_AC6_*, TestDriver_AC6_*",
+      "evidence": "go test -tags integration ./pkg/lib/voice/twoway/driver/...: ok, 45 tests, 94.9% coverage"
+    }
+  ],
+  "filesChanged": [],
+  "filesAdded": [
+    "pkg/lib/voice/twoway/driver/doc.go",
+    "pkg/lib/voice/twoway/driver/routes.go",
+    "pkg/lib/voice/twoway/driver/config.go",
+    "pkg/lib/voice/twoway/driver/portalloc.go",
+    "pkg/lib/voice/twoway/driver/junit.go",
+    "pkg/lib/voice/twoway/driver/driver.go",
+    "pkg/lib/voice/twoway/driver/ingest.go",
+    "pkg/lib/voice/twoway/driver/port.go",
+    "pkg/lib/voice/twoway/driver/helpers_test.go",
+    "pkg/lib/voice/twoway/driver/driver_test.go",
+    "pkg/lib/voice/twoway/driver/routes_test.go",
+    "pkg/lib/voice/twoway/driver/internal_test.go",
+    "pkg/lib/voice/twoway/driver/portalloc_internal_test.go",
+    "pkg/lib/voice/twoway/driver/integration_test.go",
+    "pkg/lib/voice/twoway/driver/testdata/argv.golden",
+    "docs/technical/voice/twoway-driver.md",
+    "tasks/V-005/PLAN.md",
+    "tasks/V-005/RESULT.json"
+  ],
+  "docs": {
+    "technical": [
+      "docs/technical/voice/twoway-driver.md"
+    ],
+    "user": [],
+    "screenshots": []
+  },
+  "migrations": [],
+  "openapiChanged": false,
+  "busEventsChanged": false,
+  "configKeysAdded": [],
+  "assumptions": [
+    "gotestsum is run with --ignore-non-json-output-lines because twoway prints the call ids as plain text; verified against fixtures/qa/voice-mock.",
+    "X-ADDI-Tenant and other route headers are passed as SIP URI header parameters on -dest, as twoway has no header flag.",
+    "LoadCatalog reads both the spec shape of voice.yaml routes[] and the e2e.twoway.routes shape of examples/.forge/qa/voice.yaml.",
+    "Driver.Run uses its own RunSpec/Result (listen bind, port range, run, approval id, hints) because pkg/common.TwowayRunSpec is outside the ticket locks; ForRun adapts the port type.",
+    "A high-cost route without QA_ALLOW_COSTLY_SKILLS opens a costly_skill approval and returns ErrApprovalRequired with the approval id; the caller re-runs with RunSpec.ApprovalID after it is approved.",
+    "Test inputs come from FORGEQA/examples (read-only); examples/ at the repo root is untracked on Main."
+  ],
+  "openQuestions": [
+    "Whether the real twoway prints the call ids on stdout in -gotest mode as the mock does; ids are read from stdout and stderr and a run without them is reported as environment."
+  ],
+  "blockers": [],
+  "lessons": [],
+  "commands": [
+    "go test -tags integration -race -count=1 -cover ./pkg/lib/voice/twoway/driver/...",
+    "go test -race ./pkg/lib/voice/... ./pkg/lib/ports/... ./pkg/lib/sandbox/...",
+    "make fmt-check vet forbidden",
+    "golangci-lint run ./pkg/lib/voice/twoway/driver/...",
+    "go run ./cmd/docs-check"
+  ]
+}
