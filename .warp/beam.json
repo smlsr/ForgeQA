@@ -9521,26 +9521,34 @@
       "acs": null,
       "plannedStart": null,
       "plannedMerge": null,
-      "status": "claimed",
+      "status": "review",
       "agent": "shuttle-W-007",
       "branch": "warp/W-007-FQA-289",
       "attempts": 0,
       "minutes": 0,
       "alarm": null,
       "pr": {
-        "url": null,
+        "url": "https://github.com/smlsr/ForgeQA/pull/91",
         "id": null,
-        "openedAt": null,
+        "openedAt": "2026-10-07T16:11:02Z",
         "reviewedAt": null,
         "bugbot": null,
         "bugbotEvidence": null,
         "ci": null,
         "approvedAt": null,
-        "mergedAt": null
+        "mergedAt": null,
+        "agentFinished": true,
+        "opened": true,
+        "comments": {
+          "pr-opened": {
+            "at": "2026-10-07T16:11:11Z",
+            "id": "6041895111"
+          }
+        }
       },
       "jira": {
         "status": "In Progress",
-        "lastCommentAt": "2026-10-07T15:49:36Z",
+        "lastCommentAt": "2026-10-07T16:11:11Z",
         "externalId": "W-007",
         "id": "10320",
         "cloudId": "0a6a166e-8729-44fb-8ee6-7fcf65dd9ebe",
@@ -9565,6 +9573,10 @@
           "claim": {
             "at": "2026-10-07T15:49:36Z",
             "id": "10480"
+          },
+          "pr-opened": {
+            "at": "2026-10-07T16:11:11Z",
+            "id": "10492"
           }
         }
       },
@@ -9583,7 +9595,18 @@
       "recoveries": 0,
       "worktree": ".warp/worktrees/W-007",
       "checkout": "worktree",
-      "isolation": "worktree"
+      "isolation": "worktree",
+      "subagentResult": "result: W-007 ok hostname=cursor branch=warp/W-007-FQA-289 cwd=/workspace/.warp/worktrees/W-007 memory=7",
+      "reportedHostname": "cursor",
+      "parentHostname": "cursor",
+      "plan": {
+        "body": "tasks/W-007/PLAN.md",
+        "blockers": [],
+        "decisions": []
+      },
+      "result": {
+        "body": "S03b read-only code brief. Schema and common.CodeBrief stay outside the locks. Stage is not wired in cmd/qa-worker. W-006 and W-015 are faked. The stage does not park the run."
+      }
     },
     "W-016": {
       "id": "W-016",
