@@ -1,0 +1,3 @@
+Error: getaddrinfo ENOTFOUND staging.example.internal
+    at GetAddrInfoReqWrap.onlookup [as oncomplete] (node:dns:107:26)
+env probe: preview environment unreachable

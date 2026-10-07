@@ -1,0 +1,66 @@
+{
+  "callid": "CA1d6aa8134029a06d45e531687cace551",
+  "reference": "",
+  "timestamp": "2025-11-21T18:37:26.854370214Z",
+  "startts": "2025-11-21T18:26:22.129514029Z",
+  "endts": "2025-11-21T18:37:26.854356788Z",
+  "elements": [
+    {
+      "participant": "agent",
+      "timestamp": "2025-11-21T18:26:46.291690827Z",
+      "text": "Thank you for calling us.",
+      "translated": "Gracias por llamarnos.",
+      "source": "ES-ES",
+      "target": "EN-US"
+    },
+    {
+      "participant": "agent",
+      "timestamp": "2025-11-21T18:26:51.070512687Z",
+      "text": "If you would like to not be recorded for monitoring purposes,",
+      "translated": "Si no desea que se le grabe con fines de supervisión,",
+      "source": "ES-ES",
+      "target": "EN-US"
+    },
+    {
+      "participant": "agent",
+      "timestamp": "2025-11-21T18:26:57.183112Z",
+      "text": "please press 1.",
+      "translated": "Por favor, pulse 1.",
+      "source": "ES-ES",
+      "target": "EN-US"
+    },
+    {
+      "participant": "caller",
+      "timestamp": "2025-11-21T18:37:21.917390921Z",
+      "text": "Ahorita te mando mensaje por Teams.",
+      "translated": "I'll send you a message on Teams right now.",
+      "source": "ES-ES",
+      "target": "EN-US"
+    },
+    {
+      "participant": "agent",
+      "timestamp": "2025-11-21T18:37:24.030934777Z",
+      "text": "Okay",
+      "translated": "De acuerdo.",
+      "source": "ES-ES",
+      "target": "EN-US"
+    }
+  ],
+  "source": "ES-ES",
+  "target": "EN-US",
+  "ani": "+524775219457",
+  "lines": 231,
+  "_": {
+    "id": "904c84c1-6815-4ac8-9cd1-bbfd3145d421",
+    "email": "admin@ttec.com",
+    "bucket": "addi-demo-asd",
+    "summary_bucket": "addi-demo-asd",
+    "enabled": true,
+    "folders": "",
+    "scoring": true,
+    "updated_by": "system",
+    "created_at": "2025-08-13T14:12:13.122Z",
+    "updated_at": "2025-08-13T14:12:13.122Z",
+    "deleted_at": 0
+  }
+}

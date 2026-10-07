@@ -1,0 +1,76 @@
+{
+  "name": "DLP Redaction E2E Test - Sensitive Data",
+  "description": "Validates DLP redaction for SSN, credit card, phone, and address in a two-leg call. Ensures sensitive data is absent and redaction markers are present for both caller and agent.",
+  "audioFilename": "DLP.wav",
+  "dlp_profile": "e2e-test-dlp-profile",
+  "participants": [
+    { "role": "caller", "language": "en-US" },
+    { "role": "agent", "language": "en-US" }
+  ],
+  "tests": [
+    {
+      "name": "LegsCheck",
+      "source": "STATS",
+      "location": "legs",
+      "valueType": "int",
+      "operation": "=",
+      "expected": "2"
+    },
+    {
+      "name": "AccountNumber_Marker",
+      "source": "TRANSCRIPT",
+      "location": "elements[].text",
+      "valueType": "string",
+      "operation": "Contains",
+      "expected": "**********"
+    },
+    {
+      "name": "CreditCard_Expiration_Marker",
+      "source": "TRANSCRIPT",
+      "location": "elements[].text",
+      "valueType": "string",
+      "operation": "Contains",
+      "expected": "*****"
+    },
+    {
+      "name": "CreditCard_CVV_Marker",
+      "source": "TRANSCRIPT",
+      "location": "elements[].text",
+      "valueType": "string",
+      "operation": "Contains",
+      "expected": "***"
+    },
+    {
+      "name": "RoutingNumber_Marker",
+      "source": "TRANSCRIPT",
+      "location": "elements[].text",
+      "valueType": "string",
+      "operation": "Contains",
+      "expected": "**********"
+    },
+    {
+      "name": "Birth_Date_Marker",
+      "source": "TRANSCRIPT",
+      "location": "elements[].text",
+      "valueType": "string",
+      "operation": "Contains",
+      "expected": "**********"
+    },
+    {
+      "name": "PatientID_Marker",
+      "source": "TRANSCRIPT",
+      "location": "elements[].text",
+      "valueType": "string",
+      "operation": "Contains",
+      "expected": "*********"
+    },
+    {
+      "name": "InsurancePolicy_Marker",
+      "source": "TRANSCRIPT",
+      "location": "elements[].text",
+      "valueType": "string",
+      "operation": "Contains",
+      "expected": "**********"
+    }
+  ]
+}

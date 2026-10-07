@@ -1,0 +1,5 @@
+axe-core: 1 violation (serious)
+  image-alt: Images must have alternate text
+  target: img.hero
+  page: /settings
+AssertionError: expected 0 serious violations, got 1

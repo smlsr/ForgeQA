@@ -1,0 +1,9 @@
+{
+  "id": "run-fail-1",
+  "projectId": "p-hos",
+  "ticketRef": "HOS-2",
+  "pass": 1,
+  "status": "fail",
+  "overall": "fail",
+  "queueMustBeAbsent": true
+}

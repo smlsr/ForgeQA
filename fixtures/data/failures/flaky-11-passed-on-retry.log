@@ -1,0 +1,5 @@
+=== RUN   TestStream_AC3_Consumes
+    stream_test.go:60: timeout waiting for message
+--- FAIL: TestStream_AC3_Consumes (2.00s)
+retry 1/2: --- PASS: TestStream_AC3_Consumes (0.12s)
+flakeScore 0.35

@@ -1,0 +1,44 @@
+{
+  "source": "jira",
+  "event": "issue_updated",
+  "signatureValid": false,
+  "signingSecret": "webhook-test-secret",
+  "signedBody": "compact JSON of payload with sorted keys (separators , and :)",
+  "headers": {
+    "X-Hub-Signature": "sha256=0000000000000000000000000000000000000000000000000000000000000000",
+    "Content-Type": "application/json"
+  },
+  "payload": {
+    "webhookEvent": "jira:issue_updated",
+    "timestamp": 1764000000000,
+    "user": {
+      "accountId": "acct-qa",
+      "displayName": "Quinn QA"
+    },
+    "issue": {
+      "id": "10001",
+      "key": "HOS-1",
+      "fields": {
+        "summary": "Retry settings default",
+        "status": {
+          "name": "Ready for QA"
+        },
+        "labels": [
+          "agent:qa"
+        ],
+        "project": {
+          "key": "HOS"
+        }
+      }
+    },
+    "changelog": {
+      "items": [
+        {
+          "field": "status",
+          "fromString": "In Progress",
+          "toString": "Ready for QA"
+        }
+      ]
+    }
+  }
+}

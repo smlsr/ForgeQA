@@ -1,0 +1,3 @@
+FAIL: seed command "make seed" not run; table orders has 0 rows
+Test expected fixture order ORD-1 but the database is empty
+env probe after suite: ok

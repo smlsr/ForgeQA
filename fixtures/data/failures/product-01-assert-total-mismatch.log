@@ -1,0 +1,5 @@
+=== RUN   TestOrders_AC1_TotalIncludesTax
+    orders_test.go:48: Have: 100 Expected: 108
+--- FAIL: TestOrders_AC1_TotalIncludesTax (0.00s)
+FAIL
+FAIL	acme/orders	0.004s
