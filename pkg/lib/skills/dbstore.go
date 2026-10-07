@@ -124,10 +124,35 @@ func (s *DBStore) PutProjectSkill(ctx context.Context, rec CatalogRecord) error 
 		}
 		m := toModel(rec)
 		if err := upsert(tx, &m); err != nil {
+			if keyTakenElsewhere(err) {
+				return fmt.Errorf("%w: skill key %s is taken", ports.ErrConflict, rec.Key)
+			}
 			return fmt.Errorf("skills: store %s: %w", rec.Key, err)
 		}
 		return nil
 	})
+}
+
+const (
+	sqlStateUniqueViolation = "23505"
+	sqlStateInsufficientPrv = "42501"
+)
+
+// keyTakenElsewhere reports whether an upsert on skill_key hit a row this
+// tenant cannot see. The pre-insert read is filtered by row level security, so
+// another project's row passes it and the collision surfaces from the write: a
+// unique violation for a concurrent insert, or an RLS rejection when
+// ON CONFLICT DO UPDATE reaches a row the policy hides.
+func keyTakenElsewhere(err error) bool {
+	var se interface{ SQLState() string }
+	if !errors.As(err, &se) {
+		return false
+	}
+	switch se.SQLState() {
+	case sqlStateUniqueViolation, sqlStateInsufficientPrv:
+		return true
+	}
+	return false
 }
 
 // Row implements Store. Platform rows are readable by every session.

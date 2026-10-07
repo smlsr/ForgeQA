@@ -147,6 +147,35 @@ func TestSkillsDB_AC6_forProjectCloneInstallAndDeprecateThroughRLS(t *testing.T)
 	}
 }
 
+func TestSkillsDB_AC6_aKeyHeldByAnotherTenantsProjectIsErrConflictNotARawUniqueViolation(t *testing.T) {
+	ctx := context.Background()
+	env := dbtest.New(t)
+	manifest := `{"key":"shared-key","version":"1.0.0","maturity":"proposed","title":"x","proves":["unit"],"applicability":{"costClass":"low"},"execution":{"runner":"gotest"}}`
+	env.Admin(func(tx *gorm.DB) {
+		err := tx.Exec(`INSERT INTO qa_skills (id, skill_key, version, maturity, manifest, origin, project_id)
+			VALUES ('sk-hidden', 'shared-key', '1.0.0', 'proposed', ?::jsonb, 'imported', ?)`, manifest, dbtest.ProjectOther).Error
+		if err != nil {
+			t.Fatal(err)
+		}
+	})
+	st := dbStore(env)
+	if old, err := st.Row(ctx, "shared-key"); err != nil || old.ProjectID != dbtest.ProjectOther {
+		t.Fatalf("arrangement: the owner must see the other tenant's row, got %+v, %v", old, err)
+	}
+	var visible int64
+	err := env.WithSystem(ctx, dbtest.ProjectHOS, func(tx *gorm.DB) error {
+		return tx.Raw("SELECT count(*) FROM qa_skills WHERE skill_key = 'shared-key'").Scan(&visible).Error
+	})
+	if err != nil || visible != 0 {
+		t.Fatalf("arrangement: RLS must hide the row from %s, saw %d, %v", dbtest.ProjectHOS, visible, err)
+	}
+
+	err = st.PutProjectSkill(ctx, CatalogRecord{Key: "shared-key", Version: "1.0.0", Maturity: "proposed", Manifest: []byte(manifest), Origin: OriginImported, ProjectID: dbtest.ProjectHOS})
+	if !errors.Is(err, ports.ErrConflict) {
+		t.Fatalf("PutProjectSkill = %v, want ports.ErrConflict", err)
+	}
+}
+
 func TestSkillsDB_AC6_aPlatformWriteWithoutTheOwnerConnectionFails(t *testing.T) {
 	env := dbtest.New(t)
 	st := &DBStore{DB: env.DB}
