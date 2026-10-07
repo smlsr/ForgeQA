@@ -738,3 +738,50 @@ func TestRuns_NewNeedsDBAndBus(t *testing.T) {
 		t.Error("New without a DB and a bus succeeded")
 	}
 }
+
+func TestRuns_CancelCommittedSurvivesAFailedFinishedPublish(t *testing.T) {
+	var fb *bus.FakeBus
+	r := newRig(t, func(c *runs.Config) {
+		fb = c.Bus.(*bus.FakeBus)
+		c.Bus = failingTypeBus{FakeBus: fb, typ: bus.TypeRunFinished}
+	})
+	run := r.mustStart(common.RunRequest{})
+
+	got, err := r.svc.Cancel(context.Background(), r.scope(), run.ID)
+	if err != nil {
+		t.Fatalf("cancel = %v, want the cancelled run: the cancel is already committed", err)
+	}
+	if got.ID != run.ID || got.Status != common.RunStatusCancelled || got.EndedAt == nil {
+		t.Errorf("cancelled run = %+v", got)
+	}
+	if st := r.row(run.ID).Status; st != string(common.RunStatusCancelled) {
+		t.Errorf("stored status = %s, want cancelled", st)
+	}
+	if _, held := r.lock(ticket); held {
+		t.Error("the lock survives the cancel")
+	}
+}
+
+func TestRuns_ResumeCommittedSurvivesAFailedResumedPublish(t *testing.T) {
+	var fb *bus.FakeBus
+	r := newRig(t, func(c *runs.Config) {
+		fb = c.Bus.(*bus.FakeBus)
+		c.Bus = failingTypeBus{FakeBus: fb, typ: bus.TypeRunResumed}
+	})
+	run := r.mustStart(common.RunRequest{})
+	r.setStatus(run.ID, "awaiting")
+
+	got, err := r.svc.Resume(context.Background(), r.scope(), run.ID, common.StageS07)
+	if err != nil {
+		t.Fatalf("resume = %v, want the running run: the resume is already committed", err)
+	}
+	if got.ID != run.ID || got.Status != common.RunStatusRunning || got.FromStage != common.StageS07 {
+		t.Errorf("resumed run = %+v", got)
+	}
+	if st := r.row(run.ID).Status; st != string(common.RunStatusRunning) {
+		t.Errorf("stored status = %s, want running", st)
+	}
+	if q := r.queue(run.ID); q.State != string(common.WorkStateRunning) || q.Stage == nil || *q.Stage != "S07" {
+		t.Errorf("queue row = %+v, want running at S07 so a worker still observes the resume", q)
+	}
+}

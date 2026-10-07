@@ -127,3 +127,16 @@ var errBusDown = errors.New("bus is down")
 type failingBus struct{}
 
 func (failingBus) Publish(context.Context, bus.Event) error { return errBusDown }
+
+// failingTypeBus refuses publishes of one event type and records the rest.
+type failingTypeBus struct {
+	*bus.FakeBus
+	typ string
+}
+
+func (f failingTypeBus) Publish(ctx context.Context, e bus.Event) error {
+	if e.Type == f.typ {
+		return errBusDown
+	}
+	return f.FakeBus.Publish(ctx, e)
+}

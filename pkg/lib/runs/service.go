@@ -654,7 +654,8 @@ func (s *Service) Replay(ctx context.Context, sc Scope, id string, after int) (R
 
 // Cancel ends an active run as cancelled: the lock is released, the queue item
 // is done and com.forgeqa.run.finished is published with overall cancelled. The
-// worker sees the status at its next stage boundary. Cancelling a cancelled run
+// worker sees the status at its next stage boundary. A failed publish is logged,
+// not returned: the cancel is already committed. Cancelling a cancelled run
 // returns it unchanged; a run that finished with a result is ErrNotCancellable.
 func (s *Service) Cancel(ctx context.Context, sc Scope, id string) (common.Run, error) {
 	var (
@@ -699,7 +700,8 @@ func (s *Service) Cancel(ctx context.Context, sc Scope, id string) (common.Run, 
 		if err := s.cfg.Bus.Publish(ctx, bus.Event{Type: bus.TypeRunFinished, Subject: id, Data: map[string]any{
 			"runId": id, "projectId": run.ProjectID, "ticketRef": run.TicketRef, "pass": run.Pass, "overall": OverallCancelled,
 		}}); err != nil {
-			return common.Run{}, fmt.Errorf("runs: publish run.finished: %w", err)
+			l := log.FromCtx(ctx)
+			l.Error().Err(err).Str("run_id", id).Msg("run_finished_publish_failed")
 		}
 	}
 	return toRun(run), nil
@@ -761,7 +763,11 @@ func (s *Service) Resume(ctx context.Context, sc Scope, id string, fromStage com
 		if err := s.cfg.Bus.Publish(ctx, bus.Event{Type: bus.TypeRunResumed, Subject: id, Data: map[string]any{
 			"runId": id, "projectId": run.ProjectID, "fromStage": deref(run.FromStage), "actor": sc.Claims.Subject,
 		}}); err != nil {
-			return common.Run{}, fmt.Errorf("runs: publish run.resumed: %w", err)
+			// The resume is committed: the run is running and its queue row carries
+			// the stage, which is what a polling worker claims. Failing the call
+			// would report a resume that already happened.
+			l := log.FromCtx(ctx)
+			l.Error().Err(err).Str("run_id", id).Msg("run_resumed_publish_failed")
 		}
 	}
 	return toRun(run), nil
