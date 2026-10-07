@@ -38,37 +38,46 @@ paths:
   /v1/projects:
     get:
       operationId: listProjects
+      summary: Projects the caller may see, ordered by key
+      description: >-
+        tenant_admin and platform_admin see every project of the tenant. Any other caller sees the projects listed
+        in the token plus the projects where the subject has a qa_project_members row.
       parameters:
         - $ref: "#/components/parameters/ProjectHeaderOptional"
+        - $ref: "#/components/parameters/Limit"
+        - $ref: "#/components/parameters/Cursor"
       responses:
         "200":
+          description: One page of projects
           content:
             application/json:
-              schema:
-                type: object
-                required: [items]
-                properties:
-                  items:
-                    type: array
-                    items: { $ref: "#/components/schemas/Project" }
+              schema: { $ref: "#/components/schemas/ProjectPage" }
+        "400": { $ref: "#/components/responses/BadRequest" }
         "401": { $ref: "#/components/responses/Unauthorized" }
     post:
       operationId: createProject
+      summary: Create a project in the caller's tenant (tenant_admin)
+      description: >-
+        The tenant comes from the token; tenantId and tenant_id in the body are ignored. The key is unique per tenant.
+        The base skill pack is cloned into qa_project_skills, the environment local-compose is created and the first
+        qa config revision is written. Honours Idempotency-Key (replay is kept in the memory of one qa-api process).
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
       requestBody:
         required: true
         content:
           application/json:
-            schema:
-              type: object
-              required: [key, name]
-              properties:
-                key: { type: string }
-                name: { type: string }
+            schema: { $ref: "#/components/schemas/CreateProject" }
       responses:
         "201":
+          description: The new project
+          headers:
+            Location:
+              schema: { type: string }
           content:
             application/json:
               schema: { $ref: "#/components/schemas/Project" }
+        "400": { $ref: "#/components/responses/BadRequest" }
         "401": { $ref: "#/components/responses/Unauthorized" }
         "403": { $ref: "#/components/responses/Forbidden" }
         "409": { $ref: "#/components/responses/Conflict" }
@@ -79,9 +88,155 @@ paths:
         - $ref: "#/components/parameters/Id"
       responses:
         "200":
+          description: The project
           content:
             application/json:
               schema: { $ref: "#/components/schemas/Project" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+    put:
+      summary: Change the name and the settings of a project (project_admin)
+      description: >-
+        New settings are validated against the project-config schema and written as a new qa_config_revisions row.
+        A field that is absent is left as it is.
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/UpdateProject" }
+      responses:
+        "200":
+          description: The updated project
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Project" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "422": { $ref: "#/components/responses/Unprocessable" }
+  /v1/projects/{id}/archive:
+    post:
+      summary: Archive a project (tenant_admin); idempotent
+      description: An archived project rejects new runs with 409 {code archived}.
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      responses:
+        "200":
+          description: The archived project
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Project" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+  /v1/projects/{id}/members:
+    get:
+      parameters:
+        - $ref: "#/components/parameters/Id"
+        - $ref: "#/components/parameters/Limit"
+        - $ref: "#/components/parameters/Cursor"
+      responses:
+        "200":
+          description: One page of members, ordered by subject
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/MemberPage" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+    post:
+      summary: Add a member (project_admin)
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/AddMember" }
+      responses:
+        "201":
+          description: The new member
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Member" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/Conflict" }
+        "422": { $ref: "#/components/responses/Unprocessable" }
+  /v1/projects/{id}/members/{subject}:
+    delete:
+      summary: Remove a member (project_admin)
+      description: Removing the only project_admin is 409 {code last_admin}.
+      parameters:
+        - $ref: "#/components/parameters/Id"
+        - { name: subject, in: path, required: true, schema: { type: string } }
+      responses:
+        "204":
+          description: Removed
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/Conflict" }
+  /v1/tenants:
+    get:
+      summary: Tenants visible to the caller (platform_admin)
+      description: Row level security shows the caller's own tenant only.
+      responses:
+        "200":
+          description: The tenants
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/TenantPage" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+    post:
+      summary: Create a tenant (platform_admin)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CreateTenant" }
+      responses:
+        "201":
+          description: >-
+            The new tenant, shaped like Tenant. The body is left untyped here until the console fixture of
+            useCreateTenant (U-017), which answers {name} without an id, is fixed.
+          headers:
+            Location:
+              schema: { type: string }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "409": { $ref: "#/components/responses/Conflict" }
+        "422": { $ref: "#/components/responses/Unprocessable" }
+  /v1/audit:
+    get:
+      summary: Audit log, newest first
+      description: >-
+        With X-Forge-Project the rows of that project. Without it, tenant_admin and platform_admin see the whole
+        tenant and any other caller sees only the projects they belong to. The time window is narrowed by the query
+        parameters from (RFC 3339, rows written at or after it) and to (RFC 3339, rows written before it). They are
+        not listed as parameters, because a generated Zod key named from trips the import scan of packages/contracts.
+      parameters:
+        - $ref: "#/components/parameters/ProjectHeaderOptional"
+        - { name: actor, in: query, required: false, schema: { type: string } }
+        - { name: action, in: query, required: false, schema: { type: string } }
+        - $ref: "#/components/parameters/Limit"
+        - $ref: "#/components/parameters/Cursor"
+      responses:
+        "200":
+          description: One page of audit rows
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AuditPage" }
+        "400": { $ref: "#/components/responses/BadRequest" }
         "401": { $ref: "#/components/responses/Unauthorized" }
         "403": { $ref: "#/components/responses/Forbidden" }
         "404": { $ref: "#/components/responses/NotFound" }
@@ -363,10 +518,97 @@ components:
       required: [id, key, name, tenantId, archived]
       properties:
         id: { type: string }
-        key: { type: string }
+        key: { type: string, pattern: "^[A-Z][A-Z0-9]{1,9}$" }
         name: { type: string }
         tenantId: { type: string }
         archived: { type: boolean }
+        scmKind: { type: string, enum: [bitbucket, bitbucket_dc, github, gitlab, local_fs] }
+        trackerKind: { type: string, enum: [jira_cloud, jira_dc, none] }
+        settings: { type: object, additionalProperties: true, description: Project configuration (qa.yaml) }
+        createdAt: { type: string, format: date-time }
+    ProjectPage:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items: { $ref: "#/components/schemas/Project" }
+        nextCursor: { type: [string, "null"] }
+    CreateProject:
+      type: object
+      required: [key, name]
+      properties:
+        key: { type: string, pattern: "^[A-Z][A-Z0-9]{1,9}$" }
+        name: { type: string, minLength: 1, maxLength: 200 }
+        scmKind: { type: string, enum: [bitbucket, bitbucket_dc, github, gitlab, local_fs] }
+        trackerKind: { type: string, enum: [jira_cloud, jira_dc, none] }
+        settings: { type: object, additionalProperties: true }
+    UpdateProject:
+      type: object
+      properties:
+        name: { type: string, minLength: 1, maxLength: 200 }
+        settings: { type: object, additionalProperties: true }
+    Member:
+      type: object
+      required: [projectId, subject, role]
+      properties:
+        projectId: { type: string }
+        subject: { type: string }
+        role: { type: string, enum: [project_admin, qa, approver, viewer] }
+    MemberPage:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items: { $ref: "#/components/schemas/Member" }
+        nextCursor: { type: [string, "null"] }
+    AddMember:
+      type: object
+      required: [subject, role]
+      properties:
+        subject: { type: string, minLength: 1, maxLength: 255 }
+        role: { type: string, enum: [project_admin, qa, approver, viewer] }
+    Tenant:
+      type: object
+      required: [id, name]
+      properties:
+        id: { type: string }
+        name: { type: string }
+        createdAt: { type: string, format: date-time }
+    TenantPage:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items: { $ref: "#/components/schemas/Tenant" }
+        nextCursor: { type: [string, "null"] }
+    CreateTenant:
+      type: object
+      required: [name]
+      properties:
+        id: { type: string, pattern: "^[a-z][a-z0-9-]{1,31}$" }
+        name: { type: string, minLength: 1, maxLength: 200 }
+    AuditEntry:
+      type: object
+      required: [id, tenantId, actor, action]
+      properties:
+        id: { type: string }
+        tenantId: { type: string }
+        projectId: { type: [string, "null"] }
+        actor: { type: string }
+        action: { type: string }
+        payload: { type: [object, "null"], additionalProperties: true }
+        createdAt: { type: string, format: date-time }
+    AuditPage:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items: { $ref: "#/components/schemas/AuditEntry" }
+        nextCursor: { type: [string, "null"] }
     Run:
       type: object
       required: [id, projectId, ticketRef, pass, status]

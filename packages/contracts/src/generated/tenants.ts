@@ -9,9 +9,28 @@ import zod from 'zod';
 
 
 /**
- * @summary platform_admin only
+ * Row level security shows the caller's own tenant only.
+ * @summary Tenants visible to the caller (platform_admin)
  */
-export const getTenantsResponse = zod.any()
+export const getTenantsResponse = zod.object({
+  "items": zod.array(zod.object({
+  "id": zod.string(),
+  "name": zod.string(),
+  "createdAt": zod.string().datetime({}).optional()
+})),
+  "nextCursor": zod.string().nullish()
+})
+
+/**
+ * @summary Create a tenant (platform_admin)
+ */
+export const postTenantsBodyIdRegExp = new RegExp('^[a-z][a-z0-9-]{1,31}$');
+export const postTenantsBodyNameMax = 200;
+
+export const postTenantsBody = zod.object({
+  "id": zod.string().regex(postTenantsBodyIdRegExp).optional(),
+  "name": zod.string().min(1).max(postTenantsBodyNameMax)
+})
 
 export const postTenantsResponse = zod.any()
 

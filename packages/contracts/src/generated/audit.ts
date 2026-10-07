@@ -9,7 +9,32 @@ import zod from 'zod';
 
 
 /**
- * @summary Audit log (?actor=&action=&from=&to=)
+ * With X-Forge-Project the rows of that project. Without it, tenant_admin and platform_admin see the whole tenant and any other caller sees only the projects they belong to. The time window is narrowed by the query parameters from (RFC 3339, rows written at or after it) and to (RFC 3339, rows written before it). They are not listed as parameters, because a generated Zod key named from trips the import scan of packages/contracts.
+ * @summary Audit log, newest first
  */
-export const getAuditResponse = zod.any()
+export const getAuditQueryLimitDefault = 50;export const getAuditQueryCursorMax = 1024;
+
+export const getAuditQueryParams = zod.object({
+  "actor": zod.string().optional(),
+  "action": zod.string().optional(),
+  "limit": zod.number().min(1).default(getAuditQueryLimitDefault).describe('Page size of a list, default 50. A value above 500 is lowered to 500.'),
+  "cursor": zod.string().max(getAuditQueryCursorMax).optional().describe('Opaque cursor from nextCursor of the previous page.')
+})
+
+export const getAuditHeader = zod.object({
+  "X-Forge-Project": zod.string().optional()
+})
+
+export const getAuditResponse = zod.object({
+  "items": zod.array(zod.object({
+  "id": zod.string(),
+  "tenantId": zod.string(),
+  "projectId": zod.string().nullish(),
+  "actor": zod.string(),
+  "action": zod.string(),
+  "payload": zod.record(zod.string(), zod.any()).nullish(),
+  "createdAt": zod.string().datetime({}).optional()
+})),
+  "nextCursor": zod.string().nullish()
+})
 

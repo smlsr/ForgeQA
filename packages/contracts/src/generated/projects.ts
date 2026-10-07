@@ -8,70 +8,193 @@ import zod from 'zod';
 
 
 
+/**
+ * tenant_admin and platform_admin see every project of the tenant. Any other caller sees the projects listed in the token plus the projects where the subject has a qa_project_members row.
+ * @summary Projects the caller may see, ordered by key
+ */
+export const listProjectsQueryLimitDefault = 50;export const listProjectsQueryCursorMax = 1024;
+
+export const listProjectsQueryParams = zod.object({
+  "limit": zod.number().min(1).default(listProjectsQueryLimitDefault).describe('Page size of a list, default 50. A value above 500 is lowered to 500.'),
+  "cursor": zod.string().max(listProjectsQueryCursorMax).optional().describe('Opaque cursor from nextCursor of the previous page.')
+})
+
 export const listProjectsHeader = zod.object({
   "X-Forge-Project": zod.string().optional()
 })
 
+export const listProjectsResponseItemsItemKeyRegExp = new RegExp('^[A-Z][A-Z0-9]{1,9}$');
+
+
 export const listProjectsResponse = zod.object({
   "items": zod.array(zod.object({
   "id": zod.string(),
-  "key": zod.string(),
+  "key": zod.string().regex(listProjectsResponseItemsItemKeyRegExp),
   "name": zod.string(),
   "tenantId": zod.string(),
-  "archived": zod.boolean()
-}))
+  "archived": zod.boolean(),
+  "scmKind": zod.enum(['bitbucket', 'bitbucket_dc', 'github', 'gitlab', 'local_fs']).optional(),
+  "trackerKind": zod.enum(['jira_cloud', 'jira_dc', 'none']).optional(),
+  "settings": zod.record(zod.string(), zod.any()).optional().describe('Project configuration (qa.yaml)'),
+  "createdAt": zod.string().datetime({}).optional()
+})),
+  "nextCursor": zod.string().nullish()
 })
 
-export const createProjectBody = zod.object({
-  "key": zod.string(),
-  "name": zod.string()
+/**
+ * The tenant comes from the token; tenantId and tenant_id in the body are ignored. The key is unique per tenant. The base skill pack is cloned into qa_project_skills, the environment local-compose is created and the first qa config revision is written. Honours Idempotency-Key (replay is kept in the memory of one qa-api process).
+ * @summary Create a project in the caller's tenant (tenant_admin)
+ */
+export const createProjectHeaderIdempotencyKeyMax = 255;
+
+export const createProjectHeader = zod.object({
+  "Idempotency-Key": zod.string().max(createProjectHeaderIdempotencyKeyMax).optional().describe('Creating POSTs inside a project. The same key with the same method, path and body, within 24 hours, returns the stored first 2xx response with the header Idempotent-Replayed true; the same key with a different request is 409 idempotency_conflict.')
 })
+
+export const createProjectBodyKeyRegExp = new RegExp('^[A-Z][A-Z0-9]{1,9}$');
+export const createProjectBodyNameMax = 200;
+
+export const createProjectBody = zod.object({
+  "key": zod.string().regex(createProjectBodyKeyRegExp),
+  "name": zod.string().min(1).max(createProjectBodyNameMax),
+  "scmKind": zod.enum(['bitbucket', 'bitbucket_dc', 'github', 'gitlab', 'local_fs']).optional(),
+  "trackerKind": zod.enum(['jira_cloud', 'jira_dc', 'none']).optional(),
+  "settings": zod.record(zod.string(), zod.any()).optional()
+})
+
+export const createProjectResponseKeyRegExp = new RegExp('^[A-Z][A-Z0-9]{1,9}$');
+
 
 export const createProjectResponse = zod.object({
   "id": zod.string(),
-  "key": zod.string(),
+  "key": zod.string().regex(createProjectResponseKeyRegExp),
   "name": zod.string(),
   "tenantId": zod.string(),
-  "archived": zod.boolean()
+  "archived": zod.boolean(),
+  "scmKind": zod.enum(['bitbucket', 'bitbucket_dc', 'github', 'gitlab', 'local_fs']).optional(),
+  "trackerKind": zod.enum(['jira_cloud', 'jira_dc', 'none']).optional(),
+  "settings": zod.record(zod.string(), zod.any()).optional().describe('Project configuration (qa.yaml)'),
+  "createdAt": zod.string().datetime({}).optional()
 })
 
 export const getProjectsByIdParams = zod.object({
   "id": zod.string()
 })
 
+export const getProjectsByIdResponseKeyRegExp = new RegExp('^[A-Z][A-Z0-9]{1,9}$');
+
+
 export const getProjectsByIdResponse = zod.object({
   "id": zod.string(),
-  "key": zod.string(),
+  "key": zod.string().regex(getProjectsByIdResponseKeyRegExp),
   "name": zod.string(),
   "tenantId": zod.string(),
-  "archived": zod.boolean()
+  "archived": zod.boolean(),
+  "scmKind": zod.enum(['bitbucket', 'bitbucket_dc', 'github', 'gitlab', 'local_fs']).optional(),
+  "trackerKind": zod.enum(['jira_cloud', 'jira_dc', 'none']).optional(),
+  "settings": zod.record(zod.string(), zod.any()).optional().describe('Project configuration (qa.yaml)'),
+  "createdAt": zod.string().datetime({}).optional()
+})
+
+/**
+ * New settings are validated against the project-config schema and written as a new qa_config_revisions row. A field that is absent is left as it is.
+ * @summary Change the name and the settings of a project (project_admin)
+ */
+export const putProjectsByIdParams = zod.object({
+  "id": zod.string()
+})
+
+export const putProjectsByIdBodyNameMax = 200;
+
+export const putProjectsByIdBody = zod.object({
+  "name": zod.string().min(1).max(putProjectsByIdBodyNameMax).optional(),
+  "settings": zod.record(zod.string(), zod.any()).optional()
+})
+
+export const putProjectsByIdResponseKeyRegExp = new RegExp('^[A-Z][A-Z0-9]{1,9}$');
+
+
+export const putProjectsByIdResponse = zod.object({
+  "id": zod.string(),
+  "key": zod.string().regex(putProjectsByIdResponseKeyRegExp),
+  "name": zod.string(),
+  "tenantId": zod.string(),
+  "archived": zod.boolean(),
+  "scmKind": zod.enum(['bitbucket', 'bitbucket_dc', 'github', 'gitlab', 'local_fs']).optional(),
+  "trackerKind": zod.enum(['jira_cloud', 'jira_dc', 'none']).optional(),
+  "settings": zod.record(zod.string(), zod.any()).optional().describe('Project configuration (qa.yaml)'),
+  "createdAt": zod.string().datetime({}).optional()
+})
+
+/**
+ * An archived project rejects new runs with 409 {code archived}.
+ * @summary Archive a project (tenant_admin); idempotent
+ */
+export const postProjectsByIdArchiveParams = zod.object({
+  "id": zod.string()
+})
+
+export const postProjectsByIdArchiveResponseKeyRegExp = new RegExp('^[A-Z][A-Z0-9]{1,9}$');
+
+
+export const postProjectsByIdArchiveResponse = zod.object({
+  "id": zod.string(),
+  "key": zod.string().regex(postProjectsByIdArchiveResponseKeyRegExp),
+  "name": zod.string(),
+  "tenantId": zod.string(),
+  "archived": zod.boolean(),
+  "scmKind": zod.enum(['bitbucket', 'bitbucket_dc', 'github', 'gitlab', 'local_fs']).optional(),
+  "trackerKind": zod.enum(['jira_cloud', 'jira_dc', 'none']).optional(),
+  "settings": zod.record(zod.string(), zod.any()).optional().describe('Project configuration (qa.yaml)'),
+  "createdAt": zod.string().datetime({}).optional()
 })
 
 export const getProjectsByIdMembersParams = zod.object({
   "id": zod.string()
 })
 
-export const getProjectsByIdMembersResponse = zod.any()
+export const getProjectsByIdMembersQueryLimitDefault = 50;export const getProjectsByIdMembersQueryCursorMax = 1024;
 
+export const getProjectsByIdMembersQueryParams = zod.object({
+  "limit": zod.number().min(1).default(getProjectsByIdMembersQueryLimitDefault).describe('Page size of a list, default 50. A value above 500 is lowered to 500.'),
+  "cursor": zod.string().max(getProjectsByIdMembersQueryCursorMax).optional().describe('Opaque cursor from nextCursor of the previous page.')
+})
+
+export const getProjectsByIdMembersResponse = zod.object({
+  "items": zod.array(zod.object({
+  "projectId": zod.string(),
+  "subject": zod.string(),
+  "role": zod.enum(['project_admin', 'qa', 'approver', 'viewer'])
+})),
+  "nextCursor": zod.string().nullish()
+})
+
+/**
+ * @summary Add a member (project_admin)
+ */
 export const postProjectsByIdMembersParams = zod.object({
   "id": zod.string()
 })
 
+export const postProjectsByIdMembersBodySubjectMax = 255;
+
 export const postProjectsByIdMembersBody = zod.object({
+  "subject": zod.string().min(1).max(postProjectsByIdMembersBodySubjectMax),
+  "role": zod.enum(['project_admin', 'qa', 'approver', 'viewer'])
+})
+
+export const postProjectsByIdMembersResponse = zod.object({
+  "projectId": zod.string(),
   "subject": zod.string(),
   "role": zod.enum(['project_admin', 'qa', 'approver', 'viewer'])
 })
 
-export const postProjectsByIdMembersResponse = zod.any()
-
+/**
+ * Removing the only project_admin is 409 {code last_admin}.
+ * @summary Remove a member (project_admin)
+ */
 export const deleteProjectsByIdMembersBySubjectParams = zod.object({
   "id": zod.string(),
   "subject": zod.string()
 })
-
-export const postProjectsByIdArchiveParams = zod.object({
-  "id": zod.string()
-})
-
-export const postProjectsByIdArchiveResponse = zod.any()
 
