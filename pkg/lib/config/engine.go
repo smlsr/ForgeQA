@@ -296,6 +296,10 @@ type PutResult struct {
 	// Created is false when the body equalled the current revision, so nothing
 	// was written.
 	Created bool
+	// View is the effective document of the kind as it stood right after this
+	// call, read under the write lock so no other write can come between. Set
+	// only by PutWithView and RollbackWithView.
+	View KindView
 }
 
 // Put validates body, a document of kind that holds only the keys to set, and
@@ -305,10 +309,16 @@ type PutResult struct {
 // revision returns that revision with Created false; a rollback to a different
 // revision always writes a row.
 func (e *Engine) Put(ctx context.Context, projectID string, kind Kind, body []byte, actor string) (PutResult, error) {
-	return e.put(ctx, projectID, kind, body, actor, "")
+	return e.put(ctx, projectID, kind, body, actor, "", false)
 }
 
-func (e *Engine) put(ctx context.Context, projectID string, kind Kind, body []byte, actor, rollbackOf string) (PutResult, error) {
+// PutWithView is Put, and also returns in PutResult.View the effective
+// document of kind that includes the revision the result describes.
+func (e *Engine) PutWithView(ctx context.Context, projectID string, kind Kind, body []byte, actor string) (PutResult, error) {
+	return e.put(ctx, projectID, kind, body, actor, "", true)
+}
+
+func (e *Engine) put(ctx context.Context, projectID string, kind Kind, body []byte, actor, rollbackOf string, withView bool) (PutResult, error) {
 	if projectID == "" {
 		return PutResult{}, fmt.Errorf("%w: project id is required", ErrInvalid)
 	}
@@ -338,7 +348,8 @@ func (e *Engine) put(ctx context.Context, projectID string, kind Kind, body []by
 		merge(before, decodeBody(prev))
 		sameTarget := rollbackOf == "" || rollbackOf == prev.ID
 		if sameTarget && bytes.Equal(canonical(decodeBody(prev)), canonical(doc)) {
-			return PutResult{Revision: RevisionView{Revision: prev, Diff: []Change{}}}, nil
+			res := PutResult{Revision: RevisionView{Revision: prev, Diff: []Change{}}}
+			return e.withView(ctx, res, withView)
 		}
 	}
 	rev := Revision{
@@ -353,7 +364,20 @@ func (e *Engine) put(ctx context.Context, projectID string, kind Kind, body []by
 		return PutResult{}, fmt.Errorf("config: write %s revision: %w", kind, err)
 	}
 	e.publish(ctx, rev)
-	return PutResult{Revision: RevisionView{Revision: rev, Diff: Diff(before, effective)}, Created: true}, nil
+	return e.withView(ctx, PutResult{Revision: RevisionView{Revision: rev, Diff: Diff(before, effective)}, Created: true}, withView)
+}
+
+// withView fills res.View when asked to. The caller holds e.mu.
+func (e *Engine) withView(ctx context.Context, res PutResult, want bool) (PutResult, error) {
+	if !want {
+		return res, nil
+	}
+	view, err := e.EffectiveKind(ctx, res.Revision.ProjectID, res.Revision.Kind)
+	if err != nil {
+		return PutResult{}, err
+	}
+	res.View = view
+	return res, nil
 }
 
 func (e *Engine) publish(ctx context.Context, rev Revision) {
@@ -371,6 +395,16 @@ func (e *Engine) publish(ctx context.Context, rev Revision) {
 // Rollback writes a new revision whose body equals revisionID's. History is
 // never deleted: the rollback is one more row, marked with the revision it copied.
 func (e *Engine) Rollback(ctx context.Context, projectID, revisionID, actor string) (PutResult, error) {
+	return e.rollback(ctx, projectID, revisionID, actor, false)
+}
+
+// RollbackWithView is Rollback, and also returns in PutResult.View the
+// effective document of the kind that includes the revision the result describes.
+func (e *Engine) RollbackWithView(ctx context.Context, projectID, revisionID, actor string) (PutResult, error) {
+	return e.rollback(ctx, projectID, revisionID, actor, true)
+}
+
+func (e *Engine) rollback(ctx context.Context, projectID, revisionID, actor string, withView bool) (PutResult, error) {
 	if err := e.store.CheckProject(ctx, projectID); err != nil {
 		return PutResult{}, err
 	}
@@ -381,7 +415,7 @@ func (e *Engine) Rollback(ctx context.Context, projectID, revisionID, actor stri
 	if !ok {
 		return PutResult{}, fmt.Errorf("%w: revision %s", ErrNotFound, revisionID)
 	}
-	return e.put(ctx, projectID, target.Kind, target.Body, actor, target.ID)
+	return e.put(ctx, projectID, target.Kind, target.Body, actor, target.ID, withView)
 }
 
 // Revisions lists the revisions of a project, newest first, each with its diff.

@@ -6,7 +6,9 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"strings"
+	"sync"
 	"testing"
+	"time"
 
 	"github.com/go-chi/chi/v5"
 
@@ -255,5 +257,111 @@ func TestConfigAPI_AC6_NoEngineMountsNothing(t *testing.T) {
 	Mount(r, Config{})
 	if got := do(r, http.MethodGet, Path, "").Code; got != http.StatusNotFound {
 		t.Errorf("unmounted = %d, want 404", got)
+	}
+}
+
+// racingStore commits a competing write of the same kind the first time the
+// engine reads a revision after one of its own appends, which is the window a
+// handler that reads the effective view outside the write lock would hit.
+type racingStore struct {
+	*lib.MemoryStore
+	mu    sync.Mutex
+	armed bool
+	racer func()
+}
+
+func (s *racingStore) Append(ctx context.Context, rev lib.Revision, settings lib.Doc) error {
+	if err := s.MemoryStore.Append(ctx, rev, settings); err != nil {
+		return err
+	}
+	s.mu.Lock()
+	s.armed = s.racer != nil
+	s.mu.Unlock()
+	return nil
+}
+
+func (s *racingStore) Latest(ctx context.Context, projectID string, kind lib.Kind) (lib.Revision, bool, error) {
+	s.mu.Lock()
+	fire := s.armed
+	s.armed = false
+	s.mu.Unlock()
+	if fire {
+		done := make(chan struct{})
+		go func() {
+			defer close(done)
+			s.racer()
+		}()
+		select {
+		case <-done:
+		case <-time.After(300 * time.Millisecond):
+		}
+	}
+	return s.MemoryStore.Latest(ctx, projectID, kind)
+}
+
+type writeBody struct {
+	Revision   revisionBody `json:"revision"`
+	RevisionID string       `json:"revisionId"`
+	Created    bool         `json:"created"`
+	Config     map[string]any
+}
+
+func racingSetup(t *testing.T) (http.Handler, *racingStore, *lib.Engine) {
+	t.Helper()
+	store := &racingStore{MemoryStore: lib.NewMemoryStore(testProject)}
+	engine, err := lib.New(lib.Options{Store: store})
+	if err != nil {
+		t.Fatal(err)
+	}
+	r := chi.NewRouter()
+	Mount(r, Config{
+		Engine:  engine,
+		Project: func(context.Context) string { return testProject },
+		Claims:  func(context.Context) (common.Claims, bool) { return common.Claims{Subject: "user-42"}, true },
+	})
+	return r, store, engine
+}
+
+func TestConfigAPI_AC2_PutResponseDescribesTheRevisionItWrote(t *testing.T) {
+	h, store, engine := racingSetup(t)
+	store.racer = func() {
+		if _, err := engine.Put(context.Background(), testProject, lib.KindThresholds, []byte(`{"coverageChangedPct":99}`), "racer"); err != nil {
+			t.Errorf("competing write: %v", err)
+		}
+	}
+	rec := do(h, http.MethodPut, "/v1/config/thresholds", `{"coverageChangedPct":85}`)
+	if rec.Code != http.StatusCreated {
+		t.Fatalf("PUT = %d: %s", rec.Code, rec.Body)
+	}
+	got := decode[writeBody](t, rec)
+	if got.RevisionID != got.Revision.ID {
+		t.Errorf("revisionId %q is not the revision written, %q", got.RevisionID, got.Revision.ID)
+	}
+	if got.Config["coverageChangedPct"] != 85.0 {
+		t.Errorf("config coverageChangedPct = %v, want the 85 this request wrote", got.Config["coverageChangedPct"])
+	}
+}
+
+func TestConfigAPI_AC5_RollbackResponseDescribesTheRevisionItWrote(t *testing.T) {
+	h, store, engine := racingSetup(t)
+	first := decode[writeBody](t, do(h, http.MethodPut, "/v1/config/thresholds", `{"coverageChangedPct":70}`))
+	if rec := do(h, http.MethodPut, "/v1/config/thresholds", `{"coverageChangedPct":80}`); rec.Code != http.StatusCreated {
+		t.Fatalf("second PUT = %d: %s", rec.Code, rec.Body)
+	}
+	store.racer = func() {
+		if _, err := engine.Put(context.Background(), testProject, lib.KindThresholds, []byte(`{"coverageChangedPct":99}`), "racer"); err != nil {
+			t.Errorf("competing write: %v", err)
+		}
+	}
+	rec := do(h, http.MethodPost, "/v1/config/revisions/"+first.Revision.ID+"/rollback", "")
+	if rec.Code != http.StatusCreated {
+		t.Fatalf("rollback = %d: %s", rec.Code, rec.Body)
+	}
+	got := decode[writeBody](t, rec)
+	if got.RevisionID != got.Revision.ID {
+		t.Errorf("revisionId %q is not the revision written, %q", got.RevisionID, got.Revision.ID)
+	}
+	if got.Config["coverageChangedPct"] != 70.0 {
+		t.Errorf("config coverageChangedPct = %v, want the 70 this rollback wrote", got.Config["coverageChangedPct"])
 	}
 }

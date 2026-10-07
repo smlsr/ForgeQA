@@ -170,11 +170,7 @@ func putHandler(cfg Config) httpx.HandlerFunc {
 		if err != nil {
 			return httpx.E(httpx.CodePayloadTooLarge, "body is too large")
 		}
-		res, err := cfg.Engine.Put(r.Context(), project, kind, raw, actor)
-		if err != nil {
-			return fail(err)
-		}
-		view, err := cfg.Engine.EffectiveKind(r.Context(), project, kind)
+		res, err := cfg.Engine.PutWithView(r.Context(), project, kind, raw, actor)
 		if err != nil {
 			return fail(err)
 		}
@@ -182,7 +178,7 @@ func putHandler(cfg Config) httpx.HandlerFunc {
 		if res.Created {
 			status = http.StatusCreated
 		}
-		return httpx.WriteJSON(w, status, putResponse{KindView: view, Revision: res.Revision, Created: res.Created})
+		return httpx.WriteJSON(w, status, putResponse{KindView: res.View, Revision: res.Revision, Created: res.Created})
 	}
 }
 
@@ -220,11 +216,7 @@ func rollbackHandler(cfg Config) httpx.HandlerFunc {
 		if err != nil {
 			return err
 		}
-		res, err := cfg.Engine.Rollback(r.Context(), project, chi.URLParam(r, "id"), actor)
-		if err != nil {
-			return fail(err)
-		}
-		view, err := cfg.Engine.EffectiveKind(r.Context(), project, res.Revision.Kind)
+		res, err := cfg.Engine.RollbackWithView(r.Context(), project, chi.URLParam(r, "id"), actor)
 		if err != nil {
 			return fail(err)
 		}
@@ -232,7 +224,7 @@ func rollbackHandler(cfg Config) httpx.HandlerFunc {
 		if res.Created {
 			status = http.StatusCreated
 		}
-		return httpx.WriteJSON(w, status, putResponse{KindView: view, Revision: res.Revision, Created: res.Created})
+		return httpx.WriteJSON(w, status, putResponse{KindView: res.View, Revision: res.Revision, Created: res.Created})
 	}
 }
 

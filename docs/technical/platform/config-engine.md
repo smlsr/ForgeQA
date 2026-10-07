@@ -54,7 +54,7 @@ Go, `package config`:
 |---|---|
 | `New(Options{Store, Repo, Writer, Bus, Clock, Logger})` | `Store` is required; the rest are optional |
 | `Engine.Effective(ctx, project) (Config, Sources, error)` | merged documents, per-key sources, warnings |
-| `Engine.EffectiveKind`, `Put`, `Rollback`, `Revisions`, `Sync` | the operations behind the routes |
+| `Engine.EffectiveKind`, `Put`, `Rollback`, `Revisions`, `Sync` | the operations behind the routes; the write routes call `PutWithView` and `RollbackWithView`, which read the effective view under the write lock so the response describes the revision that request wrote |
 | `Config.QA()`, `Config.Thresholds()` | typed `common.ProjectConfig` and `common.Thresholds` |
 | `Validate(kind, body)`, `Defaults(kind)`, `ParseKind`, `Kinds` | schemas and built-in defaults (`defaults/*.json`) |
 | `Diff(a, b)`, `ParseYAML`, `ToYAML` | helpers |
