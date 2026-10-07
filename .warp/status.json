@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-10-07T14:01:43Z",
+  "updatedAt": "2026-10-07T14:03:07Z",
   "runState": "running",
   "paused": false,
   "done": [
@@ -791,11 +791,11 @@
     },
     {
       "id": "A-019",
-      "status": "recovering",
+      "status": "review",
       "summary": "Repository API: tree, file, blame, PRs, search, propose test-path patch",
       "size": "S",
       "autoMerge": true,
-      "pr": null,
+      "pr": "https://github.com/smlsr/ForgeQA/pull/68",
       "bugbot": null,
       "ci": null,
       "bugbotFixed": 0,
@@ -2337,9 +2337,9 @@
     "total": 145,
     "byStatus": {
       "merged": 42,
-      "recovering": 17,
+      "recovering": 16,
       "queued": 85,
-      "review": 1,
+      "review": 2,
       "done": 0
     },
     "done": 42,
@@ -2357,6 +2357,6 @@
     "byModule": {
       "null": 145
     },
-    "computedAt": "2026-10-07T14:01:43Z"
+    "computedAt": "2026-10-07T14:03:07Z"
   }
 }

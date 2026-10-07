@@ -1496,3 +1496,5 @@
 {"commentId": "10420", "event": "claim", "id": "W-021", "ts": "2026-10-07T13:54:09Z", "type": "jira-comment", "where": "jira"}
 {"ts": "2026-10-07T13:58:15Z", "type": "subagent-stop"}
 {"commentId": "pending", "event": "pr-opened", "id": "A-006", "ts": "2026-10-07T14:01:23Z", "type": "jira-comment", "where": "jira"}
+{"ts": "2026-10-07T14:02:35Z", "type": "subagent-stop"}
+{"commentId": "10423", "event": "pr-opened", "id": "A-019", "ts": "2026-10-07T14:03:07Z", "type": "jira-comment", "where": "jira"}

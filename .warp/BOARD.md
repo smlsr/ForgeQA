@@ -1,6 +1,6 @@
 # Warp board
 
-Updated 2026-10-07T14:01:43Z · paused=False
+Updated 2026-10-07T14:03:07Z · paused=False
 
 - Tickets: **42/145** (29.0%)
 - Tokens: **0** · agent minutes: **762**
@@ -12,8 +12,8 @@ Updated 2026-10-07T14:01:43Z · paused=False
 | status | n |
 |---|---|
 | queued | 85 |
-| recovering | 17 |
-| review | 1 |
+| recovering | 16 |
+| review | 2 |
 | merged | 42 |
 
 ## Gates
@@ -54,7 +54,7 @@ None.
 - **A-018** recovering agent=shuttle-A-018-r1 locks=cmd/qa-api/handlers/voice, tasks/A-018, …
 - **A-022** recovering agent=shuttle-A-022-r1 locks=cmd/qa-api/handlers/datasets, tasks/A-022, …
 - **A-003** recovering agent=shuttle-A-003-r1 locks=cmd/qa-api/handlers/queue, cmd/qa-api/handlers/dashboard, …
-- **A-019** recovering agent=shuttle-A-019-r1 locks=cmd/qa-api/handlers/repo, tasks/A-019, …
+- **A-019** review agent=shuttle-A-019-r1 locks=cmd/qa-api/handlers/repo, tasks/A-019, …
 - **C-006** recovering agent=shuttle-C-006-r1 locks=pkg/lib/git, pkg/lib/connectors/localfs, …
 - **A-001** recovering agent=shuttle-A-001-r1 locks=cmd/qa-api/handlers/projects, pkg/lib/projects, …
 - **P-013** recovering agent=shuttle-P-013-r1 locks=pkg/lib/models, cmd/qa-api/handlers/models, …
