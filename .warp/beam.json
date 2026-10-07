@@ -8752,7 +8752,7 @@
       "acs": null,
       "plannedStart": null,
       "plannedMerge": null,
-      "status": "fix",
+      "status": "bugbot_running",
       "agent": "subagent:A-002",
       "branch": "warp/A-002-FQA-273",
       "attempts": 2,
@@ -8763,29 +8763,27 @@
         "id": null,
         "openedAt": "2026-10-07T18:26:18Z",
         "reviewedAt": null,
-        "bugbot": "fail",
-        "bugbotEvidence": "cmd/qa-api/handlers/runs/events.go:67-105 live stage.completed events are not suppressed after the backlog drain, so SSE replays duplicates",
+        "bugbot": "",
+        "bugbotEvidence": "Fix de8323f drops replayed stage completions for the whole connection. MERGEABLE. CI in progress. New Bugbot requested.",
         "ci": "pending",
         "approvedAt": null,
         "mergedAt": null,
         "agentFinished": true,
         "opened": true,
-        "sha": "c96902018fdf6b3be00fc219b3c6d1987479ee3d",
+        "sha": "de8323f4b7dca7cb7cb332132356c36905ab7da6",
         "bugbotRequested": true,
-        "bugbotRequestedCycle": 1,
+        "bugbotRequestedCycle": 2,
         "comments": {
           "pr-opened": {
             "at": "2026-10-07T18:27:33Z",
             "id": "6044211789"
           }
         },
-        "bugbotFindings": [
-          "cmd/qa-api/handlers/runs/events.go:67-105 live stage.completed events are not suppressed after the backlog drain, so SSE replays duplicates"
-        ],
+        "bugbotFindings": [],
         "rollup": "pending",
         "conflict": false,
         "mergeable": "CONFLICTING",
-        "reviewCycle": 1
+        "reviewCycle": 2
       },
       "jira": {
         "status": "In Progress",
@@ -8844,16 +8842,16 @@
         "lastActive": "2026-10-07T18:26:18Z"
       },
       "shuttle": {
-        "pending": true,
+        "pending": false,
         "step": "fix",
         "hadPr": true
       },
-      "phase": "fixing",
+      "phase": "reviewing",
       "stalled": false,
       "worktree": ".warp/worktrees/A-002",
       "checkout": "worktree",
       "isolation": "worktree",
-      "subagentResult": "A-002 ok: c96902018fdf6b3be00fc219b3c6d1987479ee3d routes kept",
+      "subagentResult": "A-002 ok: de8323f4b7dca7cb7cb332132356c36905ab7da6 replayed stage completions dropped",
       "reportedHostname": "cursor",
       "parentHostname": "cursor",
       "plan": {
@@ -9593,7 +9591,7 @@
       "acs": null,
       "plannedStart": null,
       "plannedMerge": null,
-      "status": "fix",
+      "status": "bugbot_running",
       "agent": "subagent:W-006",
       "branch": "warp/W-006-FQA-285",
       "attempts": 2,
@@ -9604,32 +9602,30 @@
         "id": null,
         "openedAt": "2026-10-07T18:26:18Z",
         "reviewedAt": null,
-        "bugbot": "fail",
-        "bugbotEvidence": "pkg/lib/stages/s03impact/areas.go:251-262 writeLabels does not set tracker components from the YAML area component field",
+        "bugbot": "",
+        "bugbotEvidence": "Fix d3ba243 writes YAML area components. MERGEABLE. CI in progress. New Bugbot requested.",
         "ci": "pending",
         "approvedAt": null,
         "mergedAt": null,
         "agentFinished": true,
         "opened": true,
-        "sha": "b9a551a2da3c85752f7b900065c95cf24bd25441",
+        "sha": "d3ba243a2b292a04da3f99fefa604ad04d80489b",
         "bugbotRequested": true,
-        "bugbotRequestedCycle": 1,
+        "bugbotRequestedCycle": 2,
         "comments": {
           "pr-opened": {
             "at": "2026-10-07T18:27:33Z",
             "id": "6044211792"
           }
         },
-        "bugbotFindings": [
-          "pkg/lib/stages/s03impact/areas.go:251-262 writeLabels does not set tracker components from the YAML area component field"
-        ],
+        "bugbotFindings": [],
         "rollup": "pending",
         "conflict": false,
-        "reviewCycle": 1
+        "reviewCycle": 2
       },
       "jira": {
         "status": "In Progress",
-        "lastCommentAt": "2026-10-07T18:39:36Z",
+        "lastCommentAt": "2026-10-07T18:53:48Z",
         "externalId": "W-006",
         "id": "10316",
         "cloudId": "0a6a166e-8729-44fb-8ee6-7fcf65dd9ebe",
@@ -9666,6 +9662,10 @@
           "bugbot-rerun": {
             "at": "2026-10-07T18:39:36Z",
             "id": "10537"
+          },
+          "ci": {
+            "at": "2026-10-07T18:53:48Z",
+            "id": "10563"
           }
         }
       },
@@ -9680,16 +9680,16 @@
         "lastActive": "2026-10-07T18:26:18Z"
       },
       "shuttle": {
-        "pending": true,
+        "pending": false,
         "step": "fix",
         "hadPr": true
       },
-      "phase": "fixing",
+      "phase": "reviewing",
       "stalled": false,
       "worktree": ".warp/worktrees/W-006",
       "checkout": "worktree",
       "isolation": "worktree",
-      "subagentResult": "W-006 ok: b9a551a2 import boundary fixed",
+      "subagentResult": "W-006 ok: d3ba243a2b292a04da3f99fefa604ad04d80489b yaml area components written",
       "reportedHostname": "cursor",
       "parentHostname": "cursor",
       "plan": {
@@ -9873,7 +9873,7 @@
       "acs": null,
       "plannedStart": null,
       "plannedMerge": null,
-      "status": "bugbot_running",
+      "status": "review",
       "agent": "subagent:P-015",
       "branch": "warp/P-015-FQA-281",
       "attempts": 2,
@@ -9885,7 +9885,7 @@
         "openedAt": "2026-10-07T18:09:05Z",
         "reviewedAt": null,
         "bugbot": "",
-        "bugbotEvidence": "Fix e791b47 is MERGEABLE. Response view is read inside the write lock and both route sides were kept. CI in progress. New Bugbot requested.",
+        "bugbotEvidence": "Bugbot reported 1 finding and the validator removed it, so the review was not clean. No surviving defect. Held. Not merged.",
         "ci": "pending",
         "approvedAt": null,
         "mergedAt": null,
@@ -9908,7 +9908,7 @@
       },
       "jira": {
         "status": "In Progress",
-        "lastCommentAt": "2026-10-07T18:41:36Z",
+        "lastCommentAt": "2026-10-07T18:53:48Z",
         "externalId": "P-015",
         "id": "10312",
         "cloudId": "0a6a166e-8729-44fb-8ee6-7fcf65dd9ebe",
@@ -9945,6 +9945,10 @@
           "bugbot-rerun": {
             "at": "2026-10-07T18:41:36Z",
             "id": "10540"
+          },
+          "ci": {
+            "at": "2026-10-07T18:53:48Z",
+            "id": "10565"
           }
         }
       },
@@ -20460,10 +20464,10 @@
   "listener": {
     "state": "running",
     "agentId": "listener-20261007-1826",
-    "pid": "3332451",
+    "pid": "3341683",
     "startedAt": "2026-10-07T18:26:52Z",
     "stoppedAt": null,
-    "lastSeenAt": "2026-10-07T18:48:01Z",
+    "lastSeenAt": "2026-10-07T18:53:02Z",
     "turn": "turn-20261007-1826",
     "restarts": 1,
     "lastRestartReason": "recycle"
