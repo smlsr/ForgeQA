@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-10-07T17:59:27Z",
+  "updatedAt": "2026-10-07T18:10:57Z",
   "runState": "running",
   "paused": false,
   "done": [
@@ -1111,15 +1111,15 @@
     },
     {
       "id": "P-015",
-      "status": "coding",
+      "status": "review",
       "summary": "Config engine: schemas, DB revisions, precedence merge, rollback, repo sync",
       "size": "L",
       "autoMerge": true,
-      "pr": null,
+      "pr": "https://github.com/smlsr/ForgeQA/pull/96",
       "bugbot": null,
       "ci": null,
       "bugbotFixed": 0,
-      "sha": null,
+      "sha": "8bf687aa6653add72778000ff001c0e9cce9fed6",
       "via": null,
       "jiraDone": false,
       "agent": "subagent:P-015",
@@ -1143,11 +1143,11 @@
     },
     {
       "id": "W-005",
-      "status": "coding",
+      "status": "review",
       "summary": "S02 AC sufficiency judge: rubric scoring, rewrites, proposed ACs, auto-apply",
       "size": "M",
       "autoMerge": true,
-      "pr": null,
+      "pr": "https://github.com/smlsr/ForgeQA/pull/95",
       "bugbot": null,
       "ci": null,
       "bugbotFixed": 0,
@@ -1239,11 +1239,11 @@
     },
     {
       "id": "W-016",
-      "status": "coding",
+      "status": "review",
       "summary": "S07 authoring ticket: Forge-format render, split by kind, inline or sub-tasks",
       "size": "M",
       "autoMerge": true,
-      "pr": null,
+      "pr": "https://github.com/smlsr/ForgeQA/pull/94",
       "bugbot": null,
       "ci": null,
       "bugbotFixed": 0,
@@ -2337,8 +2337,8 @@
     "total": 145,
     "byStatus": {
       "merged": 55,
-      "review": 14,
-      "coding": 11,
+      "review": 17,
+      "coding": 8,
       "queued": 65,
       "done": 0
     },
@@ -2357,6 +2357,6 @@
     "byModule": {
       "null": 145
     },
-    "computedAt": "2026-10-07T17:59:27Z"
+    "computedAt": "2026-10-07T18:10:56Z"
   }
 }
