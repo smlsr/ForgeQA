@@ -6,8 +6,11 @@ import (
 	"github.com/go-chi/chi/v5"
 
 	"bitbucket.org/ttec-digital-ip/hos-forgeqa/cmd/qa-api/handlers/debug"
+	modelsapi "bitbucket.org/ttec-digital-ip/hos-forgeqa/cmd/qa-api/handlers/models"
 	"bitbucket.org/ttec-digital-ip/hos-forgeqa/pkg/common"
+	"bitbucket.org/ttec-digital-ip/hos-forgeqa/pkg/lib/auth"
 	"bitbucket.org/ttec-digital-ip/hos-forgeqa/pkg/lib/bus"
+	"bitbucket.org/ttec-digital-ip/hos-forgeqa/pkg/lib/models"
 )
 
 // routeDeps is what route registration takes from the process.
@@ -19,6 +22,12 @@ type routeDeps struct {
 	// Claims reads the caller's claims from the request context, where the
 	// UnpackToken middleware put them.
 	Claims func(ctx context.Context) (common.Claims, bool)
+	// ModelRoutes serves GET and PUT /v1/models/routes. Its Store is nil until
+	// the composition root builds the model router (P-013); the routes are then
+	// not mounted.
+	ModelRoutes models.Resolver
+	// ModelProber serves POST /v1/models/probe; nil leaves it unmounted.
+	ModelProber modelsapi.Prober
 }
 
 // registerRoutes mounts the /v1 routes of qa-api on r, which must already sit
@@ -26,4 +35,5 @@ type routeDeps struct {
 // line here and never edits another ticket's line.
 func registerRoutes(r chi.Router, d routeDeps) {
 	debug.Mount(r, debug.Config{Env: d.Env, Publisher: d.Publisher, Claims: d.Claims})
+	modelsapi.Mount(r, modelsapi.Config{Resolver: d.ModelRoutes, Prober: d.ModelProber, Project: auth.ProjectFrom})
 }
