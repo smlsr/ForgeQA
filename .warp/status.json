@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-10-07T15:54:58Z",
+  "updatedAt": "2026-10-07T15:57:07Z",
   "runState": "running",
   "paused": false,
   "done": [
@@ -983,11 +983,11 @@
     },
     {
       "id": "U-010",
-      "status": "claimed",
+      "status": "review",
       "summary": "Voice Scenario Studio: timeline, compile lint, run, replay, routes, artifacts",
       "size": "XL",
       "autoMerge": true,
-      "pr": null,
+      "pr": "https://github.com/smlsr/ForgeQA/pull/89",
       "bugbot": null,
       "ci": null,
       "bugbotFixed": 0,
@@ -2337,9 +2337,9 @@
     "total": 145,
     "byStatus": {
       "merged": 50,
-      "review": 12,
+      "review": 13,
       "queued": 77,
-      "claimed": 4,
+      "claimed": 3,
       "fix": 2,
       "done": 0
     },
@@ -2358,6 +2358,6 @@
     "byModule": {
       "null": 145
     },
-    "computedAt": "2026-10-07T15:54:58Z"
+    "computedAt": "2026-10-07T15:57:07Z"
   }
 }

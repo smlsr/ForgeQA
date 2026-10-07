@@ -14614,7 +14614,9 @@
         "apps/web/console/src/app/coming-soon.test.tsx",
         "apps/web/console/e2e/smoke.spec.ts",
         "apps/web/console/e2e/tasks.mjs",
-        "apps/web/console/e2e/voice-studio.spec.ts"
+        "apps/web/console/e2e/voice-studio.spec.ts",
+        "tasks/lessons/console--U-010--coming-soon-assertions-break-when-the-page-lands.md",
+        "tasks/lessons/console--U-010--generated-request-schemas-strip-keys.md"
       ],
       "critical": false,
       "rankDays": 3.7222222222222223,
@@ -14623,26 +14625,34 @@
       "acs": null,
       "plannedStart": null,
       "plannedMerge": null,
-      "status": "claimed",
+      "status": "review",
       "agent": "repair-U-010-1",
       "branch": "warp/U-010-FQA-344",
       "attempts": 0,
       "minutes": 0,
-      "alarm": "lock-escape",
+      "alarm": null,
       "pr": {
-        "url": null,
+        "url": "https://github.com/smlsr/ForgeQA/pull/89",
         "id": null,
-        "openedAt": null,
+        "openedAt": "2026-10-07T15:56:49Z",
         "reviewedAt": null,
         "bugbot": null,
         "bugbotEvidence": null,
         "ci": null,
         "approvedAt": null,
-        "mergedAt": null
+        "mergedAt": null,
+        "agentFinished": true,
+        "opened": true,
+        "comments": {
+          "pr-opened": {
+            "at": "2026-10-07T15:57:07Z",
+            "id": "6041637311"
+          }
+        }
       },
       "jira": {
         "status": "In Progress",
-        "lastCommentAt": "2026-10-07T15:51:44Z",
+        "lastCommentAt": "2026-10-07T15:57:07Z",
         "externalId": "U-010",
         "id": "10375",
         "cloudId": "0a6a166e-8729-44fb-8ee6-7fcf65dd9ebe",
@@ -14671,6 +14681,10 @@
           "alarm": {
             "at": "2026-10-07T15:51:44Z",
             "id": "10481"
+          },
+          "pr-opened": {
+            "at": "2026-10-07T15:57:07Z",
+            "id": "10486"
           }
         }
       },
@@ -14710,9 +14724,15 @@
             "apps/web/console/e2e/tasks.mjs",
             "apps/web/console/e2e/voice-studio.spec.ts"
           ]
+        },
+        {
+          "at": "2026-10-07T15:56:49Z",
+          "type": "alarm-repair",
+          "value": "passed",
+          "attempts": 1
         }
       ],
-      "updatedAt": "2026-10-07T15:51:09Z",
+      "updatedAt": "2026-10-07T15:56:49Z",
       "jiraMapping": "mapped",
       "claimedAt": "2026-10-07T15:07:14Z",
       "workerStartedAt": "2026-10-07T15:51:09Z",
@@ -14742,7 +14762,7 @@
       ],
       "alarmRepairs": 1,
       "alarmRepair": {
-        "state": "working",
+        "state": "passed",
         "attempts": 1,
         "startedAt": "2026-10-07T15:51:09Z",
         "agent": "repair-U-010-1",
@@ -14752,10 +14772,13 @@
           "apps/web/console/e2e/smoke.spec.ts",
           "apps/web/console/e2e/tasks.mjs",
           "apps/web/console/e2e/voice-studio.spec.ts"
-        ]
+        ],
+        "passedAt": "2026-10-07T15:56:49Z"
       },
-      "subagentResult": "result: U-010 failed lock-escape (no PR open, 4 paths outside the locks) hostname=cursor branch=warp/U-010-FQA-344 cwd=/workspace/.warp/worktrees/U-010 memory=7GiB",
-      "repairAgentId": "bc-8fe0ac7b-5749-51f9-84d6-c2a04ff2308d"
+      "subagentResult": "result: U-010 ok hostname=cursor branch=warp/U-010-FQA-344 cwd=/workspace/.warp/worktrees/U-010 memory=7",
+      "repairAgentId": "bc-8fe0ac7b-5749-51f9-84d6-c2a04ff2308d",
+      "reportedHostname": "cursor",
+      "parentHostname": "cursor"
     },
     "U-002": {
       "id": "U-002",
@@ -16827,9 +16850,9 @@
     "total": 145,
     "byStatus": {
       "merged": 50,
-      "review": 12,
+      "review": 13,
       "queued": 77,
-      "claimed": 4,
+      "claimed": 3,
       "fix": 2,
       "done": 0
     },
@@ -16848,7 +16871,7 @@
     "byModule": {
       "null": 145
     },
-    "computedAt": "2026-10-07T15:54:06Z"
+    "computedAt": "2026-10-07T15:56:49Z"
   },
   "runComplete": false,
   "stoppedAt": null,
@@ -16866,10 +16889,10 @@
     "tried": [
       "U-010"
     ],
-    "passOpen": true,
+    "passOpen": false,
     "passStartedAt": "2026-10-07T15:51:09Z",
-    "checkedAt": "2026-10-07T15:51:09Z",
-    "active": "U-010",
+    "checkedAt": "2026-10-07T15:56:49Z",
+    "active": null,
     "naming": null
   },
   "reportGeneratedAt": "2026-10-07T12:29:17Z",
