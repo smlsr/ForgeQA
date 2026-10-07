@@ -1,0 +1,76 @@
+{
+  "tempId": "C-001",
+  "summary": "Adds pkg/lib/connectors: TrackerAdapter/ScmAdapter (aliases of ports.Tracker/Scm), a Registry that reads enabled qa_connectors rows (GormStore under RLS, MemoryStore for tests), validates each config against an embedded <kind>/schema.json for all 13 connector kinds, resolves secret_ref through ports.SecretResolver once per call and builds adapters with registered factories; Probe stores last_probe_ok/at; LoggingNoopTracker records would-write entries into a sink; MockTracker/MockScm; a shared HTTPClient (timeout, 429/5xx retry with Retry-After, per-host token bucket, one OTel egress span, redacted logs); and connectors/testutil, a go-vcr harness that replays by default and scrubs secrets when recording.",
+  "acs": [
+    {
+      "id": "AC-1",
+      "status": "pass",
+      "test": "TestConnectors_AC1_ForProjectResolvesSecretsOncePerCall, TestConnectors_AC1_FactoryGetsTheSecretAndItNeverPrints",
+      "evidence": "go test ./pkg/lib/connectors/ -run AC1: both mock adapters returned; Resolve called once per ref per call (2, then 4 after a second call)"
+    },
+    {
+      "id": "AC-2",
+      "status": "pass",
+      "test": "TestConnectors_AC2_NoTrackerGivesLoggingNoopThatRecordsUpsertComment, TestConnectors_AC2_NoRowsAtAll",
+      "evidence": "go test ./pkg/lib/connectors/ -run AC2: sink holds {UpsertComment, FQA-1, qa:gate, sha256(body)}"
+    },
+    {
+      "id": "AC-3",
+      "status": "pass",
+      "test": "TestConnectors_AC3_InvalidConfigIsSkippedAndProbeReportsTheMessage, TestConnectors_AC3_SchemaRejectsMissingBaseURL",
+      "evidence": "go test ./pkg/lib/connectors/ -run AC3: row skipped with error log naming baseUrl, no secret resolved, Probe ok=false and stored"
+    },
+    {
+      "id": "AC-4",
+      "status": "pass",
+      "test": "TestConnectors_AC4_RetriesAfter429WithFakeClockAndKeepsSpanAndLogClean",
+      "evidence": "go test ./pkg/lib/connectors/ -run AC4: 2 server hits, fake clock slept exactly 1s, one connector.http span with allow-listed attributes only, log free of Authorization, bearer value and query token"
+    },
+    {
+      "id": "AC-5",
+      "status": "pass",
+      "test": "TestConnectors_AC5_* (conformance Mock and Noop, registry, schemas, probe storage, HTTP, GORM store) and testutil TestCassette_AC5_*, TestConnectors_AC5_HTTPClientRunsOnACassette",
+      "evidence": "go test -race ./pkg/lib/connectors/...: ok, 93.8% (connectors) and 85.6% (testutil) statement coverage"
+    }
+  ],
+  "filesChanged": [
+    "go.mod (gopkg.in/dnaeon/go-vcr.v4 v4.0.2)",
+    "pkg/lib/connectors/store_gorm_test.go (fix 1: //go:build integration, because make ci has no schema-applied Postgres; the GORM store test runs with -tags integration like the pkg/lib/db database tests)"
+  ],
+  "filesAdded": [
+    "pkg/lib/connectors/*.go",
+    "pkg/lib/connectors/<kind>/schema.json (13 kinds)",
+    "pkg/lib/connectors/testutil/",
+    "docs/technical/connectors/connector-framework.md",
+    "tasks/C-001/"
+  ],
+  "docs": [
+    "docs/technical/connectors/connector-framework.md"
+  ],
+  "migrations": [],
+  "openapiChanged": false,
+  "busEventsChanged": false,
+  "configKeysAdded": [],
+  "assumptions": [
+    "TrackerAdapter and ScmAdapter alias the frozen ports.Tracker and ports.Scm. The ticket text lists GetRepo and PushCommit on ScmAdapter; ports.Scm has neither (push goes through the git port), so they are not added here.",
+    "Registry.ForProject returns a Resolved struct (Tracker, Scm, Others, Skipped) rather than a bare tuple so callers see why a row was skipped. Scm is nil when the project has none.",
+    "Probe takes (ctx, projectID, connectorID) because row level security needs the project.",
+    "Kinds with no registered factory (all vendor kinds until their tickets land) are skipped with a reason and the tracker falls back to the logging no-op.",
+    "429 and 5xx except 501 are retried for every method; adapters are idempotent by marker or name per the port contract.",
+    "MockTracker and MockScm wrap pkg/lib/ports/fakes; they register as kinds mock_tracker and mock_scm, which are not common.ConnectorKind values (qa_connectors.kind is free text).",
+    "Schemas for vendor kinds require only the fields every instance needs (baseUrl, workspace/repo, owner/repo, projectPath, path, bucket, endpoint); the owning connector ticket tightens its own file."
+  ],
+  "openQuestions": [],
+  "blockers": [
+    "Node on this runner is v22.14.0 (< 22.22.2): the frontend gates of make check cannot run here; this ticket touches no frontend file."
+  ],
+  "lessons": [],
+  "commands": [
+    "go test -race -count=1 -cover ./pkg/lib/connectors/... (DATABASE_URL at a schema-applied database)",
+    "make fmt-check vet lint forbidden docs-check schemas-check: ok",
+    "go test ./...: ok",
+    "gitleaks detect --no-git --source pkg/lib/connectors: no leaks",
+    "go test -tags integration ./pkg/lib/connectors/ -run Gorm (DATABASE_URL at a schema-applied database)",
+    "go test -count=1 ./pkg/lib/connectors/...: ok without a database"
+  ]
+}

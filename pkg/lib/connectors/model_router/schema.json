@@ -1,0 +1,9 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "model_router connector config",
+  "type": "object",
+  "required": ["baseUrl"],
+  "properties": {
+    "baseUrl": {"type": "string", "format": "uri", "pattern": "^https?://", "description": "Model router endpoint."}
+  }
+}

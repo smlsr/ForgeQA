@@ -1,0 +1,8 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "teams connector config",
+  "type": "object",
+  "properties": {
+    "channel": {"type": "string", "description": "Default channel id or name."}
+  }
+}

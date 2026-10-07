@@ -1,0 +1,11 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "object_store connector config",
+  "type": "object",
+  "required": ["bucket"],
+  "properties": {
+    "endpoint": {"type": "string", "description": "S3-API endpoint; empty means the provider default."},
+    "bucket": {"type": "string", "minLength": 1, "description": "Bucket that holds the project's artifacts."},
+    "region": {"type": "string", "description": "Region for the signature."}
+  }
+}
