@@ -1,8 +1,8 @@
 # Warp status
 
-Warp v1.4.6
+Warp v1.4.12
 
-Updated 2026-10-07T01:46:48Z · runState=running
+Updated 2026-10-07T11:51:16Z · runState=running
 
 Done 42 · working 18 · left 85
 
@@ -10,24 +10,24 @@ Estimate · agent 1421.5h · human 1.0h · elapsed 116.0h
 
 ## Working now
 
-- **A-001** claimed bugbot=none ci=none fixed=0 agent=bc-f272c321-c051-56c0-814f-ea9e99603b03 pr=— — Projects, members, tenants, archive and audit API with tenancy enforcement
-- **A-003** claimed bugbot=none ci=none fixed=0 agent=bc-303840cc-ac84-500a-8e20-2f115afbbf19 pr=— — Work queue API and dashboard counters
-- **A-004** claimed bugbot=none ci=none fixed=0 agent=bc-ffda944e-2d0a-5cb6-8862-fa562c30ba95 pr=— — Tickets API: one parser (Jira/paste/JSON/file), workbench GET/PUT, gate, link
-- **A-005** claimed bugbot=none ci=none fixed=0 agent=bc-0a2a6c2b-5b84-5423-9daf-1afa529bf6dd pr=— — Skills API: catalog, project pins, import, selftest, manifest, delete guard
-- **A-006** claimed bugbot=none ci=none fixed=0 agent=bc-138ebabd-c0ae-5357-9944-855165ce1cbc pr=— — Library API: list, search by AC text, approve/retire, versions, provenance
-- **A-015** claimed bugbot=none ci=none fixed=0 agent=bc-ef958fb0-af47-57a1-9ed5-f9a6aada7d8b pr=— — Memory and Scout API: entries, confirm/reject, render, import, scout run/apply
-- **A-018** claimed bugbot=none ci=none fixed=0 agent=bc-53a6cc0d-f5b4-59f2-a5a2-0d0c1d813feb pr=— — Voice API: scenarios, compile/run/replay/promote, routes, artifacts, gating
-- **A-019** claimed bugbot=none ci=none fixed=0 agent=bc-7ed2b7c7-7726-5186-912c-3dc6a3b842bb pr=— — Repository API: tree, file, blame, PRs, search, propose test-path patch
-- **A-022** claimed bugbot=none ci=none fixed=0 agent=bc-f14b320a-6a86-5146-b412-4f61ba8a359b pr=— — Datasets and custom verifiers API
-- **C-003** claimed bugbot=none ci=none fixed=0 agent=bc-e9b2cc99-7ccf-5180-8484-db62895cd0b3 pr=— — Bitbucket Cloud and DC SCM connector: PRs, comments, build status, webhooks
-- **C-004** claimed bugbot=none ci=none fixed=0 agent=bc-f8853150-da7e-5858-b1f1-63c33abc3d4c pr=— — GitHub SCM connector: App/PAT auth, check runs, comments, webhooks, Action
-- **C-005** claimed bugbot=none ci=none fixed=0 agent=bc-ef728220-9ea9-5e4f-bbfb-61098cdfb87f pr=— — GitLab SCM connector: MR notes, commit statuses, webhooks, browse, CI template
-- **C-006** claimed bugbot=none ci=none fixed=0 agent=bc-5f16c545-d89c-5d2a-a0d4-134b6b57d955 pr=— — Git operations library and local_fs SCM: clone, branch, commit trailers, push
-- **P-013** claimed bugbot=none ci=none fixed=0 agent=bc-353b7489-9318-5fac-939c-7b3227d18d03 pr=— — Model router: logical models, providers, JSON-mode, pricing, ledger, budgets
-- **V-005** claimed bugbot=none ci=none fixed=0 agent=bc-436dfcf5-52a2-5757-86bb-415da24a31ef pr=— — twoway driver: route catalog, invocation, ports, bucket artifacts, ingestion
-- **W-020** claimed bugbot=none ci=none fixed=0 agent=bc-6c785585-4dbc-5f47-b25e-78e0bd5bc159 pr=— — S10 analyze: classification, per-AC verdict, gates, pass diff, analyst notes
-- **W-021** claimed bugbot=none ci=none fixed=0 agent=bc-493ad116-41e7-5ade-ae13-906cece6296e pr=— — S11 dispose: render engine, Jira/PR write plan, queue XOR kick-back, assets
-- **W-026** claimed bugbot=none ci=none fixed=0 agent=bc-0fa866dd-3c12-5ac7-8555-69091022ce0b pr=— — Learning engine: proposals from gaps, verifiers, patterns, failures, humans
+- **A-001** claimed bugbot=none ci=none fixed=0 agent=shuttle-A-001 pr=— — Projects, members, tenants, archive and audit API with tenancy enforcement
+- **A-003** claimed bugbot=none ci=none fixed=0 agent=shuttle-A-003 pr=— — Work queue API and dashboard counters
+- **A-004** claimed bugbot=none ci=none fixed=0 agent=shuttle-A-004 pr=— — Tickets API: one parser (Jira/paste/JSON/file), workbench GET/PUT, gate, link
+- **A-005** claimed bugbot=none ci=none fixed=0 agent=shuttle-A-005 pr=— — Skills API: catalog, project pins, import, selftest, manifest, delete guard
+- **A-006** claimed bugbot=none ci=none fixed=0 agent=shuttle-A-006 pr=— — Library API: list, search by AC text, approve/retire, versions, provenance
+- **A-015** claimed bugbot=none ci=none fixed=0 agent=shuttle-A-015 pr=— — Memory and Scout API: entries, confirm/reject, render, import, scout run/apply
+- **A-018** claimed bugbot=none ci=none fixed=0 agent=shuttle-A-018 pr=— — Voice API: scenarios, compile/run/replay/promote, routes, artifacts, gating
+- **A-019** claimed bugbot=none ci=none fixed=0 agent=shuttle-A-019 pr=— — Repository API: tree, file, blame, PRs, search, propose test-path patch
+- **A-022** claimed bugbot=none ci=none fixed=0 agent=shuttle-A-022 pr=— — Datasets and custom verifiers API
+- **C-003** claimed bugbot=none ci=none fixed=0 agent=shuttle-C-003 pr=— — Bitbucket Cloud and DC SCM connector: PRs, comments, build status, webhooks
+- **C-004** claimed bugbot=none ci=none fixed=0 agent=shuttle-C-004 pr=— — GitHub SCM connector: App/PAT auth, check runs, comments, webhooks, Action
+- **C-005** claimed bugbot=none ci=none fixed=0 agent=shuttle-C-005 pr=— — GitLab SCM connector: MR notes, commit statuses, webhooks, browse, CI template
+- **C-006** claimed bugbot=none ci=none fixed=0 agent=shuttle-C-006 pr=— — Git operations library and local_fs SCM: clone, branch, commit trailers, push
+- **P-013** claimed bugbot=none ci=none fixed=0 agent=shuttle-P-013 pr=— — Model router: logical models, providers, JSON-mode, pricing, ledger, budgets
+- **V-005** claimed bugbot=none ci=none fixed=0 agent=shuttle-V-005 pr=— — twoway driver: route catalog, invocation, ports, bucket artifacts, ingestion
+- **W-020** claimed bugbot=none ci=none fixed=0 agent=shuttle-W-020 pr=— — S10 analyze: classification, per-AC verdict, gates, pass diff, analyst notes
+- **W-021** claimed bugbot=none ci=none fixed=0 agent=shuttle-W-021 pr=— — S11 dispose: render engine, Jira/PR write plan, queue XOR kick-back, assets
+- **W-026** claimed bugbot=none ci=none fixed=0 agent=shuttle-W-026 pr=— — Learning engine: proposals from gaps, verifiers, patterns, failures, humans
 
 ## Done
 
@@ -116,3 +116,5 @@ Estimate · agent 1421.5h · human 1.0h · elapsed 116.0h
 - **K-003** queued S — playwright-ui skill: video/trace/HAR, axe and visual hooks, Playwright MCP
 - **K-004** queued S — API request skills: playwright-api and python-api-pytest with schema validation
 - … 45 more in status.json
+
+Report: warp-complete.html generated 2026-10-07T07:52:53Z

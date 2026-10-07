@@ -1233,3 +1233,158 @@
 {"agent": "bc-6c785585-4dbc-5f47-b25e-78e0bd5bc159", "from": "claimed", "id": "W-020", "to": "claimed", "ts": "2026-10-07T01:46:48Z", "type": "set"}
 {"ts": "2026-10-07T01:46:48Z", "type": "session-stop"}
 {"ts": "2026-10-07T01:48:28Z", "type": "subagent-stop"}
+{"reason": "user requested /warp-stop", "ts": "2026-10-07T01:51:49Z", "type": "stopped"}
+{"ts": "2026-10-07T01:51:49Z", "type": "session-stop"}
+{"agentId": "listener-20261007-0143", "ts": "2026-10-07T01:51:49Z", "type": "listener-stop"}
+{"partial": true, "path": "/workspace/.warp/warp-complete.html", "ts": "2026-10-07T01:51:49Z", "type": "report"}
+{"ts": "2026-10-07T01:54:50Z", "type": "subagent-stop"}
+{"agent": "bc-138ebabd-c0ae-5357-9944-855165ce1cbc", "from": "claimed", "id": "A-006", "to": "review", "ts": "2026-10-07T02:02:54Z", "type": "set"}
+{"actions": ["pr-opened", "pr-opened"], "id": "A-006", "ts": "2026-10-07T02:02:54Z", "type": "jira-intent"}
+{"partial": true, "path": "/workspace/.warp/warp-complete.html", "ts": "2026-10-07T02:02:54Z", "type": "report"}
+{"commentId": "10375", "event": "pr-opened", "id": "A-006", "ts": "2026-10-07T02:03:05Z", "type": "jira-comment", "where": "jira"}
+{"commentId": "6029315059", "event": "pr-opened", "id": "A-006", "ts": "2026-10-07T02:03:05Z", "type": "jira-comment", "where": "pr"}
+{"ts": "2026-10-07T02:03:53Z", "type": "subagent-stop"}
+{"agent": "bc-436dfcf5-52a2-5757-86bb-415da24a31ef", "from": "claimed", "id": "V-005", "to": "review", "ts": "2026-10-07T02:04:15Z", "type": "set"}
+{"actions": ["pr-opened", "pr-opened"], "id": "V-005", "ts": "2026-10-07T02:04:16Z", "type": "jira-intent"}
+{"partial": true, "path": "/workspace/.warp/warp-complete.html", "ts": "2026-10-07T02:04:16Z", "type": "report"}
+{"commentId": "10376", "event": "pr-opened", "id": "V-005", "ts": "2026-10-07T02:04:28Z", "type": "jira-comment", "where": "jira"}
+{"commentId": "6029331539", "event": "pr-opened", "id": "V-005", "ts": "2026-10-07T02:04:28Z", "type": "jira-comment", "where": "pr"}
+{"ts": "2026-10-07T02:04:59Z", "type": "subagent-stop"}
+{"agent": "bc-5f16c545-d89c-5d2a-a0d4-134b6b57d955", "from": "claimed", "id": "C-006", "to": "review", "ts": "2026-10-07T02:05:22Z", "type": "set"}
+{"actions": ["pr-opened", "pr-opened"], "id": "C-006", "ts": "2026-10-07T02:05:23Z", "type": "jira-intent"}
+{"partial": true, "path": "/workspace/.warp/warp-complete.html", "ts": "2026-10-07T02:05:23Z", "type": "report"}
+{"commentId": "10379", "event": "pr-opened", "id": "C-006", "ts": "2026-10-07T02:05:29Z", "type": "jira-comment", "where": "jira"}
+{"commentId": "6029343709", "event": "pr-opened", "id": "C-006", "ts": "2026-10-07T02:05:29Z", "type": "jira-comment", "where": "pr"}
+{"ts": "2026-10-07T02:05:58Z", "type": "subagent-stop"}
+{"agent": "bc-7ed2b7c7-7726-5186-912c-3dc6a3b842bb", "from": "claimed", "id": "A-019", "to": "review", "ts": "2026-10-07T02:06:37Z", "type": "set"}
+{"actions": ["pr-opened", "pr-opened"], "id": "A-019", "ts": "2026-10-07T02:06:37Z", "type": "jira-intent"}
+{"partial": true, "path": "/workspace/.warp/warp-complete.html", "ts": "2026-10-07T02:06:37Z", "type": "report"}
+{"agent": "bc-493ad116-41e7-5ade-ae13-906cece6296e", "from": "claimed", "id": "W-021", "to": "review", "ts": "2026-10-07T02:06:37Z", "type": "set"}
+{"actions": ["pr-opened", "pr-opened"], "id": "W-021", "ts": "2026-10-07T02:06:37Z", "type": "jira-intent"}
+{"partial": true, "path": "/workspace/.warp/warp-complete.html", "ts": "2026-10-07T02:06:39Z", "type": "report"}
+{"agent": "bc-f8853150-da7e-5858-b1f1-63c33abc3d4c", "from": "claimed", "id": "C-004", "to": "review", "ts": "2026-10-07T02:06:39Z", "type": "set"}
+{"actions": ["pr-opened", "pr-opened"], "id": "C-004", "ts": "2026-10-07T02:06:39Z", "type": "jira-intent"}
+{"partial": true, "path": "/workspace/.warp/warp-complete.html", "ts": "2026-10-07T02:06:39Z", "type": "report"}
+{"commentId": "10382", "event": "pr-opened", "id": "A-019", "ts": "2026-10-07T02:06:45Z", "type": "jira-comment", "where": "jira"}
+{"commentId": "6029358066", "event": "pr-opened", "id": "A-019", "ts": "2026-10-07T02:06:45Z", "type": "jira-comment", "where": "pr"}
+{"commentId": "10383", "event": "pr-opened", "id": "W-021", "ts": "2026-10-07T02:06:45Z", "type": "jira-comment", "where": "jira"}
+{"commentId": "6029358053", "event": "pr-opened", "id": "W-021", "ts": "2026-10-07T02:06:45Z", "type": "jira-comment", "where": "pr"}
+{"commentId": "10384", "event": "pr-opened", "id": "C-004", "ts": "2026-10-07T02:06:46Z", "type": "jira-comment", "where": "jira"}
+{"commentId": "6029358065", "event": "pr-opened", "id": "C-004", "ts": "2026-10-07T02:06:46Z", "type": "jira-comment", "where": "pr"}
+{"ts": "2026-10-07T02:07:17Z", "type": "subagent-stop"}
+{"agent": "bc-ef728220-9ea9-5e4f-bbfb-61098cdfb87f", "from": "claimed", "id": "C-005", "to": "review", "ts": "2026-10-07T02:07:43Z", "type": "set"}
+{"actions": ["pr-opened", "pr-opened"], "id": "C-005", "ts": "2026-10-07T02:07:43Z", "type": "jira-intent"}
+{"partial": true, "path": "/workspace/.warp/warp-complete.html", "ts": "2026-10-07T02:07:44Z", "type": "report"}
+{"agent": "bc-ef958fb0-af47-57a1-9ed5-f9a6aada7d8b", "from": "claimed", "id": "A-015", "to": "review", "ts": "2026-10-07T02:07:44Z", "type": "set"}
+{"actions": ["pr-opened", "pr-opened"], "id": "A-015", "ts": "2026-10-07T02:07:44Z", "type": "jira-intent"}
+{"partial": true, "path": "/workspace/.warp/warp-complete.html", "ts": "2026-10-07T02:07:44Z", "type": "report"}
+{"commentId": "10386", "event": "pr-opened", "id": "C-005", "ts": "2026-10-07T02:07:50Z", "type": "jira-comment", "where": "jira"}
+{"commentId": "6029371117", "event": "pr-opened", "id": "C-005", "ts": "2026-10-07T02:07:50Z", "type": "jira-comment", "where": "pr"}
+{"commentId": "10387", "event": "pr-opened", "id": "A-015", "ts": "2026-10-07T02:07:51Z", "type": "jira-comment", "where": "jira"}
+{"commentId": "6029371109", "event": "pr-opened", "id": "A-015", "ts": "2026-10-07T02:07:51Z", "type": "jira-comment", "where": "pr"}
+{"ts": "2026-10-07T02:08:24Z", "type": "subagent-stop"}
+{"agent": "bc-6c785585-4dbc-5f47-b25e-78e0bd5bc159", "from": "claimed", "id": "W-020", "to": "review", "ts": "2026-10-07T02:08:51Z", "type": "set"}
+{"actions": ["pr-opened", "pr-opened"], "id": "W-020", "ts": "2026-10-07T02:08:51Z", "type": "jira-intent"}
+{"partial": true, "path": "/workspace/.warp/warp-complete.html", "ts": "2026-10-07T02:08:51Z", "type": "report"}
+{"agent": "bc-f14b320a-6a86-5146-b412-4f61ba8a359b", "from": "claimed", "id": "A-022", "to": "review", "ts": "2026-10-07T02:08:51Z", "type": "set"}
+{"actions": ["pr-opened", "pr-opened"], "id": "A-022", "ts": "2026-10-07T02:08:51Z", "type": "jira-intent"}
+{"partial": true, "path": "/workspace/.warp/warp-complete.html", "ts": "2026-10-07T02:08:52Z", "type": "report"}
+{"commentId": "10389", "event": "pr-opened", "id": "W-020", "ts": "2026-10-07T02:08:57Z", "type": "jira-comment", "where": "jira"}
+{"commentId": "6029385127", "event": "pr-opened", "id": "W-020", "ts": "2026-10-07T02:08:57Z", "type": "jira-comment", "where": "pr"}
+{"commentId": "10390", "event": "pr-opened", "id": "A-022", "ts": "2026-10-07T02:08:58Z", "type": "jira-comment", "where": "jira"}
+{"commentId": "6029385105", "event": "pr-opened", "id": "A-022", "ts": "2026-10-07T02:08:58Z", "type": "jira-comment", "where": "pr"}
+{"ts": "2026-10-07T02:10:00Z", "type": "subagent-stop"}
+{"agent": "bc-53a6cc0d-f5b4-59f2-a5a2-0d0c1d813feb", "from": "claimed", "id": "A-018", "to": "review", "ts": "2026-10-07T02:10:27Z", "type": "set"}
+{"actions": ["pr-opened", "pr-opened"], "id": "A-018", "ts": "2026-10-07T02:10:27Z", "type": "jira-intent"}
+{"partial": true, "path": "/workspace/.warp/warp-complete.html", "ts": "2026-10-07T02:10:28Z", "type": "report"}
+{"agent": "bc-0a2a6c2b-5b84-5423-9daf-1afa529bf6dd", "from": "claimed", "id": "A-005", "to": "review", "ts": "2026-10-07T02:10:28Z", "type": "set"}
+{"actions": ["pr-opened", "pr-opened"], "id": "A-005", "ts": "2026-10-07T02:10:28Z", "type": "jira-intent"}
+{"partial": true, "path": "/workspace/.warp/warp-complete.html", "ts": "2026-10-07T02:10:28Z", "type": "report"}
+{"commentId": "10391", "event": "pr-opened", "id": "A-018", "ts": "2026-10-07T02:10:33Z", "type": "jira-comment", "where": "jira"}
+{"commentId": "6029403866", "event": "pr-opened", "id": "A-018", "ts": "2026-10-07T02:10:33Z", "type": "jira-comment", "where": "pr"}
+{"commentId": "10392", "event": "pr-opened", "id": "A-005", "ts": "2026-10-07T02:10:33Z", "type": "jira-comment", "where": "jira"}
+{"commentId": "6029403848", "event": "pr-opened", "id": "A-005", "ts": "2026-10-07T02:10:34Z", "type": "jira-comment", "where": "pr"}
+{"ts": "2026-10-07T02:11:06Z", "type": "subagent-stop"}
+{"agent": "bc-0fa866dd-3c12-5ac7-8555-69091022ce0b", "from": "claimed", "id": "W-026", "to": "review", "ts": "2026-10-07T02:11:26Z", "type": "set"}
+{"actions": ["pr-opened", "pr-opened"], "id": "W-026", "ts": "2026-10-07T02:11:26Z", "type": "jira-intent"}
+{"partial": true, "path": "/workspace/.warp/warp-complete.html", "ts": "2026-10-07T02:11:26Z", "type": "report"}
+{"commentId": "10393", "event": "pr-opened", "id": "W-026", "ts": "2026-10-07T02:11:32Z", "type": "jira-comment", "where": "jira"}
+{"commentId": "6029415099", "event": "pr-opened", "id": "W-026", "ts": "2026-10-07T02:11:32Z", "type": "jira-comment", "where": "pr"}
+{"ts": "2026-10-07T02:13:09Z", "type": "subagent-stop"}
+{"agent": "bc-e9b2cc99-7ccf-5180-8484-db62895cd0b3", "from": "claimed", "id": "C-003", "to": "review", "ts": "2026-10-07T02:13:29Z", "type": "set"}
+{"actions": ["pr-opened", "pr-opened"], "id": "C-003", "ts": "2026-10-07T02:13:29Z", "type": "jira-intent"}
+{"partial": true, "path": "/workspace/.warp/warp-complete.html", "ts": "2026-10-07T02:13:30Z", "type": "report"}
+{"commentId": "10396", "event": "pr-opened", "id": "C-003", "ts": "2026-10-07T02:13:36Z", "type": "jira-comment", "where": "jira"}
+{"commentId": "6029438014", "event": "pr-opened", "id": "C-003", "ts": "2026-10-07T02:13:36Z", "type": "jira-comment", "where": "pr"}
+{"ts": "2026-10-07T02:14:07Z", "type": "subagent-stop"}
+{"agent": "bc-353b7489-9318-5fac-939c-7b3227d18d03", "from": "claimed", "id": "P-013", "to": "review", "ts": "2026-10-07T02:14:27Z", "type": "set"}
+{"actions": ["pr-opened", "pr-opened"], "id": "P-013", "ts": "2026-10-07T02:14:27Z", "type": "jira-intent"}
+{"partial": true, "path": "/workspace/.warp/warp-complete.html", "ts": "2026-10-07T02:14:27Z", "type": "report"}
+{"commentId": "10397", "event": "pr-opened", "id": "P-013", "ts": "2026-10-07T02:14:31Z", "type": "jira-comment", "where": "jira"}
+{"commentId": "6029448335", "event": "pr-opened", "id": "P-013", "ts": "2026-10-07T02:14:31Z", "type": "jira-comment", "where": "pr"}
+{"ts": "2026-10-07T02:16:14Z", "type": "subagent-stop"}
+{"agent": "bc-ffda944e-2d0a-5cb6-8862-fa562c30ba95", "from": "claimed", "id": "A-004", "to": "review", "ts": "2026-10-07T02:16:30Z", "type": "set"}
+{"actions": ["pr-opened", "pr-opened"], "id": "A-004", "ts": "2026-10-07T02:16:31Z", "type": "jira-intent"}
+{"partial": true, "path": "/workspace/.warp/warp-complete.html", "ts": "2026-10-07T02:16:31Z", "type": "report"}
+{"commentId": "10399", "event": "pr-opened", "id": "A-004", "ts": "2026-10-07T02:16:35Z", "type": "jira-comment", "where": "jira"}
+{"commentId": "6029471417", "event": "pr-opened", "id": "A-004", "ts": "2026-10-07T02:16:35Z", "type": "jira-comment", "where": "pr"}
+{"ts": "2026-10-07T02:18:30Z", "type": "subagent-stop"}
+{"agent": "bc-303840cc-ac84-500a-8e20-2f115afbbf19", "from": "claimed", "id": "A-003", "to": "review", "ts": "2026-10-07T02:18:48Z", "type": "set"}
+{"actions": ["pr-opened", "pr-opened"], "id": "A-003", "ts": "2026-10-07T02:18:49Z", "type": "jira-intent"}
+{"partial": true, "path": "/workspace/.warp/warp-complete.html", "ts": "2026-10-07T02:18:49Z", "type": "report"}
+{"commentId": "10401", "event": "pr-opened", "id": "A-003", "ts": "2026-10-07T02:18:53Z", "type": "jira-comment", "where": "jira"}
+{"commentId": "6029496524", "event": "pr-opened", "id": "A-003", "ts": "2026-10-07T02:18:53Z", "type": "jira-comment", "where": "pr"}
+{"ts": "2026-10-07T02:20:49Z", "type": "subagent-stop"}
+{"agent": "bc-f272c321-c051-56c0-814f-ea9e99603b03", "from": "claimed", "id": "A-001", "to": "review", "ts": "2026-10-07T02:21:06Z", "type": "set"}
+{"actions": ["pr-opened", "pr-opened"], "id": "A-001", "ts": "2026-10-07T02:21:06Z", "type": "jira-intent"}
+{"partial": true, "path": "/workspace/.warp/warp-complete.html", "ts": "2026-10-07T02:21:06Z", "type": "report"}
+{"commentId": "10403", "event": "pr-opened", "id": "A-001", "ts": "2026-10-07T02:21:11Z", "type": "jira-comment", "where": "jira"}
+{"commentId": "6029520079", "event": "pr-opened", "id": "A-001", "ts": "2026-10-07T02:21:11Z", "type": "jira-comment", "where": "pr"}
+{"reason": null, "ts": "2026-10-07T07:42:38Z", "type": "running"}
+{"agentId": "listener-20261007-0742", "pid": null, "ts": "2026-10-07T07:43:24Z", "type": "listener-start"}
+{"ts": "2026-10-07T07:43:48Z", "type": "session-stop"}
+{"reason": "user requested /warp-stop", "ts": "2026-10-07T07:52:53Z", "type": "stopped"}
+{"ts": "2026-10-07T07:52:53Z", "type": "session-stop"}
+{"agentId": "listener-20261007-0742", "ts": "2026-10-07T07:52:53Z", "type": "listener-stop"}
+{"partial": true, "path": "/workspace/.warp/warp-complete.html", "ts": "2026-10-07T07:52:54Z", "type": "report"}
+{"ids": ["A-001", "A-003", "A-004", "A-005", "A-006", "A-015", "A-018", "A-019", "A-022", "C-003", "C-004", "C-005", "C-006", "P-013", "V-005", "W-020", "W-021", "W-026"], "reason": "discard quasi-state branches for a fresh start", "ts": "2026-10-07T09:28:15Z", "type": "reset"}
+{"reason": null, "ts": "2026-10-07T11:50:03Z", "type": "running"}
+{"agentId": "listener-20261007-1148", "pid": null, "ts": "2026-10-07T11:50:16Z", "turn": "turn-20261007-1148", "type": "listener-start"}
+{"agent": "shuttle-A-004", "from": "queued", "id": "A-004", "to": "claimed", "ts": "2026-10-07T11:50:34Z", "type": "set"}
+{"actions": ["claim", "claim"], "id": "A-004", "ts": "2026-10-07T11:50:35Z", "type": "jira-intent"}
+{"agent": "shuttle-P-013", "from": "queued", "id": "P-013", "to": "claimed", "ts": "2026-10-07T11:50:36Z", "type": "set"}
+{"actions": ["claim", "claim"], "id": "P-013", "ts": "2026-10-07T11:50:37Z", "type": "jira-intent"}
+{"agent": "shuttle-A-001", "from": "queued", "id": "A-001", "to": "claimed", "ts": "2026-10-07T11:50:38Z", "type": "set"}
+{"actions": ["claim", "claim"], "id": "A-001", "ts": "2026-10-07T11:50:38Z", "type": "jira-intent"}
+{"agent": "shuttle-C-006", "from": "queued", "id": "C-006", "to": "claimed", "ts": "2026-10-07T11:50:40Z", "type": "set"}
+{"actions": ["claim", "claim"], "id": "C-006", "ts": "2026-10-07T11:50:40Z", "type": "jira-intent"}
+{"agent": "shuttle-A-003", "from": "queued", "id": "A-003", "to": "claimed", "ts": "2026-10-07T11:50:41Z", "type": "set"}
+{"actions": ["claim", "claim"], "id": "A-003", "ts": "2026-10-07T11:50:42Z", "type": "jira-intent"}
+{"agent": "shuttle-A-019", "from": "queued", "id": "A-019", "to": "claimed", "ts": "2026-10-07T11:50:43Z", "type": "set"}
+{"actions": ["claim", "claim"], "id": "A-019", "ts": "2026-10-07T11:50:43Z", "type": "jira-intent"}
+{"agent": "shuttle-C-005", "from": "queued", "id": "C-005", "to": "claimed", "ts": "2026-10-07T11:50:45Z", "type": "set"}
+{"actions": ["claim", "claim"], "id": "C-005", "ts": "2026-10-07T11:50:45Z", "type": "jira-intent"}
+{"agent": "shuttle-A-006", "from": "queued", "id": "A-006", "to": "claimed", "ts": "2026-10-07T11:50:47Z", "type": "set"}
+{"actions": ["claim", "claim"], "id": "A-006", "ts": "2026-10-07T11:50:47Z", "type": "jira-intent"}
+{"agent": "shuttle-A-018", "from": "queued", "id": "A-018", "to": "claimed", "ts": "2026-10-07T11:50:49Z", "type": "set"}
+{"actions": ["claim", "claim"], "id": "A-018", "ts": "2026-10-07T11:50:49Z", "type": "jira-intent"}
+{"agent": "shuttle-A-022", "from": "queued", "id": "A-022", "to": "claimed", "ts": "2026-10-07T11:50:50Z", "type": "set"}
+{"actions": ["claim", "claim"], "id": "A-022", "ts": "2026-10-07T11:50:51Z", "type": "jira-intent"}
+{"agent": "shuttle-W-026", "from": "queued", "id": "W-026", "to": "claimed", "ts": "2026-10-07T11:50:52Z", "type": "set"}
+{"actions": ["claim", "claim"], "id": "W-026", "ts": "2026-10-07T11:50:52Z", "type": "jira-intent"}
+{"agent": "shuttle-C-003", "from": "queued", "id": "C-003", "to": "claimed", "ts": "2026-10-07T11:50:54Z", "type": "set"}
+{"actions": ["claim", "claim"], "id": "C-003", "ts": "2026-10-07T11:50:54Z", "type": "jira-intent"}
+{"agent": "shuttle-C-004", "from": "queued", "id": "C-004", "to": "claimed", "ts": "2026-10-07T11:50:56Z", "type": "set"}
+{"actions": ["claim", "claim"], "id": "C-004", "ts": "2026-10-07T11:50:56Z", "type": "jira-intent"}
+{"agent": "shuttle-A-005", "from": "queued", "id": "A-005", "to": "claimed", "ts": "2026-10-07T11:50:57Z", "type": "set"}
+{"actions": ["claim", "claim"], "id": "A-005", "ts": "2026-10-07T11:50:58Z", "type": "jira-intent"}
+{"agent": "shuttle-A-015", "from": "queued", "id": "A-015", "to": "claimed", "ts": "2026-10-07T11:50:59Z", "type": "set"}
+{"actions": ["claim", "claim"], "id": "A-015", "ts": "2026-10-07T11:50:59Z", "type": "jira-intent"}
+{"agent": "shuttle-W-021", "from": "queued", "id": "W-021", "to": "claimed", "ts": "2026-10-07T11:51:01Z", "type": "set"}
+{"actions": ["claim", "claim"], "id": "W-021", "ts": "2026-10-07T11:51:01Z", "type": "jira-intent"}
+{"agent": "shuttle-V-005", "from": "queued", "id": "V-005", "to": "claimed", "ts": "2026-10-07T11:51:03Z", "type": "set"}
+{"actions": ["claim", "claim"], "id": "V-005", "ts": "2026-10-07T11:51:03Z", "type": "jira-intent"}
+{"agent": "shuttle-W-020", "from": "queued", "id": "W-020", "to": "claimed", "ts": "2026-10-07T11:51:05Z", "type": "set"}
+{"actions": ["claim", "claim"], "id": "W-020", "ts": "2026-10-07T11:51:05Z", "type": "jira-intent"}
+{"agentId": "listener-20261007-1148", "ts": "2026-10-07T11:51:16Z", "type": "listener-stop"}
+{"ts": "2026-10-07T11:51:16Z", "type": "session-stop"}
