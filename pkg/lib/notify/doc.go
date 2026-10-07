@@ -4,7 +4,7 @@
 //
 // Notifier.Send(ctx, project, event, payload) looks up the project's enabled
 // qa_notifications rows for the event (Store), keeps only the payload keys on
-// the event's allow-list (allowed.go), redacts every kept value with
+// the event's allow-list (events.go), redacts every kept value with
 // pkg/util/redact, renders templates/notify/<event>.<channel>.tmpl and hands
 // the message to the channel's Adapter. The row's target_ref names a secret;
 // the secret (a webhook URL or a recipient list) is resolved at send time and
