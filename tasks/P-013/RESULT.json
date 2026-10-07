@@ -1,0 +1,96 @@
+{
+  "tempId": "P-013",
+  "summary": "pkg/lib/models: Router (ports.Models) resolves a logical model through project, platform and environment routes, calls bifrost/openai/azure/anthropic/vertex/ollama/mock adapters with retry on 429/5xx, enforces JSON mode with one validation retry, prices from route micros-per-1k, appends a model_call ledger row and a ledger.appended event per call, and stops a run at its USD budget before the provider is called; GET/PUT /v1/models/routes and POST /v1/models/probe; prompts never reach logs, spans or the bus.",
+  "acs": [
+    {
+      "id": "AC-1",
+      "status": "pass",
+      "test": "TestModels_AC1_CompleteValidatesJSONAndLedgersTheCall, TestModels_AC1_FencedJSONIsAccepted",
+      "evidence": "go test ./pkg/lib/models/... -run AC1: ok; mock reply validated, resp.JSON set, one qa_work_ledger entry kind model_call, cost 10500 micros from 3000/15000 per 1k"
+    },
+    {
+      "id": "AC-2",
+      "status": "pass",
+      "test": "TestModels_AC2_InvalidJSONRetriesOnceThenFails (+ _SecondAttemptMayRecover, _NoSchemaMeansNoRetry, _BrokenSchemaIsRefusedBeforeTheProvider)",
+      "evidence": "go test ./pkg/lib/models/... -run AC2: ok; exactly 2 provider calls, retry carries the validation error, 2 ledger rows, ErrInvalidJSON"
+    },
+    {
+      "id": "AC-3",
+      "status": "pass",
+      "test": "TestModels_AC3_BudgetStopsBeforeTheProviderIsCalled (+ _ACallThatFitsExactlyRuns, _JSONRetryIsCheckedAgainstTheBudgetToo, _BudgetCheckIsPerRun, _ConfigLimitUsesTheProjectBudgetThenTheDefault, _OTelMetricsReachTheCatalogCounters)",
+      "evidence": "go test ./pkg/lib/models/... -run AC3: ok; 24.99 USD spent plus a 0.02 USD call returns ErrBudgetExceeded, 0 provider calls, forgeqa_budget_stops_total{project_id} = 1"
+    },
+    {
+      "id": "AC-4",
+      "status": "pass",
+      "test": "TestModels_AC4_RateLimitHonoursRetryAfter, TestModels_AC4_ThreeRateLimitsFail (+ _ServerErrorsRetryThenSurface, _ClientErrorsAreNotRetried, TestModels_AC6_RealRetryAfterHeaderIsHonoured)",
+      "evidence": "go test ./pkg/lib/models/... -run AC4: ok; fake clock sleeps [2s]; three 429s give ErrRateLimited after waits [2s 2s]"
+    },
+    {
+      "id": "AC-5",
+      "status": "pass",
+      "test": "TestModels_AC5_PromptNeverReachesLogsSpansOrBus, TestModels_AC5_ProviderErrorBodyThatEchoesThePromptIsNotSurfaced",
+      "evidence": "go test ./pkg/lib/models/... -run AC5: ok; sentinel PROMPT-SECRET-XYZ absent from log lines, exported spans, bus events and returned errors, with non-vacuity guards"
+    },
+    {
+      "id": "AC-6",
+      "status": "pass",
+      "test": "TestModels_AC6_* in pkg/lib/models (resolution order, each provider adapter and embeddings against httptest, port conformance suites, probe, readiness, debug dump, config, GORM stores under the integration tag) and TestModelsAPI_AC6_* in cmd/qa-api/handlers/models",
+      "evidence": "go test -race ./pkg/lib/models/... ./cmd/qa-api/handlers/models/...: ok; go test -tags integration ./pkg/lib/models/ -run Gorm: ok against Postgres 16 with migrations 001-006"
+    }
+  ],
+  "filesChanged": [
+    "cmd/qa-api/routes.go (append-only: Models dep and mount line)",
+    "pkg/lib/auth/routes.go (append-only: three route rules)",
+    "api/openapi/forge-qa-ext.yaml (my three paths)",
+    "packages/contracts/src/generated/models.ts and manifest.json (pnpm gen)",
+    "docs/technical/contracts/CONFIG-KEYS.md (QA_MODEL_DEBUG_DUMP row)"
+  ],
+  "filesAdded": [
+    "pkg/lib/models/",
+    "cmd/qa-api/handlers/models/",
+    "cmd/qa-api/routes_models_test.go",
+    "docs/technical/platform/model-router.md",
+    "tasks/P-013/PLAN.md",
+    "tasks/P-013/RESULT.json"
+  ],
+  "docs": {
+    "technical": [
+      "docs/technical/platform/model-router.md"
+    ],
+    "user": [],
+    "screenshots": []
+  },
+  "migrations": [],
+  "openapiChanged": true,
+  "busEventsChanged": false,
+  "configKeysAdded": [
+    "QA_MODEL_DEBUG_DUMP"
+  ],
+  "assumptions": [
+    "The project (and ticket, PR, skill refs) travel on the context through models.WithWork because common.ModelRequest has no project field; the request log fields are the fallback.",
+    "Ledger kind is model_call and qa_work_ledger.model holds the logical name.",
+    "Budget.CheckAhead refuses when spent plus the worst-case estimate of the next call passes the limit; Budget.Check (the port) refuses once spent has reached it. Needed because AC-3 prices the call before it is made.",
+    "Route rows carry no endpoint or key: QA_MODEL_ENDPOINT and QA_MODEL_API_KEY_REF apply to whichever provider a route names, with Config.Endpoints as a per-provider override.",
+    "Anthropic and Vertex get the schema in the system prompt; OpenAI wire providers use response_format json_schema; Ollama uses format. All answers are validated by pkg/util/jsonschema.",
+    "A call with no run id is not budgeted; a probe has no ledger row, event or budget check.",
+    "ModelRequest.Temperature 0 means unset; qa-judge and qa-planner default to 0."
+  ],
+  "openQuestions": [],
+  "blockers": [
+    "Not reachable in the live qa-api yet: constructing the Router (db pool, secret resolver, bus publisher), setting routeDeps.Models in cmd/qa-api/router.go and registering Router.ReadinessCheck() as a non-fatal models entry (the readiness registry has no degraded state) are outside this ticket's locks. Built and tested: Mount behind a nil guard, routeDeps.Models, Router.ReadinessCheck().",
+    "make check stops at the frontend gate on this runner only for @forge-qa/ui#test (Playwright Chromium not installed) and at the MkDocs build (no Docker socket); every other gate passes."
+  ],
+  "lessons": [],
+  "commands": [
+    "go test ./pkg/lib/models/... -run AC1 (AC2..AC5 likewise)",
+    "go test -race -count=1 ./pkg/lib/models/... ./cmd/qa-api/handlers/models/...",
+    "go test -tags integration ./pkg/lib/models/ -run Gorm",
+    "go test ./...",
+    "make fmt-check vet forbidden schemas-check",
+    "golangci-lint run ./...",
+    "go run ./cmd/docs-check",
+    "pnpm turbo run lint typecheck test --filter='!@forge-qa/ui'",
+    "gitleaks git --log-opts=origin/main..HEAD"
+  ]
+}

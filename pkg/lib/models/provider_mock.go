@@ -36,7 +36,6 @@ type MockProvider struct {
 	fallback []MockReply
 	fbUsed   int
 	calls    []ChatRequest
-	embeds   []EmbedRequest
 }
 
 // NewMockProvider returns a mock with no fixtures.
@@ -135,10 +134,7 @@ const MockEmbedDims = 8
 
 // Embed implements Provider. Each vector is derived from the SHA-256 of its
 // text, so equal texts give equal vectors.
-func (m *MockProvider) Embed(_ context.Context, req EmbedRequest) (EmbedResult, error) {
-	m.mu.Lock()
-	m.embeds = append(m.embeds, req)
-	m.mu.Unlock()
+func (*MockProvider) Embed(_ context.Context, req EmbedRequest) (EmbedResult, error) {
 	res := EmbedResult{Vectors: make([][]float32, len(req.Texts))}
 	for i, t := range req.Texts {
 		sum := sha256.Sum256([]byte(t))
