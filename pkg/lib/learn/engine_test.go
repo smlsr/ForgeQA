@@ -172,18 +172,18 @@ func TestLearn_AC5_proposalsAreSeparatePerProject(t *testing.T) {
 func TestLearn_AC5_evidenceIsRedactedAndShort(t *testing.T) {
 	e := newEnv(t)
 	long := strings.Repeat("x", 500)
-	e.src.Fails[project] = failures(common.ClassEnvironment, "login failed Authorization: Bearer abc.def.ghi "+long, "run-1", "run-2", "run-3", "run-4", "run-5")
+	e.src.Fails[project] = failures(common.ClassEnvironment, "login failed Authorization: Bearer fake-token-for-leak-test "+long, "run-1", "run-2", "run-3", "run-4", "run-5")
 	if _, err := e.eng.OnRunFinished(ctx, run("run-5")); err != nil {
 		t.Fatal(err)
 	}
 	p := e.only(learn.KindFailurePattern)
 	for _, text := range []string{p.Draft.Memory.Body, p.Draft.StrategyNote, p.Draft.Summary, p.Draft.Facts["signature"], p.Draft.Signature} {
-		if strings.Contains(strings.ToLower(text), "abc.def.ghi") {
+		if strings.Contains(strings.ToLower(text), "fake-token-for-leak-test") {
 			t.Errorf("draft text leaks a bearer token: %q", text)
 		}
 	}
 	for _, ev := range p.Evidence {
-		if strings.Contains(ev.Excerpt, "abc.def.ghi") {
+		if strings.Contains(ev.Excerpt, "fake-token-for-leak-test") {
 			t.Errorf("excerpt leaks a bearer token: %q", ev.Excerpt)
 		}
 		if n := len([]rune(ev.Excerpt)); n > 200 {

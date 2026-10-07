@@ -1,0 +1,84 @@
+{
+ "tempId": "W-026",
+ "summary": "pkg/lib/learn is the learning engine. OnRunFinished (S11) and a nightly job run five detectors (gap, repeated_verifier, pattern, failure_pattern, human) that turn evidence from run history into qa_strategy_proposals with a draft (a zipped skill folder validated against schemas/skill.json, a strategy pin plus skill-enable suggestion, a template patch, or a MEMORY entry and strategy note), publish com.forgeqa.strategy.proposed and notify. One open proposal per kind and signature. Decide applies approve (install experimental skill, enable skill, strategy config revision, template patch pull request, MEMORY entry), reject and request_changes with a comment. PromoteSkills promotes experimental skills to approved after promoteAfterGreenRuns green runs with a flake rate below demoteOnFlakeRate and demotes a flaky skill to proposed and disabled, recording each in MEMORY strategies. *Engine implements strategies.Learner.",
+ "acs": [
+  {
+   "id": "AC-1",
+   "status": "pass",
+   "test": "TestLearn_AC1_repeatedVerifierDraftsASkillZip (+ _tooFewRunsOrTooDifferentMakeNoProposal, _secondNightIsDeduped, _embeddingFailureFallsBackToTrigrams)",
+   "evidence": "go test ./pkg/lib/learn/... -run Learn: ok; three runs with sip-header-diff variants and the mock embedder give one repeated_verifier proposal with 3 evidence entries; the zip holds skill.yaml, SKILL.md, templates/ and selftest/, and skill.yaml validates against schemas/skill.json"
+  },
+  {
+   "id": "AC-2",
+   "status": "pass",
+   "test": "TestLearn_AC2_gapProposalFromARun (+ _selectionTimeGapIsAdoptedByTheRunHook, _gapsOfOneKindShareOneProposalAndOtherKindsDoNot, _noFreeSkillExplainsWhyTheEnabledOnesLost)",
+   "evidence": "go test ./pkg/lib/learn/... -run Learn: ok; a perf gap with k6-perf not enabled gives a gap proposal with the case, enableSkill k6-perf and a pin strategy body, and one strategy.proposed event and one notifier message"
+  },
+  {
+   "id": "AC-3",
+   "status": "pass",
+   "test": "TestLearn_AC3_failurePatternDedupedPerSignature (+ _signatureIgnoresVolatileParts, _belowThresholdAndUnlearnableClassesMakeNoProposal, _sameRunCountsOnce)",
+   "evidence": "go test ./pkg/lib/learn/... -run Learn: ok; five runs of 'connection refused 127.0.0.1:6379' classified environment give one failure_pattern proposal with an environments entry and a strategy note, still one after repeated runs and a nightly pass"
+  },
+  {
+   "id": "AC-4",
+   "status": "pass",
+   "test": "TestLearn_AC4_promotesGreenSkillAndDemotesFlakySkill (+ _runHookAndNightlyPromote, _thresholdsComeFromSkillThenProjectThenDefault, _notEnoughEvidenceChangesNothing, _registryFailureLeavesNoMemoryEntry)",
+   "evidence": "go test ./pkg/lib/learn/... -run Learn: ok; 5 green runs and flake 0.0 give approved and enabled, 10 runs with 3 flaky give proposed and disabled, both recorded in MEMORY strategies"
+  },
+  {
+   "id": "AC-5",
+   "status": "pass",
+   "test": "TestLearn_AC5_* (patterns, human, dedupe, decide effects, store, redaction, nightly errors, helpers) and the DB integration tests",
+   "evidence": "go test ./pkg/lib/learn/... ./pkg/lib/strategies/... -run Learn: ok; go test -race -cover -tags integration ./pkg/lib/learn/...: ok, 88.7 percent, against a local Postgres 16 with migrations 001-006"
+  }
+ ],
+ "filesChanged": [],
+ "filesAdded": [
+  "pkg/lib/learn/ (doc.go, types.go, engine.go, similarity.go, gap.go, failure.go, verifier.go, skilldraft.go, pattern.go, human.go, learn.go, promote.go, decide.go, store_db.go)",
+  "pkg/lib/learn/learntest/learntest.go",
+  "pkg/lib/learn/ (helpers_test.go, ac_test.go, engine_test.go, decide_test.go, internal_test.go, internal_helpers_test.go, integration_test.go)",
+  "docs/technical/worker/learning-engine.md",
+  "tasks/W-026/PLAN.md",
+  "tasks/W-026/RESULT.json",
+  "tasks/lessons/worker--W-026--redact-derived-text-not-only-excerpts.md"
+ ],
+ "docs": {
+  "technical": [
+   "docs/technical/worker/learning-engine.md"
+  ],
+  "user": [],
+  "screenshots": []
+ },
+ "migrations": [],
+ "openapiChanged": false,
+ "busEventsChanged": false,
+ "configKeysAdded": [],
+ "assumptions": [
+  "skills.Registry named by the ticket is not on main and ports.Skills cannot install or change maturity, so learn owns SkillRegistry (InstallExperimental, Enable, Experimental, SetMaturity), StrategyWriter (config revision kind strategy) and RepoWriter (file write on a branch); the owning tickets implement them. pkg/lib/strategies is not edited.",
+  "Run history is read through a read-only learn.Source (gaps of a run, verifier uses, authoring diffs, failures, skill outcomes, catalog). No new table or migration.",
+  "One open proposal per kind and signature; an approved proposal blocks a repeat and a rejected one blocks it until a run it did not cite appears. Gap signature is gap:<kind>, so all cases of a kind share a proposal.",
+  "Failure patterns are proposed only for environment and infra (MEMORY environments) and flaky (known_flakes); product and test_defect failures are not hidden behind a memory entry. Runs are counted distinct, not failures.",
+  "Similarity uses the qa-embed model with cosine >= 0.85 and single-linkage clusters; when the model fails the detectors fall back to trigram cosine. Verifiers need 3 distinct runs, patterns and failures 5.",
+  "A demotion needs at least 3 runs in the sample so one flaky first run does not disable a skill. Thresholds: the skill's learning block, then the project's learning config, then 5 green runs and 0.25.",
+  "Promotion and demotion are recorded as proposed MEMORY strategies entries (source run_learning); human decisions are proposed and confirmed with the reviewer as actor.",
+  "strategy.decided is published by the API (A-016) which calls Decide; the learner publishes only strategy.proposed (the catalog lists the learner as its publisher).",
+  "A template patch is a pull request that writes the patched file to skills/<skill>/<template path> in the project repository (a project-scoped copy), through the RepoWriter the connector provides.",
+  "The drafted skill zip has skill.yaml, SKILL.md, CHANGELOG.md, templates/, examples/ and selftest/ at its root, maturity proposed; InstallExperimental sets experimental."
+ ],
+ "openQuestions": [
+  "The ticket text says pkg/lib/strategies/learn.go in one place and pkg/lib/learn in another; the lock is pkg/lib/learn only, so strategies is untouched and -run Learn finds no test there.",
+  "A-016 must call Decide(projectID, id, decision) and publish strategy.decided; the K-series skills registry and the config-revision writer must implement SkillRegistry and StrategyWriter. No qa-worker wiring line was added because the learner is not a ports kind."
+ ],
+ "blockers": [],
+ "lessons": [
+  "tasks/lessons/worker--W-026--redact-derived-text-not-only-excerpts.md"
+ ],
+ "commands": [
+  "go test ./pkg/lib/learn/... ./pkg/lib/strategies/... -run Learn",
+  "DATABASE_URL=... go test -race -cover -tags integration ./pkg/lib/learn/...",
+  "make fmt-check forbidden; golangci-lint run ./pkg/lib/learn/...",
+  "go run ./cmd/docs-check",
+  "gitleaks git --log-opts=origin/main..HEAD ."
+ ]
+}

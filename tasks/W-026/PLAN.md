@@ -2,7 +2,7 @@
 ticket: W-026
 prompt: IMPLEMENT W-026
 branch: cursor/w-026-learning-engine-ce0b
-status: planning            # planning | building | verifying | pr-open | partial (see Blockers)
+status: pr-open            # planning | building | verifying | pr-open | partial (see Blockers)
 updated: 2026-10-07T02:00
 ---
 # W-026 — Learning engine: proposals from gaps, verifiers, patterns, failures, humans
@@ -13,11 +13,11 @@ updated: 2026-10-07T02:00
 ## Acceptance criteria → tests
 | AC | Test name | Command | Status |
 |---|---|---|---|
-| AC-1 | `TestLearn_AC1_repeatedVerifierDraftsASkillZip` | `go test ./pkg/lib/learn/... ./pkg/lib/strategies/... -run Learn` | todo |
-| AC-2 | `TestLearn_AC2_gapProposalFromARun` | same | todo |
-| AC-3 | `TestLearn_AC3_failurePatternDedupedPerSignature` | same | todo |
-| AC-4 | `TestLearn_AC4_promotesGreenSkillAndDemotesFlakySkill` | same | todo |
-| AC-5 | every detector, draft generation with mocks, dedupe, decide effects, promotion/demotion: `TestLearn_AC5_*` | same | todo |
+| AC-1 | `TestLearn_AC1_repeatedVerifierDraftsASkillZip` | `go test ./pkg/lib/learn/... ./pkg/lib/strategies/... -run Learn` | pass |
+| AC-2 | `TestLearn_AC2_gapProposalFromARun` | same | pass |
+| AC-3 | `TestLearn_AC3_failurePatternDedupedPerSignature` | same | pass |
+| AC-4 | `TestLearn_AC4_promotesGreenSkillAndDemotesFlakySkill` | same | pass |
+| AC-5 | every detector, draft generation with mocks, dedupe, decide effects, promotion/demotion: `TestLearn_AC5_*` | same | pass |
 
 ## Files (all inside my lock units)
 - `pkg/lib/learn/` — engine, detectors, skill-zip drafting, decide, promotion, GORM store; `learntest/` has the in-memory doubles.
@@ -25,14 +25,14 @@ updated: 2026-10-07T02:00
 - `tasks/W-026/` — this plan and RESULT.json.
 
 ## Steps
-- [ ] 1. Plan committed.
-- [ ] 2. Types, ports (Store, Source, SkillRegistry, StrategyWriter, RepoWriter), engine core with dedupe/publish/notify.
-- [ ] 3. Detectors: gap, failure_pattern, repeated_verifier (+ skill zip), pattern, human.
-- [ ] 4. Decide (approve/reject/request_changes) and promotion/demotion.
-- [ ] 5. DBStore over qa_strategy_proposals; learntest doubles.
-- [ ] 6. Tests per AC, plus edge cases.
-- [ ] 7. Docs page.
-- [ ] 8. Verify: AC command, gates, self-review. RESULT.json. PR.
+- [x] 1. Plan committed.
+- [x] 2. Types, ports (Store, Source, SkillRegistry, StrategyWriter, RepoWriter), engine core with dedupe/publish/notify.
+- [x] 3. Detectors: gap, failure_pattern, repeated_verifier (+ skill zip), pattern, human.
+- [x] 4. Decide (approve/reject/request_changes) and promotion/demotion.
+- [x] 5. DBStore over qa_strategy_proposals; learntest doubles.
+- [x] 6. Tests per AC, plus edge cases.
+- [x] 7. Docs page.
+- [x] 8. Verify: AC command, gates, self-review. RESULT.json. PR.
 
 ## Decisions
 - `skills.Registry` (named by the ticket) is not on `main` and `ports.Skills` cannot install or change maturity. The learner owns a small `SkillRegistry` interface (InstallExperimental, Enable, Experimental, SetMaturity) and a `StrategyWriter` (config revision kind strategy); the owning tickets implement them. Same for `RepoWriter` (file write on a branch), as in `pkg/lib/memory`.
@@ -46,13 +46,24 @@ updated: 2026-10-07T02:00
 - `strategy.decided` is published by the API (A-016), which calls `Decide`; the learner publishes only `strategy.proposed`.
 
 ## Blockers
-<!-- none yet -->
+<!-- none: every AC is built and tested. Wiring is left to the owners below. -->
+- `learn.SkillRegistry`, `learn.StrategyWriter` and `learn.RepoWriter` have no production implementation on `main` (skills catalog, config revisions, connector file write); the engine is tested against `learntest` doubles.
+- A-016 must call `Decide` and publish `strategy.decided`; the nightly job and the S11 hook must call `Nightly` and `OnRunFinished`.
 
 ## Re-plans
-<!-- none yet -->
+<!-- none -->
 
 ## Verification
-<!-- filled before the PR -->
+- `go test ./pkg/lib/learn/... ./pkg/lib/strategies/... -run Learn`: ok (strategies has no `Learn` tests; `*Engine` is compile-checked against `strategies.Learner`).
+- `DATABASE_URL=postgres://...localhost... go test -race -count=1 -cover -tags integration ./pkg/lib/learn/...`: ok, 88.7 percent; local Postgres 16 with `scripts/install-schema.sh` (migrations 001-006); `DBStore` round trip and the engine on `DBStore` pass.
+- `make fmt-check forbidden`: exit 0. `golangci-lint run ./pkg/lib/learn/...`: no findings. `go run ./cmd/docs-check`: ok. `gitleaks git --log-opts=origin/main..HEAD .`: no leaks. `go build ./...`: ok. `git diff origin/main -- go.mod go.sum`: empty.
+- Mutation spot checks (reverted after each): `>` to `>=` on the flake limit, `>=` to `>` on green runs, dropping the approved-blocks-repeat rule, dropping the rejected-and-cited rule, counting members instead of distinct runs (verifiers and failures), a pattern threshold of 3, dropping redaction of the signature, leaving a proposal `proposed` after approve: each fails at least one test.
+- `make check` also runs MkDocs through Docker and the pnpm gates; neither is touched by this ticket and this VM runs neither.
 
 ## Review
 <!-- filled before the PR -->
+- Everything is in `pkg/lib/learn`, `docs/technical/worker/learning-engine.md`, `tasks/W-026` and one lesson. No new module, migration, config key or bus type. No TODO and no commented-out code.
+- Simplification made: one `submit` path for every detector (dedupe, build only when new, save, announce); one clustering helper for verifiers and patterns.
+- Risks: the similarity matrix is O(n squared) over what the `Source` returns, so the `Source` window matters; the per-project lock is per process (a second worker could race a duplicate, there is no unique key on the signature); the selection-time gap evidence has no run id until the run finishes.
+- Follow-ups: A-016 (`Decide`, `strategy.decided`), the skills catalog (`SkillRegistry`), config revisions (`StrategyWriter`), connectors (`RepoWriter`), the S11 and nightly callers.
+- Lesson: `tasks/lessons/worker--W-026--redact-derived-text-not-only-excerpts.md`.
