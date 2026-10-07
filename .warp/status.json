@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-10-07T17:50:07Z",
+  "updatedAt": "2026-10-07T17:52:19Z",
   "runState": "running",
   "paused": false,
   "done": [
@@ -63,7 +63,7 @@
       "bugbotFixed": 1,
       "sha": "231d869f8758210b2d02d2ff9fad17aa658018f2",
       "via": "local",
-      "jiraDone": false,
+      "jiraDone": true,
       "agent": "shuttle-A-019-r2",
       "minutes": 0
     },
@@ -660,6 +660,22 @@
       "minutes": 0
     },
     {
+      "id": "W-007",
+      "status": "merged",
+      "summary": "S03b code brief: read-only whole-repo research worker with budget",
+      "size": "M",
+      "autoMerge": true,
+      "pr": "https://github.com/smlsr/ForgeQA/pull/91",
+      "bugbot": "pass",
+      "ci": "green",
+      "bugbotFixed": 0,
+      "sha": "07be4d128039f7b6c0a7ea7d7e077b57e182b3e6",
+      "via": "local",
+      "jiraDone": false,
+      "agent": "shuttle-W-007",
+      "minutes": 0
+    },
+    {
       "id": "W-011",
       "status": "merged",
       "summary": "S05a applicability engine: nothing mandatory, voice strictly opt-in, overrides",
@@ -735,7 +751,7 @@
       "bugbotFixed": 1,
       "sha": "9d4e2fc56e50c8ae9d6c41af2be01ca5949d4097",
       "via": "local",
-      "jiraDone": false,
+      "jiraDone": true,
       "agent": "shuttle-W-021-r2",
       "minutes": 0
     },
@@ -783,7 +799,7 @@
       "bugbotFixed": 1,
       "sha": "117f4ec5dd15f0b8e1298cdee7e527fb9525f739",
       "via": "local",
-      "jiraDone": false,
+      "jiraDone": true,
       "agent": "shuttle-W-026-r2",
       "minutes": 0
     },
@@ -1155,22 +1171,6 @@
       "via": null,
       "jiraDone": false,
       "agent": "subagent:W-006",
-      "minutes": 0
-    },
-    {
-      "id": "W-007",
-      "status": "review",
-      "summary": "S03b code brief: read-only whole-repo research worker with budget",
-      "size": "M",
-      "autoMerge": true,
-      "pr": "https://github.com/smlsr/ForgeQA/pull/91",
-      "bugbot": null,
-      "ci": null,
-      "bugbotFixed": 0,
-      "sha": null,
-      "via": null,
-      "jiraDone": false,
-      "agent": "shuttle-W-007",
       "minutes": 0
     },
     {
@@ -2329,27 +2329,27 @@
     }
   ],
   "counts": {
-    "done": 54,
-    "working": 26,
+    "done": 55,
+    "working": 25,
     "left": 65
   },
   "metrics": {
     "total": 145,
     "byStatus": {
-      "merged": 54,
-      "review": 12,
+      "merged": 55,
+      "review": 11,
       "coding": 12,
       "queued": 65,
       "fix": 1,
       "claimed": 1,
       "done": 0
     },
-    "done": 54,
-    "pct": 37.2,
+    "done": 55,
+    "pct": 37.9,
     "minutes": 762,
-    "remainingHours": 909.5,
+    "remainingHours": 902.0,
     "criticalHoursLeft": 68.0,
-    "etaHours": 113.7,
+    "etaHours": 112.8,
     "bySize": {
       "M": 58,
       "L": 39,
@@ -2359,6 +2359,6 @@
     "byModule": {
       "null": 145
     },
-    "computedAt": "2026-10-07T17:50:07Z"
+    "computedAt": "2026-10-07T17:52:19Z"
   }
 }

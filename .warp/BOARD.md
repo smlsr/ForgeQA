@@ -1,10 +1,10 @@
 # Warp board
 
-Updated 2026-10-07T17:50:07Z · paused=False
+Updated 2026-10-07T17:52:19Z · paused=False
 
-- Tickets: **54/145** (37.2%)
+- Tickets: **55/145** (37.9%)
 - Tokens: **0** · agent minutes: **762**
-- Remaining agent-hours: **909.5** · critical path left: **68.0h** · ETA ~**113.7h** at current cap
+- Remaining agent-hours: **902.0** · critical path left: **68.0h** · ETA ~**112.8h** at current cap
 - Cap: 18 agents · model `claude-sonnet-5-5-high`
 
 ## Status
@@ -14,9 +14,9 @@ Updated 2026-10-07T17:50:07Z · paused=False
 | queued | 65 |
 | claimed | 1 |
 | coding | 12 |
-| review | 12 |
+| review | 11 |
 | fix | 1 |
-| merged | 54 |
+| merged | 55 |
 
 ## Gates
 
@@ -55,7 +55,6 @@ None.
 - **P-012** coding agent=subagent:P-012 locks=pkg/lib/objstore, pkg/lib/evidence, …
 - **A-012** coding agent=subagent:A-012 locks=cmd/qa-api/handlers/steps, tasks/A-012, …
 - **W-005** coding agent=subagent:W-005 locks=pkg/lib/stages/s02judge, templates/comments/ac-rewrites, …
-- **W-007** review agent=shuttle-W-007 locks=pkg/lib/stages/s03bbrief, pkg/lib/brief, …
 - **W-016** coding agent=subagent:W-016 locks=pkg/lib/stages/s07authoring, templates/authoring, …
 - **A-013** review agent=shuttle-A-013-r1 locks=cmd/qa-api/handlers/clarifications, tasks/A-013, …
 - **W-019** review agent=shuttle-W-019 locks=pkg/lib/stages/s09execute, pkg/lib/runners, …
@@ -74,7 +73,7 @@ None.
 - **A-005** sha=1be3a7fb7cd4d6e1a8f0b76a044ac10a3e7c285c via=local jira=Done — Skills API: catalog, project pins, import, selftest, manifest, delete guard
 - **A-006** sha=1c42e7d480272cdb13937b2e5cd8a1c704a9a877 via=local jira=Done — Library API: list, search by AC text, approve/retire, versions, provenance
 - **A-018** sha=6505713b1fbcf20eab77ad3acfbfb1e4cb649430 via=local jira=Done — Voice API: scenarios, compile/run/replay/promote, routes, artifacts, gating
-- **A-019** sha=231d869f8758210b2d02d2ff9fad17aa658018f2 via=local jira=not Done — Repository API: tree, file, blame, PRs, search, propose test-path patch
+- **A-019** sha=231d869f8758210b2d02d2ff9fad17aa658018f2 via=local jira=Done — Repository API: tree, file, blame, PRs, search, propose test-path patch
 - **C-001** sha=ce34956278e38ada53ef09bfffd698f3d9e62d65 via=connected jira=Done — Connector framework: tracker/SCM interfaces, registry, probe, recorded HTTP
 - **C-004** sha=c37819096bc9eb7f0cfa680149b7ec34fbc12a35 via=local jira=Done — GitHub SCM connector: App/PAT auth, check runs, comments, webhooks, Action
 - **C-005** sha=108c4a95a5528a500a3010d0fc7ec50780c0f492 via=local jira=Done — GitLab SCM connector: MR notes, commit statuses, webhooks, browse, CI template
@@ -91,7 +90,7 @@ None.
 - **P-007** sha=669c8bf41c195bd3b2d3873c45c6ee8fc0f84049 via=connected jira=Done — GORM models for all qa_* tables, tenant session hook, isolation tests
 - **P-008** sha=85e3af4c7145b568879b24d4df0ba437ceb0e3f7 via=connected jira=Done — Chi middleware: UnpackToken auth, membership, roles, errors, pagination
 - **P-010** sha=950422e87905c2f2e9b9a0b29032afac3afb56f9 via=connected jira=Done — Dapr qa-bus pub/sub, CloudEvents publisher/subscriber, type catalog, dedupe
-- … 34 more
+- … 35 more
 
 ## Next ready (starred, then rank)
 

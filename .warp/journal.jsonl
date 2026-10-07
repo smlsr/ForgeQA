@@ -1823,3 +1823,14 @@
 {"commentId": "10496", "event": "merged", "id": "W-021", "ts": "2026-10-07T17:50:45Z", "type": "jira-comment", "where": "jira"}
 {"detail": null, "event": "done", "from": "In Progress", "id": "W-026", "result": "moved", "to": "Done", "ts": "2026-10-07T17:50:45Z", "type": "jira"}
 {"commentId": "10497", "event": "merged", "id": "W-026", "ts": "2026-10-07T17:50:45Z", "type": "jira-comment", "where": "jira"}
+{"ts": "2026-10-07T17:51:47Z", "type": "subagent-stop"}
+{"agent": "shuttle-W-007", "from": "review", "id": "W-007", "to": "review", "ts": "2026-10-07T17:52:13Z", "type": "set"}
+{"actions": ["bugbot", "bugbot", "ci", "ci"], "id": "W-007", "ts": "2026-10-07T17:52:13Z", "type": "jira-intent"}
+{"agent": "shuttle-W-007", "from": "review", "id": "W-007", "to": "merged", "ts": "2026-10-07T17:52:19Z", "type": "set"}
+{"actions": ["done", "merged"], "id": "W-007", "ts": "2026-10-07T17:52:19Z", "type": "jira-intent"}
+{"agent": "shuttle-A-022-r1", "from": "review", "id": "A-022", "to": "review", "ts": "2026-10-07T17:52:48Z", "type": "set"}
+{"actions": ["bugbot", "bugbot", "ci", "ci"], "id": "A-022", "ts": "2026-10-07T17:52:48Z", "type": "jira-intent"}
+{"action": "passed", "attempts": 2, "id": "U-010", "ts": "2026-10-07T17:52:48Z", "type": "alarm-repair"}
+{"detail": null, "event": "done", "from": "In Progress", "id": "W-007", "result": "moved", "to": "Done", "ts": "2026-10-07T17:52:48Z", "type": "jira"}
+{"commentId": "10498", "event": "merged", "id": "W-007", "ts": "2026-10-07T17:52:48Z", "type": "jira-comment", "where": "jira"}
+{"commentId": "noted", "event": "bugbot", "id": "A-022", "ts": "2026-10-07T17:52:48Z", "type": "jira-comment", "where": "jira"}
