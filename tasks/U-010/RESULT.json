@@ -1,0 +1,94 @@
+{
+  "tempId": "U-010",
+  "summary": "Voice Scenario Studio at /qa/voice: gated by the twoway-voice-e2e skill (disabled page with an enable link, no voice request), scenario list with status/route/last-run chips and URL filters, editor with metadata form, route picker with feature and language filters, two-lane turn timeline (drag and keyboard reorder, DTMF markers, waveform preview), expectations with registry autocomplete, agent assertions, Validate / Compile with a lint panel (rule, level, message, fix hint) that blocks Run, Run with SSE progress and a high-cost confirmation, Replay (sandboxed iframe plus per-AC JSON viewer), Promote, Route request dialog for needs_route, and the routes and artifact-source tabs with add/edit dialogs.",
+  "acs": [
+    {
+      "id": "AC-1",
+      "status": "pass",
+      "test": "it(\"AC-1 with twoway disabled /qa/voice shows the disabled page, no editor, no voice API call and no nav item\") and it(\"AC-1 the editor, routes and artifact-source routes are gated the same way\") in VoiceStudio.gating.test.tsx",
+      "evidence": "pnpm --filter @forge-qa/console exec vitest run VoiceStudio: 8 files, 65 tests passed; Playwright voice-studio.spec.ts skill-disabled test passed"
+    },
+    {
+      "id": "AC-2",
+      "status": "pass",
+      "test": "it(\"AC-2 the refund scenario shows alternating turns with languages, one DTMF marker, expectations with sources and the route badge\") in VoiceStudio.editor.test.tsx",
+      "evidence": "65 tests passed"
+    },
+    {
+      "id": "AC-3",
+      "status": "pass",
+      "test": "it(\"AC-3 a numeric != fails the compile: the lint panel names the rule with its hint and Run stays disabled\") in VoiceStudio.compile.test.tsx",
+      "evidence": "65 tests passed"
+    },
+    {
+      "id": "AC-4",
+      "status": "pass",
+      "test": "it(\"AC-4 after a run reaches finished, Replay loads the replay HTML in an iframe and the JSON viewer shows native and agent results per AC\") in VoiceStudio.replay.test.tsx",
+      "evidence": "65 tests passed"
+    },
+    {
+      "id": "AC-5",
+      "status": "pass",
+      "test": "it(\"AC-5 saving a scenario no route can serve sets needs_route, and the Route request dialog pre-fills features and languages and posts them\") in VoiceStudio.needs-route.test.tsx",
+      "evidence": "65 tests passed"
+    },
+    {
+      "id": "AC-6",
+      "status": "pass",
+      "test": "VoiceStudio.*.test.ts(x) (gating, list, editor timeline, expectations autocomplete, compile lint, run progress, replay, routes and artifact-source dialogs, model) and src/modules/voice-studio/e2e/voice-studio.spec.ts (skill enabled and disabled)",
+      "evidence": "vitest run VoiceStudio: 65 passed; playwright --config src/modules/voice-studio/e2e/playwright.config.ts: 2 passed. The literal command `pnpm --filter @forge-qa/console test -- VoiceStudio` exits 2 (`unknown step: VoiceStudio`) because e2e/tasks.mjs, outside the locks, reads extra words as step names"
+    }
+  ],
+  "filesChanged": [],
+  "filesAdded": [
+    "apps/web/console/src/modules/voice-studio/**",
+    "apps/web/console/src/routes/qa.voice.index.tsx",
+    "apps/web/console/src/routes/qa.voice.$id.tsx",
+    "apps/web/console/src/routes/qa.voice.routes.tsx",
+    "apps/web/console/src/routes/qa.voice.artifact-sources.tsx",
+    "docs/technical/console/voice-scenario-studio.md",
+    "docs/user/console/voice-scenario-studio.md",
+    "docs/user/img/07-voice-studio.png",
+    "tasks/U-010/PLAN.md",
+    "tasks/U-010/RESULT.json",
+    "tasks/lessons/console--U-010--generated-request-schemas-strip-keys.md",
+    "tasks/lessons/console--U-010--coming-soon-assertions-break-when-the-page-lands.md"
+  ],
+  "docs": [
+    "docs/technical/console/voice-scenario-studio.md",
+    "docs/user/console/voice-scenario-studio.md",
+    "docs/user/img/07-voice-studio.png"
+  ],
+  "migrations": [],
+  "openapiChanged": false,
+  "busEventsChanged": false,
+  "configKeysAdded": [],
+  "assumptions": [
+    "needs_route is derived by the console (translation when the languages differ, ticked features, both language subtags; a route with no languages does not restrict them); the A-018 API stores only draft, compiled, run and promoted.",
+    "Replay HTML is read through useHttp().stream with Accept: text/html because src/api/voice.ts only reads JSON; the per-AC viewer reads useVoiceReplay and degrades with a notice when the server answers HTML only.",
+    "Create sends the typed part and a following PUT carries expectations, agentAssertions and audio, because the generated postVoiceScenariosBody strips them.",
+    "Run is finished when the run's overall result is pass, fail, risk or kicked_back.",
+    "A route of cost class high needs a confirmation before Run; role checks (approver, project_admin) are left to the API's 403."
+  ],
+  "openQuestions": [],
+  "blockers": [
+    "Lock escape: apps/web/console/src/app/coming-soon.test.tsx and apps/web/console/e2e/smoke.spec.ts assert that /qa/voice shows 'Coming soon'; the first fails now that the page exists.",
+    "Lock escape: apps/web/console/e2e/tasks.mjs reads every extra word as a step name, so the AC-6 command `pnpm --filter @forge-qa/console test -- VoiceStudio` exits 2.",
+    "Lock escape: the Playwright smoke lives in src/modules/voice-studio/e2e/ with its own config because apps/web/console/e2e/ is outside the locks; it moves to e2e/voice-studio.spec.ts once widened.",
+    "api/voice.ts is outside the locks: replayHtml belongs there; packages/testing has no handlers for compile, replay, promote, route-requests, artifact-sources or PUT routes."
+  ],
+  "lessons": [
+    "tasks/lessons/console--U-010--generated-request-schemas-strip-keys.md",
+    "tasks/lessons/console--U-010--coming-soon-assertions-break-when-the-page-lands.md"
+  ],
+  "commands": [
+    "pnpm --filter @forge-qa/console exec vitest run VoiceStudio",
+    "pnpm --filter @forge-qa/console exec vitest run",
+    "pnpm turbo run lint typecheck",
+    "node scripts/check-boundaries.mjs",
+    "go run ./cmd/docs-check",
+    "pnpm --filter @forge-qa/console exec playwright test --config src/modules/voice-studio/e2e/playwright.config.ts",
+    "pnpm --filter @forge-qa/console e2e",
+    "pnpm --filter @forge-qa/console docs:shots -- --only 07"
+  ]
+}

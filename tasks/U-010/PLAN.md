@@ -2,8 +2,8 @@
 ticket: U-010
 prompt: Implement U-010 (Warp shuttle, FQA-344)
 branch: warp/U-010-FQA-344
-status: building            # planning | building | verifying | pr-open | partial (see Blockers)
-updated: 2026-10-07T15:30
+status: partial             # planning | building | verifying | pr-open | partial (see Blockers)
+updated: 2026-10-07T16:05
 ---
 # U-010 — Voice Scenario Studio: timeline, compile lint, run, replay, routes, artifacts
 
@@ -13,12 +13,12 @@ updated: 2026-10-07T15:30
 ## Acceptance criteria → tests
 | AC | Test | Command | Status |
 |---|---|---|---|
-| AC-1 | `VoiceStudio gating` in `VoiceStudio.gating.test.tsx` | `pnpm --filter @forge-qa/console exec vitest run VoiceStudio` | pending |
-| AC-2 | `VoiceStudio editor` AC-2 in `VoiceStudio.editor.test.tsx` | same | pending |
-| AC-3 | `VoiceStudio compile` AC-3 in `VoiceStudio.compile.test.tsx` | same | pending |
-| AC-4 | `VoiceStudio replay` AC-4 in `VoiceStudio.replay.test.tsx` | same | pending |
-| AC-5 | `VoiceStudio route request` AC-5 in `VoiceStudio.needs-route.test.tsx` | same | pending |
-| AC-6 | all of the above plus list, expectations autocomplete, run progress, routes and artifact-source tests; Playwright `voice-studio.spec.ts` | vitest filter above; `pnpm --filter @forge-qa/console e2e` | pending |
+| AC-1 | `it("AC-1 …")` in `VoiceStudio.gating.test.tsx` (disabled page, no voice call, no nav item; editor, routes and sources gated alike) | `pnpm --filter @forge-qa/console exec vitest run VoiceStudio` | pass |
+| AC-2 | `it("AC-2 …")` in `VoiceStudio.editor.test.tsx` | same | pass |
+| AC-3 | `it("AC-3 …")` in `VoiceStudio.compile.test.tsx` (plus Validate, save-time `invalid_scenario`) | same | pass |
+| AC-4 | `it("AC-4 …")` in `VoiceStudio.replay.test.tsx` | same | pass |
+| AC-5 | `it("AC-5 …")` in `VoiceStudio.needs-route.test.tsx` | same | pass |
+| AC-6 | the whole `VoiceStudio.*` suite (65 tests: gating, list, editor timeline, expectations autocomplete, compile lint, run progress, replay, routes, artifact-source dialogs, model); Playwright `src/modules/voice-studio/e2e/voice-studio.spec.ts` (skill disabled and enabled) | vitest filter above; `pnpm --filter @forge-qa/console exec playwright test --config src/modules/voice-studio/e2e/playwright.config.ts` | pass (command form see Blockers) |
 
 ## Files (inside the lock units)
 - `apps/web/console/src/modules/voice-studio/**` — `model/` (schemas, timeline logic, search schemas, Zustand store factory), `components/`, tests
@@ -28,15 +28,16 @@ updated: 2026-10-07T15:30
 
 ## Steps
 - [x] 1. Read ticket, FRONTEND.md, screen 07, VOICE-TWOWAY.md, A-018 voice API, `src/api/voice.ts`, shell, ui patterns
-- [ ] 2. `model/`: schemas, timeline layout/reorder, route matching, lint hints, search schemas, store factory
-- [ ] 3. Gate + list + tabs (AC-1)
-- [ ] 4. Editor: metadata form, timeline, turn editor, expectations (autocomplete), assertions (AC-2)
-- [ ] 5. Compile + lint panel, Run with SSE progress, Replay, Promote (AC-3, AC-4)
-- [ ] 6. Route request dialog + needs_route (AC-5)
-- [ ] 7. Routes tab and artifact-source dialogs
-- [ ] 8. Vitest per AC; Playwright smoke
-- [ ] 9. Docs and screenshot
-- [ ] 10. Verify, self-review, RESULT.json, push, PR
+- [x] 2. `model/`: schemas, timeline layout/reorder, route matching, lint hints, search schemas, store factory
+- [x] 3. Gate + list + tabs (AC-1)
+- [x] 4. Editor: metadata form, timeline, turn editor, expectations (autocomplete), assertions (AC-2)
+- [x] 5. Compile + lint panel, Run with SSE progress, Replay, Promote (AC-3, AC-4)
+- [x] 6. Route request dialog + needs_route (AC-5)
+- [x] 7. Routes tab and artifact-source dialogs
+- [x] 8. Vitest per AC; Playwright smoke
+- [x] 9. Docs and screenshot
+- [x] 10. Verify, self-review, RESULT.json, push
+- [ ] 11. Pull request: waits for the lock widening below (the branch is pushed; no pull request is open)
 
 ## Decisions
 - **Response schemas.** The generated `@forge-qa/contracts/voice` answers are `zod.any()` (the OpenAPI leaves them open). The module parses them with loose local Zod schemas (`model/types.ts`) that follow `docs/technical/api/voice-api.md` and tolerate the shared mock's flatter scenario shape. Request bodies are validated with `postVoiceScenariosBody` from `@forge-qa/contracts/voice`.
@@ -58,5 +59,18 @@ updated: 2026-10-07T15:30
 ## Re-plans
 
 ## Verification
+Run in `/workspace/.warp/worktrees/U-010` on Node 22.22.2.
+- `pnpm --filter @forge-qa/console exec vitest run VoiceStudio`: 8 files, 65 tests passed (gating 6, editor 10, compile 9, run 5, replay 5, needs-route 5, routes and sources 10, model 15; the editor file also covers create-then-PUT).
+- `pnpm --filter @forge-qa/console exec vitest run` (whole package): 47 files, 296 passed, 1 failed: `src/app/coming-soon.test.tsx` "AC-4 clicking Voice shows 'Coming soon · /qa/voice'", the U-001 placeholder this ticket replaces (Blockers: lock escape).
+- `pnpm turbo run lint typecheck` (all 10 packages incl. console): clean. `node scripts/check-boundaries.mjs`: no violations. `scripts/forbidden.sh`: clean. `go run ./cmd/docs-check`: ok.
+- Playwright: `voice-studio.spec.ts` 2 passed with zero console errors (skill disabled: disabled page, no `/v1/voice` request, no nav item; skill enabled: list, editor, validate, routes, artifact sources). Existing `pnpm e2e`: 11 passed (the stale `Coming soon · /qa/voice` assertion passes only because `/qa` has no dashboard yet and the old placeholder is on screen for about 600 ms while the voice chunk loads).
+- `docs:shots -- --only 07` wrote `docs/user/img/07-voice-studio.png`; `-- --check --only 07` printed `ok 07`.
+- Behaviour on `main`: `/qa/voice` showed "Coming soon · /qa/voice"; nothing to compare.
+- Visual: the editor was compared by eye with `FORGEQA/ui/screens/07-voice-studio.png` (header route chip and status, Compile / Run, two-lane timeline, expectations, agent assertions, routes and artifacts, lint strip).
 
 ## Review
+Self-review of the full diff:
+- Everything is inside the lock units, `tasks/lessons/` (two new lessons) and nothing else. The two stale U-001 assertions, the AC-6 command and the Playwright wiring are the recorded escapes.
+- No fetch outside `useHttp()`; no hand-built query keys except the replay HTML key, which extends `voiceKeys.replay`; no module-level store; server state only through `src/api`.
+- Accessibility: every control has an accessible name, dialogs have titles and close buttons, status and lint summaries are live regions, a turn is a button with Move earlier / later as the keyboard path for drag, state is never colour-only (chips carry text).
+- Simplicity: the editor keeps one draft store and one form; `needs_route` is derived, not stored; no speculative abstraction.

@@ -19,11 +19,10 @@ export function routeNeeds(languages: { caller?: string | undefined; agent?: str
   return { features: [...features], languages: [...spoken] };
 }
 
+/** A route that lists no languages does not restrict them, so only its features are checked. */
 export function routeProvides(route: VoiceRoute, needs: RouteNeeds): boolean {
-  return (
-    needs.features.every((feature) => route.features.includes(feature)) &&
-    needs.languages.every((language) => route.languages.map(primaryLanguage).includes(language))
-  );
+  const spoken = route.languages.map(primaryLanguage);
+  return needs.features.every((feature) => route.features.includes(feature)) && (spoken.length === 0 || needs.languages.every((language) => spoken.includes(language)));
 }
 
 export interface RouteFilter {

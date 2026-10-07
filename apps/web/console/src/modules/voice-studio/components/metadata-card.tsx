@@ -95,8 +95,7 @@ export function MetadataCard({ form, routes, onRouteRequest }: MetadataCardProps
           {missing ? (
             <div role="alert" data-state="needs-route" className="flex flex-wrap items-center gap-2 border-l-2 border-risk bg-muted px-2 py-1.5 text-[13px]">
               <span>
-                No route provides {needs.features.length > 0 ? `features ${needs.features.join(", ")}` : "this scenario"}
-                {needs.languages.length > 0 ? ` in ${needs.languages.join(", ")}` : ""}. Save the scenario and send a route request.
+                {`No route provides ${needs.features.length > 0 ? `features ${needs.features.join(", ")}` : "this scenario"}${needs.languages.length > 0 ? ` in ${needs.languages.join(", ")}` : ""}. Save the scenario and send a route request.`}
               </span>
               <Button variant="outline" size="sm" onClick={onRouteRequest}>
                 Route request…
