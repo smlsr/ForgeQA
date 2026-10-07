@@ -189,7 +189,7 @@ func TestScout_FileLimitTruncatesUnlessFull(t *testing.T) {
 }
 
 func TestScout_DepthLimitTruncatesUnlessFull(t *testing.T) {
-	deep := strings.Repeat("d/", 12) + "x.txt"
+	deep := strings.Repeat("d/", 14) + "x.txt"
 	files := map[string]string{"go.mod": "module example.com/x\n", deep: "x"}
 	if rep := scanMap(t, files, scout.Options{}); !rep.Truncated || rep.TruncatedWhy != "depth" {
 		t.Errorf("default scan truncated=%v reason=%q, want depth", rep.Truncated, rep.TruncatedWhy)
@@ -405,5 +405,13 @@ func TestScout_ReportStaysSchemaValid(t *testing.T) {
 		if err := row.BeforeSave(nil); err != nil {
 			t.Errorf("%s: report does not validate against schemas/scout-report.json: %v", name, err)
 		}
+	}
+}
+
+func TestScout_GoModIndirectDependenciesAreNotFrameworks(t *testing.T) {
+	mod := "module example.com/x\n\nrequire (\n\tgithub.com/go-chi/chi/v5 v5.0.0\n\tgithub.com/gorilla/mux v1.8.1 // indirect\n)\n"
+	rep := scanMap(t, map[string]string{"go.mod": mod}, scout.Options{})
+	if len(rep.Frameworks) != 1 || rep.Frameworks[0] != "chi" {
+		t.Errorf("frameworks %v, want only chi", rep.Frameworks)
 	}
 }

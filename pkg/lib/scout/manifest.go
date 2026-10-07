@@ -165,6 +165,9 @@ func parseGoMod(u *unit, data []byte) {
 			u.deps["module:"+m[1]] = true
 			continue
 		}
+		if strings.Contains(line, "// indirect") {
+			continue
+		}
 		if m := goRequire.FindStringSubmatch(line); m != nil {
 			u.deps[m[1]] = true
 		}

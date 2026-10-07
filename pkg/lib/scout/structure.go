@@ -314,13 +314,16 @@ func (r *repoResult) services() []Service {
 		if len(kinds) == 0 && !u.manifest {
 			continue
 		}
-		root := u.root
-		if root == "" {
-			root = "."
+		root := r.pfx(u.root)
+		if u.root == "" {
+			root = strings.TrimSuffix(r.prefix, "/")
+			if root == "" {
+				root = "."
+			}
 		}
 		ports := append([]string(nil), u.ports...)
 		sort.Strings(ports)
-		out = append(out, Service{Name: u.name, Repo: r.repoLabel(), Path: r.pfx(root), Kinds: kinds, Languages: u.languages, Frameworks: u.frameworks, Ports: ports})
+		out = append(out, Service{Name: u.name, Repo: r.repoLabel(), Path: root, Kinds: kinds, Languages: u.languages, Frameworks: u.frameworks, Ports: ports})
 	}
 	return out
 }

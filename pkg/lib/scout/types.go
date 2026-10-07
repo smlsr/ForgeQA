@@ -34,8 +34,8 @@ const (
 	maxReadBytes     = 1 << 20
 	maxListedFiles   = 10_000
 	maxListedFilesFl = 200_000
-	maxDepth         = 8
-	maxDepthFull     = 20
+	maxDepth         = 12
+	maxDepthFull     = 32
 )
 
 // Errors returned by Scan and the engine.
