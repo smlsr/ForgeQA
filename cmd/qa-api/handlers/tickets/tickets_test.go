@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"errors"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -636,6 +637,73 @@ func TestTickets_AC6_LinkJiraCreateAndWriteBackReplaysStoredOutputs(t *testing.T
 	partial := h3.do(http.MethodPost, "/v1/tickets/"+ref3+"/link-jira", map[string]any{"create": true, "writeBack": true}).want(t, 200)
 	if partial["writeBackError"] == nil || partial["jiraKey"] == "" {
 		t.Errorf("a failed replay is reported next to the link: %v", partial)
+	}
+}
+
+// flakyStore fails the first failUpdates calls to Update.
+type flakyStore struct {
+	tickets.Store
+	failUpdates int
+	updates     int
+}
+
+func (f *flakyStore) Update(ctx context.Context, projectID, ref string, ifMatch *time.Time, mutate func(*tickets.Record) error) (tickets.Record, error) {
+	f.updates++
+	if f.updates <= f.failUpdates {
+		return tickets.Record{}, errors.New("store unavailable")
+	}
+	return f.Store.Update(ctx, projectID, ref, ifMatch, mutate)
+}
+
+func issueCount(t *testing.T, h *harness) int {
+	t.Helper()
+	found, err := h.tracker.Search(context.Background(), "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	return len(found)
+}
+
+func TestTickets_AC6_LinkJiraCreateRetryAfterFailedStoreUpdateMakesNoSecondIssue(t *testing.T) {
+	h := newHarness(t)
+	flaky := &flakyStore{Store: h.store, failUpdates: linkAttempts}
+	h2 := newHarness(t, func(c *Config) { c.Store = flaky })
+	h2.store, h2.tracker = h.store, h.tracker
+	ref := h2.createPass()
+	link := func() response {
+		return h2.do(http.MethodPost, "/v1/tickets/"+ref+"/link-jira", map[string]any{"create": true})
+	}
+
+	if got := link().Code; got != http.StatusInternalServerError {
+		t.Fatalf("status = %d, want 500 when the link cannot be stored", got)
+	}
+	if got := issueCount(t, h2); got != 1 {
+		t.Fatalf("issues after the failed call = %d, want 1", got)
+	}
+	rec, _ := h.store.Get(context.Background(), project, ref)
+	if rec.JiraKey != "" {
+		t.Fatalf("ticket is linked to %q although the store failed", rec.JiraKey)
+	}
+
+	body := link().want(t, http.StatusOK)
+	if got := issueCount(t, h2); got != 1 {
+		t.Errorf("issues after the retry = %d, want 1 (the orphan is adopted, not duplicated)", got)
+	}
+	rec, _ = h.store.Get(context.Background(), project, ref)
+	if rec.JiraKey == "" || rec.JiraKey != body["jiraKey"] || body["created"] != false {
+		t.Errorf("stored key %q, body %v", rec.JiraKey, body)
+	}
+}
+
+func TestTickets_AC6_LinkJiraCreateRetriesTheStoreUpdate(t *testing.T) {
+	h := newHarness(t)
+	flaky := &flakyStore{Store: h.store, failUpdates: linkAttempts - 1}
+	h2 := newHarness(t, func(c *Config) { c.Store = flaky })
+	h2.store, h2.tracker = h.store, h.tracker
+	ref := h2.createPass()
+	body := h2.do(http.MethodPost, "/v1/tickets/"+ref+"/link-jira", map[string]any{"create": true}).want(t, http.StatusOK)
+	if body["created"] != true || issueCount(t, h2) != 1 {
+		t.Errorf("a transient store failure must still link the one created issue: %v", body)
 	}
 }
 

@@ -71,15 +71,9 @@ func (a api) linkJira(w http.ResponseWriter, r *http.Request) error {
 	switch {
 	case key != "":
 	case req.Create:
-		fields := map[string]any{
-			"summary":     rec.Payload.Summary,
-			"description": tickets.Render(rec.Payload),
-			"labels":      rec.Payload.Labels,
+		if key, created, err = a.createOrAdopt(ctx, tracker, rec); err != nil {
+			return err
 		}
-		if key, err = tracker.CreateIssue(ctx, fields); err != nil {
-			return trackerError(ctx, "create the Jira issue", err)
-		}
-		created = true
 	default:
 		if _, err := tracker.GetIssue(ctx, req.JiraKey); err != nil {
 			if errors.Is(err, ports.ErrNotFound) {
@@ -91,14 +85,14 @@ func (a api) linkJira(w http.ResponseWriter, r *http.Request) error {
 	}
 
 	if rec.JiraKey == "" {
-		rec, err = a.Store.Update(ctx, projectID, rec.Ref, nil, func(x *tickets.Record) error {
-			x.JiraKey = key
-			x.Payload.Key = key
-			return nil
-		})
+		linked, err := a.storeLink(ctx, projectID, rec.Ref, key)
 		if err != nil {
+			if created {
+				logger(ctx).Error().Str("ref", rec.Ref).Str("jiraKey", key).Err(err).Msg("ticket_link_orphaned_issue")
+			}
 			return fail(err)
 		}
+		rec = linked
 	}
 	resp := linkResponse{Ref: rec.Ref, JiraKey: key, Created: created, Replayed: []string{}}
 	if req.WriteBack {
@@ -111,6 +105,58 @@ func (a api) linkJira(w http.ResponseWriter, r *http.Request) error {
 	a.audit(r, projectID, rec, resp, req.WriteBack)
 	logEvent(r, "ticket_linked", rec.Ref, string(rec.Source))
 	return httpx.WriteJSON(w, http.StatusOK, resp)
+}
+
+// linkAttempts bounds how often the link is written after the issue exists.
+const linkAttempts = 3
+
+// refMarkerPrefix opens the line that ties a created issue to its ticket; a
+// create that was not stored is found again by this line instead of repeated.
+const refMarkerPrefix = "FORGE-QA ticket ref: "
+
+func refMarker(ref string) string { return refMarkerPrefix + ref }
+
+// createOrAdopt returns the issue to link for create:true. An issue that an
+// earlier call created but could not store is adopted, so a retry never
+// makes a second one.
+func (a api) createOrAdopt(ctx context.Context, tr ports.Tracker, rec tickets.Record) (key string, created bool, err error) {
+	marker := refMarker(rec.Ref)
+	found, err := tr.Search(ctx, marker)
+	if err != nil {
+		return "", false, trackerError(ctx, "look for an earlier Jira issue of the ticket", err)
+	}
+	for _, is := range found {
+		for _, line := range strings.Split(is.Description, "\n") {
+			if strings.TrimSpace(line) == marker {
+				return is.Key, false, nil
+			}
+		}
+	}
+	fields := map[string]any{
+		"summary":     rec.Payload.Summary,
+		"description": tickets.Render(rec.Payload) + "\n\n" + marker + "\n",
+		"labels":      rec.Payload.Labels,
+	}
+	if key, err = tr.CreateIssue(ctx, fields); err != nil {
+		return "", false, trackerError(ctx, "create the Jira issue", err)
+	}
+	return key, true, nil
+}
+
+// storeLink writes the key on the ticket, retrying a failed write a few times.
+// A conflict or a missing ticket is final and not retried.
+func (a api) storeLink(ctx context.Context, projectID, ref, key string) (rec tickets.Record, err error) {
+	for i := 0; i < linkAttempts; i++ {
+		rec, err = a.Store.Update(ctx, projectID, ref, nil, func(x *tickets.Record) error {
+			x.JiraKey = key
+			x.Payload.Key = key
+			return nil
+		})
+		if err == nil || errors.Is(err, ports.ErrConflict) || errors.Is(err, ports.ErrNotFound) || ctx.Err() != nil {
+			break
+		}
+	}
+	return rec, err
 }
 
 func (a api) tracker(ctx context.Context, projectID string) (ports.Tracker, error) {

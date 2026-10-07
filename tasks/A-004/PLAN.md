@@ -55,6 +55,7 @@ updated: 2026-10-07T14:30
 - **Fixtures named in AC-5 (`fixtures/data/tickets/hos-42.adf.json`, `hos-42.md`) and `examples/pasted-ticket.md` are not in the live tree** (`fixtures/data/` and `examples/` are outside the locks). The pair and the pasted ticket live in `pkg/lib/tickets/testdata/`; P-014 can copy them.
 - **Template config (P-015) is not on main.** `Options` and `GateOptions` carry the template rules (accepted environments, ignored AC tags, custom field ids); `Config.Template` is the hook and defaults to template v3.
 - `gate.Structural` (W-004) is not on main; the structural rules live in `pkg/lib/tickets/structural.go` as the ticket allows.
+- Bugbot fix 1: `link-jira` with `create` first looks for an issue that carries the ticket's `FORGE-QA ticket ref:` description line and adopts it, retries the store write three times, so a failed write after the create never leads to a second issue on retry.
 
 ## Verification
 - `go test ./pkg/lib/tickets/... ./cmd/qa-api/... -run Tickets -count=1`: ok (lib 82%, handlers 90% of statements).
@@ -62,3 +63,4 @@ updated: 2026-10-07T14:30
 - `go test -tags integration ./pkg/lib/tickets -run TicketsIntegration` on a scratch Postgres 16 with migrations 001-006 applied: ok (create/LOCAL-n per project, key conflict, If-Match, link, keyset list, runs/stage/steps lookups by linked key).
 - Not run: `golangci-lint` (not installed), the mkdocs and lychee docker steps (no docker), `pnpm turbo` (no frontend change).
 - Gate fixtures: the six `pass-*` tickets pass with score 1; each `fail-*` ticket has exactly one finding on the field its file name says.
+- Fix 1: `TestTickets_AC6_LinkJiraCreateRetryAfterFailedStoreUpdateMakesNoSecondIssue` and `TestTickets_AC6_LinkJiraCreateRetriesTheStoreUpdate` fail on the previous link.go and pass now; `go test ./pkg/lib/tickets/... ./cmd/qa-api/... -count=1`, `go vet`, `gofmt -l`: clean.

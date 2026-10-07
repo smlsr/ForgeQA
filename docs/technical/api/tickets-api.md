@@ -75,7 +75,7 @@ The operations are specified in `forge-qa-console.yaml` and `forge-qa-ext.yaml` 
 
 **`GET /v1/tickets/{ref}/gate`** answers `{ref, gateStatus, completeness, completenessSource, runId?, acAssessment}`. `completeness` is the S01 output of the latest run that has one (`completenessSource: "stage"`); a ticket nothing has run on gets the structural gate of its current payload (`"structural"`). `acAssessment` is the S02 output or `null`.
 
-**`POST /v1/tickets/{ref}/link-jira`** takes `{jiraKey}` or `{create: true}` (exactly one) and `writeBack`. The project needs a tracker connector, otherwise 409 `tracker_not_connected`. `jiraKey` must name an existing issue (404 otherwise); `create` makes the issue from `Render(ticket)`. A ticket already linked to another key is a 409, to the same key a no-op. The link sets `jira_key` and `payload.key`, and writes a `ticket.link_jira` row to `qa_audit`. With `writeBack` the stored stage outputs are replayed on the issue through the tracker adapter: the gate comment (marker `forgeqa:gate`, S01 and S02), the label `qa:gate-pass` or `qa:gate-fail`, and the latest steps revision (marker `forgeqa:steps`). A stage without output writes nothing; the response lists what was `replayed`. A tracker failure during the replay is returned as `writeBackError` next to the (kept) link.
+**`POST /v1/tickets/{ref}/link-jira`** takes `{jiraKey}` or `{create: true}` (exactly one) and `writeBack`. The project needs a tracker connector, otherwise 409 `tracker_not_connected`. `jiraKey` must name an existing issue (404 otherwise); `create` makes the issue from `Render(ticket)`. A ticket already linked to another key is a 409, to the same key a no-op. The link sets `jira_key` and `payload.key`, and writes a `ticket.link_jira` row to `qa_audit`. With `writeBack` the stored stage outputs are replayed on the issue through the tracker adapter: the gate comment (marker `forgeqa:gate`, S01 and S02), the label `qa:gate-pass` or `qa:gate-fail`, and the latest steps revision (marker `forgeqa:steps`). A stage without output writes nothing; the response lists what was `replayed`. A tracker failure during the replay is returned as `writeBackError` next to the (kept) link. `create` writes the line `FORGE-QA ticket ref: <ref>` at the end of the issue description and stores the key with up to three attempts. If the store still fails, the call is an error and the ticket stays unlinked, but the issue exists; the same request sent again finds that issue by its line (`Search`) and links it (`created: false`) instead of creating a second one.
 
 ## Data
 
@@ -93,7 +93,7 @@ None. The template rules (accepted environments, ignored AC tags, custom field i
 | 422 `gate_failed` | strict PUT and the gate fails | nothing stored; `missing` lists every finding |
 | 409 `conflict` | Jira key already used by another ticket, stale `If-Match`, ticket linked to another key | nothing changed |
 | 409 `tracker_not_connected` | no tracker connector for the project | nothing changed |
-| 502 `tracker_unavailable` | the tracker call to create or read the issue failed | ticket stays unlinked |
+| 502 `tracker_unavailable` | the tracker call to create or read the issue failed | ticket stays unlinked (also when the search for an earlier issue of the ticket failed) |
 | `writeBackError` in a 200 | a replay call failed after the link | link kept; retry the same request, the upserts are idempotent |
 
 ## Observability
