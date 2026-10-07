@@ -1,0 +1,85 @@
+{
+  "tempId": "C-003",
+  "summary": "Adds the Bitbucket SCM connector for Cloud (kind bitbucket, REST 2.0) and Data Center (kind bitbucket_dc, REST 1.0) in pkg/lib/connectors/bitbucket. Both implement ports.Scm (files, blame, diff, PRs, marker comment upsert, build status, branches, search, webhook verification, probe) and add GetPRDetail, VerifyWebhook (X-Hub-Signature HMAC-SHA256, event kinds, /forge-qa commands, ticket key), Poll with a watermark and ExtractTicketKey. Includes cassettes for both hosts, a Pipelines include with a shell test, and the technical and user pages.",
+  "acs": [
+    {
+      "id": "AC-1",
+      "status": "pass",
+      "test": "TestBitbucket_AC1_CloudGetPRReturnsFilesAndForgeQAComment, TestBitbucket_AC1_CloudUpsertUpdatesTheExistingCommentWithPUT, TestBitbucket_AC1_CloudUpsertCreatesWhenNoMarkerMatches, TestBitbucket_AC1_DCGetPRAndUpsertPutsTheExistingCommentWithItsVersion, TestBitbucket_AC1_DCUpsertCreatesWhenNoMarkerMatches",
+      "evidence": "go test ./pkg/lib/connectors/bitbucket/ -run AC1: PR #12 cassette returns title, branch, head sha, two files and comment 501; upsert sends one PUT to comments/501 and no POST"
+    },
+    {
+      "id": "AC-2",
+      "status": "pass",
+      "test": "TestBitbucket_AC2_CloudSetStatusMapsVerdictsOneRequestEach, TestBitbucket_AC2_DCSetStatusUsesTheBuildStatusAPIAndRiskIsFailed",
+      "evidence": "go test ./pkg/lib/connectors/bitbucket/ -run AC2: pass, fail, risk send SUCCESSFUL, FAILED, STOPPED with key forge-qa and the console url, one request each (Data Center: risk is FAILED)"
+    },
+    {
+      "id": "AC-3",
+      "status": "pass",
+      "test": "TestBitbucket_AC3_CloudBadSignatureIsRejectedBeforeParsing, TestBitbucket_AC3_CloudValidSignatureReturnsThePRUpdatedEvent, TestBitbucket_AC3_DCSignatureAndEvent, TestBitbucket_AC3_EventKindsAndCommands, TestBitbucket_AC3_WithoutAWebhookSecretNothingIsAccepted",
+      "evidence": "go test ./pkg/lib/connectors/bitbucket/ -run AC3: six bad-signature forms and an unparsable body return ErrBadSignature with a zero Event; a valid delivery returns pr_updated, prId 12, headSha, branch, ticketKey HOS-7"
+    },
+    {
+      "id": "AC-4",
+      "status": "pass",
+      "test": "TestBitbucket_AC4_DCFilesAndBlameUseThe10EndpointsAndMatchCloud, TestBitbucket_AC4_CloudFilesBlameAndDiff, TestBitbucket_AC4_CloudPassesTheScmConformanceSuite, TestBitbucket_AC4_DCPassesTheScmConformanceSuite",
+      "evidence": "go test ./pkg/lib/connectors/bitbucket/ -run AC4: every Data Center request is a /rest/api/1.0 endpoint, results equal Cloud's, portstest.ScmSuite passes for both"
+    },
+    {
+      "id": "AC-5",
+      "status": "pass",
+      "test": "TestBitbucket_AC5_* (key table of 15 forms, polling watermarks Cloud and DC, pipelines include shell test and YAML test, search, registry, blame, errors)",
+      "evidence": "go test -race -cover ./pkg/lib/connectors/bitbucket/...: ok, 87.3% statement coverage; deploy/ci/bitbucket/test-include.sh: ok"
+    }
+  ],
+  "filesChanged": [
+    "pkg/lib/connectors/bitbucket/schema.json (optional keys username, jiraKey, webhookSecretRef, reviewers)"
+  ],
+  "filesAdded": [
+    "pkg/lib/connectors/bitbucket/*.go",
+    "pkg/lib/connectors/bitbucket/testdata/*.yaml (cassettes)",
+    "deploy/ci/bitbucket/bitbucket-pipelines-include.yml",
+    "deploy/ci/bitbucket/test-include.sh",
+    "docs/technical/connectors/bitbucket-cloud-dc-scm-connector.md",
+    "docs/user/integrations/bitbucket-cloud-dc-scm-connector.md",
+    "tasks/C-003/",
+    "tasks/lessons/connectors--C-003--emails-in-recorded-bodies-break-json.md"
+  ],
+  "docs": [
+    "docs/technical/connectors/bitbucket-cloud-dc-scm-connector.md",
+    "docs/user/integrations/bitbucket-cloud-dc-scm-connector.md"
+  ],
+  "migrations": [],
+  "openapiChanged": false,
+  "busEventsChanged": false,
+  "configKeysAdded": [],
+  "assumptions": [
+    "ports.Scm and pkg/common are frozen, so files, comments, head sha and ticket key are exposed through extra methods (GetPRDetail, VerifyWebhook, Poll) instead of widening the port.",
+    "The webhook secret is a second secret reference in the connector config (webhookSecretRef) resolved by the adapter per delivery; Register takes the SecretResolver.",
+    "Cloud 2.0 has no blame endpoint: blame is computed from filehistory and the file at each revision (up to 50 commits).",
+    "Cloud diff spec is head..base (Cloud reads a..b as the changes of a that b lacks); this could not be checked against a live tenant.",
+    "Data Center build status has no STOPPED state, so risk is sent as FAILED with the description kept.",
+    "Cassettes were recorded from in-package fake servers modelled on the documented Bitbucket APIs because no Bitbucket tenant is reachable; re-record against a sandbox before relying on exact wire shapes.",
+    "The pipelines include is at deploy/ci/bitbucket/bitbucket-pipelines-include.yml: the lock unit is the directory deploy/ci/bitbucket, the ticket text names deploy/ci/bitbucket-pipelines-include.yml.",
+    "bitbucket_dc/schema.json is outside the lock and was not edited; its optional keys are accepted because it has no additionalProperties false."
+  ],
+  "openQuestions": [],
+  "blockers": [
+    "INSTALL.md (install/) is outside the lock units, so the include is documented in the technical and user pages only.",
+    "The forge-qa ci CLI mode is I-006; the include assumes the CLI is on the build image PATH.",
+    "Wiring Register into cmd/qa-worker and cmd/qa-poller wire.go waits for those files to build a connector registry."
+  ],
+  "lessons": [
+    "tasks/lessons/connectors--C-003--emails-in-recorded-bodies-break-json.md"
+  ],
+  "commands": [
+    "go vet ./pkg/lib/connectors/...",
+    "go test -race -count=1 -cover ./pkg/lib/connectors/...",
+    "QA_VCR_RECORD=1 go test ./pkg/lib/connectors/bitbucket/ (re-record)",
+    "golangci-lint run ./pkg/lib/connectors/...",
+    "make forbidden",
+    "go run ./cmd/docs-check",
+    "deploy/ci/bitbucket/test-include.sh"
+  ]
+}

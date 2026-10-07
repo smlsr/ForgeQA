@@ -1,0 +1,383 @@
+---
+version: 2
+interactions:
+    - id: 0
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.bitbucket.org
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.bitbucket.org/2.0/repositories/hos/demo/pullrequests?pagelen=50&sort=-updated_on&state=OPEN
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 901
+        uncompressed: false
+        body: |
+            {"next":"https://api.bitbucket.org/2.0/repositories/hos/demo/pullrequests?page=2\u0026pagelen=50\u0026sort=-updated_on\u0026state=OPEN","page":1,"values":[{"created_on":"2026-10-07T07:00:00Z","description":"","destination":{"branch":{"name":"main"}},"id":15,"links":{"html":{"href":"https://bitbucket.org/hos/demo/pull-requests/15"}},"source":{"branch":{"name":"HOS-9-tidy"},"commit":{"hash":"a1b2c3d4e5f6a7b8c9d0a1b2c3d4e5f6a7b8c9d0"}},"state":"OPEN","title":"HOS-9 tidy","updated_on":"2026-10-07T08:00:00Z"},{"created_on":"2026-10-05T08:00:00Z","description":"Adds the login flow.","destination":{"branch":{"name":"main"}},"id":12,"links":{"html":{"href":"https://bitbucket.org/hos/demo/pull-requests/12"}},"source":{"branch":{"name":"feature/HOS-7-login"},"commit":{"hash":"c1d2e3f4a5b6c7d8e9f0c1d2e3f4a5b6c7d8e9f0"}},"state":"OPEN","title":"HOS-7 add login","updated_on":"2026-10-06T09:30:00Z"}]}
+        headers:
+            Content-Length:
+                - "901"
+            Content-Type:
+                - application/json
+            Date:
+                - Wed, 07 Oct 2026 14:03:52 GMT
+        status: 200 OK
+        code: 200
+        duration: 2.219957ms
+    - id: 1
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.bitbucket.org
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.bitbucket.org/2.0/repositories/hos/demo/pullrequests?page=2&pagelen=50&sort=-updated_on&state=OPEN
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 377
+        uncompressed: false
+        body: |
+            {"page":2,"values":[{"created_on":"2026-10-04T08:00:00Z","description":"","destination":{"branch":{"name":"main"}},"id":14,"links":{"html":{"href":"https://bitbucket.org/hos/demo/pull-requests/14"}},"source":{"branch":{"name":"docs/readme"},"commit":{"hash":"b1c2d3e4f5a6b7c8d9e0b1c2d3e4f5a6b7c8d9e0"}},"state":"OPEN","title":"docs only","updated_on":"2026-10-04T10:00:00Z"}]}
+        headers:
+            Content-Length:
+                - "377"
+            Content-Type:
+                - application/json
+            Date:
+                - Wed, 07 Oct 2026 14:03:52 GMT
+        status: 200 OK
+        code: 200
+        duration: 113.765µs
+    - id: 2
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.bitbucket.org
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.bitbucket.org/2.0/repositories/hos/demo/commits/feature/HOS-7-login?pagelen=1
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 65
+        uncompressed: false
+        body: |
+            {"values":[{"hash":"c1d2e3f4a5b6c7d8e9f0c1d2e3f4a5b6c7d8e9f0"}]}
+        headers:
+            Content-Length:
+                - "65"
+            Content-Type:
+                - application/json
+            Date:
+                - Wed, 07 Oct 2026 14:03:52 GMT
+        status: 200 OK
+        code: 200
+        duration: 36.242µs
+    - id: 3
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.bitbucket.org
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.bitbucket.org/2.0/repositories/hos/demo/commits/docs/readme?pagelen=1
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 22
+        uncompressed: false
+        body: |
+            {"error":"not found"}
+        headers:
+            Content-Length:
+                - "22"
+            Content-Type:
+                - application/json
+            Date:
+                - Wed, 07 Oct 2026 14:03:52 GMT
+        status: 404 Not Found
+        code: 404
+        duration: 39.638µs
+    - id: 4
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.bitbucket.org
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.bitbucket.org/2.0/repositories/hos/demo/commits/HOS-9-tidy?pagelen=1
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 22
+        uncompressed: false
+        body: |
+            {"error":"not found"}
+        headers:
+            Content-Length:
+                - "22"
+            Content-Type:
+                - application/json
+            Date:
+                - Wed, 07 Oct 2026 14:03:52 GMT
+        status: 404 Not Found
+        code: 404
+        duration: 23.606µs
+    - id: 5
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.bitbucket.org
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.bitbucket.org/2.0/repositories/hos/demo/pullrequests?pagelen=50&sort=-updated_on&state=OPEN
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 901
+        uncompressed: false
+        body: |
+            {"next":"https://api.bitbucket.org/2.0/repositories/hos/demo/pullrequests?page=2\u0026pagelen=50\u0026sort=-updated_on\u0026state=OPEN","page":1,"values":[{"created_on":"2026-10-07T07:00:00Z","description":"","destination":{"branch":{"name":"main"}},"id":15,"links":{"html":{"href":"https://bitbucket.org/hos/demo/pull-requests/15"}},"source":{"branch":{"name":"HOS-9-tidy"},"commit":{"hash":"a1b2c3d4e5f6a7b8c9d0a1b2c3d4e5f6a7b8c9d0"}},"state":"OPEN","title":"HOS-9 tidy","updated_on":"2026-10-07T08:00:00Z"},{"created_on":"2026-10-05T08:00:00Z","description":"Adds the login flow.","destination":{"branch":{"name":"main"}},"id":12,"links":{"html":{"href":"https://bitbucket.org/hos/demo/pull-requests/12"}},"source":{"branch":{"name":"feature/HOS-7-login"},"commit":{"hash":"c1d2e3f4a5b6c7d8e9f0c1d2e3f4a5b6c7d8e9f0"}},"state":"OPEN","title":"HOS-7 add login","updated_on":"2026-10-06T09:30:00Z"}]}
+        headers:
+            Content-Length:
+                - "901"
+            Content-Type:
+                - application/json
+            Date:
+                - Wed, 07 Oct 2026 14:03:52 GMT
+        status: 200 OK
+        code: 200
+        duration: 40.308µs
+    - id: 6
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.bitbucket.org
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.bitbucket.org/2.0/repositories/hos/demo/pullrequests?pagelen=50&sort=-updated_on&state=OPEN
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 901
+        uncompressed: false
+        body: |
+            {"next":"https://api.bitbucket.org/2.0/repositories/hos/demo/pullrequests?page=2\u0026pagelen=50\u0026sort=-updated_on\u0026state=OPEN","page":1,"values":[{"created_on":"2026-10-07T07:00:00Z","description":"","destination":{"branch":{"name":"main"}},"id":15,"links":{"html":{"href":"https://bitbucket.org/hos/demo/pull-requests/15"}},"source":{"branch":{"name":"HOS-9-tidy"},"commit":{"hash":"a1b2c3d4e5f6a7b8c9d0a1b2c3d4e5f6a7b8c9d0"}},"state":"OPEN","title":"HOS-9 tidy","updated_on":"2026-10-07T08:00:00Z"},{"created_on":"2026-10-05T08:00:00Z","description":"Adds the login flow.","destination":{"branch":{"name":"main"}},"id":12,"links":{"html":{"href":"https://bitbucket.org/hos/demo/pull-requests/12"}},"source":{"branch":{"name":"feature/HOS-7-login"},"commit":{"hash":"c1d2e3f4a5b6c7d8e9f0c1d2e3f4a5b6c7d8e9f0"}},"state":"OPEN","title":"HOS-7 add login","updated_on":"2026-10-06T09:30:00Z"}]}
+        headers:
+            Content-Length:
+                - "901"
+            Content-Type:
+                - application/json
+            Date:
+                - Wed, 07 Oct 2026 14:03:52 GMT
+        status: 200 OK
+        code: 200
+        duration: 44.182µs
+    - id: 7
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.bitbucket.org
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.bitbucket.org/2.0/repositories/hos/demo/pullrequests?page=2&pagelen=50&sort=-updated_on&state=OPEN
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 377
+        uncompressed: false
+        body: |
+            {"page":2,"values":[{"created_on":"2026-10-04T08:00:00Z","description":"","destination":{"branch":{"name":"main"}},"id":14,"links":{"html":{"href":"https://bitbucket.org/hos/demo/pull-requests/14"}},"source":{"branch":{"name":"docs/readme"},"commit":{"hash":"b1c2d3e4f5a6b7c8d9e0b1c2d3e4f5a6b7c8d9e0"}},"state":"OPEN","title":"docs only","updated_on":"2026-10-04T10:00:00Z"}]}
+        headers:
+            Content-Length:
+                - "377"
+            Content-Type:
+                - application/json
+            Date:
+                - Wed, 07 Oct 2026 14:03:52 GMT
+        status: 200 OK
+        code: 200
+        duration: 43.232µs
+    - id: 8
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.bitbucket.org
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.bitbucket.org/2.0/repositories/hos/demo/commits/feature/HOS-7-login?pagelen=1
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 65
+        uncompressed: false
+        body: |
+            {"values":[{"hash":"c1d2e3f4a5b6c7d8e9f0c1d2e3f4a5b6c7d8e9f0"}]}
+        headers:
+            Content-Length:
+                - "65"
+            Content-Type:
+                - application/json
+            Date:
+                - Wed, 07 Oct 2026 14:03:52 GMT
+        status: 200 OK
+        code: 200
+        duration: 22.305µs
+    - id: 9
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.bitbucket.org
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://api.bitbucket.org/2.0/repositories/hos/demo/commits/HOS-9-tidy?pagelen=1
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 22
+        uncompressed: false
+        body: |
+            {"error":"not found"}
+        headers:
+            Content-Length:
+                - "22"
+            Content-Type:
+                - application/json
+            Date:
+                - Wed, 07 Oct 2026 14:03:52 GMT
+        status: 404 Not Found
+        code: 404
+        duration: 24.343µs
