@@ -1,0 +1,17 @@
+{
+  "tempId": "<TEMP_ID>",
+  "summary": "",
+  "acs": [{"id": "AC-1", "status": "pass", "test": "Test<Area>_AC1_<slug>", "evidence": "command + result line"}],
+  "filesChanged": [],
+  "filesAdded": [],
+  "docs": {"technical": [], "user": [], "screenshots": []},
+  "migrations": [],
+  "openapiChanged": false,
+  "busEventsChanged": false,
+  "configKeysAdded": [],
+  "assumptions": [],
+  "openQuestions": [],
+  "blockers": [],
+  "lessons": [],
+  "commands": []
+}

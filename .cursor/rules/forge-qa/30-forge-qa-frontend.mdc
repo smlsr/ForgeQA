@@ -1,0 +1,15 @@
+---
+description: "FORGE-QA front end: pnpm + Turborepo workspace, React 19 + TanStack, packages and import boundaries"
+globs: apps/**,packages/**,services/**,tooling/**,package.json,pnpm-workspace.yaml,turbo.json
+alwaysApply: false
+---
+# FORGE-QA front end — follow FORGEQA/spec/FRONTEND.md exactly
+
+- Stack: pnpm workspaces + catalogs + Turborepo at the repo root · Vite + React 19 + TanStack Router SPA · React Compiler on (no manual memo without a profiler trace) · TanStack Query (server state) · typed search params (URL state) · Zustand store factories per module (client UI state) · TanStack Form + Zod · Zod contracts generated from `api/openapi` · vendored shadcn on Base UI + Tailwind v4 preset · Vitest + Testing Library + MSW + Playwright · OpenTelemetry only via `@forge-qa/platform/telemetry`.
+- Forbidden: react-router, react-hook-form, MUI, CSS-in-JS, a second UI kit, hand-written API types, fetch in a page, direct vendor SDK imports, module-singleton stores, versions outside the catalog.
+- Layout: `apps/web/console/src/{routes (thin, flat files), api/<resource>.ts, modules/<area>/{components,model}, app, lib, mount}`; packages `contracts`, `platform`, `ui`, `testing`; `services/mock-api`; `tooling/`. `packages/api` and `packages/features` do not exist until a second app needs them.
+- Imports flow down only: app → features, api, ui, contracts, platform · api → contracts, platform · ui → platform (tokens, utils) · contracts → platform (result, utils) · platform → nothing. Subpath exports, no barrels. Lint fails on violations.
+- Server data only via `src/api/<resource>.ts` hooks (`useHttp()` client, key factories that start with the project id). Every response parsed with `@forge-qa/contracts`. Caches cleared on sign-out and project switch.
+- Shared code stays extension-safe: injected fetch/token provider, auth core + storage adapters, portals into a supplied container (shadow-root safe).
+
+Reference: @FORGEQA/spec/FRONTEND.md

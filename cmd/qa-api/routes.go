@@ -6,6 +6,7 @@ import (
 	"github.com/go-chi/chi/v5"
 
 	"bitbucket.org/ttec-digital-ip/hos-forgeqa/cmd/qa-api/handlers/debug"
+	"bitbucket.org/ttec-digital-ip/hos-forgeqa/cmd/qa-api/handlers/tickets"
 	"bitbucket.org/ttec-digital-ip/hos-forgeqa/pkg/common"
 	"bitbucket.org/ttec-digital-ip/hos-forgeqa/pkg/lib/bus"
 )
@@ -19,6 +20,11 @@ type routeDeps struct {
 	// Claims reads the caller's claims from the request context, where the
 	// UnpackToken middleware put them.
 	Claims func(ctx context.Context) (common.Claims, bool)
+	// Tickets stores tickets for /v1/tickets. Nil answers those routes with 503
+	// store_unavailable until the process wires a database store.
+	Tickets tickets.Store
+	// Tracker returns a project's tracker for link-jira. Nil answers 409 tracker_not_connected.
+	Tracker tickets.TrackerFunc
 }
 
 // registerRoutes mounts the /v1 routes of qa-api on r, which must already sit
@@ -26,4 +32,5 @@ type routeDeps struct {
 // line here and never edits another ticket's line.
 func registerRoutes(r chi.Router, d routeDeps) {
 	debug.Mount(r, debug.Config{Env: d.Env, Publisher: d.Publisher, Claims: d.Claims})
+	tickets.Mount(r, tickets.Config{Store: d.Tickets, Tracker: d.Tracker, Claims: d.Claims})
 }

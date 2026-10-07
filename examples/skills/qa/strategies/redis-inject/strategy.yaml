@@ -1,0 +1,36 @@
+id: redis-inject
+version: "1.0.0"
+title: Redis injection for consumers
+summary: Drive a service that consumes from Redis (streams, pub/sub, keys) by injecting synthetic entries, then prove outputs via logs, metrics, DB or HTTP.
+scope: builtin
+maturity: approved
+proves: [integration, observability]
+applicability:
+  signals:
+    any: ["ac.mentions:redis", "integrations.kind:queue+redis", "service.kind:logger", "service.kind:consumer"]
+    none: ["area:console-ui"]
+  languages: [go, python, typescript]
+  requires: { tools: [docker, redis-cli], envCapabilities: [docker, redis], memorySections: [build_run, services_topology] }
+  costClass: low
+  wallClass: minutes
+authoring:
+  skillPath: skills/qa/strategies/redis-inject/SKILL.md
+  outputPaths: ["**/*_test.go", "tests/**", "testdata/**", "docker-compose.test.yml"]
+  templates: ["templates/redis_inject_test.go.tmpl", "templates/conftest_redis.py.tmpl"]
+  conventions:
+    - "Spin Redis with Testcontainers (or the project compose file from MEMORY build_run); never a shared instance."
+    - "Inject with the exact key/stream/channel names from the code brief; assert on the consumer's observable output, not on Redis contents."
+    - "Use a correlation id in every injected entry so observability assertions can filter by it."
+  selfTest: "go test ./selftest/... && pytest selftest/"
+execution:
+  runner: framework
+  junit: true
+  artifacts: [junit, log, coverage]
+  evidenceRules: ["junit present", "consumer log excerpt with the correlation id attached as evidence"]
+assertions:
+  native: ["consumer output row/event exists", "count of processed entries", "retention/expiry honored", "error path emits degraded event"]
+  agentSide: ["log_present", "metric_delta (consumer_events_total)", "stat_error_rate"]
+integrity:
+  extraChecks: ["no sleep > 2s; poll with timeout", "no assertions on Redis internals only"]
+history: { runs: 0, passRate: 0, flakeRate: 0, meanCostUsd: 0, escapes: 0 }
+provenance: { createdBy: system, reason: "built-in" }

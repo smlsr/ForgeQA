@@ -1,0 +1,17 @@
+---
+description: "FORGE-QA documentation pages: technical and user sources, frontmatter, templates, screenshots, Mermaid, ownership"
+globs: docs/**,tasks/**
+alwaysApply: false
+---
+# FORGE-QA documentation pages
+
+- Two sources: `docs/technical/<area>/<slug>.md` (how it works) and `docs/user/<area>/<slug>.md` (how to use it); screenshots in `docs/user/img/<screen-id>-<slug>.png`. The exact paths you own are in your ticket's `docs` field.
+- Start from `docs/_templates/technical-page.md` or `docs/_templates/user-page.md`. Frontmatter on every page: `title`, `ticket` (owner), `audience` (technical | user), `related` (ticket ids), `updated` (date); user pages also `screens` (ids). `make docs-check` rejects a page without them.
+- Navigation is generated from folders and titles: never create or edit an index or nav file to list your page.
+- Never edit a page owned by another ticket; put its ticket id in `related:`. Contracts in `docs/technical/contracts/` follow the append-only rule.
+- Screenshots: `pnpm --filter @forge-qa/console docs:shots -- --only <screen-id>` against `services/mock-api` fixtures; embed with a relative path (`../img/<file>.png`) and alt text naming the screen. Never real data, never the design PNG.
+- Diagrams: Mermaid fenced blocks (`flowchart`, `sequenceDiagram`, `stateDiagram-v2`, `erDiagram`), one idea per diagram, labels in product words. No image files for diagrams.
+- Write for the reader: technical pages for an engineer on call; user pages as numbered tasks in the words on the screen. Short sentences, no marketing, no restating the ticket.
+- `tasks/<TEMP_ID>/` is working state, not documentation: never link to it from `docs/`.
+
+Reference: @FORGEQA/spec/DOCS.md

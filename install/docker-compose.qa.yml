@@ -1,0 +1,61 @@
+# forge-qa compose mode. Profiles: temporal | bifrost | ollama (enable via COMPOSE_PROFILES in config/.env)
+services:
+  qa-agent:
+    image: ghcr.io/ttec/forge-qa-agent:${FORGE_QA_VERSION}
+    container_name: forge-qa
+    restart: unless-stopped
+    command: ["forge-qa", "serve", "--config", "/config/forge-qa.yaml", "--port", "8080"]
+    env_file: [config/.env]
+    environment:
+      FORGE_QA_DATABASE_URL: postgres://forgeqa:${POSTGRES_PASSWORD}@postgres:5432/forgeqa
+      MINIO_CREDS: ${MINIO_ROOT_USER}:${MINIO_ROOT_PASSWORD}
+    ports: ["${FORGE_QA_PORT}:8080"]
+    volumes: ["./config:/config", "./logs:/logs", "/var/run/docker.sock:/var/run/docker.sock"]
+    depends_on: { postgres: { condition: service_healthy }, minio: { condition: service_healthy } }
+    healthcheck: { test: ["CMD", "curl", "-fsS", "http://localhost:8080/health"], interval: 15s, timeout: 5s, retries: 20 }
+  qa-console:
+    image: ghcr.io/ttec/forge-qa-console:${FORGE_QA_VERSION}
+    restart: unless-stopped
+    environment: { FORGE_QA_API_URL: http://qa-agent:8080, NEXTAUTH_URL: "${FORGE_QA_DOMAIN:+https://${FORGE_QA_DOMAIN}}" }
+    env_file: [config/.env]
+    ports: ["3000:3000"]
+    depends_on: [qa-agent]
+  postgres:
+    image: postgres:16
+    restart: unless-stopped
+    environment: { POSTGRES_USER: forgeqa, POSTGRES_PASSWORD: "${POSTGRES_PASSWORD}", POSTGRES_DB: forgeqa }
+    volumes: ["./data/postgres:/var/lib/postgresql/data"]
+    healthcheck: { test: ["CMD-SHELL", "pg_isready -U forgeqa"], interval: 10s, retries: 10 }
+  minio:
+    image: minio/minio:latest
+    restart: unless-stopped
+    command: server /data --console-address ":9001"
+    environment: { MINIO_ROOT_USER: "${MINIO_ROOT_USER}", MINIO_ROOT_PASSWORD: "${MINIO_ROOT_PASSWORD}" }
+    volumes: ["./evidence:/data"]
+    ports: ["9000:9000", "9001:9001"]
+    healthcheck: { test: ["CMD", "mc", "ready", "local"], interval: 10s, retries: 10 }
+  minio-init:
+    image: minio/mc:latest
+    depends_on: { minio: { condition: service_healthy } }
+    entrypoint: ["/bin/sh", "-c", "mc alias set local http://minio:9000 $$MINIO_ROOT_USER $$MINIO_ROOT_PASSWORD && mc mb -p local/forge-qa-evidence || true"]
+    environment: { MINIO_ROOT_USER: "${MINIO_ROOT_USER}", MINIO_ROOT_PASSWORD: "${MINIO_ROOT_PASSWORD}" }
+  temporal:
+    profiles: [temporal]
+    image: temporalio/auto-setup:latest
+    restart: unless-stopped
+    environment: { DB: postgres12, DB_PORT: "5432", POSTGRES_USER: forgeqa, POSTGRES_PWD: "${POSTGRES_PASSWORD}", POSTGRES_SEEDS: postgres }
+    depends_on: { postgres: { condition: service_healthy } }
+    ports: ["7233:7233"]
+  bifrost:
+    profiles: [bifrost]
+    image: maximhq/bifrost:latest
+    restart: unless-stopped
+    volumes: ["./config/bifrost.yaml:/app/config.yaml"]
+    ports: ["8090:8080"]
+  ollama:
+    profiles: [ollama]
+    image: ollama/ollama:latest
+    restart: unless-stopped
+    volumes: ["./data/ollama:/root/.ollama"]
+    ports: ["11434:11434"]
+    deploy: { resources: { reservations: { devices: [ { driver: nvidia, count: all, capabilities: [gpu] } ] } } }

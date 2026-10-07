@@ -1,0 +1,67 @@
+# .forge/qa/areas.yaml — AreaTaxonomy (seed for HumanifyOS; edit freely)
+version: "1.0"
+areas:
+  - slug: voice-routing
+    title: Voice routing
+    voice: true
+    rules: { paths: ["internal/routing/**", "services/router/**"], openapiTags: [routing], keywords: [route, queue, skill] }
+    regressionSuites: ["e2e/voice/routing/**", ".forge/qa/voice/scenarios/routing-*.json"]
+  - slug: sip-media
+    title: SIP / media
+    voice: true
+    rules: { paths: ["internal/sip/**", "internal/media/**", "internal/rtp/**"], keywords: [sip, rtp, codec, pcmu, srtp, invite] }
+  - slug: transcription
+    title: Transcription (STT)
+    voice: true
+    rules: { paths: ["internal/stt/**", "services/transcribe/**"], openapiTags: [transcripts], keywords: [transcript, stt, asr, diarization] }
+  - slug: translation
+    title: Real-time translation
+    voice: true
+    rules: { paths: ["internal/translate/**", "services/translation/**"], openapiTags: [translation], keywords: [translate, translation, language] }
+    regressionSuites: [".forge/qa/voice/scenarios/translation-*.json"]
+  - slug: empathy-analytics
+    title: Empathy analytics
+    voice: true
+    rules: { paths: ["internal/empathy/**", "services/empathy/**"], openapiTags: [empathy], keywords: [empathy, frustration, tone] }
+  - slug: sentiment
+    title: Sentiment
+    voice: true
+    rules: { paths: ["internal/sentiment/**"], keywords: [sentiment] }
+  - slug: conversation-analytics
+    title: Conversation data analytics
+    rules: { paths: ["internal/analytics/**", "services/analytics/**"], openapiTags: [analytics], keywords: [analytics, kpi, disposition] }
+  - slug: nl-query
+    title: Natural-language data interrogation
+    rules: { paths: ["services/nlq/**", "internal/query/**"], keywords: [nl query, natural language, freehand] }
+  - slug: agent-assist
+    title: Agent assist
+    voice: true
+    rules: { paths: ["services/assist/**"], openapiTags: [assist], keywords: [assist, hint, next best action] }
+  - slug: ivr-agents
+    title: AI agents in the IVR
+    voice: true
+    rules: { paths: ["services/ivr/**"], keywords: [ivr] }
+  - slug: computer-use-agents
+    title: On-screen computer-use agents
+    rules: { paths: ["services/cua/**"], keywords: [computer use, screen agent] }
+  - slug: data-platform
+    title: Data platform / graph
+    rules: { paths: ["internal/data/**", "migrations/**", "**/*.sql", "**/*.proto"], keywords: [graph, schema, entity, migration] }
+  - slug: identity
+    title: Identity & access
+    rules: { paths: ["internal/auth/**"], openapiTags: [auth], keywords: [login, oidc, rbac, permission] }
+  - slug: billing
+    title: Billing & metering
+    rules: { paths: ["internal/billing/**", "services/metering/**"], openapiTags: [billing], keywords: [invoice, meter, usage, price] }
+  - slug: tenancy
+    title: Multi-tenancy
+    rules: { paths: ["internal/tenant/**"], keywords: [tenant, workspace] }
+  - slug: console-ui
+    title: Console UI
+    rules: { paths: ["apps/console/**", "web/**"], keywords: [ui, screen, page, button] }
+  - slug: api-gateway
+    title: API gateway / public API
+    rules: { paths: ["api/**", "openapi/**", "**/openapi.yaml"], keywords: [api, endpoint, swagger, openapi] }
+  - slug: notifications
+    title: Notifications
+    rules: { paths: ["internal/notify/**"], keywords: [notify, email, sms, webhook] }

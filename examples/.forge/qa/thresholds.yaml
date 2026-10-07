@@ -1,0 +1,21 @@
+# .forge/qa/thresholds.yaml — QaThresholds (defaults shown; all optional)
+acSufficiency: { minDimension: 3, minMean: 3.8 }
+coverageChangedPct: 80
+mutationScore: 60
+assertionDensity: 12          # max lines of test body per assertion (i.e. >= 1 assertion per 12 lines)
+retries: 2
+flakeRateQuarantine: 0.4
+apiFuzzMinutes: 10
+mutationMinutes: 10
+a11ySerious: 0
+apiBreaking: block            # block | risk | allow (label api:breaking-approved overrides)
+securityHigh: 0
+perf: { mustPass: true }
+voice: { werMax: 0.15, translationJudgeMin: 4, empathyToleranceAbs: 0.15, eventTimingToleranceMs: 1500 }
+budget:
+  perRunUsd: 25
+  perStageUsd: { S02_ac_sufficiency: 1, S06_plan: 3, S08_author: 12, S10_analyze: 2 }
+weights:                      # S04 factor weights (design §2.5)
+  task:         { filesServices: 0.2, integrations: 0.15, dataState: 0.15, concurrency: 0.15, surfaces: 0.15, environment: 0.1, novelty: 0.1 }
+  testing:      { testTypes: 0.2, envProvisioning: 0.15, dataSetup: 0.15, nondeterminism: 0.15, voiceRealtime: 0.15, observability: 0.1, existingCoverageInverse: 0.1 }
+  blast_radius: { fanIn: 0.3, sharedModules: 0.2, schema: 0.15, integrations: 0.15, apiBreaking: 0.1, configFlags: 0.1 }
