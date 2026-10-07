@@ -15,7 +15,7 @@ updated: 2026-10-07T18:20
 |---|---|---|---|
 | AC-1 | `TestInventory_AC1_GoServiceEntriesAnnotationsKindsAndRows`, `TestInventory_AC1_AcMapUsesTicketAnnotationOrTheRunsTicketForChangedFiles`, `TestS05Inventory_AC1_*`, `TestInventoryIntegration_AC1_GormStoreUpsertsByPathAndKeepsLinks` | `go test ./pkg/lib/inventory/... ./pkg/lib/stages/s05inventory/... -run AC1` | pass |
 | AC-2 | `TestInventory_AC2_WebAppVitestAndPlaywright` | `go test ./pkg/lib/inventory/... -run AC2` | pass |
-| AC-3 | `TestInventory_AC3_OnlyChangedFilesAreParsedAndTheNewCommitIsCached`, `TestInventory_AC3_ChangedConfigReparsesItsPackageAndDiffComesFromTheScm`, `TestInventory_AC3_NoCacheMeansFullBuildAndSymbolsFromTheCodeIndex`, `TestS05Inventory_AC3_BuildReadsTheScmAndRebuildsFromTheScmDiff` | `go test ./pkg/lib/inventory/... ./pkg/lib/stages/s05inventory/... -run AC3` | pass |
+| AC-3 | `TestInventory_AC3_OnlyChangedFilesAreParsedAndTheNewCommitIsCached`, `TestInventory_AC3_ChangedConfigReparsesItsPackageAndDiffComesFromTheScm`, `TestInventory_AC3_NoCacheMeansFullBuildAndSymbolsFromTheCodeIndex`, `TestInventory_AC3_ParseErrorKeepsTheStoredRowAndLinks`, `TestS05Inventory_AC3_BuildReadsTheScmAndRebuildsFromTheScmDiff` | `go test ./pkg/lib/inventory/... ./pkg/lib/stages/s05inventory/... -run AC3` | pass |
 | AC-4 | `TestInventory_AC4_FlakeScoreIsTheFractionOfRunsThatFailedThenPassed`, `..._OnlyTheLast20RunsCount...`, `..._JUnitRetryShapes`, `..._BrokenJUnitFailsTheBuild`, `TestInventoryIntegration_AC4_GormArtifactListerReadsTheLatestJUnitRuns` | `go test ./pkg/lib/inventory/... -run AC4` | pass |
 | AC-5 | `TestInventory_AC5_*` (frameworks, kinds, areas, five languages and YAML, annotation forms), `TestInventoryIntegration_AC5_FullIndexOfTheSixFixturesUnder30Seconds` | `go test -tags integration ./pkg/lib/inventory/...` | pass |
 
@@ -41,6 +41,7 @@ updated: 2026-10-07T18:20
 - **Payload.** `projectId` required; `ref`, `full`, `changedFiles`, `ticketRef` optional (A-017 defines the publisher; these are the keys the indexer reads).
 - **Ref is a commit.** The cache key carries `ref`; `Options.ResolveRef` maps a branch to a commit.
 - **Flake denominator** is the runs (of the newest 20) in which the test appears, so a test added last week is not diluted by runs that did not have it. A test that fails on every attempt is not flaky.
+- **Parse errors keep the row.** A test file that exists but does not parse is skipped, not treated as gone: it stays out of `Removed`, so its `qa_inventory_files` row and AC links survive until the file is fixed or deleted (Bugbot finding on PR 101).
 - **Kind of Playwright** is `e2e` with the tag `ui` ("e2e/ui" in AC-2); `kind` stays within the inventory screen's list.
 - **ticket_ref** is only inferred for files known to have changed in this ref; a full rebuild with no known change set links nothing from the run's ticket, so a manual rebuild cannot attribute every test to one ticket.
 - **AC links are additive.** Rebuilds never delete a link (links added through the API stay); they go away only with the file.

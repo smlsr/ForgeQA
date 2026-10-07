@@ -17,7 +17,7 @@
     {
       "id": "AC-3",
       "status": "pass",
-      "test": "TestInventory_AC3_OnlyChangedFilesAreParsedAndTheNewCommitIsCached, TestInventory_AC3_ChangedConfigReparsesItsPackageAndDiffComesFromTheScm, TestInventory_AC3_NoCacheMeansFullBuildAndSymbolsFromTheCodeIndex, TestS05Inventory_AC3_BuildReadsTheScmAndRebuildsFromTheScmDiff",
+      "test": "TestInventory_AC3_OnlyChangedFilesAreParsedAndTheNewCommitIsCached, TestInventory_AC3_ChangedConfigReparsesItsPackageAndDiffComesFromTheScm, TestInventory_AC3_NoCacheMeansFullBuildAndSymbolsFromTheCodeIndex, TestInventory_AC3_ParseErrorKeepsTheStoredRowAndLinks, TestS05Inventory_AC3_BuildReadsTheScmAndRebuildsFromTheScmDiff",
       "evidence": "go test ./pkg/lib/inventory/... ./pkg/lib/stages/s05inventory/... -run AC3: ok; a 2-file change makes exactly 2 parser calls (counting parser) and writes the cache key of C2"
     },
     {

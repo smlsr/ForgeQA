@@ -2,6 +2,7 @@ package inventory_test
 
 import (
 	"context"
+	"errors"
 	"os"
 	"reflect"
 	"regexp"
@@ -333,4 +334,76 @@ func TestInventory_NewValidatesItsInputs(t *testing.T) {
 	if _, err := b.Build(context.Background(), inventory.Project{}, "c", nil); err == nil {
 		t.Error("Build without a project succeeded")
 	}
+}
+
+// failingParser fails on the files in bad and parses the rest.
+type failingParser struct {
+	inner inventory.Parser
+	bad   map[string]bool
+}
+
+func (f *failingParser) Parse(file string, src []byte) (inventory.Parsed, error) {
+	if f.bad[file] {
+		return inventory.Parsed{}, errors.New("syntax error")
+	}
+	return f.inner.Parse(file, src)
+}
+
+func TestInventory_AC3_ParseErrorKeepsTheStoredRowAndLinks(t *testing.T) {
+	const broken = "go-service/service_test.go"
+	src := load(t, mono, "")
+	parser := &failingParser{inner: inventory.NewParser(), bad: map[string]bool{}}
+	r := newRig(t, inventory.Config{Source: src, Parser: parser})
+	ctx := context.Background()
+
+	src.files[broken] += "\n// @ac AC-9\n// @ticket FQA-9\nfunc TestService_Linked(t *testing.T) {}\n"
+	if _, err := r.b.Build(ctx, project, "C1", nil); err != nil {
+		t.Fatal(err)
+	}
+	before := rowOf(r.store.Rows(project.ID), broken)
+	if before == nil || len(before.ACs) == 0 {
+		t.Fatalf("setup: %s has no row with AC links: %+v", broken, before)
+	}
+
+	parser.bad[broken] = true
+	incr, err := r.b.Build(ctx, project, "C2", []string{broken})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if incr.Stats.Removed != 0 {
+		t.Errorf("incremental build stats %+v, want nothing removed for a file that still exists", incr.Stats)
+	}
+	after := rowOf(r.store.Rows(project.ID), broken)
+	if after == nil {
+		t.Fatalf("a parse error deleted the qa_inventory_files row of %s", broken)
+	}
+	if !reflect.DeepEqual(after.ACs, before.ACs) {
+		t.Errorf("AC links of %s changed from %v to %v", broken, before.ACs, after.ACs)
+	}
+
+	if _, err := r.b.BuildRequest(ctx, inventory.Request{Project: project, Ref: "C3", Full: true}); err != nil {
+		t.Fatal(err)
+	}
+	if rowOf(r.store.Rows(project.ID), broken) == nil {
+		t.Errorf("a parse error in a full rebuild deleted the row of %s", broken)
+	}
+
+	parser.bad[broken] = false
+	delete(src.files, broken)
+	gone, err := r.b.Build(ctx, project, "C4", []string{broken})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if gone.Stats.Removed != 1 || rowOf(r.store.Rows(project.ID), broken) != nil {
+		t.Errorf("a deleted file must still lose its row: stats %+v", gone.Stats)
+	}
+}
+
+func rowOf(rows []inventory.FileRow, file string) *inventory.FileRow {
+	for i := range rows {
+		if rows[i].Path == file {
+			return &rows[i]
+		}
+	}
+	return nil
 }

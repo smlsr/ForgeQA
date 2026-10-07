@@ -117,7 +117,7 @@ func (b *Builder) BuildRequest(ctx context.Context, req Request) (Result, error)
 	}
 
 	run := &buildRun{
-		b: b, req: req, rules: rules, base: base, dirs: map[string][]Framework{},
+		b: b, req: req, rules: rules, base: base, dirs: map[string][]Framework{}, unparsed: map[string]bool{},
 		symbols: b.symbols(ctx, req.Ref),
 	}
 	if base != nil && plan.incremental {
@@ -149,6 +149,9 @@ func (b *Builder) BuildRequest(ctx context.Context, req Request) (Result, error)
 				stats.Removed++
 				continue
 			}
+			if got == nil {
+				continue
+			}
 			stats.Parsed++
 			entries = append(entries, got...)
 		}
@@ -162,7 +165,7 @@ func (b *Builder) BuildRequest(ctx context.Context, req Request) (Result, error)
 			if err != nil {
 				return Result{}, err
 			}
-			if found {
+			if found && got != nil {
 				stats.Parsed++
 				entries = append(entries, got...)
 			}
@@ -197,6 +200,9 @@ func (b *Builder) BuildRequest(ctx context.Context, req Request) (Result, error)
 		present := map[string]bool{}
 		for _, e := range entries {
 			present[e.File] = true
+		}
+		for f := range run.unparsed {
+			present[f] = true
 		}
 		for _, e := range base.Entries {
 			if !present[e.File] {
@@ -447,6 +453,9 @@ type buildRun struct {
 	base    *Index
 	dirs    map[string][]Framework
 	symbols map[string]bool
+	// unparsed are the files that exist but did not parse. They are neither
+	// indexed nor removed: their stored row and AC links stay as they were.
+	unparsed map[string]bool
 }
 
 // frameworksFor returns the frameworks of the nearest directory above file that declares any.
@@ -487,6 +496,8 @@ func (r *buildRun) packages() []Package {
 }
 
 // parseFile reads and parses one test file. found is false when the file is gone.
+// A file that exists but does not parse comes back found with nil entries and is
+// recorded in r.unparsed; a file with no tests comes back with empty, non-nil entries.
 func (r *buildRun) parseFile(ctx context.Context, file string) (entries []Entry, found bool, err error) {
 	src, err := r.b.cfg.Source.Get(ctx, r.req.Ref, file)
 	if errors.Is(err, ports.ErrNotFound) {
@@ -498,6 +509,7 @@ func (r *buildRun) parseFile(ctx context.Context, file string) (entries []Entry,
 	parsed, err := r.b.parser.Parse(file, src)
 	if err != nil {
 		r.b.log(ctx).Warn().Str("project_id", r.req.Project.ID).Str("file", file).Err(err).Msg("test file skipped, it did not parse")
+		r.unparsed[file] = true
 		return nil, true, nil
 	}
 	pkg, err := r.frameworksFor(ctx, file)
