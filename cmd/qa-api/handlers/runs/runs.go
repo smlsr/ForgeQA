@@ -39,7 +39,7 @@ const (
 	ResumePath = "/v1/runs/{id}/resume"
 
 	maxBodyBytes     = 64 << 10
-	defaultHeartbeat = 15 * time.Second
+	DefaultHeartbeat = 15 * time.Second
 )
 
 // Error codes of the runs API beyond those of httpx.
@@ -74,7 +74,7 @@ func Mount(r chi.Router, cfg Config) {
 		return
 	}
 	if cfg.Heartbeat <= 0 {
-		cfg.Heartbeat = defaultHeartbeat
+		cfg.Heartbeat = DefaultHeartbeat
 	}
 	h := handlers{cfg}
 	r.Post(StartPath, httpx.Handle(h.start))

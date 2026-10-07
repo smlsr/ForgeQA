@@ -53,6 +53,8 @@ type Case struct {
 
 // StageSummary is one stage of a run without its output.
 type StageSummary struct {
+	ID            string     `json:"id"`
+	RunID         string     `json:"runId"`
 	Stage         string     `json:"stage"`
 	Status        string     `json:"status"`
 	CostUsdMicros int64      `json:"costUsdMicros"`

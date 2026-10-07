@@ -1,0 +1,97 @@
+{
+  "tempId": "A-002",
+  "summary": "Runs API: pkg/lib/runs (Service: start with per-ticket lock, pass numbering, idempotency and run.started after commit; phase start with the accepted-steps gate; list with filters and cursor; detail; stage outputs redacted; SSE replay; cancel; resume; Hub bus fan-out) and cmd/qa-api/handlers/runs (POST /v1/runs, POST /v1/phases/run, GET /v1/runs, GET /v1/runs/{id}, /stages, /events SSE, POST /cancel, /resume). OpenAPI, regenerated contracts and the technical page ship in the same change.",
+  "acs": [
+    {
+      "id": "AC-1",
+      "status": "pass",
+      "test": "TestRuns_AC1_postRunsReturns202TakesTheLockQueuesAndPublishes, TestRuns_AC1_startCreatesQueuedRunLockAndEvent",
+      "evidence": "POST /v1/runs 202 with id, pass 1, status queued; qa_locks holder is the run, qa_work_queue state queued, FakeBus recorded com.forgeqa.run.started with runId, projectId, ticketRef, pass, mode, phase, fromStage"
+    },
+    {
+      "id": "AC-2",
+      "status": "pass",
+      "test": "TestRuns_AC2_lockedIs409WithHolderAndMissingProjectIs422, TestRuns_AC2_heldLockIsLockedErrorWithHolderAndExpiry",
+      "evidence": "second start 409 {code:locked, holder, expiresAt = now + 2 h}; missing X-Forge-Project 422 project_required"
+    },
+    {
+      "id": "AC-3",
+      "status": "pass",
+      "test": "TestRuns_AC3_otherProjectRunIs404WithoutLeak",
+      "evidence": "tok-t1-loom GET /v1/runs/run-1 is 404 {code:not_found,message:'run not found'} with and without a project header; body has neither HOS-1 nor hos.logs.raw; stages, events, cancel and resume are 404 too; a mutation that skips the grant check fails the test"
+    },
+    {
+      "id": "AC-4",
+      "status": "pass",
+      "test": "TestRuns_AC4_detailMatchesTheRunPassFixture",
+      "evidence": "GET /v1/runs/run-1 with tok-t1-qa 200 with overall pass and cases AC-1 and AC-3 gotest-unit pass, matching fixtures/data/run-pass.json"
+    },
+    {
+      "id": "AC-5",
+      "status": "pass",
+      "test": "TestRuns_AC5_sseReplaysAfterLastEventIDHeartbeatsThenLiveUntilFinished, TestRuns_AC5_otherRunsEventsDoNotReachAStream, TestRuns_AC5_aFinishedRunReplaysThenClosesWithRunFinished",
+      "evidence": "Last-Event-ID 2 with 4 stage results replays events 3 and 4, then a heartbeat, then a live stage.completed from FakeBus (id 5), run.awaiting and run.finished, then the stream ends and the hub subscription is released"
+    },
+    {
+      "id": "AC-6",
+      "status": "pass",
+      "test": "TestRuns_AC6_phasesRunMapsPhasesToStagesAndGatesPhaseC, TestRuns_AC6_phaseStagesAndStepsGate",
+      "evidence": "phase C with an in_review step set and requireAcceptedSteps is 409 steps_not_accepted; phase A is 202 and the event carries stages [S00,S01,S02]"
+    },
+    {
+      "id": "AC-7",
+      "status": "pass",
+      "test": "every TestRuns_* case",
+      "evidence": "go test ./pkg/lib/runs/... ./cmd/qa-api/... -run Runs: ok; covers start, lock, pass numbering, idempotency key, 404 IDOR, list filters and cursor, SSE replay, cancel and resume with FakeBus and dbtest"
+    }
+  ],
+  "filesChanged": [
+    "cmd/qa-api/routes.go",
+    "pkg/lib/auth/routes.go",
+    "api/openapi/forge-qa.yaml",
+    "packages/contracts/src/generated/runs.ts",
+    "packages/contracts/src/generated/phases.ts",
+    "packages/contracts/src/generated/manifest.json"
+  ],
+  "filesAdded": [
+    "pkg/lib/runs/",
+    "pkg/lib/runs/runstest/runstest.go",
+    "cmd/qa-api/handlers/runs/",
+    "docs/technical/api/runs-api.md",
+    "tasks/A-002/PLAN.md",
+    "tasks/A-002/RESULT.json",
+    "tasks/lessons/api--A-002--dbtest-allows-one-env-per-test.md",
+    "tasks/lessons/api--A-002--openapi-query-key-from-trips-contracts-scan.md"
+  ],
+  "docs": [
+    "docs/technical/api/runs-api.md"
+  ],
+  "migrations": [],
+  "openapiChanged": true,
+  "busEventsChanged": false,
+  "configKeysAdded": [],
+  "assumptions": [
+    "fromStage defaults to S00, or the first stage of the phase, so run.started always carries it (AC-1 lists it).",
+    "run.started carries stages, dryRun and planApproval when set; the catalog allows extra keys and the worker reads stages.",
+    "trigger accepts console and ci although common.Trigger lacks them; validated in pkg/lib/runs.",
+    "Run reads, cancel and resume are not Project: true routes so the IDOR fixture (no X-Forge-Project) reaches the handler; access is decided per run.",
+    "Cancel of a run that finished with a result is 409 not_cancellable; cancel of a cancelled run is 200 with no second event; resume of a running run from the same stage returns it unchanged.",
+    "SSE event ids are the 1-based position of a stage result by started_at, id; heartbeats are the comment `: heartbeat`.",
+    "from and to of GET /v1/runs are documented in the operation description and not declared as OpenAPI query parameters."
+  ],
+  "openQuestions": [],
+  "blockers": [
+    "cmd/qa-api/router.go does not build routeDeps.Runs: constructing runs.Service from the pool, publisher, tracker and subscriber is composition-root work outside this ticket's locks. The routes mount as soon as routeDeps.Runs is set."
+  ],
+  "lessons": [
+    "tasks/lessons/api--A-002--dbtest-allows-one-env-per-test.md",
+    "tasks/lessons/api--A-002--openapi-query-key-from-trips-contracts-scan.md"
+  ],
+  "commands": [
+    "DATABASE_URL=postgres://forgeqa:forgeqa@localhost:5433/forgeqa_a002?sslmode=disable go test -count=1 ./pkg/lib/runs/... ./cmd/qa-api/... -run Runs",
+    "go test -race -count=1 ./cmd/... ./pkg/lib/auth/... ./pkg/lib/runs/... ./pkg/lib/httpx/...",
+    "golangci-lint run ./pkg/lib/runs/... ./cmd/qa-api/... ./pkg/lib/auth/...",
+    "go run ./cmd/docs-check",
+    "cd packages/contracts && pnpm gen && pnpm test && pnpm typecheck"
+  ]
+}

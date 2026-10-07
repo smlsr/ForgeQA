@@ -494,7 +494,7 @@ func (s *Service) Get(ctx context.Context, sc Scope, id string) (Detail, error) 
 			counts[deref(c.Status)]++
 		}
 		for _, st := range stages {
-			d.Stages = append(d.Stages, StageSummary{Stage: st.Stage, Status: st.Status, CostUsdMicros: st.CostUSDMicros, StartedAt: st.StartedAt, EndedAt: st.EndedAt})
+			d.Stages = append(d.Stages, StageSummary{ID: st.ID, RunID: st.RunID, Stage: st.Stage, Status: st.Status, CostUsdMicros: st.CostUSDMicros, StartedAt: st.StartedAt, EndedAt: st.EndedAt})
 		}
 		d.Overall = OverallOf(d.Status, verdict)
 		if verdict != "" {
