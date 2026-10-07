@@ -1,0 +1,22 @@
+{
+  "01-env-probe-failed.json": "environment",
+  "02-connection-refused.json": "environment",
+  "03-enotfound.json": "environment",
+  "04-timeout-to-env-url.json": "environment",
+  "05-missing-seed.json": "environment",
+  "06-no-such-host.json": "environment",
+  "07-passed-on-retry.json": "flaky",
+  "08-ui-passed-on-retry.json": "flaky",
+  "09-flake-score-varying-signature.json": "flaky",
+  "10-flake-score-known-signature.json": "flaky",
+  "11-high-flake-score-stable-signature.json": "product",
+  "12-oom.json": "infra",
+  "13-exit-137.json": "infra",
+  "14-runner-missing.json": "infra",
+  "15-sandbox-crash.json": "infra",
+  "16-product-status-500.json": "product",
+  "17-product-wrong-total.json": "product",
+  "18-product-missing-error.json": "product",
+  "19-test-defect-wrong-endpoint.json": "test_defect",
+  "20-test-defect-wrong-label.json": "test_defect"
+}

@@ -1,0 +1,28 @@
+{
+  "test": {
+    "id": "t17",
+    "caseId": "c-1",
+    "name": "TestOrders_AC1_total",
+    "status": "fail",
+    "attempts": [
+      {
+        "n": 1,
+        "status": "fail",
+        "error": "AssertionError: stored order total 49.99 != 59.99"
+      }
+    ]
+  },
+  "acs": [
+    {
+      "id": "AC-1",
+      "text": "Given a cart with items, when the customer places the order, then the API answers 201 and stores the order."
+    }
+  ],
+  "skillKey": "gotest-unit",
+  "analyst": {
+    "class": "product",
+    "reasoning": "AC-1 says the order is stored; the stored total differs from the cart total, which is product output.",
+    "assertion": "stored order total 49.99 != 59.99",
+    "note": "AC-1: stored total is wrong, junit.xml shows both values."
+  }
+}

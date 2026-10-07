@@ -1,0 +1,28 @@
+{
+  "test": {
+    "id": "t20",
+    "caseId": "c-1",
+    "name": "checkout.spec.ts confirms",
+    "status": "fail",
+    "attempts": [
+      {
+        "n": 1,
+        "status": "fail",
+        "error": "expected button text 'Order Placed', got 'Place order'"
+      }
+    ]
+  },
+  "acs": [
+    {
+      "id": "AC-1",
+      "text": "Given a cart with items, when the customer places the order, then the API answers 201 and stores the order."
+    }
+  ],
+  "skillKey": "gotest-unit",
+  "analyst": {
+    "class": "test_defect",
+    "reasoning": "AC-1 requires the order to be stored and confirmed with 201; the button label asserted here is not part of the criterion.",
+    "assertion": "expected button text 'Order Placed', got 'Place order'",
+    "note": "AC-1 does not fix a button label; see junit.xml."
+  }
+}
