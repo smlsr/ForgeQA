@@ -1911,3 +1911,7 @@
 {"ts": "2026-10-07T18:35:03Z", "type": "subagent-stop"}
 {"commentId": "10535", "event": "bugbot", "id": "W-006", "ts": "2026-10-07T18:35:10Z", "type": "jira-comment", "where": "jira"}
 {"commentId": "10536", "event": "bugbot", "id": "P-012", "ts": "2026-10-07T18:35:10Z", "type": "jira-comment", "where": "jira"}
+{"commentId": "10537", "event": "bugbot-rerun", "id": "W-006", "ts": "2026-10-07T18:39:36Z", "type": "jira-comment", "where": "jira"}
+{"commentId": "10539", "event": "bugbot-rerun", "id": "A-002", "ts": "2026-10-07T18:39:36Z", "type": "jira-comment", "where": "jira"}
+{"commentId": "10538", "event": "bugbot-rerun", "id": "P-012", "ts": "2026-10-07T18:39:36Z", "type": "jira-comment", "where": "jira"}
+{"ts": "2026-10-07T18:39:36Z", "type": "subagent-stop"}

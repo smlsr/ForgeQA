@@ -8754,8 +8754,8 @@
         "id": null,
         "openedAt": "2026-10-07T18:26:18Z",
         "reviewedAt": null,
-        "bugbot": "fail",
-        "bugbotEvidence": "pkg/lib/runs/service.go:760-765 Resume commits then returns an error if Bus.Publish fails, with no compensating path | pkg/lib/runs/service.go:698-703 Cancel returns an error after the cancelled run is already committed",
+        "bugbot": "",
+        "bugbotEvidence": "Fix fa90fc3d is pushed. GitHub reports CONFLICTING on cmd/qa-api/routes.go and pkg/lib/auth/routes.go. Rebase keeps both sides. Not merged.",
         "ci": "pending",
         "approvedAt": null,
         "mergedAt": null,
@@ -8770,17 +8770,14 @@
             "id": "6044211789"
           }
         },
-        "bugbotFindings": [
-          "pkg/lib/runs/service.go:760-765 Resume commits then returns an error if Bus.Publish fails, with no compensating path",
-          "pkg/lib/runs/service.go:698-703 Cancel returns an error after the cancelled run is already committed"
-        ],
+        "bugbotFindings": [],
         "rollup": "pending",
         "conflict": true,
         "mergeable": "CONFLICTING"
       },
       "jira": {
         "status": "In Progress",
-        "lastCommentAt": "2026-10-07T18:35:03Z",
+        "lastCommentAt": "2026-10-07T18:39:36Z",
         "externalId": "A-002",
         "id": "10304",
         "cloudId": "0a6a166e-8729-44fb-8ee6-7fcf65dd9ebe",
@@ -8813,6 +8810,10 @@
           "bugbot": {
             "at": "2026-10-07T18:35:03Z",
             "id": "10532"
+          },
+          "bugbot-rerun": {
+            "at": "2026-10-07T18:39:36Z",
+            "id": "10539"
           }
         }
       },
@@ -8836,7 +8837,7 @@
       "worktree": ".warp/worktrees/A-002",
       "checkout": "worktree",
       "isolation": "worktree",
-      "subagentResult": "A-002 ok: seven ACs pass on warp/A-002-FQA-273",
+      "subagentResult": "A-002 ok: fa90fc3d routes still conflict",
       "reportedHostname": "cursor",
       "parentHostname": "cursor",
       "plan": {
@@ -9544,7 +9545,7 @@
       "acs": null,
       "plannedStart": null,
       "plannedMerge": null,
-      "status": "fix",
+      "status": "bugbot_running",
       "agent": "subagent:W-006",
       "branch": "warp/W-006-FQA-285",
       "attempts": 1,
@@ -9555,8 +9556,8 @@
         "id": null,
         "openedAt": "2026-10-07T18:26:18Z",
         "reviewedAt": null,
-        "bugbot": "fail",
-        "bugbotEvidence": "pkg/lib/code/resolve.go:116-123 Java wildcard imports match any directory whose path suffix equals the package path",
+        "bugbot": "",
+        "bugbotEvidence": "Fix b9a551a2 is on a MERGEABLE head. Previous finding was the Java wildcard suffix match. CI is in progress. New Bugbot requested.",
         "ci": "pending",
         "approvedAt": null,
         "mergedAt": null,
@@ -9564,22 +9565,21 @@
         "opened": true,
         "sha": "b9a551a2da3c85752f7b900065c95cf24bd25441",
         "bugbotRequested": true,
-        "bugbotRequestedCycle": 0,
+        "bugbotRequestedCycle": 1,
         "comments": {
           "pr-opened": {
             "at": "2026-10-07T18:27:33Z",
             "id": "6044211792"
           }
         },
-        "bugbotFindings": [
-          "pkg/lib/code/resolve.go:116-123 Java wildcard imports match any directory whose path suffix equals the package path"
-        ],
+        "bugbotFindings": [],
         "rollup": "pending",
-        "conflict": false
+        "conflict": false,
+        "reviewCycle": 1
       },
       "jira": {
         "status": "In Progress",
-        "lastCommentAt": "2026-10-07T18:35:10Z",
+        "lastCommentAt": "2026-10-07T18:39:36Z",
         "externalId": "W-006",
         "id": "10316",
         "cloudId": "0a6a166e-8729-44fb-8ee6-7fcf65dd9ebe",
@@ -9612,6 +9612,10 @@
           "bugbot": {
             "at": "2026-10-07T18:35:10Z",
             "id": "10535"
+          },
+          "bugbot-rerun": {
+            "at": "2026-10-07T18:39:36Z",
+            "id": "10537"
           }
         }
       },
@@ -9626,16 +9630,16 @@
         "lastActive": "2026-10-07T18:26:18Z"
       },
       "shuttle": {
-        "pending": true,
+        "pending": false,
         "step": "fix",
         "hadPr": true
       },
-      "phase": "fixing",
+      "phase": "reviewing",
       "stalled": false,
       "worktree": ".warp/worktrees/W-006",
       "checkout": "worktree",
       "isolation": "worktree",
-      "subagentResult": "W-006 ok: six ACs pass on warp/W-006-FQA-285",
+      "subagentResult": "W-006 ok: b9a551a2 import boundary fixed",
       "reportedHostname": "cursor",
       "parentHostname": "cursor",
       "plan": {
@@ -10045,8 +10049,8 @@
         "id": null,
         "openedAt": "2026-10-07T18:26:18Z",
         "reviewedAt": null,
-        "bugbot": "fail",
-        "bugbotEvidence": "pkg/lib/objstore/fs.go:145-151 Put can leave the new object and stale metadata on disk when writeMeta fails",
+        "bugbot": "",
+        "bugbotEvidence": "Fix 7a2bb2e7 is pushed. GitHub reports CONFLICTING on cmd/qa-api/routes.go and pkg/lib/auth/routes.go. Rebase keeps both sides. Not merged.",
         "ci": "pending",
         "approvedAt": null,
         "mergedAt": null,
@@ -10061,16 +10065,14 @@
             "id": "6044211791"
           }
         },
-        "bugbotFindings": [
-          "pkg/lib/objstore/fs.go:145-151 Put can leave the new object and stale metadata on disk when writeMeta fails"
-        ],
+        "bugbotFindings": [],
         "rollup": "pending",
         "conflict": true,
         "mergeable": "CONFLICTING"
       },
       "jira": {
         "status": "In Progress",
-        "lastCommentAt": "2026-10-07T18:35:10Z",
+        "lastCommentAt": "2026-10-07T18:39:36Z",
         "externalId": "P-012",
         "id": "10311",
         "cloudId": "0a6a166e-8729-44fb-8ee6-7fcf65dd9ebe",
@@ -10103,6 +10105,10 @@
           "bugbot": {
             "at": "2026-10-07T18:35:10Z",
             "id": "10536"
+          },
+          "bugbot-rerun": {
+            "at": "2026-10-07T18:39:36Z",
+            "id": "10538"
           }
         }
       },
@@ -10126,7 +10132,7 @@
       "worktree": ".warp/worktrees/P-012",
       "checkout": "worktree",
       "isolation": "worktree",
-      "subagentResult": "P-012 ok: five ACs pass on warp/P-012-FQA-280",
+      "subagentResult": "P-012 ok: 7a2bb2e7 routes still conflict",
       "reportedHostname": "cursor",
       "parentHostname": "cursor",
       "plan": {
@@ -20360,10 +20366,10 @@
   "listener": {
     "state": "running",
     "agentId": "listener-20261007-1826",
-    "pid": "3286976",
+    "pid": "3299418",
     "startedAt": "2026-10-07T18:26:52Z",
     "stoppedAt": null,
-    "lastSeenAt": "2026-10-07T18:32:50Z",
+    "lastSeenAt": "2026-10-07T18:37:57Z",
     "turn": "turn-20261007-1826",
     "restarts": 1,
     "lastRestartReason": "recycle"
