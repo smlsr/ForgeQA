@@ -13,10 +13,10 @@ updated: 2026-10-07T00:40
 ## Acceptance criteria → tests
 | AC | Test name | Command | Status |
 |---|---|---|---|
-| AC-1 | `TestReports_AC1_MonthlyTotalsGoldenAndPDFCache` (+ model, golden, cache cases) | `go test ./pkg/lib/reports/... -run AC1` | pass |
-| AC-2 | `TestReports_AC2_ChangelogCustomerWeek` (+ DB persistence) | `go test ./pkg/lib/reports/... -run AC2` | pass |
+| AC-1 | `TestReports_AC1_MonthlyTotalsGoldenAndPDFCache` (+ model, golden, cache cases) | `go test -tags integration ./pkg/lib/reports/... -run AC1` | pass |
+| AC-2 | `TestReports_AC2_ChangelogCustomerWeek` (+ DB persistence) | `go test -tags integration ./pkg/lib/reports/... -run AC2` | pass |
 | AC-3 | `TestReports_AC3_MissingReleaseNotesListed` | `go test ./pkg/lib/reports/... -run AC3` | pass |
-| AC-4 | `TestReports_AC4_CSVStreamsBoundedMemory` (+ header equals API fields) | `go test ./pkg/lib/reports/... -run AC4` | pass |
+| AC-4 | `TestReports_AC4_CSVStreamsBoundedMemory` (+ header equals API fields) | `go test -tags integration ./pkg/lib/reports/... -run AC4` | pass |
 | AC-5 | whole package | `go test ./pkg/lib/reports/...` | pass |
 
 ## Files (all inside lock units)
@@ -52,7 +52,7 @@ updated: 2026-10-07T00:40
 - A pull request could not be opened by this agent (GitHub MCP write calls need approval and `gh` is read-only here); the branch is pushed.
 
 ## Verification
-- `go test ./pkg/lib/reports/... -count=1` (DATABASE_URL set to a database with db/migrations applied): ok; `-race` ok; 46 tests.
+- `go test ./pkg/lib/reports/... -count=1` (no database): ok. `go test -tags integration ./pkg/lib/reports/... -count=1` (DATABASE_URL set to a database with db/migrations applied): ok; `-race` ok; 46 tests. Fix: the Postgres tests carry `//go:build integration` because CI Postgres has no schema.
 - `go test ./... -count=1`: every package ok. `make fmt-check vet lint forbidden`: exit 0. `go run ./cmd/docs-check`: ok. `gitleaks git --log-opts=origin/main..HEAD`: no leaks.
 - `docker build -f images/qa-worker/pdf/Dockerfile .` then `forge-qa-pdf` on the golden report: a 2 page PDF (`%PDF-1.4`, 85726 bytes) rendered by Chromium 154.
 - Mutation check: removing the silent filter fails AC2 tests (unit and Postgres).

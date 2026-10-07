@@ -103,11 +103,12 @@ The engine writes no logs of its own and no spans; the caller owns the request s
 ## Run and test locally
 
 ```bash
-make schema            # compose Postgres with the migrations
-go test ./pkg/lib/reports/... -count=1
+go test ./pkg/lib/reports/... -count=1          # no database needed
+make schema                                     # compose Postgres with the migrations
+go test -tags integration ./pkg/lib/reports/... -count=1   # adds the Postgres tests
 go test ./pkg/lib/reports/... -run AC1 -update   # rewrite testdata/monthly-2026-09.golden.html
 ```
 
-The golden file is compared after the `Generated: <date>` line is normalised. `DATABASE_URL` points the Postgres tests at another database.
+The golden file is compared after the `Generated: <date>` line is normalised. The Postgres tests (`postgres_test.go`) carry the `integration` build tag because they need a database with `db/migrations` applied; `DATABASE_URL` points them at another database.
 
 The PDF layer is `images/qa-worker/pdf`: `install-chromium.sh` installs Chromium and fonts, `forge-qa-pdf IN.html OUT.pdf` runs `chromium --headless --print-to-pdf`, and its `Dockerfile` builds a standalone layer (`docker build -f images/qa-worker/pdf/Dockerfile .`). The worker image takes the layer in K-013's Dockerfile. `--no-sandbox` is set because the worker container is the sandbox.
