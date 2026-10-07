@@ -48,7 +48,8 @@ func KickBack(ctx context.Context, rc *RunContext, reason, commentBody string, m
 			return StageOutput{}, fmt.Errorf("pipeline: kick-back label: %w", err)
 		}
 		transition, field := TransitionNeedsClarification, FieldQAStatus
-		if j := rc.Project.Jira; j != nil {
+		if rc.Project != nil && rc.Project.Jira != nil {
+			j := rc.Project.Jira
 			if t := j.Transitions[TransitionNeedsClarification]; t != "" {
 				transition = t
 			}

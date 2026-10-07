@@ -139,7 +139,8 @@ The three keys of the ticket already exist in `CONFIG-KEYS.md`; this ticket adds
 |---|---|---|
 | Postgres down while a stage ends | `Handle` returns the error; the subscriber retries 5 times, then drops the delivery | `bus handler failed, delivery dropped`; the run stays `running`; start it again with `run.resumed` |
 | Event publish fails | Retried 3 times, then logged; the row is the record, the run goes on | `event not published` |
-| Worker killed mid-run | The delivery is redelivered; finished stages are skipped | The next worker logs nothing special; no duplicate rows |
+| Worker stopped with SIGTERM mid-run | The stage in progress is stored, the delivery is released and answered `RETRY`; Dapr redelivers and the next worker skips the finished stages | `run already finished` is never logged for it; no duplicate rows |
+| Worker killed (SIGKILL, OOM) mid-run | The subscriber keeps the dedupe claim, so Dapr's redelivery is acknowledged without running. The run stays `running` with the rows written so far. `run.started` published again with a new event id continues it after the last stored stage | A run `running` with no progress; a stale-run sweeper is not part of this ticket |
 | Stage panics | Recovered; stage `fail`, reason `stage_error` | Error log with `error_code=stage_error` |
 | Stage exceeds its timeout | Context cancelled; stage `fail`, reason `timeout` | `error_code=timeout` |
 | A stage is not registered | Stage `fail`, reason `stage_not_registered` | Row and `run.finished` overall `fail` |
