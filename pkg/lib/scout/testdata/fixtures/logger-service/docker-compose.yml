@@ -1,0 +1,9 @@
+services:
+  nats:
+    image: nats:2
+    ports:
+      - "4222:4222"
+  loki:
+    image: grafana/loki:3.0.0
+    ports:
+      - "3100:3100"
