@@ -31,6 +31,7 @@ func All() []schema.Tabler {
 		&StrategySelection{},
 		&StrategyProposal{},
 		&CustomVerifier{},
+		&SkillSelfTest{},
 		&MemoryEntry{},
 		&Area{},
 		&TestAsset{},

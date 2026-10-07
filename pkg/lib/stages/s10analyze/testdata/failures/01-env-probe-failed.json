@@ -1,0 +1,31 @@
+{
+  "test": {
+    "id": "t01",
+    "caseId": "c-1",
+    "name": "TestOrders_AC1_place",
+    "status": "fail",
+    "attempts": [
+      {
+        "n": 1,
+        "status": "fail",
+        "error": "assertion failed: expected 201 got 503"
+      }
+    ]
+  },
+  "acs": [
+    {
+      "id": "AC-1",
+      "text": "Given a cart with items, when the customer places the order, then the API answers 201 and stores the order."
+    }
+  ],
+  "skillKey": "gotest-unit",
+  "environment": "local-compose",
+  "probes": [
+    {
+      "environment": "local-compose",
+      "phase": "before",
+      "ok": false,
+      "detail": "GET /healthz returned 503"
+    }
+  ]
+}

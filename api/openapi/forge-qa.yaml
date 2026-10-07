@@ -224,10 +224,28 @@ paths:
                     type: array
                     items: { $ref: "#/components/schemas/TestAsset" }
         "401": { $ref: "#/components/responses/Unauthorized" }
+  /v1/skills/catalog:
+    get:
+      summary: Every qa_skills row visible to the caller, one item per key and version
+      parameters:
+        - $ref: "#/components/parameters/ProjectHeaderOptional"
+        - $ref: "#/components/parameters/Limit"
+        - $ref: "#/components/parameters/Cursor"
+      responses:
+        "200":
+          description: platform catalog plus the project's own imports; nextCursor is null on the last page
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CatalogSkillPage" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
   /v1/skills:
     get:
+      summary: The project's view, catalog intersected with its pins
       parameters:
         - $ref: "#/components/parameters/ProjectHeader"
+        - $ref: "#/components/parameters/Limit"
+        - $ref: "#/components/parameters/Cursor"
       responses:
         "200":
           content:
@@ -239,9 +257,75 @@ paths:
                   items:
                     type: array
                     items: { $ref: "#/components/schemas/ProjectSkill" }
+                  nextCursor: { type: [string, "null"] }
+        "400": { $ref: "#/components/responses/BadRequest" }
         "401": { $ref: "#/components/responses/Unauthorized" }
+  /v1/skills/import:
+    post:
+      summary: Import a skill folder from a zip upload or a git source
+      description: >-
+        Validates the folder against schemas/skill.json. A valid folder becomes a qa_skills row with origin
+        imported and maturity proposed; enabling it is a separate PATCH. At most 20 MiB. A git source is cloned
+        with depth 1 inside the sandbox.
+      parameters:
+        - $ref: "#/components/parameters/ProjectHeader"
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file]
+              properties:
+                file: { type: string, format: binary, description: zip of the skill folder }
+          application/json:
+            schema:
+              type: object
+              required: [gitUrl]
+              properties:
+                gitUrl: { type: string, description: https or ssh git URL }
+                ref: { type: string, description: branch or tag }
+      responses:
+        "201":
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CatalogSkill" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "409":
+          description: 409 duplicate, the key and version or the source digest already exist
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+        "413":
+          description: 413 payload_too_large, the zip or the unpacked folder is over 20 MiB
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+        "422":
+          description: 422 invalid_manifest; errors name each JSON pointer into skill.yaml, for example /execution/runner
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/InvalidManifest" }
+        "501":
+          description: 501 not_configured, git import has no fetcher in this process
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+        "502":
+          description: 502 fetch_failed, the git source could not be cloned
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
   /v1/skills/{skillKey}:
     patch:
+      summary: Enable, disable or pin a skill for the project; deprecate it platform-wide
+      description: >-
+        Disabling publishes com.forgeqa.skill.changed. Enabling a costClass high skill while skills.costCeiling
+        is below high also opens a costly_skill approval (approvalId). maturity accepts only deprecated and needs
+        platform_admin. Repeating a request leaves the same state.
       parameters:
         - { name: skillKey, in: path, required: true, schema: { type: string } }
         - $ref: "#/components/parameters/ProjectHeader"
@@ -253,15 +337,92 @@ paths:
               properties:
                 enabled: { type: boolean }
                 version: { type: string }
+                maturity: { type: string, enum: [deprecated] }
       responses:
         "200":
           content:
             application/json:
               schema: { $ref: "#/components/schemas/ProjectSkill" }
+        "400": { $ref: "#/components/responses/BadRequest" }
         "401": { $ref: "#/components/responses/Unauthorized" }
         "403": { $ref: "#/components/responses/Forbidden" }
         "404": { $ref: "#/components/responses/NotFound" }
-        "409": { $ref: "#/components/responses/Conflict" }
+        "409":
+          description: 409 unknown_version, the version is not in the catalog
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+    delete:
+      summary: Delete an imported or learned skill that nothing references
+      parameters:
+        - { name: skillKey, in: path, required: true, schema: { type: string } }
+        - $ref: "#/components/parameters/ProjectHeader"
+      responses:
+        "204": { description: deleted }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409":
+          description: 409 referenced (counts of run cases, test assets and project pins) or 409 bundled
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/SkillConflict" }
+  /v1/skills/{skillKey}/selftest:
+    post:
+      summary: Run the skill's self-test in the sandbox
+      parameters:
+        - { name: skillKey, in: path, required: true, schema: { type: string } }
+        - $ref: "#/components/parameters/ProjectHeader"
+      responses:
+        "202":
+          description: accepted; poll GET or follow /selftest/events
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/SkillSelfTest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "422": { $ref: "#/components/responses/Unprocessable" }
+    get:
+      summary: The newest self-test of the skill in this project
+      parameters:
+        - { name: skillKey, in: path, required: true, schema: { type: string } }
+        - $ref: "#/components/parameters/ProjectHeader"
+      responses:
+        "200":
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/SkillSelfTest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound" }
+  /v1/skills/{skillKey}/selftest/events:
+    get:
+      summary: Server-sent events started and completed of the skill's self-test
+      parameters:
+        - { name: skillKey, in: path, required: true, schema: { type: string } }
+        - $ref: "#/components/parameters/ProjectHeader"
+      responses:
+        "200":
+          description: text/event-stream; each data line is a SkillSelfTest; the stream ends after completed
+          content:
+            text/event-stream:
+              schema: { type: string }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound" }
+  /v1/skills/{skillKey}/manifest:
+    get:
+      summary: Text of skill.yaml and SKILL.md at the pinned, requested or latest version
+      parameters:
+        - { name: skillKey, in: path, required: true, schema: { type: string } }
+        - { name: version, in: query, required: false, schema: { type: string } }
+        - $ref: "#/components/parameters/ProjectHeader"
+      responses:
+        "200":
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/SkillManifestText" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound" }
 components:
   securitySchemes:
     bearerAuth:
@@ -415,4 +576,74 @@ components:
         skillKey: { type: string }
         version: { type: string }
         enabled: { type: boolean }
-        origin: { type: string }
+        origin: { type: string, enum: [bundled, imported, learned] }
+        maturity: { type: string, enum: [proposed, experimental, approved, deprecated] }
+        title: { type: string }
+        approvalId: { type: string, description: set when enabling opened a costly_skill approval }
+    CatalogSkill:
+      type: object
+      required: [key, version, maturity, title, proves, origin]
+      properties:
+        key: { type: string }
+        version: { type: string }
+        maturity: { type: string, enum: [proposed, experimental, approved, deprecated] }
+        title: { type: string }
+        proves: { type: array, items: { type: string } }
+        origin: { type: string, enum: [bundled, imported, learned] }
+        sourceDigest: { type: string }
+    CatalogSkillPage:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items: { $ref: "#/components/schemas/CatalogSkill" }
+        nextCursor: { type: [string, "null"] }
+    InvalidManifest:
+      type: object
+      required: [code, message, errors]
+      properties:
+        code: { type: string, enum: [invalid_manifest] }
+        message: { type: string }
+        errors:
+          type: array
+          items:
+            type: object
+            required: [pointer, message]
+            properties:
+              pointer: { type: string, description: RFC 6901 pointer into skill.yaml; empty for a folder problem }
+              message: { type: string }
+    SkillConflict:
+      type: object
+      required: [code, message]
+      properties:
+        code: { type: string, enum: [referenced, bundled] }
+        message: { type: string }
+        counts:
+          type: object
+          description: only the non-zero counts
+          properties:
+            runCases: { type: integer }
+            testAssets: { type: integer }
+            projectSkills: { type: integer }
+    SkillSelfTest:
+      type: object
+      required: [id, skillKey, version, status, createdAt]
+      properties:
+        id: { type: string }
+        skillKey: { type: string }
+        version: { type: string }
+        status: { type: string, enum: [running, ok, failed, error] }
+        output:
+          type: object
+          description: the SuiteResult of the run
+        error: { type: string }
+        createdAt: { type: string, format: date-time }
+    SkillManifestText:
+      type: object
+      required: [key, version, skillYaml, skillMd]
+      properties:
+        key: { type: string }
+        version: { type: string }
+        skillYaml: { type: string }
+        skillMd: { type: string }
