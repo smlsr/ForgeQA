@@ -253,6 +253,7 @@ func (h *handler) render(w http.ResponseWriter, r *http.Request) error {
 		return apiError(err)
 	}
 	w.Header().Set("Content-Type", "text/markdown; charset=utf-8")
+	w.Header().Set("X-Content-Type-Options", "nosniff")
 	w.WriteHeader(http.StatusOK)
 	_, _ = io.WriteString(w, md)
 	return nil

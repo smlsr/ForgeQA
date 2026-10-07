@@ -1,0 +1,108 @@
+{
+  "tempId": "A-015",
+  "summary": "Memory and Scout API: handlers over pkg/lib/memory and a scout run store for memory entries (list, add, edit, retire), confirm/reject, render, import, repo sync, and scout start/history/detail/apply, with the com.forgeqa.scout.requested bus type, role rules and OpenAPI entries.",
+  "acs": [
+    {
+      "id": "AC-1",
+      "status": "pass",
+      "test": "TestMemory_AC1_ConfirmActivatesAndRendersInOrder, TestMemory_AC1_RejectRetiresAndGuardsRolesProjectsAndStates",
+      "evidence": "approver confirm -> active, confidence 1.0, FakeBus recorded com.forgeqa.memory.confirmed (2 events), GET /v1/memory/render has each body under its heading with build_run before do_not; proposed entries and other projects are not rendered"
+    },
+    {
+      "id": "AC-2",
+      "status": "pass",
+      "test": "TestMemory_AC2_ViewerIs403AndQASectionRestricted, TestMemory_AC2_EditableSectionsComeFromTheProjectSetting, TestMemory_AC2_CreateValidatesTheBody",
+      "evidence": "tok-t1-viewer POST entries -> 403 forbidden; tok-t1-qa into do_not -> 403 {code:section_restricted}, nothing stored; qa into build_run/test_commands/known_flakes -> 201 active 1.0"
+    },
+    {
+      "id": "AC-3",
+      "status": "pass",
+      "test": "TestScout_AC3_StartIs202PendingRowAndEventThenReportListsProposals, TestScout_AC3_AnswersGuardRolesProjectsAndBody, TestScout_AC3_ABusFailureLeavesAFailedRunAnd502",
+      "evidence": "POST /v1/scout -> 202 {scoutRunId}; scout run row with report status pending; FakeBus recorded com.forgeqa.scout.requested; after the fake worker stores a report with 5 proposals GET /v1/scout/{id} lists 5 with diffVsCurrent"
+    },
+    {
+      "id": "AC-4",
+      "status": "pass",
+      "test": "TestScout_AC4_ApplyCreatesProposalsAndIsIdempotent, TestScout_AC4_ApplyRefusesBadRequests, TestScout_AC4_ApplyKeepsProgressWhenAnApplierCallFails, TestScout_AC4_ApplySkipsWhatItCannotCreate",
+      "evidence": "apply of 2 memory + 1 environment proposal -> 2 proposed entries, 1 environment row, audit row; the same ids again -> 200 applied: [] and no new rows"
+    },
+    {
+      "id": "AC-5",
+      "status": "pass",
+      "test": "TestMemory_AC5_ImportProposesPerBulletAndWarnsOnUnknownHeadings",
+      "evidence": "examples/.forge/qa/MEMORY.md -> 15 proposals for 15 bullets, warnings []; a file with an unknown heading -> warning naming it; second import -> 0 new, 15 unchanged"
+    },
+    {
+      "id": "AC-6",
+      "status": "pass",
+      "test": "go test ./cmd/qa-api/... -run 'Memory|Scout'",
+      "evidence": "ok under -race -count=1 with the in-memory memory engine, FakeBus and MemScoutStore"
+    }
+  ],
+  "filesChanged": [
+    "api/openapi/forge-qa-console.yaml",
+    "api/openapi/forge-qa-ext.yaml",
+    "cmd/qa-api/routes.go",
+    "docs/technical/contracts/BUS_EVENTS.md",
+    "packages/contracts/src/generated/manifest.json",
+    "packages/contracts/src/generated/memory.ts",
+    "packages/contracts/src/generated/scout.ts",
+    "pkg/lib/auth/routes.go",
+    "pkg/lib/bus/types.go"
+  ],
+  "filesAdded": [
+    "cmd/qa-api/handlers/memory/memory.go",
+    "cmd/qa-api/handlers/memory/entries.go",
+    "cmd/qa-api/handlers/memory/scout.go",
+    "cmd/qa-api/handlers/memory/proposals.go",
+    "cmd/qa-api/handlers/memory/scoutstore.go",
+    "cmd/qa-api/handlers/memory/helpers_test.go",
+    "cmd/qa-api/handlers/memory/memory_test.go",
+    "cmd/qa-api/handlers/memory/scout_test.go",
+    "cmd/qa-api/routes_memory_test.go",
+    "docs/technical/api/memory-scout-api.md",
+    "tasks/A-015/PLAN.md",
+    "tasks/A-015/RESULT.json",
+    "tasks/lessons/api--A-015--run-role-set-excludes-approver.md",
+    "tasks/lessons/api--A-015--typed-openapi-responses-break-console-mocks.md"
+  ],
+  "docs": [
+    "docs/technical/api/memory-scout-api.md"
+  ],
+  "migrations": [],
+  "openapiChanged": true,
+  "busEventsChanged": [
+    "com.forgeqa.scout.requested added (qa-api -> qa-worker; scoutRunId, projectId, actor, repos[]?, full?)"
+  ],
+  "configKeysAdded": [],
+  "assumptions": [
+    "qa_scout_runs has no status column and dataMigration is none: a run is pending/failed while report.status says so and done otherwise; the API adds status, requestedBy, full, error and applied[] to the report document (schemas/scout-report.json allows extra keys).",
+    "Proposal ids are 'sp-' + 12 hex of sha256(kind, section, body): stable for a stored report; the report has no ids of its own. diffVsCurrent comes from the report's diff entry for the same kind, section and body, else state new.",
+    "Role table: POST/PUT/DELETE entries, POST import and POST /v1/scout allow qa and approver and above (RolesRun does not contain approver); confirm and scout apply are approver and above; memory/sync is project_admin and above; reads are viewer and above. A qa caller (no approver/admin role) is limited to memory.qaEditableSections for add, edit (current and target section) and retire.",
+    "memory.qaEditableSections is not a field of common.MemoryConfig (pkg/common is outside the lock) and the ticket lists no config keys: the handler takes it from Config.QAEditableSections and defaults to build_run, test_commands, known_flakes.",
+    "PUT edits through the Store and invalidates the engine cache because the engine has no edit call; it does not trigger the repo sync of memory.sync both, which the engine runs only after confirm/add/retire.",
+    "POST /v1/memory/import answers 202 (the live OpenAPI said 202) with the proposals in the body, because they are created synchronously.",
+    "Non-memory proposals are applied directly through an Applier with an audit row (qa_areas, environments, connectors, qa_project_skills have no status column); a process without an Applier skips them with reason not_supported.",
+    "Routes are mounted only when routeDeps.Memory is set, like the debug route without a publisher; the API answers 404 for them until a process wires stores."
+  ],
+  "openQuestions": [
+    "OpenAPI response schemas for memory entries, import, scout detail and apply are left opaque (zod.any): typing them breaks console typecheck and tests because packages/testing mock handlers return other shapes (text/kind instead of section/body). The shapes are documented in docs/technical/api/memory-scout-api.md. The ticket for the console Memory and Scout screens should adopt them and tighten the spec."
+  ],
+  "blockers": [
+    "No GORM-backed memory Store (W-024 blocker) and no GORM ScoutStore/Applier, and no wiring of routeDeps.Memory in cmd/qa-api/router.go or main.go (outside the lock): the routes work against the in-memory implementations in tests only.",
+    "The worker side of com.forgeqa.scout.requested (consume, run scout.Engine, store the report under the given scoutRunId) is W-001/W-025 territory; scout.Engine.Run creates its own run id today."
+  ],
+  "lessons": [
+    "tasks/lessons/api--A-015--run-role-set-excludes-approver.md",
+    "tasks/lessons/api--A-015--typed-openapi-responses-break-console-mocks.md"
+  ],
+  "commands": [
+    "go test ./cmd/qa-api/... -run 'Memory|Scout' -race -count=1 : ok",
+    "go test ./... : ok",
+    "golangci-lint run ./... : clean",
+    "make fmt-check vet forbidden : ok",
+    "go run ./cmd/docs-check : ok",
+    "cd packages/contracts && pnpm gen; pnpm turbo run lint typecheck test (Node 22.22.2): all green except @forge-qa/ui Playwright tests that need a browser binary missing from this runner",
+    "gitleaks: not run on the diff beyond the tool being present"
+  ]
+}
