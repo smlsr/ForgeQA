@@ -44,15 +44,27 @@ A worker is dead when `lastSeenAt` is older than `staleMinutes`, or it never hea
 - `shuttle: replace <id>`: status is `recovering`. Branch, pull request, `jira.startedAt`, and locks stayed. Dispatch exactly one Shuttle for that same ticket. Do not queue a duplicate and do not release the lock. Herald posts one line: `<id> worker died. A new Shuttle started.`
 - `shuttle: alarm <id> worker-died`: `maxRecoveries` (default 3) is spent. Do not start another.
 
+Lock-escape repair is the listener's job, not this tick. Do not launch a repair Shuttle from `/warp`. The listener runs `alarm_repair.py next` and widens that ticket's locks to the paths that escaped.
+
 A second tick must not launch a second replacement for the same worker. The first write reserved it.
+
+## Orchestrator
+
+The orchestrator is the only merger. This loop dispatches, merges, and tracks. It writes no ticket product code. The cap is `maxAgents`. A project may set 18. One ticket, one branch, one checkout. Do not implement a ticket in this session. `checkout.py implement` refuses.
+
+On `runner: cloud`, launch one cloud agent per ready ticket with the Task tool: `subagent_type: shuttle`, `environment: cloud`, `cloud_base_branch` set to the base branch, `run_in_background: true`, prompt `IMPLEMENT <id>`. This plugin has no cloud-agent API. A Task without `environment: cloud` shares this checkout and is forbidden. Record the agent id with `checkout.py bind --agent`. On `runner: local`, `checkout.py add` creates a git worktree and `checkout.py remove` deletes it. Never two tickets in one VM or one worktree. Never two agents on one ticket.
+
+On start, resume, and after every merge, failure, and freed slot: rebuild when the run is starting (`orchestrator.py rebuild --facts`), then `beam.py ready`, then start that list only. Starred and priority first, then lowest rank. Do not hold a slot for a ticket that is not ready. Do not wait for a dependency level. Record the pull request when the Shuttle exits (`orchestrator.py opened`). The slot stays occupied until `provider.py rollup` is green. Bugbot runs on the pull request after push, not in the VM. Locks stay until merge or park. If `mergeQueue` is true, or GitHub reports a merge queue, `provider.py merge-pr` enqueues and does not mark the ticket merged. A rejected direct merge is not merged. Then `state_commit.py commit` on the base branch.
+
+`checkCommand` empty means Bugbot and CI as configured. `make ci` is a valid command. A red result is stored on `pr.check` and sent back to that ticket with the log (`send-back <id> fix` and a `start` line). Launch that Shuttle. A green result is not a failure. The gate stays while that check is red. `appendOnlyPaths` is empty by default. Keep both sides of a conflict there. Send any other conflict back. Park on the third red (`orchestrator.py fail`). Sizes not in `autoMergeSizes` wait for `/warp-proceed` or `warp:proceed`. If the base branch is red, stop merging and dispatch a fix ahead of every rank. Done means every ticket is merged or explicitly parked, and the base branch is green.
 
 ## One running tick
 
 1. `beam.py check`
 2. `beam.py watchdog`. Launch the replacements above. Herald posts each `herald:` line once.
 3. Reconcile in-flight PRs and Jira.
-4. Advance gates only with evidence.
-5. `beam.py ready` — that list only. No person cap. A `recovering` ticket is not in this list.
+4. `beam.py ready` recomputes every pending gate. A gate turns green when every member is merged or done. Post `herald: <gate> pending cleared. Members merged. Tick ran.` when it prints that line.
+5. Claim the ready list only. No person cap. A `recovering` ticket is not in this list. `start` lines are the same ids. Claim each id once.
 6. Claim and spawn a Shuttle per id. Then `beam.py heartbeat` for that id. Herald posts each claim.
 7. `scan.py status` and `beam.py board`.
 8. Herald posts the tick digest: done, working, left, next ready.

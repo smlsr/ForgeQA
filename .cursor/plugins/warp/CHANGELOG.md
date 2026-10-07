@@ -1,5 +1,38 @@
 # Changelog
 
+## 1.4.6
+
+- User docs and the README cover 1.4.1 through 1.4.5: lock-escape repair, orchestrator merge rules, one checkout per ticket, stale gates (G1 members P-002, P-003, P-004, P-018), and `make ci`. The Install section lists every `/warp-upgrade` step. The scan footer says the beam, journal, and board are committed.
+
+## 1.4.5
+
+- A red `make ci` check command or CI check is stored on `pr.check` and sent back to that ticket with the log, so the run does not sit idle. The gate stays while that check is red. A green result is recorded and is not a failure. A stale gate whose members are merged and whose current checks are not red still clears. Evidence that is only the name `make ci` is not a red check.
+
+## 1.4.4
+
+- A pending gate, or a stale red gate, turns green when every member is merged or done, or when every ticket on the beam is. The evidence is `members merged:` and those ids, and the board is rewritten. A member that is not merged, a ticket that is still alarmed or parked, or a check that is actually red leaves the gate as it is. A recovered ticket that is merged counts. A green gate stays green.
+- Every tick recomputes pending gates before `beam.py ready` and `orchestrator.py dispatch`. The listener's `alarmRepairMinutes` pass (default 15) does it again when the ready set is empty, then runs the dispatch tick in that same pass. Herald posts `G1 pending cleared. Members merged. Tick ran.` A second pass does not dispatch again. Pause and stop do not recompute.
+
+## 1.4.3
+
+- One checkout per ticket. On `runner: cloud` the Warp session launches one Cursor cloud agent per ticket (`environment: cloud`, `subagent_type: shuttle`). The plugin has no cloud-agent API, so `checkout.py implement` refuses to write the ticket in the orchestrator checkout. On `runner: local`, `git worktree add` and `git worktree remove` give each ticket its own worktree and branch. The beam stores the agent id and worktree path. A second agent on the same ticket, or two occupied tickets in one worktree, is refused.
+- A Shuttle that exits with a pull request has finished. The slot stays occupied until the GitHub or Bitbucket check rollup is green. Bugbot runs on the pull request, not inside the VM. Locks stay until merge or park. `mergeQueue` (default false) or a detected GitHub merge queue enqueues the pull request. A merge that branch protection rejects is not marked merged.
+- The beam, journal, and board are committed so the next cloud agent sees in-flight work, locks, and parked tickets. Tokens, cost, API keys, and webhook URLs are stripped. `.warp/config.yaml` stays gitignored. `/warp-init` replaces an old ignore-all `.warp/` line and leaves unrelated gitignore lines in place.
+- `/warp-start` on a cloud runner refuses to start or claim when Jira or Slack is enabled and the MCP allow-list is missing `transitionJiraIssue`, `addOrEditJiraIssueComment`, or `slack_send_message`. It names the missing tools and does not claim. `--force` starts anyway. A later claim stays blocked unless the run was force-started. A local runner does not block.
+- `/warp-upgrade` replaces `.cursor/plugins/warp` with the plugin this command is running from, fetching the default branch when that tree is a git checkout. A failed fetch keeps the installed copy. Config and the beam are left in place. It prints `Warp vX.Y.Z` and asks for a Cursor reload. `/warp-init` still does not replace an existing plugin copy.
+
+## 1.4.2
+
+- The orchestrator is the only merger. It dispatches, merges, and tracks, and it writes no ticket product code. Shuttles and Reed do not merge. The cap is `maxAgents`. A project may set 18.
+- Ready requires every dependency and `after` id to be merged on the base branch, and no overlap with a lock an in-flight ticket holds, including a parent folder, using the full lock list. A green pull request frees the slot and keeps the locks until merge or park. Dispatch fills free slots from the ready set, starred and priority first, then lowest rank.
+- The merge queue is serial. `checkCommand` empty means Bugbot and CI as configured. `appendOnlyPaths` defaults to empty and keeps both sides of a conflict. Any other conflict is sent back. The third red parks the ticket. A red base branch stops merging. Restart classifies merged, in flight, and pending from git.
+
+## 1.4.1
+
+- The one `warp-listen` listener repairs `lock-escape` alarms, and no other reason, while the run is running. `alarmRepairMinutes` (default 15) opens a pass. `alarm_repair.py next` is idempotent if the listener ticks twice. Pause and stop do not repair.
+- The repair widens that ticket's locks to the paths stored on the alarm (`escaped`). It does not take a path an in-flight ticket holds. It waits, then widens and starts. A queued ticket's overlapping lock can be widened. The added paths are recorded on the ticket and in the Herald line.
+- One repair at a time, in plan order. A failure leaves the alarm and starts the next ticket in that call. Success waits until the ticket completes, then starts the next. `maxAlarmRepairs` (default 3) leaves the alarm and later passes skip it. `/warp-init` backfills both keys.
+
 ## 1.4.0
 
 - This marks 1.4.0.

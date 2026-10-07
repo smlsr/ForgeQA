@@ -23,17 +23,17 @@ python3 <plugin>/scripts/install.py init
 | Copy the plugin to `.cursor/plugins/warp` | every plugin file is present | copy only the missing files. Existing files are never overwritten. |
 | `.warp/config.yaml` | the file exists and has every key from `assets/config.example.yaml` | on a fresh install, copy the example (every key, its comments, and the commented local-only lines). On a re-run, append any missing key with its default and comments. Existing values and comments are not changed or removed. The output names the keys that were added. |
 | Channel | `slackChannel` and `teamsChannel` are set | set each empty one (or the old `Warp` default) to `warp` |
-| `.gitignore` | it already ignores `.warp/` | append `assets/gitignore-snippet.txt` once |
+| `.gitignore` | the current snippet is already there | append `assets/gitignore-snippet.txt`, or replace an old `.warp/` ignore-all line. Other lines stay. |
 | Git provider | `gitProvider` is already `github` or `bitbucket` | read `origin` and write it. A custom value is left alone, with a warning if it disagrees with the remote. No remote sets `pushMerge: false`. |
 | Jira project | `jiraProject` is already set | detect it from plan files, branches, and recent commits. One clear prefix is written, and an empty `jiraKeyPrefixes` is set to the same key. Several prefixes, or none, are not guessed. The warning names the candidates. |
 | MCP allowlist | `.cursor/permissions.json` already has Warp's tools, or `autoAllowTools` is false, or `--no-allow` was passed | write the project allowlist (Slack, Teams, Jira, and GitHub `add_issue_comment` when the provider is GitHub). Say what changed. Undo is `/warp-allow-notify --revoke`. Do not write `~/.cursor` files. |
-| Version | `.warp/version` matches the project plugin copy | write that version. If `.cursor/plugins/warp` is older than the plugin this command ran from, print `plugin is vOLD, repo copy is vNEW: run /warp-uninstall then /warp-init` and do not overwrite plugin files. |
+| Version | `.warp/version` matches the project plugin copy | write that version. If `.cursor/plugins/warp` is older than the plugin this command ran from, print `plugin is vOLD, repo copy is vNEW: run /warp-upgrade` and do not overwrite plugin files. |
 
 `warp` is one shared channel for every repo. A channel that already has a value is left alone. Other existing config values are left alone too; only keys that are absent are added. `--channel NAME` sets a different name on a fresh config; it is lowercased and must be lowercase letters, digits, `-` or `_`. If an existing `slackChannel` has uppercase letters, init prints a `[warn]` line and Herald posts to the lowercase name; pass that on to the user. Warp does not create the channel; tell the user to create `warp` in Slack and Teams if it does not exist.
 
 The example includes commented lines such as `# pushMerge: false`, `# runner: local`, `# baseBranch: "develop"`, `# gitProvider: github`, and `# ghCli: false`. They are hints. Uncommenting one does not by itself turn the active line off; comment out the active line too. Init treats a line that starts with `#` as a comment, not as the key, so those hints never block adding the real key.
 
-Re-run `/warp-init` to pick up new keys after a plugin upgrade, including `staleMinutes` (default 15) and `maxRecoveries` (default 3). Init still does not overwrite plugin files or replace a value you already set. A missing key in an old config still behaves as the default until you re-run: the scripts fill it in when they read.
+Re-run `/warp-init` to pick up new keys after a plugin upgrade, including `staleMinutes` (default 15), `maxRecoveries` (default 3), `alarmRepairMinutes` (default 15), and `maxAlarmRepairs` (default 3). Init still does not overwrite plugin files or replace a value you already set. A missing key in an old config still behaves as the default until you re-run: the scripts fill it in when they read.
 
 ## Jira project
 
