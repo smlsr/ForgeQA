@@ -7048,10 +7048,10 @@
       "acs": null,
       "plannedStart": null,
       "plannedMerge": null,
-      "status": "review",
+      "status": "fix",
       "agent": "shuttle-W-026-r1",
       "branch": "warp/W-026-FQA-267",
-      "attempts": 0,
+      "attempts": 1,
       "minutes": 0,
       "alarm": null,
       "pr": {
@@ -7059,17 +7059,19 @@
         "id": null,
         "openedAt": "2026-10-07T14:13:33Z",
         "reviewedAt": null,
-        "bugbot": null,
-        "bugbotEvidence": null,
-        "ci": null,
+        "bugbot": "fail",
+        "bugbotEvidence": "Decide applies side effects before Store.Save, so a failed save retries duplicate installs. Demotion can change maturity and then fail to disable the skill. pkg/lib/learn/decide.go:63-78 and promote.go:103-110.",
+        "ci": "green",
         "approvedAt": null,
         "mergedAt": null,
         "agentFinished": true,
-        "opened": true
+        "opened": true,
+        "rollup": "green",
+        "bugbotFindings": 1
       },
       "jira": {
         "status": "In Progress",
-        "lastCommentAt": "2026-10-07T14:13:42Z",
+        "lastCommentAt": "2026-10-07T15:06:17Z",
         "externalId": "W-026",
         "id": "10298",
         "cloudId": "0a6a166e-8729-44fb-8ee6-7fcf65dd9ebe",
@@ -7098,6 +7100,10 @@
           "pr-opened": {
             "at": "2026-10-07T14:13:42Z",
             "id": "10434"
+          },
+          "bugbot": {
+            "at": "2026-10-07T15:06:17Z",
+            "id": "10446"
           }
         }
       },
@@ -7137,9 +7143,25 @@
           "type": "recovery",
           "recoveries": 1,
           "agent": "shuttle-W-026-r1"
+        },
+        {
+          "at": "2026-10-07T15:03:12Z",
+          "type": "status",
+          "from": "review",
+          "to": "fix"
+        },
+        {
+          "at": "2026-10-07T15:03:12Z",
+          "type": "bugbot",
+          "value": "fail"
+        },
+        {
+          "at": "2026-10-07T15:03:12Z",
+          "type": "ci",
+          "value": "green"
         }
       ],
-      "updatedAt": "2026-10-07T13:51:14Z",
+      "updatedAt": "2026-10-07T15:03:12Z",
       "jiraMapping": "mapped",
       "recoveries": 1,
       "claimedAt": "2026-10-07T12:27:09Z",
@@ -7195,7 +7217,7 @@
       "acs": null,
       "plannedStart": null,
       "plannedMerge": null,
-      "status": "review",
+      "status": "merged",
       "agent": "shuttle-C-005-r1",
       "branch": "warp/C-005-FQA-259",
       "attempts": 0,
@@ -7206,32 +7228,37 @@
         "id": null,
         "openedAt": "2026-10-07T14:11:19Z",
         "reviewedAt": null,
-        "bugbot": null,
+        "bugbot": "pass",
         "bugbotEvidence": null,
-        "ci": null,
+        "ci": "green",
         "approvedAt": null,
-        "mergedAt": null,
+        "mergedAt": "2026-10-07T15:03:46Z",
         "agentFinished": true,
-        "opened": true
+        "opened": true,
+        "rollup": "green",
+        "bugbotFixed": 0,
+        "via": "local",
+        "sha": "108c4a95a5528a500a3010d0fc7ec50780c0f492",
+        "mergeMethod": "squash"
       },
       "jira": {
-        "status": "In Progress",
-        "lastCommentAt": "2026-10-07T14:11:27Z",
+        "status": "Done",
+        "lastCommentAt": "2026-10-07T15:06:16Z",
         "externalId": "C-005",
         "id": "10290",
         "cloudId": "0a6a166e-8729-44fb-8ee6-7fcf65dd9ebe",
         "lastSync": {
-          "event": "claim",
-          "result": "already",
-          "at": "2026-10-07T13:54:09Z",
+          "event": "done",
+          "result": "moved",
+          "at": "2026-10-07T15:06:16Z",
           "detail": null
         },
         "lastAttempt": {
-          "event": "claim",
-          "result": "already",
-          "at": "2026-10-07T13:54:09Z",
+          "event": "done",
+          "result": "moved",
+          "at": "2026-10-07T15:06:16Z",
           "from": "In Progress",
-          "to": "In Progress",
+          "to": "Done",
           "error": null,
           "detail": null
         },
@@ -7243,8 +7270,21 @@
           "pr-opened": {
             "at": "2026-10-07T14:11:27Z",
             "id": "10428"
+          },
+          "bugbot": {
+            "at": "2026-10-07T15:06:16Z",
+            "id": "10442"
+          },
+          "ci": {
+            "at": "2026-10-07T15:06:16Z",
+            "id": "10442"
+          },
+          "merged": {
+            "at": "2026-10-07T15:06:16Z",
+            "id": "10442"
           }
-        }
+        },
+        "doneAt": "2026-10-07T15:06:16Z"
       },
       "events": [
         {
@@ -7282,9 +7322,25 @@
           "type": "recovery",
           "recoveries": 1,
           "agent": "shuttle-C-005-r1"
+        },
+        {
+          "at": "2026-10-07T15:03:10Z",
+          "type": "bugbot",
+          "value": "pass"
+        },
+        {
+          "at": "2026-10-07T15:03:10Z",
+          "type": "ci",
+          "value": "green"
+        },
+        {
+          "at": "2026-10-07T15:03:46Z",
+          "type": "status",
+          "from": "review",
+          "to": "merged"
         }
       ],
-      "updatedAt": "2026-10-07T13:51:14Z",
+      "updatedAt": "2026-10-07T15:03:46Z",
       "jiraMapping": "mapped",
       "recoveries": 1,
       "claimedAt": "2026-10-07T12:27:07Z",
@@ -7292,7 +7348,7 @@
       "checkout": "worktree",
       "recoveryPriorStatus": "claimed",
       "recoveredAt": "2026-10-07T13:44:49Z",
-      "worktree": ".warp/worktrees/C-005",
+      "worktree": null,
       "isolation": "worktree",
       "lastSeenAt": "2026-10-07T13:51:14Z",
       "plan": {
@@ -8066,10 +8122,10 @@
       "acs": null,
       "plannedStart": null,
       "plannedMerge": null,
-      "status": "review",
+      "status": "fix",
       "agent": "shuttle-A-004-r1",
       "branch": "warp/A-004-FQA-274",
-      "attempts": 0,
+      "attempts": 1,
       "minutes": 0,
       "alarm": null,
       "pr": {
@@ -8077,17 +8133,19 @@
         "id": null,
         "openedAt": "2026-10-07T14:46:55Z",
         "reviewedAt": null,
-        "bugbot": null,
-        "bugbotEvidence": null,
-        "ci": null,
+        "bugbot": "fail",
+        "bugbotEvidence": "link-jira create:true calls CreateIssue before Store.Update. A failed update leaves the Jira issue orphaned and a retry creates another. cmd/qa-api/handlers/tickets/link.go:73-101.",
+        "ci": "green",
         "approvedAt": null,
         "mergedAt": null,
         "agentFinished": true,
-        "opened": true
+        "opened": true,
+        "rollup": "green",
+        "bugbotFindings": 1
       },
       "jira": {
         "status": "In Progress",
-        "lastCommentAt": "2026-10-07T14:47:49Z",
+        "lastCommentAt": "2026-10-07T15:06:17Z",
         "externalId": "A-004",
         "id": "10305",
         "cloudId": "0a6a166e-8729-44fb-8ee6-7fcf65dd9ebe",
@@ -8114,6 +8172,10 @@
           "pr-opened": {
             "at": "2026-10-07T14:47:49Z",
             "id": "10439"
+          },
+          "bugbot": {
+            "at": "2026-10-07T15:06:17Z",
+            "id": "10445"
           }
         }
       },
@@ -8153,9 +8215,25 @@
           "type": "recovery",
           "recoveries": 1,
           "agent": "shuttle-A-004-r1"
+        },
+        {
+          "at": "2026-10-07T15:03:11Z",
+          "type": "status",
+          "from": "review",
+          "to": "fix"
+        },
+        {
+          "at": "2026-10-07T15:03:11Z",
+          "type": "bugbot",
+          "value": "fail"
+        },
+        {
+          "at": "2026-10-07T15:03:11Z",
+          "type": "ci",
+          "value": "green"
         }
       ],
-      "updatedAt": "2026-10-07T13:51:14Z",
+      "updatedAt": "2026-10-07T15:03:11Z",
       "jiraMapping": "mapped",
       "recoveries": 1,
       "claimedAt": "2026-10-07T12:27:03Z",
@@ -11917,7 +11995,7 @@
       "acs": null,
       "plannedStart": null,
       "plannedMerge": null,
-      "status": "review",
+      "status": "merged",
       "agent": "shuttle-A-006-r1",
       "branch": "warp/A-006-FQA-324",
       "attempts": 0,
@@ -11928,32 +12006,38 @@
         "id": null,
         "openedAt": "2026-10-07T14:01:23Z",
         "reviewedAt": null,
-        "bugbot": null,
+        "bugbot": "pass",
         "bugbotEvidence": null,
-        "ci": null,
+        "ci": "green",
         "approvedAt": null,
-        "mergedAt": null,
+        "mergedAt": "2026-10-07T15:04:36Z",
         "agentFinished": true,
-        "opened": true
+        "opened": true,
+        "rollup": "green",
+        "bugbotFixed": 0,
+        "mergeAttempt": "rejected",
+        "via": "local",
+        "sha": "1c42e7d480272cdb13937b2e5cd8a1c704a9a877",
+        "mergeMethod": "squash"
       },
       "jira": {
-        "status": "In Progress",
-        "lastCommentAt": "2026-10-07T14:01:23Z",
+        "status": "Done",
+        "lastCommentAt": "2026-10-07T15:06:17Z",
         "externalId": "A-006",
         "id": "10355",
         "cloudId": "0a6a166e-8729-44fb-8ee6-7fcf65dd9ebe",
         "lastSync": {
-          "event": "claim",
-          "result": "already",
-          "at": "2026-10-07T13:54:08Z",
+          "event": "done",
+          "result": "moved",
+          "at": "2026-10-07T15:06:16Z",
           "detail": null
         },
         "lastAttempt": {
-          "event": "claim",
-          "result": "already",
-          "at": "2026-10-07T13:54:08Z",
+          "event": "done",
+          "result": "moved",
+          "at": "2026-10-07T15:06:16Z",
           "from": "In Progress",
-          "to": "In Progress",
+          "to": "Done",
           "error": null,
           "detail": null
         },
@@ -11965,8 +12049,21 @@
           "pr-opened": {
             "at": "2026-10-07T14:01:23Z",
             "id": "10422"
+          },
+          "bugbot": {
+            "at": "2026-10-07T15:06:16Z",
+            "id": "10443"
+          },
+          "ci": {
+            "at": "2026-10-07T15:06:16Z",
+            "id": "10443"
+          },
+          "merged": {
+            "at": "2026-10-07T15:06:17Z",
+            "id": "10443"
           }
-        }
+        },
+        "doneAt": "2026-10-07T15:06:16Z"
       },
       "events": [
         {
@@ -12004,9 +12101,25 @@
           "type": "recovery",
           "recoveries": 1,
           "agent": "shuttle-A-006-r1"
+        },
+        {
+          "at": "2026-10-07T15:03:11Z",
+          "type": "bugbot",
+          "value": "pass"
+        },
+        {
+          "at": "2026-10-07T15:03:11Z",
+          "type": "ci",
+          "value": "green"
+        },
+        {
+          "at": "2026-10-07T15:04:36Z",
+          "type": "status",
+          "from": "review",
+          "to": "merged"
         }
       ],
-      "updatedAt": "2026-10-07T13:51:14Z",
+      "updatedAt": "2026-10-07T15:04:36Z",
       "jiraMapping": "mapped",
       "recoveries": 1,
       "claimedAt": "2026-10-07T12:27:08Z",
@@ -12014,7 +12127,7 @@
       "checkout": "worktree",
       "recoveryPriorStatus": "claimed",
       "recoveredAt": "2026-10-07T13:44:49Z",
-      "worktree": ".warp/worktrees/A-006",
+      "worktree": null,
       "isolation": "worktree",
       "lastSeenAt": "2026-10-07T13:51:14Z",
       "plan": {
@@ -12067,7 +12180,7 @@
       "acs": null,
       "plannedStart": null,
       "plannedMerge": null,
-      "status": "review",
+      "status": "merged",
       "agent": "shuttle-A-018-r1",
       "branch": "warp/A-018-FQA-326",
       "attempts": 0,
@@ -12078,32 +12191,38 @@
         "id": null,
         "openedAt": "2026-10-07T14:11:20Z",
         "reviewedAt": null,
-        "bugbot": null,
+        "bugbot": "pass",
         "bugbotEvidence": null,
-        "ci": null,
+        "ci": "green",
         "approvedAt": null,
-        "mergedAt": null,
+        "mergedAt": "2026-10-07T15:05:36Z",
         "agentFinished": true,
-        "opened": true
+        "opened": true,
+        "rollup": "green",
+        "bugbotFixed": 0,
+        "mergeAttempt": "rejected",
+        "via": "local",
+        "sha": "6505713b1fbcf20eab77ad3acfbfb1e4cb649430",
+        "mergeMethod": "squash"
       },
       "jira": {
-        "status": "In Progress",
-        "lastCommentAt": "2026-10-07T14:11:27Z",
+        "status": "Done",
+        "lastCommentAt": "2026-10-07T15:06:17Z",
         "externalId": "A-018",
         "id": "10357",
         "cloudId": "0a6a166e-8729-44fb-8ee6-7fcf65dd9ebe",
         "lastSync": {
-          "event": "claim",
+          "event": "done",
           "result": "moved",
-          "at": "2026-10-07T13:54:07Z",
+          "at": "2026-10-07T15:06:17Z",
           "detail": null
         },
         "lastAttempt": {
-          "event": "claim",
+          "event": "done",
           "result": "moved",
-          "at": "2026-10-07T13:54:07Z",
-          "from": "To Do",
-          "to": "In Progress",
+          "at": "2026-10-07T15:06:17Z",
+          "from": "In Progress",
+          "to": "Done",
           "error": null,
           "detail": null
         },
@@ -12117,8 +12236,21 @@
           "pr-opened": {
             "at": "2026-10-07T14:11:27Z",
             "id": "10430"
+          },
+          "bugbot": {
+            "at": "2026-10-07T15:06:17Z",
+            "id": "10444"
+          },
+          "ci": {
+            "at": "2026-10-07T15:06:17Z",
+            "id": "10444"
+          },
+          "merged": {
+            "at": "2026-10-07T15:06:17Z",
+            "id": "10444"
           }
-        }
+        },
+        "doneAt": "2026-10-07T15:06:17Z"
       },
       "events": [
         {
@@ -12156,9 +12288,25 @@
           "type": "recovery",
           "recoveries": 1,
           "agent": "shuttle-A-018-r1"
+        },
+        {
+          "at": "2026-10-07T15:03:11Z",
+          "type": "bugbot",
+          "value": "pass"
+        },
+        {
+          "at": "2026-10-07T15:03:11Z",
+          "type": "ci",
+          "value": "green"
+        },
+        {
+          "at": "2026-10-07T15:05:36Z",
+          "type": "status",
+          "from": "review",
+          "to": "merged"
         }
       ],
-      "updatedAt": "2026-10-07T13:51:14Z",
+      "updatedAt": "2026-10-07T15:05:36Z",
       "jiraMapping": "mapped",
       "recoveries": 1,
       "claimedAt": "2026-10-07T12:27:08Z",
@@ -12166,7 +12314,7 @@
       "checkout": "worktree",
       "recoveryPriorStatus": "claimed",
       "recoveredAt": "2026-10-07T13:44:49Z",
-      "worktree": ".warp/worktrees/A-018",
+      "worktree": null,
       "isolation": "worktree",
       "lastSeenAt": "2026-10-07T13:51:14Z",
       "plan": {
@@ -14421,7 +14569,7 @@
       "acs": null,
       "plannedStart": null,
       "plannedMerge": null,
-      "status": "review",
+      "status": "merged",
       "agent": "shuttle-P-013-r1",
       "branch": "warp/P-013-FQA-363",
       "attempts": 0,
@@ -14432,32 +14580,37 @@
         "id": null,
         "openedAt": "2026-10-07T14:15:03Z",
         "reviewedAt": null,
-        "bugbot": null,
+        "bugbot": "pass",
         "bugbotEvidence": null,
-        "ci": null,
+        "ci": "green",
         "approvedAt": null,
-        "mergedAt": null,
+        "mergedAt": "2026-10-07T15:03:38Z",
         "agentFinished": true,
-        "opened": true
+        "opened": true,
+        "rollup": "green",
+        "bugbotFixed": 0,
+        "via": "local",
+        "sha": "5307ce432f0af6bf2697f772f060bb3f22226720",
+        "mergeMethod": "squash"
       },
       "jira": {
-        "status": "In Progress",
-        "lastCommentAt": "2026-10-07T14:15:09Z",
+        "status": "Done",
+        "lastCommentAt": "2026-10-07T15:06:16Z",
         "externalId": "P-013",
         "id": "10394",
         "cloudId": "0a6a166e-8729-44fb-8ee6-7fcf65dd9ebe",
         "lastSync": {
-          "event": "claim",
-          "result": "already",
-          "at": "2026-10-07T13:54:09Z",
+          "event": "done",
+          "result": "moved",
+          "at": "2026-10-07T15:06:16Z",
           "detail": null
         },
         "lastAttempt": {
-          "event": "claim",
-          "result": "already",
-          "at": "2026-10-07T13:54:09Z",
+          "event": "done",
+          "result": "moved",
+          "at": "2026-10-07T15:06:16Z",
           "from": "In Progress",
-          "to": "In Progress",
+          "to": "Done",
           "error": null,
           "detail": null
         },
@@ -14469,8 +14622,21 @@
           "pr-opened": {
             "at": "2026-10-07T14:15:09Z",
             "id": "10436"
+          },
+          "bugbot": {
+            "at": "2026-10-07T15:06:16Z",
+            "id": "10441"
+          },
+          "ci": {
+            "at": "2026-10-07T15:06:16Z",
+            "id": "10441"
+          },
+          "merged": {
+            "at": "2026-10-07T15:06:16Z",
+            "id": "10441"
           }
-        }
+        },
+        "doneAt": "2026-10-07T15:06:16Z"
       },
       "events": [
         {
@@ -14508,9 +14674,25 @@
           "type": "recovery",
           "recoveries": 1,
           "agent": "shuttle-P-013-r1"
+        },
+        {
+          "at": "2026-10-07T15:03:10Z",
+          "type": "bugbot",
+          "value": "pass"
+        },
+        {
+          "at": "2026-10-07T15:03:10Z",
+          "type": "ci",
+          "value": "green"
+        },
+        {
+          "at": "2026-10-07T15:03:38Z",
+          "type": "status",
+          "from": "review",
+          "to": "merged"
         }
       ],
-      "updatedAt": "2026-10-07T13:51:14Z",
+      "updatedAt": "2026-10-07T15:03:38Z",
       "jiraMapping": "mapped",
       "recoveries": 1,
       "claimedAt": "2026-10-07T12:27:04Z",
@@ -14518,7 +14700,7 @@
       "checkout": "worktree",
       "recoveryPriorStatus": "claimed",
       "recoveredAt": "2026-10-07T13:44:49Z",
-      "worktree": ".warp/worktrees/P-013",
+      "worktree": null,
       "isolation": "worktree",
       "lastSeenAt": "2026-10-07T13:51:14Z",
       "plan": {
@@ -15763,17 +15945,18 @@
   "metrics": {
     "total": 145,
     "byStatus": {
-      "merged": 43,
-      "review": 17,
+      "merged": 47,
+      "review": 11,
+      "fix": 2,
       "queued": 85,
       "done": 0
     },
-    "done": 43,
-    "pct": 29.7,
+    "done": 47,
+    "pct": 32.4,
     "minutes": 762,
-    "remainingHours": 998.0,
+    "remainingHours": 972.5,
     "criticalHoursLeft": 68.0,
-    "etaHours": 124.8,
+    "etaHours": 121.6,
     "bySize": {
       "M": 58,
       "L": 39,
@@ -15783,7 +15966,7 @@
     "byModule": {
       "null": 145
     },
-    "computedAt": "2026-10-07T15:00:54Z"
+    "computedAt": "2026-10-07T15:05:36Z"
   },
   "runComplete": false,
   "stoppedAt": null,

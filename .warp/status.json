@@ -1,8 +1,40 @@
 {
-  "updatedAt": "2026-10-07T15:01:34Z",
+  "updatedAt": "2026-10-07T15:06:19Z",
   "runState": "running",
   "paused": false,
   "done": [
+    {
+      "id": "A-006",
+      "status": "merged",
+      "summary": "Library API: list, search by AC text, approve/retire, versions, provenance",
+      "size": "S",
+      "autoMerge": true,
+      "pr": "https://github.com/smlsr/ForgeQA/pull/67",
+      "bugbot": "pass",
+      "ci": "green",
+      "bugbotFixed": 0,
+      "sha": "1c42e7d480272cdb13937b2e5cd8a1c704a9a877",
+      "via": "local",
+      "jiraDone": true,
+      "agent": "shuttle-A-006-r1",
+      "minutes": 0
+    },
+    {
+      "id": "A-018",
+      "status": "merged",
+      "summary": "Voice API: scenarios, compile/run/replay/promote, routes, artifacts, gating",
+      "size": "S",
+      "autoMerge": true,
+      "pr": "https://github.com/smlsr/ForgeQA/pull/75",
+      "bugbot": "pass",
+      "ci": "green",
+      "bugbotFixed": 0,
+      "sha": "6505713b1fbcf20eab77ad3acfbfb1e4cb649430",
+      "via": "local",
+      "jiraDone": true,
+      "agent": "shuttle-A-018-r1",
+      "minutes": 0
+    },
     {
       "id": "C-001",
       "status": "merged",
@@ -18,6 +50,22 @@
       "jiraDone": true,
       "agent": "shuttle-C-001",
       "minutes": 25
+    },
+    {
+      "id": "C-005",
+      "status": "merged",
+      "summary": "GitLab SCM connector: MR notes, commit statuses, webhooks, browse, CI template",
+      "size": "S",
+      "autoMerge": true,
+      "pr": "https://github.com/smlsr/ForgeQA/pull/74",
+      "bugbot": "pass",
+      "ci": "green",
+      "bugbotFixed": 0,
+      "sha": "108c4a95a5528a500a3010d0fc7ec50780c0f492",
+      "via": "local",
+      "jiraDone": true,
+      "agent": "shuttle-C-005-r1",
+      "minutes": 0
     },
     {
       "id": "C-008",
@@ -210,6 +258,22 @@
       "jiraDone": true,
       "agent": "shuttle-P-010",
       "minutes": 55
+    },
+    {
+      "id": "P-013",
+      "status": "merged",
+      "summary": "Model router: logical models, providers, JSON-mode, pricing, ledger, budgets",
+      "size": "L",
+      "autoMerge": true,
+      "pr": "https://github.com/smlsr/ForgeQA/pull/80",
+      "bugbot": "pass",
+      "ci": "green",
+      "bugbotFixed": 0,
+      "sha": "5307ce432f0af6bf2697f772f060bb3f22226720",
+      "via": "local",
+      "jiraDone": true,
+      "agent": "shuttle-P-013-r1",
+      "minutes": 0
     },
     {
       "id": "P-014",
@@ -727,13 +791,13 @@
     },
     {
       "id": "A-004",
-      "status": "review",
+      "status": "fix",
       "summary": "Tickets API: one parser (Jira/paste/JSON/file), workbench GET/PUT, gate, link",
       "size": "L",
       "autoMerge": true,
       "pr": "https://github.com/smlsr/ForgeQA/pull/83",
-      "bugbot": null,
-      "ci": null,
+      "bugbot": "fail",
+      "ci": "green",
       "bugbotFixed": 0,
       "sha": null,
       "via": null,
@@ -758,22 +822,6 @@
       "minutes": 0
     },
     {
-      "id": "A-006",
-      "status": "review",
-      "summary": "Library API: list, search by AC text, approve/retire, versions, provenance",
-      "size": "S",
-      "autoMerge": true,
-      "pr": "https://github.com/smlsr/ForgeQA/pull/67",
-      "bugbot": null,
-      "ci": null,
-      "bugbotFixed": 0,
-      "sha": null,
-      "via": null,
-      "jiraDone": false,
-      "agent": "shuttle-A-006-r1",
-      "minutes": 0
-    },
-    {
       "id": "A-015",
       "status": "review",
       "summary": "Memory and Scout API: entries, confirm/reject, render, import, scout run/apply",
@@ -787,22 +835,6 @@
       "via": null,
       "jiraDone": false,
       "agent": "shuttle-A-015-r1",
-      "minutes": 0
-    },
-    {
-      "id": "A-018",
-      "status": "review",
-      "summary": "Voice API: scenarios, compile/run/replay/promote, routes, artifacts, gating",
-      "size": "S",
-      "autoMerge": true,
-      "pr": "https://github.com/smlsr/ForgeQA/pull/75",
-      "bugbot": null,
-      "ci": null,
-      "bugbotFixed": 0,
-      "sha": null,
-      "via": null,
-      "jiraDone": false,
-      "agent": "shuttle-A-018-r1",
       "minutes": 0
     },
     {
@@ -870,22 +902,6 @@
       "minutes": 0
     },
     {
-      "id": "C-005",
-      "status": "review",
-      "summary": "GitLab SCM connector: MR notes, commit statuses, webhooks, browse, CI template",
-      "size": "S",
-      "autoMerge": true,
-      "pr": "https://github.com/smlsr/ForgeQA/pull/74",
-      "bugbot": null,
-      "ci": null,
-      "bugbotFixed": 0,
-      "sha": null,
-      "via": null,
-      "jiraDone": false,
-      "agent": "shuttle-C-005-r1",
-      "minutes": 0
-    },
-    {
       "id": "C-006",
       "status": "review",
       "summary": "Git operations library and local_fs SCM: clone, branch, commit trailers, push",
@@ -899,22 +915,6 @@
       "via": null,
       "jiraDone": false,
       "agent": "shuttle-C-006-r1",
-      "minutes": 0
-    },
-    {
-      "id": "P-013",
-      "status": "review",
-      "summary": "Model router: logical models, providers, JSON-mode, pricing, ledger, budgets",
-      "size": "L",
-      "autoMerge": true,
-      "pr": "https://github.com/smlsr/ForgeQA/pull/80",
-      "bugbot": null,
-      "ci": null,
-      "bugbotFixed": 0,
-      "sha": null,
-      "via": null,
-      "jiraDone": false,
-      "agent": "shuttle-P-013-r1",
       "minutes": 0
     },
     {
@@ -951,13 +951,13 @@
     },
     {
       "id": "W-026",
-      "status": "review",
+      "status": "fix",
       "summary": "Learning engine: proposals from gaps, verifiers, patterns, failures, humans",
       "size": "M",
       "autoMerge": true,
       "pr": "https://github.com/smlsr/ForgeQA/pull/79",
-      "bugbot": null,
-      "ci": null,
+      "bugbot": "fail",
+      "ci": "green",
       "bugbotFixed": 0,
       "sha": null,
       "via": null,
@@ -2329,24 +2329,25 @@
     }
   ],
   "counts": {
-    "done": 43,
-    "working": 17,
+    "done": 47,
+    "working": 13,
     "left": 85
   },
   "metrics": {
     "total": 145,
     "byStatus": {
-      "merged": 43,
-      "review": 17,
+      "merged": 47,
+      "review": 11,
+      "fix": 2,
       "queued": 85,
       "done": 0
     },
-    "done": 43,
-    "pct": 29.7,
+    "done": 47,
+    "pct": 32.4,
     "minutes": 762,
-    "remainingHours": 998.0,
+    "remainingHours": 972.5,
     "criticalHoursLeft": 68.0,
-    "etaHours": 124.8,
+    "etaHours": 121.6,
     "bySize": {
       "M": 58,
       "L": 39,
@@ -2356,6 +2357,6 @@
     "byModule": {
       "null": 145
     },
-    "computedAt": "2026-10-07T15:01:34Z"
+    "computedAt": "2026-10-07T15:06:19Z"
   }
 }
