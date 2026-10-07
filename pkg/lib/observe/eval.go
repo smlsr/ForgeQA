@@ -238,7 +238,7 @@ func evaluateSamples(a Assertion, res Result, from, to time.Time) outcome {
 	out := finish(checks, observed, len(samples))
 	out.samples = samples
 	if !out.matched {
-		out.detail = fmt.Sprintf("expected %s; observed %g from %d samples", out.expected, observed, len(samples))
+		out.detail = fmt.Sprintf("expected %s; observed %.6g from %d samples", out.expected, observed, len(samples))
 		if e.Absent && len(samples) > 0 {
 			out.hint = HintUnexpected
 		}

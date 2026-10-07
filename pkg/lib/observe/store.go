@@ -5,10 +5,11 @@ import (
 	"fmt"
 	"sync"
 
+	"gorm.io/gorm"
+
 	"bitbucket.org/ttec-digital-ip/hos-forgeqa/pkg/common"
 	"bitbucket.org/ttec-digital-ip/hos-forgeqa/pkg/lib/db"
 	"bitbucket.org/ttec-digital-ip/hos-forgeqa/pkg/lib/db/models"
-	"gorm.io/gorm"
 )
 
 // MemoryStore keeps observation rows in memory, for tests and local runs.
