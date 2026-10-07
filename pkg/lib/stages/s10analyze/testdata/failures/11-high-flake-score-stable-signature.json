@@ -1,0 +1,37 @@
+{
+  "test": {
+    "id": "t11",
+    "caseId": "c-1",
+    "name": "TestOrders_AC1_total",
+    "status": "fail",
+    "attempts": [
+      {
+        "n": 1,
+        "status": "fail",
+        "error": "expected total 49.99, got 59.99"
+      },
+      {
+        "n": 2,
+        "status": "fail",
+        "error": "expected total 49.99, got 59.99"
+      }
+    ]
+  },
+  "acs": [
+    {
+      "id": "AC-1",
+      "text": "Given a cart with items, when the customer places the order, then the API answers 201 and stores the order."
+    }
+  ],
+  "skillKey": "gotest-unit",
+  "flakeScore": 0.4,
+  "knownSignatures": [
+    "expected total #.#, got #.#"
+  ],
+  "analyst": {
+    "class": "product",
+    "reasoning": "AC-1 promises the stored order; the assertion on total 49.99 fails the same way on every attempt, so the product computes a wrong total.",
+    "assertion": "expected total 49.99, got 59.99",
+    "note": "AC-1: total differs on every attempt, see junit.xml."
+  }
+}

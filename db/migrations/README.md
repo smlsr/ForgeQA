@@ -10,6 +10,7 @@ Versioned SQL for the FORGE-QA system of record. These files are the only schema
 | `004_full_pipeline.sql` | full pipeline tables and columns (idempotent) |
 | `006_idempotency.sql` | `qa_idempotency_keys`: stored first responses of creating POSTs, TTL 24 h |
 | `007_secrets.sql` | `qa_secret_values`: AES-256-GCM sealed vault values (ciphertext only) |
+| `009_skills.sql` | `qa_skill_selftests`: skill self-test runs started by `POST /v1/skills/{skillKey}/selftest` |
 
 ## Apply
 

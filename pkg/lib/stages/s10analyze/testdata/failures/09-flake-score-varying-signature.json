@@ -1,0 +1,28 @@
+{
+  "test": {
+    "id": "t09",
+    "caseId": "c-1",
+    "name": "TestOrders_AC1_async",
+    "status": "fail",
+    "attempts": [
+      {
+        "n": 1,
+        "status": "fail",
+        "error": "timeout waiting for the order row"
+      },
+      {
+        "n": 2,
+        "status": "fail",
+        "error": "element detached from the DOM"
+      }
+    ]
+  },
+  "acs": [
+    {
+      "id": "AC-1",
+      "text": "Given a cart with items, when the customer places the order, then the API answers 201 and stores the order."
+    }
+  ],
+  "skillKey": "gotest-unit",
+  "flakeScore": 0.35
+}

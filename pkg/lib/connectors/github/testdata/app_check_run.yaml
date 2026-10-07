@@ -1,0 +1,255 @@
+---
+version: 2
+interactions:
+    - id: 0
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.github.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/vnd.github+json
+        url: https://api.github.com/app/installations/9001/access_tokens
+        method: POST
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 73
+        uncompressed: false
+        body: |
+            {"expires_at":"2026-10-07T10:00:00Z","token":"***"}
+        headers:
+            Content-Length:
+                - "73"
+            Content-Type:
+                - application/json
+            Date:
+                - Wed, 07 Oct 2026 14:01:22 GMT
+        status: 201 Created
+        code: 201
+        duration: 381.159µs
+    - id: 1
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.github.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/vnd.github+json
+            User-Agent:
+                - forge-qa-connector
+            X-Github-Api-Version:
+                - "2022-11-28"
+        url: https://api.github.com/repos/ttec/shop
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 26
+        uncompressed: false
+        body: |
+            {"full_name":"ttec/shop"}
+        headers:
+            Content-Length:
+                - "26"
+            Content-Type:
+                - application/json
+            Date:
+                - Wed, 07 Oct 2026 14:01:22 GMT
+        status: 200 OK
+        code: 200
+        duration: 60.567µs
+    - id: 2
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.github.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/vnd.github+json
+            User-Agent:
+                - forge-qa-connector
+            X-Github-Api-Version:
+                - "2022-11-28"
+        url: https://api.github.com/repos/ttec/shop/commits/0123456789abcdef0123456789abcdef01234567/check-runs?check_name=forge-qa&per_page=100
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 34
+        uncompressed: false
+        body: |
+            {"check_runs":[],"total_count":0}
+        headers:
+            Content-Length:
+                - "34"
+            Content-Type:
+                - application/json
+            Date:
+                - Wed, 07 Oct 2026 14:01:22 GMT
+        status: 200 OK
+        code: 200
+        duration: 156.569µs
+    - id: 3
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 234
+        transfer_encoding: []
+        trailer: {}
+        host: api.github.com
+        remote_addr: ""
+        request_uri: ""
+        body: '{"conclusion":"neutral","details_url":"https://qa.example/run/7","head_sha":"0123456789abcdef0123456789abcdef01234567","name":"forge-qa","output":{"summary":"RISK: 2 steps unverified","title":"forge-qa: neutral"},"status":"completed"}'
+        form: {}
+        headers:
+            Accept:
+                - application/vnd.github+json
+            Content-Type:
+                - application/json
+            User-Agent:
+                - forge-qa-connector
+            X-Github-Api-Version:
+                - "2022-11-28"
+        url: https://api.github.com/repos/ttec/shop/check-runs
+        method: POST
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 12
+        uncompressed: false
+        body: |
+            {"id":1001}
+        headers:
+            Content-Length:
+                - "12"
+            Content-Type:
+                - application/json
+            Date:
+                - Wed, 07 Oct 2026 14:01:22 GMT
+        status: 201 Created
+        code: 201
+        duration: 88.191µs
+    - id: 4
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.github.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/vnd.github+json
+            User-Agent:
+                - forge-qa-connector
+            X-Github-Api-Version:
+                - "2022-11-28"
+        url: https://api.github.com/repos/ttec/shop/commits/0123456789abcdef0123456789abcdef01234567/check-runs?check_name=forge-qa&per_page=100
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 63
+        uncompressed: false
+        body: |
+            {"check_runs":[{"id":1001,"name":"forge-qa"}],"total_count":1}
+        headers:
+            Content-Length:
+                - "63"
+            Content-Type:
+                - application/json
+            Date:
+                - Wed, 07 Oct 2026 14:01:22 GMT
+        status: 200 OK
+        code: 200
+        duration: 233.534µs
+    - id: 5
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 172
+        transfer_encoding: []
+        trailer: {}
+        host: api.github.com
+        remote_addr: ""
+        request_uri: ""
+        body: '{"conclusion":"success","details_url":"https://qa.example/run/7","name":"forge-qa","output":{"summary":"all steps passed","title":"forge-qa: success"},"status":"completed"}'
+        form: {}
+        headers:
+            Accept:
+                - application/vnd.github+json
+            Content-Type:
+                - application/json
+            User-Agent:
+                - forge-qa-connector
+            X-Github-Api-Version:
+                - "2022-11-28"
+        url: https://api.github.com/repos/ttec/shop/check-runs/1001
+        method: PATCH
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 12
+        uncompressed: false
+        body: |
+            {"id":1001}
+        headers:
+            Content-Length:
+                - "12"
+            Content-Type:
+                - application/json
+            Date:
+                - Wed, 07 Oct 2026 14:01:22 GMT
+        status: 200 OK
+        code: 200
+        duration: 85.316µs

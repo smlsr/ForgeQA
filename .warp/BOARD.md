@@ -1,20 +1,21 @@
 # Warp board
 
-Updated 2026-10-07T15:06:19Z · paused=False
+Updated 2026-10-07T15:48:37Z · paused=False
 
-- Tickets: **47/145** (32.4%)
+- Tickets: **50/145** (34.5%)
 - Tokens: **0** · agent minutes: **762**
-- Remaining agent-hours: **972.5** · critical path left: **68.0h** · ETA ~**121.6h** at current cap
+- Remaining agent-hours: **940.5** · critical path left: **68.0h** · ETA ~**117.6h** at current cap
 - Cap: 18 agents · model `claude-sonnet-5-5-high`
 
 ## Status
 
 | status | n |
 |---|---|
-| queued | 85 |
-| review | 11 |
-| fix | 2 |
-| merged | 47 |
+| queued | 80 |
+| claimed | 1 |
+| review | 13 |
+| fix | 1 |
+| merged | 50 |
 
 ## Gates
 
@@ -41,24 +42,28 @@ None.
 ## In flight
 
 - **C-003** review agent=shuttle-C-003-r1 locks=pkg/lib/connectors/bitbucket, deploy/ci/bitbucket, …
-- **C-004** review agent=shuttle-C-004-r1 locks=pkg/lib/connectors/github, deploy/ci/github-action, …
-- **W-026** fix agent=shuttle-W-026-r1 locks=pkg/lib/learn, tasks/W-026, …
-- **A-004** fix agent=shuttle-A-004-r1 locks=cmd/qa-api/handlers/tickets, pkg/lib/tickets, …
-- **W-020** review agent=shuttle-W-020-r1 locks=pkg/lib/stages/s10analyze, pkg/lib/verdict, …
+- **W-026** review agent=shuttle-W-026-r1 locks=pkg/lib/learn, tasks/W-026, …
+- **A-004** review agent=shuttle-A-004-r1 locks=cmd/qa-api/handlers/tickets, pkg/lib/tickets, …
+- **P-011** review agent=shuttle-P-011 locks=pkg/lib/vault, cmd/qa-api/handlers/secrets, …
+- **A-011** review agent=shuttle-A-011 locks=cmd/qa-api/handlers/approvals, pkg/lib/approvals, …
+- **W-008** review agent=shuttle-W-008 locks=pkg/lib/stages/s04scores, tasks/W-008, …
+- **W-017** review agent=shuttle-W-017 locks=pkg/lib/stages/s08author, pkg/lib/harness, …
 - **W-021** review agent=shuttle-W-021-r1 locks=pkg/lib/stages/s11dispose, pkg/lib/render, …
-- **A-005** review agent=shuttle-A-005-r1 locks=cmd/qa-api/handlers/skills, tasks/A-005, …
 - **A-015** review agent=shuttle-A-015-r1 locks=cmd/qa-api/handlers/memory, tasks/A-015, …
 - **A-022** review agent=shuttle-A-022-r1 locks=cmd/qa-api/handlers/datasets, tasks/A-022, …
 - **A-003** review agent=shuttle-A-003-r1 locks=cmd/qa-api/handlers/queue, cmd/qa-api/handlers/dashboard, …
 - **A-019** review agent=shuttle-A-019-r1 locks=cmd/qa-api/handlers/repo, tasks/A-019, …
-- **C-006** review agent=shuttle-C-006-r1 locks=pkg/lib/git, pkg/lib/connectors/localfs, …
+- **C-006** fix agent=shuttle-C-006-r1 locks=pkg/lib/git, pkg/lib/connectors/localfs, …
+- **U-010** claimed agent=shuttle-U-010 locks=apps/web/console/src/modules/voice-studio, apps/web/console/src/routes/qa.voice.index.tsx, …
 - **A-001** review agent=shuttle-A-001-r1 locks=cmd/qa-api/handlers/projects, pkg/lib/projects, …
 
 ## Merged
 
+- **A-005** sha=1be3a7fb7cd4d6e1a8f0b76a044ac10a3e7c285c via=local jira=Done — Skills API: catalog, project pins, import, selftest, manifest, delete guard
 - **A-006** sha=1c42e7d480272cdb13937b2e5cd8a1c704a9a877 via=local jira=Done — Library API: list, search by AC text, approve/retire, versions, provenance
 - **A-018** sha=6505713b1fbcf20eab77ad3acfbfb1e4cb649430 via=local jira=Done — Voice API: scenarios, compile/run/replay/promote, routes, artifacts, gating
 - **C-001** sha=ce34956278e38ada53ef09bfffd698f3d9e62d65 via=connected jira=Done — Connector framework: tracker/SCM interfaces, registry, probe, recorded HTTP
+- **C-004** sha=c37819096bc9eb7f0cfa680149b7ec34fbc12a35 via=local jira=Done — GitHub SCM connector: App/PAT auth, check runs, comments, webhooks, Action
 - **C-005** sha=108c4a95a5528a500a3010d0fc7ec50780c0f492 via=local jira=Done — GitLab SCM connector: MR notes, commit statuses, webhooks, browse, CI template
 - **C-008** sha=c99bd5724020c7babe9b7e81a17af37a1406c14e via=connected jira=Done — Notifications: Slack, Teams, email, generic webhook with templates and redaction
 - **C-011** sha=03e07a8234a6d9e1cf73f1be4f389d99aa228d5d via=connected jira=Done — Reports engine: ledger aggregations, monthly report, weekly changelog, CSV
@@ -74,14 +79,10 @@ None.
 - **P-010** sha=950422e87905c2f2e9b9a0b29032afac3afb56f9 via=connected jira=Done — Dapr qa-bus pub/sub, CloudEvents publisher/subscriber, type catalog, dedupe
 - **P-013** sha=5307ce432f0af6bf2697f772f060bb3f22226720 via=local jira=Done — Model router: logical models, providers, JSON-mode, pricing, ledger, budgets
 - **P-014** sha=791377fa0701b564d2dae207e81f5304255b9b4c via=connected jira=Done — seed-dev fixtures and fixtures/qa systems under test (6 tiny projects)
-- **P-016** sha=5d034978e2832d1ca8ab1770c37ad02cfa952dfb via=connected jira=Done — Policy engine: embedded OPA, qa.rego write-scope and tool rules, fail-closed
-- **P-017** sha=f530768b051df3bb8bee2471cac436c78155b00b via=connected jira=Done — Sandbox adapter: interface, docker impl, host dev mode, egress and write scope
-- … 27 more
+- … 30 more
 
 ## Next ready (starred, then rank)
 
-- **U-010** XL/CRITICAL AUTO — Voice Scenario Studio: timeline, compile lint, run, replay, routes, artifacts
-- **W-017** L/HIGH AUTO — S08 authoring worker: harness adapter, skill injection, RESULT.json, commit, PR
-- **A-011** L/HIGH AUTO — Plan API and approvals inbox: approve/rework plan, generic approval kinds
-- **P-011** M/MEDIUM AUTO — Secret vault: AES-GCM store, secret_ref resolver, write-only API
-- **W-008** S/LOW AUTO — S04 complexity scores and blast radius: deterministic factors, Jira fields
+- **W-019** XL/CRITICAL AUTO — S09 execute and capture: skill runners, evidence rules, probes, retries, budget
+- **A-013** S/LOW AUTO — Clarifications API: list, answer, resume run, memory qa_answers
+- **W-007** M/MEDIUM AUTO — S03b code brief: read-only whole-repo research worker with budget
