@@ -9590,10 +9590,10 @@
       "acs": null,
       "plannedStart": null,
       "plannedMerge": null,
-      "status": "bugbot_running",
+      "status": "fix",
       "agent": "subagent:W-006",
       "branch": "warp/W-006-FQA-285",
-      "attempts": 1,
+      "attempts": 2,
       "minutes": 0,
       "alarm": null,
       "pr": {
@@ -9601,8 +9601,8 @@
         "id": null,
         "openedAt": "2026-10-07T18:26:18Z",
         "reviewedAt": null,
-        "bugbot": "",
-        "bugbotEvidence": "Fix b9a551a2 is on a MERGEABLE head. Previous finding was the Java wildcard suffix match. CI is in progress. New Bugbot requested.",
+        "bugbot": "fail",
+        "bugbotEvidence": "pkg/lib/stages/s03impact/areas.go:251-262 writeLabels does not set tracker components from the YAML area component field",
         "ci": "pending",
         "approvedAt": null,
         "mergedAt": null,
@@ -9617,7 +9617,9 @@
             "id": "6044211792"
           }
         },
-        "bugbotFindings": [],
+        "bugbotFindings": [
+          "pkg/lib/stages/s03impact/areas.go:251-262 writeLabels does not set tracker components from the YAML area component field"
+        ],
         "rollup": "pending",
         "conflict": false,
         "reviewCycle": 1
@@ -9675,11 +9677,11 @@
         "lastActive": "2026-10-07T18:26:18Z"
       },
       "shuttle": {
-        "pending": false,
+        "pending": true,
         "step": "fix",
         "hadPr": true
       },
-      "phase": "reviewing",
+      "phase": "fixing",
       "stalled": false,
       "worktree": ".warp/worktrees/W-006",
       "checkout": "worktree",
@@ -9693,6 +9695,11 @@
           {
             "attempt": 1,
             "output": "bugbot fail | bugbot: pkg/lib/code/resolve.go:116-123 Java wildcard imports match any directory whose path suffix equals the package path",
+            "parked": false
+          },
+          {
+            "attempt": 2,
+            "output": "pkg/lib/stages/s03impact/areas.go:251-262 writeLabels does not set tracker components from the YAML area component field",
             "parked": false
           }
         ],
@@ -12160,7 +12167,7 @@
       "acs": null,
       "plannedStart": null,
       "plannedMerge": null,
-      "status": "fix",
+      "status": "bugbot_running",
       "agent": null,
       "branch": "warp/W-008-FQA-296",
       "attempts": 4,
@@ -12171,9 +12178,9 @@
         "id": null,
         "openedAt": "2026-10-07T15:20:17Z",
         "reviewedAt": null,
-        "bugbot": "fail",
-        "bugbotEvidence": "pkg/lib/stages/s04scores/factors.go:300-306 evalNonDeterminism counts timing words inside testing risks twice",
-        "ci": "pending",
+        "bugbot": "",
+        "bugbotEvidence": "Fix 40850cf counts risk text once. MERGEABLE and CI green on this head. New Bugbot requested. Not merged.",
+        "ci": "green",
         "approvedAt": null,
         "mergedAt": null,
         "agentFinished": true,
@@ -12246,17 +12253,15 @@
         "checkLog": "make ci red",
         "ciRetries": 1,
         "bugbotRequested": true,
-        "bugbotRequestedCycle": 1,
-        "bugbotFindings": [
-          "pkg/lib/stages/s04scores/factors.go:300-306 evalNonDeterminism counts timing words inside testing risks twice"
-        ],
-        "sha": "9cf5d10f3520313f2c68542270395b386225dbed",
+        "bugbotRequestedCycle": 2,
+        "bugbotFindings": [],
+        "sha": "40850cf42682fa96849acff87ccb1da2b3e50fb9",
         "conflict": false,
-        "reviewCycle": 1
+        "reviewCycle": 2
       },
       "jira": {
         "status": "In Progress",
-        "lastCommentAt": "2026-10-07T18:46:32Z",
+        "lastCommentAt": "2026-10-07T18:49:02Z",
         "externalId": "W-008",
         "id": "10327",
         "cloudId": "0a6a166e-8729-44fb-8ee6-7fcf65dd9ebe",
@@ -12293,6 +12298,10 @@
           "bugbot-rerun": {
             "at": "2026-10-07T18:46:32Z",
             "id": "10549"
+          },
+          "ci": {
+            "at": "2026-10-07T18:49:02Z",
+            "id": "10558"
           }
         }
       },
@@ -12352,7 +12361,7 @@
       "worktree": ".warp/worktrees/W-008",
       "checkout": "worktree",
       "isolation": "worktree",
-      "subagentResult": "W-008 ok: 9cf5d10f3520313f2c68542270395b386225dbed factor tokens",
+      "subagentResult": "W-008 ok: 40850cf42682fa96849acff87ccb1da2b3e50fb9 risk text counted once",
       "reportedHostname": "cursor",
       "parentHostname": "cursor",
       "plan": {
@@ -12403,10 +12412,10 @@
       },
       "recoveryPriorStatus": "fix",
       "recoveredAt": "2026-10-07T17:43:06Z",
-      "phase": "fixing",
+      "phase": "reviewing",
       "adopted": true,
       "shuttle": {
-        "pending": true,
+        "pending": false,
         "step": "fix",
         "hadPr": true
       },
@@ -15727,7 +15736,7 @@
       "acs": null,
       "plannedStart": null,
       "plannedMerge": null,
-      "status": "fix",
+      "status": "bugbot_running",
       "agent": null,
       "branch": "warp/A-003-FQA-325",
       "attempts": 4,
@@ -15738,9 +15747,9 @@
         "id": null,
         "openedAt": "2026-10-07T14:46:55Z",
         "reviewedAt": null,
-        "bugbot": "fail",
-        "bugbotEvidence": "pkg/lib/db/schema_test.go:95-96 expects migrations through 008 and omits 009_skills.sql, so a full install records 009 and the test fails",
-        "ci": "green",
+        "bugbot": "",
+        "bugbotEvidence": "Fix 580b7fd includes migration 009 in the schema test. MERGEABLE. CI in progress. New Bugbot requested.",
+        "ci": "pending",
         "approvedAt": null,
         "mergedAt": null,
         "agentFinished": true,
@@ -15813,14 +15822,12 @@
         "checkLog": "make ci red",
         "ciRetries": 1,
         "bugbotRequested": true,
-        "bugbotRequestedCycle": 1,
-        "bugbotFindings": [
-          "pkg/lib/db/schema_test.go:95-96 schema idempotency test stops at migration 008 and omits 009_skills.sql"
-        ],
+        "bugbotRequestedCycle": 2,
+        "bugbotFindings": [],
         "conflict": false,
-        "sha": "519c508463bedd440c25f5ddc4cad9a747b8db44",
+        "sha": "580b7fdbb79055df5db3969c024bac0afcfff43f",
         "behind": false,
-        "reviewCycle": 1
+        "reviewCycle": 2
       },
       "jira": {
         "status": "In Progress",
@@ -15989,7 +15996,7 @@
       "result": {
         "body": "tasks/A-003/RESULT.json"
       },
-      "subagentResult": "A-003 ok: 519c508463bedd440c25f5ddc4cad9a747b8db44 routes kept",
+      "subagentResult": "A-003 ok: 580b7fdbb79055df5db3969c024bac0afcfff43f schema test includes 009",
       "reportedHostname": "cursor",
       "parentHostname": "cursor",
       "remote": {
@@ -16022,10 +16029,10 @@
         "lastFix": "rebase",
         "lastFixAt": "2026-10-07T18:26:52Z"
       },
-      "phase": "fixing",
+      "phase": "reviewing",
       "adopted": true,
       "shuttle": {
-        "pending": true,
+        "pending": false,
         "step": "fix",
         "hadPr": true
       },
@@ -20450,10 +20457,10 @@
   "listener": {
     "state": "running",
     "agentId": "listener-20261007-1826",
-    "pid": "3321233",
+    "pid": "3332451",
     "startedAt": "2026-10-07T18:26:52Z",
     "stoppedAt": null,
-    "lastSeenAt": "2026-10-07T18:42:58Z",
+    "lastSeenAt": "2026-10-07T18:48:01Z",
     "turn": "turn-20261007-1826",
     "restarts": 1,
     "lastRestartReason": "recycle"
