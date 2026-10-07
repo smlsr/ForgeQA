@@ -8,6 +8,7 @@ import (
 	"bitbucket.org/ttec-digital-ip/hos-forgeqa/cmd/qa-api/handlers/debug"
 	libraryapi "bitbucket.org/ttec-digital-ip/hos-forgeqa/cmd/qa-api/handlers/library"
 	modelsapi "bitbucket.org/ttec-digital-ip/hos-forgeqa/cmd/qa-api/handlers/models"
+	"bitbucket.org/ttec-digital-ip/hos-forgeqa/cmd/qa-api/handlers/repo"
 	"bitbucket.org/ttec-digital-ip/hos-forgeqa/cmd/qa-api/handlers/skills"
 	"bitbucket.org/ttec-digital-ip/hos-forgeqa/cmd/qa-api/handlers/steps"
 	"bitbucket.org/ttec-digital-ip/hos-forgeqa/cmd/qa-api/handlers/voice"
@@ -43,6 +44,9 @@ type routeDeps struct {
 	// Steps is the store, engine and bus behind /v1/steps. Without all three,
 	// the steps routes are not mounted.
 	Steps steps.Config
+	// Repos resolves the repositories of a project for the /v1/repo routes.
+	// Nil answers those routes with 503 repo_unavailable.
+	Repos repo.Resolver
 }
 
 // registerRoutes mounts the /v1 routes of qa-api on r, which must already sit
@@ -57,4 +61,5 @@ func registerRoutes(r chi.Router, d routeDeps) {
 	libraryapi.Mount(r, d.Library)
 	modelsapi.Mount(r, modelsapi.Config{Resolver: d.ModelRoutes, Prober: d.ModelProber, Project: auth.ProjectFrom})
 	steps.Mount(r, d.Steps)
+	repo.Mount(r, repo.Config{Repos: d.Repos, Claims: d.Claims})
 }

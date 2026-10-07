@@ -112,4 +112,11 @@ var Routes = Rules{
 	{Method: "POST", Pattern: "/v1/steps/{id}/rework", Roles: RolesRun, Project: true},
 	{Method: "POST", Pattern: "/v1/steps/{id}/accept", Roles: RolesApprove, Project: true},
 	{Method: "POST", Pattern: "/v1/steps/{id}/reject", Roles: RolesApprove, Project: true},
+	{Method: "GET", Pattern: "/v1/repo/tree", Roles: RolesRead, Project: true},
+	{Method: "GET", Pattern: "/v1/repo/file", Roles: RolesRead, Project: true},
+	{Method: "GET", Pattern: "/v1/repo/blame", Roles: RolesRead, Project: true},
+	{Method: "GET", Pattern: "/v1/repo/prs", Roles: RolesRead, Project: true},
+	{Method: "GET", Pattern: "/v1/repo/pr/{id}", Roles: RolesRead, Project: true},
+	{Method: "GET", Pattern: "/v1/repo/search", Roles: RolesRead, Project: true},
+	{Method: "POST", Pattern: "/v1/repo/propose", Roles: RolesRun, Project: true},
 }
