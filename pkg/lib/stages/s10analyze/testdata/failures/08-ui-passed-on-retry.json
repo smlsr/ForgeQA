@@ -1,0 +1,32 @@
+{
+  "test": {
+    "id": "t08",
+    "caseId": "c-1",
+    "name": "checkout.spec.ts shows the confirmation",
+    "status": "pass",
+    "attempts": [
+      {
+        "n": 1,
+        "status": "fail",
+        "error": "locator.click: Timeout 5000ms exceeded."
+      },
+      {
+        "n": 2,
+        "status": "fail",
+        "error": "locator.click: Timeout 5000ms exceeded."
+      },
+      {
+        "n": 3,
+        "status": "pass",
+        "error": ""
+      }
+    ]
+  },
+  "acs": [
+    {
+      "id": "AC-1",
+      "text": "Given a cart with items, when the customer places the order, then the API answers 201 and stores the order."
+    }
+  ],
+  "skillKey": "gotest-unit"
+}

@@ -1,0 +1,22 @@
+{
+  "test": {
+    "id": "t02",
+    "caseId": "c-1",
+    "name": "TestOrders_AC1_place",
+    "status": "fail",
+    "attempts": [
+      {
+        "n": 1,
+        "status": "fail",
+        "error": "Post \"http://127.0.0.1:8080/orders\": dial tcp 127.0.0.1:8080: connect: connection refused"
+      }
+    ]
+  },
+  "acs": [
+    {
+      "id": "AC-1",
+      "text": "Given a cart with items, when the customer places the order, then the API answers 201 and stores the order."
+    }
+  ],
+  "skillKey": "gotest-unit"
+}

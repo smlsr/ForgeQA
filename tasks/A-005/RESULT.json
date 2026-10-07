@@ -1,0 +1,99 @@
+{
+  "tempId": "A-005",
+  "summary": "HTTP handlers for the skills API in cmd/qa-api/handlers/skills: catalog, project list (catalog intersected with pins, paginated), PATCH enable/disable/pin/deprecate with skill.changed events and a costly_skill approval, import (zip or sandboxed git clone, validated against schemas/skill.json, 422 with JSON pointers), self-test (202, stored row, SSE stream, poll), manifest text, guarded delete (referenced/bundled), and the RequireEnabled voice gate. Persistence is the Store port (MemStore here; K-001 supplies Postgres). OpenAPI, 009_skills.sql, generated contracts and the technical page ship in the same change.",
+  "acs": [
+    {
+      "id": "AC-1",
+      "status": "pass",
+      "test": "TestSkills_AC1_freshProjectListsBasePackWithoutTwoway",
+      "evidence": "go test ./cmd/qa-api/... -run Skills_AC1: 13 base pack skills listed enabled at pinned 1.0.0 over three pages; twoway-voice-e2e absent; PinBasePack refuses it"
+    },
+    {
+      "id": "AC-2",
+      "status": "pass",
+      "test": "TestSkills_AC2_disablingTwowayGatesVoiceAndPublishesEvent",
+      "evidence": "go test ./cmd/qa-api/... -run Skills_AC2: after PATCH enabled:false the RequireEnabled route answers 403 {code:skill_disabled}, Service.Enabled is false, FakeBus recorded com.forgeqa.skill.changed action disable"
+    },
+    {
+      "id": "AC-3",
+      "status": "pass",
+      "test": "TestSkills_AC3_importWithoutRunnerIs422AndStoresNothing",
+      "evidence": "go test ./cmd/qa-api/... -run Skills_AC3: 422 invalid_manifest with pointer /execution/runner, no qa_skills row, no event"
+    },
+    {
+      "id": "AC-4",
+      "status": "pass",
+      "test": "TestSkills_AC4_deleteIsGuardedByReferences, TestSkills_AC6_aPinnedOrAssetReferencedSkillCannotBeDeleted",
+      "evidence": "go test ./cmd/qa-api/... -run Skills_AC4: 409 {code:referenced,counts:{runCases:1}}, then 204 after the reference is removed"
+    },
+    {
+      "id": "AC-5",
+      "status": "pass",
+      "test": "TestSkills_AC5_selftestRunsInTheSandboxAndStreamsCompletion, TestSkills_AC5_liveStreamEmitsStartedThenCompleted",
+      "evidence": "go test ./cmd/qa-api/... -run Skills_AC5: 202, polled row status ok, SSE stream carries completed (and started then completed on a live server)"
+    },
+    {
+      "id": "AC-6",
+      "status": "pass",
+      "test": "every TestSkills_* case (21 tests)",
+      "evidence": "go test ./cmd/qa-api/... -run Skills: ok; go test -race ./cmd/... ./pkg/lib/auth/... ok; coverage of the package 85%"
+    }
+  ],
+  "filesChanged": [
+    "cmd/qa-api/routes.go",
+    "pkg/lib/auth/routes.go",
+    "api/openapi/forge-qa.yaml",
+    "db/migrations/README.md",
+    "docs/technical/contracts/SCHEMA-ADDENDUM-2.md",
+    "packages/contracts/scripts/spec.mjs (one NON_JSON_OPERATIONS line for the SSE route)",
+    "packages/contracts/src/generated/skills.ts",
+    "packages/contracts/src/generated/manifest.json"
+  ],
+  "filesAdded": [
+    "cmd/qa-api/handlers/skills/ (types, store, memstore, service, read, patch, importer, remove, selftest, validate, archive, fetch, basepack, tests)",
+    "db/migrations/009_skills.sql",
+    "docs/technical/api/skills-api.md",
+    "tasks/A-005/PLAN.md",
+    "tasks/A-005/RESULT.json"
+  ],
+  "docs": {
+    "technical": [
+      "docs/technical/api/skills-api.md"
+    ],
+    "user": [],
+    "screenshots": []
+  },
+  "migrations": [
+    "db/migrations/009_skills.sql (qa_skill_selftests, RLS, grants); applied with scripts/install-schema.sh and --verify against a scratch Postgres 16"
+  ],
+  "openapiChanged": true,
+  "busEventsChanged": false,
+  "configKeysAdded": [],
+  "assumptions": [
+    "pkg/lib/skills (K-001) is not on main, so Store, Validator and Fetcher are interfaces in the handler package with MemStore/SchemaValidator/SandboxFetcher implementations; K-001's registry becomes the production Store.",
+    "Enabling a costClass high skill under a lower skills.costCeiling (unset = medium) applies the pin and records a costly_skill approval; the response carries approvalId.",
+    "PATCH accepts {maturity:'deprecated'} (platform_admin) for the ticket's 'deprecated via PATCH maturity'.",
+    "GET /v1/skills/{skillKey}/selftest returns the newest row; the ticket says 'when polled' without a route.",
+    "Delete counts qa_project_skills rows in every project as references, so a pinned imported skill must be unpinned first.",
+    "An import always lands as proposed: a missing maturity is filled in and a stated one replaced.",
+    "A PATCH publishes skill.changed on every successful call so a retry after a 502 re-announces.",
+    "The SSE route is added to NON_JSON_OPERATIONS in packages/contracts/scripts/spec.mjs (one line) because the contracts coverage test requires a JSON response schema otherwise."
+  ],
+  "openQuestions": [
+    "qa_skills.skill_key is UNIQUE in 001_init.sql, so two versions of one key (the 'duplicate key+version' and version-pin cases) need UNIQUE (skill_key, version); left to the K-001 store migration."
+  ],
+  "blockers": [
+    "K-001 pkg/lib/skills is not on main: the Postgres Store and the construction of skills.Service in cmd/qa-api (routeDeps.Skills, set in router.go/wire.go) land with it. Until then the skills routes are not mounted in the running process.",
+    "qa_skill_selftests has no error column; the Postgres store keeps SelfTest.Error inside output JSON as {\"error\": ...} (documented in 009 and the addendum)."
+  ],
+  "lessons": [],
+  "commands": [
+    "go test ./cmd/qa-api/... -run Skills",
+    "go test -race -count=1 ./cmd/... ./pkg/lib/auth/...",
+    "make fmt-check vet forbidden; golangci-lint run ./cmd/qa-api/... ./pkg/lib/auth/...",
+    "go run ./cmd/docs-check",
+    "scripts/install-schema.sh && scripts/install-schema.sh --verify (scratch Postgres 16)",
+    "pnpm --filter @forge-qa/contracts gen; pnpm turbo run lint typecheck test --filter=@forge-qa/contracts; pnpm turbo run typecheck lint",
+    "gitleaks protect --staged"
+  ]
+}

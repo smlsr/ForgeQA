@@ -1,0 +1,43 @@
+name: forge-qa
+description: Run the forge-qa agent on a pull request through the forge-qa CLI in CI mode.
+author: TTEC Digital
+branding:
+  icon: check-circle
+  color: blue
+
+inputs:
+  api-url:
+    description: Base URL of the forge-qa API, for example https://qa.example.com.
+    required: true
+  api-key:
+    description: forge-qa API key. Pass it from a repository secret.
+    required: true
+  project:
+    description: forge-qa project id or key the pull request belongs to.
+    required: true
+  pr:
+    description: Pull request number. Defaults to the pull request of the triggering event.
+    required: false
+    default: ${{ github.event.pull_request.number || github.event.issue.number }}
+  cli:
+    description: Path or name of the forge-qa binary. It must already be installed on the runner.
+    required: false
+    default: forge-qa
+
+outputs:
+  exit-code:
+    description: Exit code of forge-qa ci.
+    value: ${{ steps.run.outputs.exit-code }}
+
+runs:
+  using: composite
+  steps:
+    - id: run
+      shell: bash
+      env:
+        INPUT_API_URL: ${{ inputs.api-url }}
+        INPUT_API_KEY: ${{ inputs.api-key }}
+        INPUT_PROJECT: ${{ inputs.project }}
+        INPUT_PR: ${{ inputs.pr }}
+        INPUT_CLI: ${{ inputs.cli }}
+      run: bash "${{ github.action_path }}/run.sh"

@@ -115,9 +115,9 @@
     "reportPath": ".warp/warp-complete.html",
     "baseBranch": "main"
   },
-  "paused": true,
-  "pauseReason": "user requested /warp-stop",
-  "runState": "stopped",
+  "paused": false,
+  "pauseReason": null,
+  "runState": "running",
   "gates": [
     {
       "key": "G0",
@@ -6033,7 +6033,8 @@
         "deploy/ci/bitbucket",
         "tasks/C-003",
         "docs/technical/connectors/bitbucket-cloud-dc-scm-connector.md",
-        "docs/user/integrations/bitbucket-cloud-dc-scm-connector.md"
+        "docs/user/integrations/bitbucket-cloud-dc-scm-connector.md",
+        "tasks/lessons/connectors--C-003--emails-in-recorded-bodies-break-json.md"
       ],
       "critical": false,
       "rankDays": 4.0,
@@ -6042,29 +6043,56 @@
       "acs": null,
       "plannedStart": null,
       "plannedMerge": null,
-      "status": "claimed",
-      "agent": "shuttle-C-003",
+      "status": "review",
+      "agent": "shuttle-C-003-r1",
       "branch": "warp/C-003-FQA-257",
       "attempts": 0,
       "minutes": 0,
       "alarm": null,
       "pr": {
-        "url": null,
+        "url": "https://github.com/smlsr/ForgeQA/pull/76",
         "id": null,
-        "openedAt": null,
+        "openedAt": "2026-10-07T14:13:33Z",
         "reviewedAt": null,
         "bugbot": null,
         "bugbotEvidence": null,
         "ci": null,
         "approvedAt": null,
-        "mergedAt": null
+        "mergedAt": null,
+        "agentFinished": true,
+        "opened": true
       },
       "jira": {
-        "status": "To Do",
-        "lastCommentAt": null,
+        "status": "In Progress",
+        "lastCommentAt": "2026-10-07T14:13:42Z",
         "externalId": "C-003",
         "id": "10288",
-        "cloudId": "0a6a166e-8729-44fb-8ee6-7fcf65dd9ebe"
+        "cloudId": "0a6a166e-8729-44fb-8ee6-7fcf65dd9ebe",
+        "lastSync": {
+          "event": "claim",
+          "result": "already",
+          "at": "2026-10-07T13:54:09Z",
+          "detail": null
+        },
+        "lastAttempt": {
+          "event": "claim",
+          "result": "already",
+          "at": "2026-10-07T13:54:09Z",
+          "from": "In Progress",
+          "to": "In Progress",
+          "error": null,
+          "detail": null
+        },
+        "comments": {
+          "claim": {
+            "at": "2026-10-07T13:54:09Z",
+            "id": "10413"
+          },
+          "pr-opened": {
+            "at": "2026-10-07T14:13:42Z",
+            "id": "10433"
+          }
+        }
       },
       "events": [
         {
@@ -6090,15 +6118,45 @@
           "type": "status",
           "from": "queued",
           "to": "claimed"
+        },
+        {
+          "at": "2026-10-07T13:44:49Z",
+          "type": "status",
+          "from": "claimed",
+          "to": "recovering"
+        },
+        {
+          "at": "2026-10-07T13:44:49Z",
+          "type": "recovery",
+          "recoveries": 1,
+          "agent": "shuttle-C-003-r1"
         }
       ],
-      "updatedAt": "2026-10-07T12:27:10Z",
+      "updatedAt": "2026-10-07T13:51:14Z",
       "jiraMapping": "mapped",
-      "recoveries": 0,
+      "recoveries": 1,
       "claimedAt": "2026-10-07T12:27:10Z",
-      "workerStartedAt": "2026-10-07T12:27:10Z",
-      "lastSeenAt": "2026-10-07T12:27:10Z",
-      "checkout": "cloud-vm"
+      "workerStartedAt": "2026-10-07T13:44:49Z",
+      "checkout": "worktree",
+      "recoveryPriorStatus": "claimed",
+      "recoveredAt": "2026-10-07T13:44:49Z",
+      "worktree": ".warp/worktrees/C-003",
+      "isolation": "worktree",
+      "lastSeenAt": "2026-10-07T13:51:14Z",
+      "plan": {
+        "body": "/workspace/.warp/worktrees/C-003/tasks/C-003/PLAN.md",
+        "blockers": [],
+        "decisions": []
+      },
+      "result": {
+        "body": "/workspace/.warp/worktrees/C-003/tasks/C-003/RESULT.json"
+      },
+      "subagentResult": "result: C-003 ok hostname=cursor branch=warp/C-003-FQA-257 cwd=/workspace/.warp/worktrees/C-003 memory=7",
+      "reportedHostname": "cursor",
+      "parentHostname": "cursor",
+      "assumptions": [
+        "tasks/lessons/ is a new lesson file this repo allows."
+      ]
     },
     "C-004": {
       "id": "C-004",
@@ -6133,29 +6191,69 @@
       "acs": null,
       "plannedStart": null,
       "plannedMerge": null,
-      "status": "claimed",
-      "agent": "shuttle-C-004",
+      "status": "merged",
+      "agent": "shuttle-C-004-r1",
       "branch": "warp/C-004-FQA-258",
       "attempts": 0,
       "minutes": 0,
       "alarm": null,
       "pr": {
-        "url": null,
+        "url": "https://github.com/smlsr/ForgeQA/pull/71",
         "id": null,
-        "openedAt": null,
+        "openedAt": "2026-10-07T14:09:47Z",
         "reviewedAt": null,
-        "bugbot": null,
+        "bugbot": "pass",
         "bugbotEvidence": null,
-        "ci": null,
+        "ci": "green",
         "approvedAt": null,
-        "mergedAt": null
+        "mergedAt": "2026-10-07T15:25:45Z",
+        "agentFinished": true,
+        "opened": true,
+        "rollup": "green",
+        "bugbotFixed": 0,
+        "mergeAttempt": "rejected",
+        "via": "local",
+        "sha": "c37819096bc9eb7f0cfa680149b7ec34fbc12a35",
+        "mergeMethod": "squash"
       },
       "jira": {
-        "status": "To Do",
-        "lastCommentAt": null,
+        "status": "Done",
+        "lastCommentAt": "2026-10-07T15:25:58Z",
         "externalId": "C-004",
         "id": "10289",
-        "cloudId": "0a6a166e-8729-44fb-8ee6-7fcf65dd9ebe"
+        "cloudId": "0a6a166e-8729-44fb-8ee6-7fcf65dd9ebe",
+        "lastSync": {
+          "event": "done",
+          "result": "moved",
+          "at": "2026-10-07T15:25:58Z",
+          "detail": null
+        },
+        "lastAttempt": {
+          "event": "done",
+          "result": "moved",
+          "at": "2026-10-07T15:25:58Z",
+          "from": "In Progress",
+          "to": "Done",
+          "error": null,
+          "detail": null
+        },
+        "startedAt": "2026-10-07T13:54:07Z",
+        "previousStatus": "To Do",
+        "comments": {
+          "claim": {
+            "at": "2026-10-07T13:54:07Z",
+            "id": "10414"
+          },
+          "pr-opened": {
+            "at": "2026-10-07T14:09:54Z",
+            "id": "10426"
+          },
+          "merged": {
+            "at": "2026-10-07T15:25:58Z",
+            "id": "10468"
+          }
+        },
+        "doneAt": "2026-10-07T15:25:58Z"
       },
       "events": [
         {
@@ -6181,15 +6279,58 @@
           "type": "status",
           "from": "queued",
           "to": "claimed"
+        },
+        {
+          "at": "2026-10-07T13:44:49Z",
+          "type": "status",
+          "from": "claimed",
+          "to": "recovering"
+        },
+        {
+          "at": "2026-10-07T13:44:49Z",
+          "type": "recovery",
+          "recoveries": 1,
+          "agent": "shuttle-C-004-r1"
+        },
+        {
+          "at": "2026-10-07T15:10:14Z",
+          "type": "bugbot",
+          "value": "pass"
+        },
+        {
+          "at": "2026-10-07T15:10:14Z",
+          "type": "ci",
+          "value": "green"
+        },
+        {
+          "at": "2026-10-07T15:25:45Z",
+          "type": "status",
+          "from": "review",
+          "to": "merged"
         }
       ],
-      "updatedAt": "2026-10-07T12:27:11Z",
+      "updatedAt": "2026-10-07T15:25:45Z",
       "jiraMapping": "mapped",
-      "recoveries": 0,
+      "recoveries": 1,
       "claimedAt": "2026-10-07T12:27:11Z",
-      "workerStartedAt": "2026-10-07T12:27:11Z",
-      "lastSeenAt": "2026-10-07T12:27:11Z",
-      "checkout": "cloud-vm"
+      "workerStartedAt": "2026-10-07T13:44:49Z",
+      "checkout": "worktree",
+      "recoveryPriorStatus": "claimed",
+      "recoveredAt": "2026-10-07T13:44:49Z",
+      "worktree": null,
+      "isolation": "worktree",
+      "lastSeenAt": "2026-10-07T13:51:14Z",
+      "plan": {
+        "body": "tasks/C-004/PLAN.md",
+        "blockers": [],
+        "decisions": []
+      },
+      "result": {
+        "body": "tasks/C-004/RESULT.json"
+      },
+      "subagentResult": "result: C-004 ok hostname=cursor branch=warp/C-004-FQA-258 cwd=/workspace/.warp/worktrees/C-004 memory=2",
+      "reportedHostname": "cursor",
+      "parentHostname": "cursor"
     },
     "C-011": {
       "id": "C-011",
@@ -6399,29 +6540,86 @@
       "acs": null,
       "plannedStart": null,
       "plannedMerge": null,
-      "status": "claimed",
-      "agent": "shuttle-V-005",
+      "status": "merged",
+      "agent": "shuttle-V-005-r1",
       "branch": "warp/V-005-FQA-264",
       "attempts": 0,
       "minutes": 0,
       "alarm": null,
       "pr": {
-        "url": null,
+        "url": "https://github.com/smlsr/ForgeQA/pull/69",
         "id": null,
-        "openedAt": null,
+        "openedAt": "2026-10-07T14:05:46Z",
         "reviewedAt": null,
-        "bugbot": null,
+        "bugbot": "pass",
         "bugbotEvidence": null,
-        "ci": null,
+        "ci": "green",
         "approvedAt": null,
-        "mergedAt": null
+        "mergedAt": "2026-10-07T15:00:54Z",
+        "agentFinished": true,
+        "opened": true,
+        "rollup": "green",
+        "bugbotFixed": 0,
+        "via": "local",
+        "sha": "af0125f8193dce2e27d7e8ee324e595d08500cf0",
+        "mergeMethod": "squash",
+        "comments": {
+          "bugbot": {
+            "at": "2026-10-07T15:01:33Z",
+            "id": "6040736367"
+          },
+          "ci": {
+            "at": "2026-10-07T15:01:33Z",
+            "id": "6040736367"
+          }
+        }
       },
       "jira": {
-        "status": "To Do",
-        "lastCommentAt": null,
+        "status": "Done",
+        "lastCommentAt": "2026-10-07T15:01:32Z",
         "externalId": "V-005",
         "id": "10295",
-        "cloudId": "0a6a166e-8729-44fb-8ee6-7fcf65dd9ebe"
+        "cloudId": "0a6a166e-8729-44fb-8ee6-7fcf65dd9ebe",
+        "lastSync": {
+          "event": "done",
+          "result": "moved",
+          "at": "2026-10-07T15:01:32Z",
+          "detail": null
+        },
+        "lastAttempt": {
+          "event": "done",
+          "result": "moved",
+          "at": "2026-10-07T15:01:32Z",
+          "from": "In Progress",
+          "to": "Done",
+          "error": null,
+          "detail": null
+        },
+        "startedAt": "2026-10-07T13:54:07Z",
+        "previousStatus": "To Do",
+        "comments": {
+          "claim": {
+            "at": "2026-10-07T13:54:07Z",
+            "id": "10418"
+          },
+          "pr-opened": {
+            "at": "2026-10-07T14:05:52Z",
+            "id": "10424"
+          },
+          "bugbot": {
+            "at": "2026-10-07T15:01:32Z",
+            "id": "10440"
+          },
+          "ci": {
+            "at": "2026-10-07T15:01:32Z",
+            "id": "10440"
+          },
+          "merged": {
+            "at": "2026-10-07T15:01:32Z",
+            "id": "10440"
+          }
+        },
+        "doneAt": "2026-10-07T15:01:32Z"
       },
       "events": [
         {
@@ -6447,15 +6645,58 @@
           "type": "status",
           "from": "queued",
           "to": "claimed"
+        },
+        {
+          "at": "2026-10-07T13:44:49Z",
+          "type": "status",
+          "from": "claimed",
+          "to": "recovering"
+        },
+        {
+          "at": "2026-10-07T13:44:49Z",
+          "type": "recovery",
+          "recoveries": 1,
+          "agent": "shuttle-V-005-r1"
+        },
+        {
+          "at": "2026-10-07T15:00:42Z",
+          "type": "bugbot",
+          "value": "pass"
+        },
+        {
+          "at": "2026-10-07T15:00:42Z",
+          "type": "ci",
+          "value": "green"
+        },
+        {
+          "at": "2026-10-07T15:00:54Z",
+          "type": "status",
+          "from": "review",
+          "to": "merged"
         }
       ],
-      "updatedAt": "2026-10-07T12:27:14Z",
+      "updatedAt": "2026-10-07T15:00:54Z",
       "jiraMapping": "mapped",
-      "recoveries": 0,
+      "recoveries": 1,
       "claimedAt": "2026-10-07T12:27:13Z",
-      "workerStartedAt": "2026-10-07T12:27:13Z",
-      "lastSeenAt": "2026-10-07T12:27:14Z",
-      "checkout": "cloud-vm"
+      "workerStartedAt": "2026-10-07T13:44:49Z",
+      "checkout": "worktree",
+      "recoveryPriorStatus": "claimed",
+      "recoveredAt": "2026-10-07T13:44:49Z",
+      "worktree": null,
+      "isolation": "worktree",
+      "lastSeenAt": "2026-10-07T13:51:14Z",
+      "plan": {
+        "body": "tasks/V-005/PLAN.md",
+        "blockers": [],
+        "decisions": []
+      },
+      "result": {
+        "body": "tasks/V-005/RESULT.json"
+      },
+      "subagentResult": "result: V-005 ok hostname=cursor branch=warp/V-005-FQA-264 cwd=/workspace/.warp/worktrees/V-005 memory=2",
+      "reportedHostname": "cursor",
+      "parentHostname": "cursor"
     },
     "V-007": {
       "id": "V-007",
@@ -6834,29 +7075,66 @@
       "acs": null,
       "plannedStart": null,
       "plannedMerge": null,
-      "status": "claimed",
-      "agent": "shuttle-W-026",
+      "status": "review",
+      "agent": "shuttle-W-026-r1",
       "branch": "warp/W-026-FQA-267",
-      "attempts": 0,
+      "attempts": 1,
       "minutes": 0,
       "alarm": null,
       "pr": {
-        "url": null,
+        "url": "https://github.com/smlsr/ForgeQA/pull/79",
         "id": null,
-        "openedAt": null,
+        "openedAt": "2026-10-07T14:13:33Z",
         "reviewedAt": null,
-        "bugbot": null,
-        "bugbotEvidence": null,
-        "ci": null,
+        "bugbot": "pass",
+        "bugbotEvidence": "",
+        "ci": "pending",
         "approvedAt": null,
-        "mergedAt": null
+        "mergedAt": null,
+        "agentFinished": true,
+        "opened": true,
+        "rollup": "pending",
+        "bugbotFindings": 1,
+        "bugbotFixed": 1,
+        "ciRetries": 1
       },
       "jira": {
-        "status": "To Do",
-        "lastCommentAt": null,
+        "status": "In Progress",
+        "lastCommentAt": "2026-10-07T15:06:17Z",
         "externalId": "W-026",
         "id": "10298",
-        "cloudId": "0a6a166e-8729-44fb-8ee6-7fcf65dd9ebe"
+        "cloudId": "0a6a166e-8729-44fb-8ee6-7fcf65dd9ebe",
+        "lastSync": {
+          "event": "claim",
+          "result": "moved",
+          "at": "2026-10-07T13:54:07Z",
+          "detail": null
+        },
+        "lastAttempt": {
+          "event": "claim",
+          "result": "moved",
+          "at": "2026-10-07T13:54:07Z",
+          "from": "To Do",
+          "to": "In Progress",
+          "error": null,
+          "detail": null
+        },
+        "startedAt": "2026-10-07T13:54:07Z",
+        "previousStatus": "To Do",
+        "comments": {
+          "claim": {
+            "at": "2026-10-07T13:54:08Z",
+            "id": "10421"
+          },
+          "pr-opened": {
+            "at": "2026-10-07T14:13:42Z",
+            "id": "10434"
+          },
+          "bugbot": {
+            "at": "2026-10-07T15:06:17Z",
+            "id": "10446"
+          }
+        }
       },
       "events": [
         {
@@ -6882,15 +7160,74 @@
           "type": "status",
           "from": "queued",
           "to": "claimed"
+        },
+        {
+          "at": "2026-10-07T13:44:49Z",
+          "type": "status",
+          "from": "claimed",
+          "to": "recovering"
+        },
+        {
+          "at": "2026-10-07T13:44:49Z",
+          "type": "recovery",
+          "recoveries": 1,
+          "agent": "shuttle-W-026-r1"
+        },
+        {
+          "at": "2026-10-07T15:03:12Z",
+          "type": "status",
+          "from": "review",
+          "to": "fix"
+        },
+        {
+          "at": "2026-10-07T15:03:12Z",
+          "type": "bugbot",
+          "value": "fail"
+        },
+        {
+          "at": "2026-10-07T15:03:12Z",
+          "type": "ci",
+          "value": "green"
+        },
+        {
+          "at": "2026-10-07T15:12:51Z",
+          "type": "status",
+          "from": "fix",
+          "to": "review"
+        },
+        {
+          "at": "2026-10-07T15:12:51Z",
+          "type": "bugbot",
+          "value": "pass"
+        },
+        {
+          "at": "2026-10-07T15:12:51Z",
+          "type": "ci",
+          "value": "pending"
         }
       ],
-      "updatedAt": "2026-10-07T12:27:10Z",
+      "updatedAt": "2026-10-07T15:12:51Z",
       "jiraMapping": "mapped",
-      "recoveries": 0,
+      "recoveries": 1,
       "claimedAt": "2026-10-07T12:27:09Z",
-      "workerStartedAt": "2026-10-07T12:27:09Z",
-      "lastSeenAt": "2026-10-07T12:27:10Z",
-      "checkout": "cloud-vm"
+      "workerStartedAt": "2026-10-07T13:44:49Z",
+      "checkout": "worktree",
+      "recoveryPriorStatus": "claimed",
+      "recoveredAt": "2026-10-07T13:44:49Z",
+      "worktree": ".warp/worktrees/W-026",
+      "isolation": "worktree",
+      "lastSeenAt": "2026-10-07T13:51:14Z",
+      "plan": {
+        "body": "tasks/W-026/PLAN.md",
+        "blockers": [],
+        "decisions": []
+      },
+      "result": {
+        "body": "tasks/W-026/RESULT.json"
+      },
+      "subagentResult": "result: W-026 ok hostname=cursor branch=warp/W-026-FQA-267 cwd=/workspace/.warp/worktrees/W-026 memory=7",
+      "reportedHostname": "cursor",
+      "parentHostname": "cursor"
     },
     "C-005": {
       "id": "C-005",
@@ -6925,29 +7262,74 @@
       "acs": null,
       "plannedStart": null,
       "plannedMerge": null,
-      "status": "claimed",
-      "agent": "shuttle-C-005",
+      "status": "merged",
+      "agent": "shuttle-C-005-r1",
       "branch": "warp/C-005-FQA-259",
       "attempts": 0,
       "minutes": 0,
       "alarm": null,
       "pr": {
-        "url": null,
+        "url": "https://github.com/smlsr/ForgeQA/pull/74",
         "id": null,
-        "openedAt": null,
+        "openedAt": "2026-10-07T14:11:19Z",
         "reviewedAt": null,
-        "bugbot": null,
+        "bugbot": "pass",
         "bugbotEvidence": null,
-        "ci": null,
+        "ci": "green",
         "approvedAt": null,
-        "mergedAt": null
+        "mergedAt": "2026-10-07T15:03:46Z",
+        "agentFinished": true,
+        "opened": true,
+        "rollup": "green",
+        "bugbotFixed": 0,
+        "via": "local",
+        "sha": "108c4a95a5528a500a3010d0fc7ec50780c0f492",
+        "mergeMethod": "squash"
       },
       "jira": {
-        "status": "To Do",
-        "lastCommentAt": null,
+        "status": "Done",
+        "lastCommentAt": "2026-10-07T15:06:16Z",
         "externalId": "C-005",
         "id": "10290",
-        "cloudId": "0a6a166e-8729-44fb-8ee6-7fcf65dd9ebe"
+        "cloudId": "0a6a166e-8729-44fb-8ee6-7fcf65dd9ebe",
+        "lastSync": {
+          "event": "done",
+          "result": "moved",
+          "at": "2026-10-07T15:06:16Z",
+          "detail": null
+        },
+        "lastAttempt": {
+          "event": "done",
+          "result": "moved",
+          "at": "2026-10-07T15:06:16Z",
+          "from": "In Progress",
+          "to": "Done",
+          "error": null,
+          "detail": null
+        },
+        "comments": {
+          "claim": {
+            "at": "2026-10-07T13:54:09Z",
+            "id": "10415"
+          },
+          "pr-opened": {
+            "at": "2026-10-07T14:11:27Z",
+            "id": "10428"
+          },
+          "bugbot": {
+            "at": "2026-10-07T15:06:16Z",
+            "id": "10442"
+          },
+          "ci": {
+            "at": "2026-10-07T15:06:16Z",
+            "id": "10442"
+          },
+          "merged": {
+            "at": "2026-10-07T15:06:16Z",
+            "id": "10442"
+          }
+        },
+        "doneAt": "2026-10-07T15:06:16Z"
       },
       "events": [
         {
@@ -6973,15 +7355,58 @@
           "type": "status",
           "from": "queued",
           "to": "claimed"
+        },
+        {
+          "at": "2026-10-07T13:44:49Z",
+          "type": "status",
+          "from": "claimed",
+          "to": "recovering"
+        },
+        {
+          "at": "2026-10-07T13:44:49Z",
+          "type": "recovery",
+          "recoveries": 1,
+          "agent": "shuttle-C-005-r1"
+        },
+        {
+          "at": "2026-10-07T15:03:10Z",
+          "type": "bugbot",
+          "value": "pass"
+        },
+        {
+          "at": "2026-10-07T15:03:10Z",
+          "type": "ci",
+          "value": "green"
+        },
+        {
+          "at": "2026-10-07T15:03:46Z",
+          "type": "status",
+          "from": "review",
+          "to": "merged"
         }
       ],
-      "updatedAt": "2026-10-07T12:27:07Z",
+      "updatedAt": "2026-10-07T15:03:46Z",
       "jiraMapping": "mapped",
-      "recoveries": 0,
+      "recoveries": 1,
       "claimedAt": "2026-10-07T12:27:07Z",
-      "workerStartedAt": "2026-10-07T12:27:07Z",
-      "lastSeenAt": "2026-10-07T12:27:07Z",
-      "checkout": "cloud-vm"
+      "workerStartedAt": "2026-10-07T13:44:49Z",
+      "checkout": "worktree",
+      "recoveryPriorStatus": "claimed",
+      "recoveredAt": "2026-10-07T13:44:49Z",
+      "worktree": null,
+      "isolation": "worktree",
+      "lastSeenAt": "2026-10-07T13:51:14Z",
+      "plan": {
+        "body": "tasks/C-005/PLAN.md",
+        "blockers": [],
+        "decisions": []
+      },
+      "result": {
+        "body": "tasks/C-005/RESULT.json"
+      },
+      "subagentResult": "result: C-005 ok hostname=cursor branch=warp/C-005-FQA-259 cwd=/workspace/.warp/worktrees/C-005 memory=2",
+      "reportedHostname": "cursor",
+      "parentHostname": "cursor"
     },
     "W-025": {
       "id": "W-025",
@@ -7730,7 +8155,10 @@
         "cmd/qa-api/handlers/tickets",
         "pkg/lib/tickets",
         "tasks/A-004",
-        "docs/technical/api/tickets-api.md"
+        "docs/technical/api/tickets-api.md",
+        "cmd/qa-api/routes.go",
+        "cmd/qa-api/routes_tickets_test.go",
+        "pkg/lib/auth/routes.go"
       ],
       "critical": true,
       "rankDays": 7.555555555555555,
@@ -7739,29 +8167,64 @@
       "acs": null,
       "plannedStart": null,
       "plannedMerge": null,
-      "status": "claimed",
-      "agent": "shuttle-A-004",
+      "status": "review",
+      "agent": "shuttle-A-004-r1",
       "branch": "warp/A-004-FQA-274",
-      "attempts": 0,
+      "attempts": 1,
       "minutes": 0,
       "alarm": null,
       "pr": {
-        "url": null,
+        "url": "https://github.com/smlsr/ForgeQA/pull/83",
         "id": null,
-        "openedAt": null,
+        "openedAt": "2026-10-07T14:46:55Z",
         "reviewedAt": null,
-        "bugbot": null,
-        "bugbotEvidence": null,
-        "ci": null,
+        "bugbot": "pass",
+        "bugbotEvidence": "link-jira create:true calls CreateIssue before Store.Update. A failed update leaves the Jira issue orphaned and a retry creates another. cmd/qa-api/handlers/tickets/link.go:73-101.",
+        "ci": "pending",
         "approvedAt": null,
-        "mergedAt": null
+        "mergedAt": null,
+        "agentFinished": true,
+        "opened": true,
+        "rollup": "pending",
+        "bugbotFindings": 1,
+        "bugbotFixed": 1,
+        "ciRetries": 1
       },
       "jira": {
-        "status": "To Do",
-        "lastCommentAt": null,
+        "status": "In Progress",
+        "lastCommentAt": "2026-10-07T15:06:17Z",
         "externalId": "A-004",
         "id": "10305",
-        "cloudId": "0a6a166e-8729-44fb-8ee6-7fcf65dd9ebe"
+        "cloudId": "0a6a166e-8729-44fb-8ee6-7fcf65dd9ebe",
+        "lastSync": {
+          "event": "claim",
+          "result": "already",
+          "at": "2026-10-07T13:54:08Z",
+          "detail": null
+        },
+        "lastAttempt": {
+          "event": "claim",
+          "result": "already",
+          "at": "2026-10-07T13:54:08Z",
+          "from": "In Progress",
+          "to": "In Progress",
+          "error": null,
+          "detail": null
+        },
+        "comments": {
+          "claim": {
+            "at": "2026-10-07T13:54:08Z",
+            "id": "10406"
+          },
+          "pr-opened": {
+            "at": "2026-10-07T14:47:49Z",
+            "id": "10439"
+          },
+          "bugbot": {
+            "at": "2026-10-07T15:06:17Z",
+            "id": "10445"
+          }
+        }
       },
       "events": [
         {
@@ -7787,15 +8250,74 @@
           "type": "status",
           "from": "queued",
           "to": "claimed"
+        },
+        {
+          "at": "2026-10-07T13:44:49Z",
+          "type": "status",
+          "from": "claimed",
+          "to": "recovering"
+        },
+        {
+          "at": "2026-10-07T13:44:49Z",
+          "type": "recovery",
+          "recoveries": 1,
+          "agent": "shuttle-A-004-r1"
+        },
+        {
+          "at": "2026-10-07T15:03:11Z",
+          "type": "status",
+          "from": "review",
+          "to": "fix"
+        },
+        {
+          "at": "2026-10-07T15:03:11Z",
+          "type": "bugbot",
+          "value": "fail"
+        },
+        {
+          "at": "2026-10-07T15:03:11Z",
+          "type": "ci",
+          "value": "green"
+        },
+        {
+          "at": "2026-10-07T15:14:21Z",
+          "type": "status",
+          "from": "fix",
+          "to": "review"
+        },
+        {
+          "at": "2026-10-07T15:14:21Z",
+          "type": "bugbot",
+          "value": "pass"
+        },
+        {
+          "at": "2026-10-07T15:14:21Z",
+          "type": "ci",
+          "value": "pending"
         }
       ],
-      "updatedAt": "2026-10-07T12:27:04Z",
+      "updatedAt": "2026-10-07T15:14:21Z",
       "jiraMapping": "mapped",
-      "recoveries": 0,
+      "recoveries": 1,
       "claimedAt": "2026-10-07T12:27:03Z",
-      "workerStartedAt": "2026-10-07T12:27:03Z",
-      "lastSeenAt": "2026-10-07T12:27:04Z",
-      "checkout": "cloud-vm"
+      "workerStartedAt": "2026-10-07T13:44:49Z",
+      "checkout": "worktree",
+      "recoveryPriorStatus": "claimed",
+      "recoveredAt": "2026-10-07T13:44:49Z",
+      "worktree": ".warp/worktrees/A-004",
+      "isolation": "worktree",
+      "lastSeenAt": "2026-10-07T13:51:14Z",
+      "plan": {
+        "body": "tasks/A-004/PLAN.md",
+        "blockers": [],
+        "decisions": []
+      },
+      "result": {
+        "body": "tasks/A-004/RESULT.json"
+      },
+      "subagentResult": "result: A-004 ok hostname=cursor branch=warp/A-004-FQA-274 cwd=/workspace/.warp/worktrees/A-004 memory=7",
+      "reportedHostname": "cursor",
+      "parentHostname": "cursor"
     },
     "U-001": {
       "id": "U-001",
@@ -8999,9 +9521,9 @@
       "acs": null,
       "plannedStart": null,
       "plannedMerge": null,
-      "status": "queued",
-      "agent": null,
-      "branch": null,
+      "status": "claimed",
+      "agent": "shuttle-W-007",
+      "branch": "warp/W-007-FQA-289",
       "attempts": 0,
       "minutes": 0,
       "alarm": null,
@@ -9017,15 +9539,51 @@
         "mergedAt": null
       },
       "jira": {
-        "status": "To Do",
-        "lastCommentAt": null,
+        "status": "In Progress",
+        "lastCommentAt": "2026-10-07T15:49:36Z",
         "externalId": "W-007",
         "id": "10320",
-        "cloudId": "0a6a166e-8729-44fb-8ee6-7fcf65dd9ebe"
+        "cloudId": "0a6a166e-8729-44fb-8ee6-7fcf65dd9ebe",
+        "lastSync": {
+          "event": "claim",
+          "result": "moved",
+          "at": "2026-10-07T15:49:36Z",
+          "detail": null
+        },
+        "lastAttempt": {
+          "event": "claim",
+          "result": "moved",
+          "at": "2026-10-07T15:49:36Z",
+          "from": "To Do",
+          "to": "In Progress",
+          "error": null,
+          "detail": null
+        },
+        "startedAt": "2026-10-07T15:49:36Z",
+        "previousStatus": "To Do",
+        "comments": {
+          "claim": {
+            "at": "2026-10-07T15:49:36Z",
+            "id": "10480"
+          }
+        }
       },
-      "events": [],
-      "updatedAt": null,
-      "jiraMapping": "mapped"
+      "events": [
+        {
+          "at": "2026-10-07T15:48:51Z",
+          "type": "status",
+          "from": "queued",
+          "to": "claimed"
+        }
+      ],
+      "updatedAt": "2026-10-07T15:48:51Z",
+      "jiraMapping": "mapped",
+      "claimedAt": "2026-10-07T15:48:51Z",
+      "workerStartedAt": "2026-10-07T15:48:51Z",
+      "recoveries": 0,
+      "worktree": ".warp/worktrees/W-007",
+      "checkout": "worktree",
+      "isolation": "worktree"
     },
     "W-016": {
       "id": "W-016",
@@ -9119,9 +9677,9 @@
       "acs": null,
       "plannedStart": null,
       "plannedMerge": null,
-      "status": "queued",
-      "agent": null,
-      "branch": null,
+      "status": "claimed",
+      "agent": "shuttle-A-013",
+      "branch": "warp/A-013-FQA-293",
       "attempts": 0,
       "minutes": 0,
       "alarm": null,
@@ -9137,15 +9695,51 @@
         "mergedAt": null
       },
       "jira": {
-        "status": "To Do",
-        "lastCommentAt": null,
+        "status": "In Progress",
+        "lastCommentAt": "2026-10-07T15:49:36Z",
         "externalId": "A-013",
         "id": "10324",
-        "cloudId": "0a6a166e-8729-44fb-8ee6-7fcf65dd9ebe"
+        "cloudId": "0a6a166e-8729-44fb-8ee6-7fcf65dd9ebe",
+        "lastSync": {
+          "event": "claim",
+          "result": "moved",
+          "at": "2026-10-07T15:49:36Z",
+          "detail": null
+        },
+        "lastAttempt": {
+          "event": "claim",
+          "result": "moved",
+          "at": "2026-10-07T15:49:36Z",
+          "from": "To Do",
+          "to": "In Progress",
+          "error": null,
+          "detail": null
+        },
+        "startedAt": "2026-10-07T15:49:36Z",
+        "previousStatus": "To Do",
+        "comments": {
+          "claim": {
+            "at": "2026-10-07T15:49:36Z",
+            "id": "10479"
+          }
+        }
       },
-      "events": [],
-      "updatedAt": null,
-      "jiraMapping": "mapped"
+      "events": [
+        {
+          "at": "2026-10-07T15:48:50Z",
+          "type": "status",
+          "from": "queued",
+          "to": "claimed"
+        }
+      ],
+      "updatedAt": "2026-10-07T15:48:50Z",
+      "jiraMapping": "mapped",
+      "claimedAt": "2026-10-07T15:48:50Z",
+      "workerStartedAt": "2026-10-07T15:48:50Z",
+      "recoveries": 0,
+      "worktree": ".warp/worktrees/A-013",
+      "checkout": "worktree",
+      "isolation": "worktree"
     },
     "A-008": {
       "id": "A-008",
@@ -9360,9 +9954,9 @@
       "acs": null,
       "plannedStart": null,
       "plannedMerge": null,
-      "status": "queued",
-      "agent": null,
-      "branch": null,
+      "status": "claimed",
+      "agent": "shuttle-W-019",
+      "branch": "warp/W-019-FQA-300",
       "attempts": 0,
       "minutes": 0,
       "alarm": null,
@@ -9378,15 +9972,51 @@
         "mergedAt": null
       },
       "jira": {
-        "status": "To Do",
-        "lastCommentAt": null,
+        "status": "In Progress",
+        "lastCommentAt": "2026-10-07T15:49:36Z",
         "externalId": "W-019",
         "id": "10331",
-        "cloudId": "0a6a166e-8729-44fb-8ee6-7fcf65dd9ebe"
+        "cloudId": "0a6a166e-8729-44fb-8ee6-7fcf65dd9ebe",
+        "lastSync": {
+          "event": "claim",
+          "result": "moved",
+          "at": "2026-10-07T15:49:35Z",
+          "detail": null
+        },
+        "lastAttempt": {
+          "event": "claim",
+          "result": "moved",
+          "at": "2026-10-07T15:49:35Z",
+          "from": "To Do",
+          "to": "In Progress",
+          "error": null,
+          "detail": null
+        },
+        "startedAt": "2026-10-07T15:49:35Z",
+        "previousStatus": "To Do",
+        "comments": {
+          "claim": {
+            "at": "2026-10-07T15:49:36Z",
+            "id": "10478"
+          }
+        }
       },
-      "events": [],
-      "updatedAt": null,
-      "jiraMapping": "mapped"
+      "events": [
+        {
+          "at": "2026-10-07T15:48:50Z",
+          "type": "status",
+          "from": "queued",
+          "to": "claimed"
+        }
+      ],
+      "updatedAt": "2026-10-07T15:48:50Z",
+      "jiraMapping": "mapped",
+      "claimedAt": "2026-10-07T15:48:50Z",
+      "workerStartedAt": "2026-10-07T15:48:50Z",
+      "recoveries": 0,
+      "worktree": ".warp/worktrees/W-019",
+      "checkout": "worktree",
+      "isolation": "worktree"
     },
     "I-001": {
       "id": "I-001",
@@ -9475,7 +10105,16 @@
         "cmd/qa-api/handlers/secrets",
         "db/migrations/007_secrets.sql",
         "tasks/P-011",
-        "docs/technical/platform/secret-vault.md"
+        "docs/technical/platform/secret-vault.md",
+        "cmd/qa-api/routes.go",
+        "pkg/lib/auth/routes.go",
+        "db/migrations/README.md",
+        "docs/technical/contracts/CONFIG-KEYS.md",
+        "docs/technical/contracts/SCHEMA-ADDENDUM-2.md",
+        "pkg/lib/db/models/all.go",
+        "pkg/lib/db/models/models_test.go",
+        "pkg/lib/db/models/secrets.go",
+        "pkg/lib/db/schema_test.go"
       ],
       "critical": false,
       "rankDays": 5.833333333333333,
@@ -9484,33 +10123,92 @@
       "acs": null,
       "plannedStart": null,
       "plannedMerge": null,
-      "status": "queued",
-      "agent": null,
-      "branch": null,
+      "status": "review",
+      "agent": "shuttle-P-011",
+      "branch": "warp/P-011-FQA-295",
       "attempts": 0,
       "minutes": 0,
       "alarm": null,
       "pr": {
-        "url": null,
+        "url": "https://github.com/smlsr/ForgeQA/pull/86",
         "id": null,
-        "openedAt": null,
+        "openedAt": "2026-10-07T15:29:56Z",
         "reviewedAt": null,
         "bugbot": null,
         "bugbotEvidence": null,
         "ci": null,
         "approvedAt": null,
-        "mergedAt": null
+        "mergedAt": null,
+        "agentFinished": true,
+        "opened": true,
+        "comments": {
+          "pr-opened": {
+            "at": "2026-10-07T15:33:45Z",
+            "id": "6041193328"
+          }
+        }
       },
       "jira": {
-        "status": "To Do",
-        "lastCommentAt": null,
+        "status": "In Progress",
+        "lastCommentAt": "2026-10-07T15:08:16Z",
         "externalId": "P-011",
         "id": "10326",
-        "cloudId": "0a6a166e-8729-44fb-8ee6-7fcf65dd9ebe"
+        "cloudId": "0a6a166e-8729-44fb-8ee6-7fcf65dd9ebe",
+        "lastSync": {
+          "event": "claim",
+          "result": "moved",
+          "at": "2026-10-07T15:08:16Z",
+          "detail": null
+        },
+        "lastAttempt": {
+          "event": "claim",
+          "result": "moved",
+          "at": "2026-10-07T15:08:16Z",
+          "from": "To Do",
+          "to": "In Progress",
+          "error": null,
+          "detail": null
+        },
+        "startedAt": "2026-10-07T15:08:16Z",
+        "previousStatus": "To Do",
+        "comments": {
+          "claim": {
+            "at": "2026-10-07T15:08:16Z",
+            "id": "10450"
+          },
+          "pr-opened": {
+            "at": "2026-10-07T15:33:33Z",
+            "id": "10469"
+          }
+        }
       },
-      "events": [],
-      "updatedAt": null,
-      "jiraMapping": "mapped"
+      "events": [
+        {
+          "at": "2026-10-07T15:07:15Z",
+          "type": "status",
+          "from": "queued",
+          "to": "claimed"
+        }
+      ],
+      "updatedAt": "2026-10-07T15:07:15Z",
+      "jiraMapping": "mapped",
+      "claimedAt": "2026-10-07T15:07:15Z",
+      "workerStartedAt": "2026-10-07T15:07:15Z",
+      "recoveries": 0,
+      "worktree": ".warp/worktrees/P-011",
+      "checkout": "worktree",
+      "isolation": "worktree",
+      "subagentResult": "result: P-011 ok hostname=cursor branch=warp/P-011-FQA-295 cwd=/workspace/.warp/worktrees/P-011",
+      "reportedHostname": "cursor",
+      "parentHostname": "cursor",
+      "plan": {
+        "body": "tasks/P-011/PLAN.md",
+        "blockers": [],
+        "decisions": []
+      },
+      "result": {
+        "body": "AES-256-GCM vault, store/env/gcpsm/vault refs, 5 min cache, write-only /v1/secrets, 007_secrets.sql. Routes unmounted until routeDeps.Secrets. QA_VAULT_KEY_VERSION."
+      }
     },
     "A-011": {
       "id": "A-011",
@@ -9536,7 +10234,9 @@
         "cmd/qa-api/handlers/approvals",
         "pkg/lib/approvals",
         "tasks/A-011",
-        "docs/technical/api/plan-api-approvals-inbox.md"
+        "docs/technical/api/plan-api-approvals-inbox.md",
+        "cmd/qa-api/routes.go",
+        "pkg/lib/auth/routes.go"
       ],
       "critical": false,
       "rankDays": 5.222222222222222,
@@ -9545,33 +10245,92 @@
       "acs": null,
       "plannedStart": null,
       "plannedMerge": null,
-      "status": "queued",
-      "agent": null,
-      "branch": null,
+      "status": "review",
+      "agent": "shuttle-A-011",
+      "branch": "warp/A-011-FQA-292",
       "attempts": 0,
       "minutes": 0,
       "alarm": null,
       "pr": {
-        "url": null,
+        "url": "https://github.com/smlsr/ForgeQA/pull/87",
         "id": null,
-        "openedAt": null,
+        "openedAt": "2026-10-07T15:29:56Z",
         "reviewedAt": null,
         "bugbot": null,
         "bugbotEvidence": null,
         "ci": null,
         "approvedAt": null,
-        "mergedAt": null
+        "mergedAt": null,
+        "agentFinished": true,
+        "opened": true,
+        "comments": {
+          "pr-opened": {
+            "at": "2026-10-07T15:33:46Z",
+            "id": "6041193336"
+          }
+        }
       },
       "jira": {
-        "status": "To Do",
-        "lastCommentAt": null,
+        "status": "In Progress",
+        "lastCommentAt": "2026-10-07T15:08:16Z",
         "externalId": "A-011",
         "id": "10323",
-        "cloudId": "0a6a166e-8729-44fb-8ee6-7fcf65dd9ebe"
+        "cloudId": "0a6a166e-8729-44fb-8ee6-7fcf65dd9ebe",
+        "lastSync": {
+          "event": "claim",
+          "result": "moved",
+          "at": "2026-10-07T15:08:16Z",
+          "detail": null
+        },
+        "lastAttempt": {
+          "event": "claim",
+          "result": "moved",
+          "at": "2026-10-07T15:08:16Z",
+          "from": "To Do",
+          "to": "In Progress",
+          "error": null,
+          "detail": null
+        },
+        "startedAt": "2026-10-07T15:08:16Z",
+        "previousStatus": "To Do",
+        "comments": {
+          "claim": {
+            "at": "2026-10-07T15:08:16Z",
+            "id": "10449"
+          },
+          "pr-opened": {
+            "at": "2026-10-07T15:33:33Z",
+            "id": "10470"
+          }
+        }
       },
-      "events": [],
-      "updatedAt": null,
-      "jiraMapping": "mapped"
+      "events": [
+        {
+          "at": "2026-10-07T15:07:15Z",
+          "type": "status",
+          "from": "queued",
+          "to": "claimed"
+        }
+      ],
+      "updatedAt": "2026-10-07T15:07:15Z",
+      "jiraMapping": "mapped",
+      "claimedAt": "2026-10-07T15:07:15Z",
+      "workerStartedAt": "2026-10-07T15:07:15Z",
+      "recoveries": 0,
+      "worktree": ".warp/worktrees/A-011",
+      "checkout": "worktree",
+      "isolation": "worktree",
+      "subagentResult": "result: A-011 ok hostname=cursor branch=warp/A-011-FQA-292 cwd=/workspace/.warp/worktrees/A-011",
+      "reportedHostname": "cursor",
+      "parentHostname": "cursor",
+      "plan": {
+        "body": "tasks/A-011/PLAN.md",
+        "blockers": [],
+        "decisions": []
+      },
+      "result": {
+        "body": "Plan API and approvals inbox. No DB store. routeDeps.Approvals unwired. SettingsFunc defaults ttl 72h and reworkMode steps_rework."
+      }
     },
     "W-008": {
       "id": "W-008",
@@ -9604,33 +10363,86 @@
       "acs": null,
       "plannedStart": null,
       "plannedMerge": null,
-      "status": "queued",
-      "agent": null,
-      "branch": null,
+      "status": "review",
+      "agent": "shuttle-W-008",
+      "branch": "warp/W-008-FQA-296",
       "attempts": 0,
       "minutes": 0,
       "alarm": null,
       "pr": {
-        "url": null,
+        "url": "https://github.com/smlsr/ForgeQA/pull/85",
         "id": null,
-        "openedAt": null,
+        "openedAt": "2026-10-07T15:20:17Z",
         "reviewedAt": null,
         "bugbot": null,
         "bugbotEvidence": null,
         "ci": null,
         "approvedAt": null,
-        "mergedAt": null
+        "mergedAt": null,
+        "agentFinished": true,
+        "opened": true
       },
       "jira": {
-        "status": "To Do",
-        "lastCommentAt": null,
+        "status": "In Progress",
+        "lastCommentAt": "2026-10-07T15:20:24Z",
         "externalId": "W-008",
         "id": "10327",
-        "cloudId": "0a6a166e-8729-44fb-8ee6-7fcf65dd9ebe"
+        "cloudId": "0a6a166e-8729-44fb-8ee6-7fcf65dd9ebe",
+        "lastSync": {
+          "event": "claim",
+          "result": "moved",
+          "at": "2026-10-07T15:08:16Z",
+          "detail": null
+        },
+        "lastAttempt": {
+          "event": "claim",
+          "result": "moved",
+          "at": "2026-10-07T15:08:16Z",
+          "from": "To Do",
+          "to": "In Progress",
+          "error": null,
+          "detail": null
+        },
+        "startedAt": "2026-10-07T15:08:16Z",
+        "previousStatus": "To Do",
+        "comments": {
+          "claim": {
+            "at": "2026-10-07T15:08:16Z",
+            "id": "10451"
+          },
+          "pr-opened": {
+            "at": "2026-10-07T15:20:24Z",
+            "id": "10463"
+          }
+        }
       },
-      "events": [],
-      "updatedAt": null,
-      "jiraMapping": "mapped"
+      "events": [
+        {
+          "at": "2026-10-07T15:07:16Z",
+          "type": "status",
+          "from": "queued",
+          "to": "claimed"
+        }
+      ],
+      "updatedAt": "2026-10-07T15:07:16Z",
+      "jiraMapping": "mapped",
+      "claimedAt": "2026-10-07T15:07:16Z",
+      "workerStartedAt": "2026-10-07T15:07:16Z",
+      "recoveries": 0,
+      "worktree": ".warp/worktrees/W-008",
+      "checkout": "worktree",
+      "isolation": "worktree",
+      "subagentResult": "result: W-008 ok hostname=cursor branch=warp/W-008-FQA-296 cwd=/workspace/.warp/worktrees/W-008",
+      "reportedHostname": "cursor",
+      "parentHostname": "cursor",
+      "plan": {
+        "body": "S04 scores from weighted factors, planner rationale, tracker fields and 04-scores.json.",
+        "blockers": [],
+        "decisions": []
+      },
+      "result": {
+        "body": "AC-1 through AC-5 pass. go test ./pkg/lib/stages/s04scores/... -race -cover at 91.3%."
+      }
     },
     "W-017": {
       "id": "W-017",
@@ -9657,7 +10469,8 @@
         "pkg/lib/harness",
         "images/qa-worker/harness",
         "tasks/W-017",
-        "docs/technical/worker/s08-authoring-worker.md"
+        "docs/technical/worker/s08-authoring-worker.md",
+        "tasks/lessons/worker--W-017--sandbox-refuses-key-like-env-vars.md"
       ],
       "critical": false,
       "rankDays": 4.944444444444445,
@@ -9666,33 +10479,92 @@
       "acs": null,
       "plannedStart": null,
       "plannedMerge": null,
-      "status": "queued",
-      "agent": null,
-      "branch": null,
+      "status": "review",
+      "agent": "shuttle-W-017",
+      "branch": "warp/W-017-FQA-299",
       "attempts": 0,
       "minutes": 0,
       "alarm": null,
       "pr": {
-        "url": null,
+        "url": "https://github.com/smlsr/ForgeQA/pull/88",
         "id": null,
-        "openedAt": null,
+        "openedAt": "2026-10-07T15:36:25Z",
         "reviewedAt": null,
         "bugbot": null,
         "bugbotEvidence": null,
         "ci": null,
         "approvedAt": null,
-        "mergedAt": null
+        "mergedAt": null,
+        "agentFinished": true,
+        "opened": true,
+        "comments": {
+          "pr-opened": {
+            "at": "2026-10-07T15:36:42Z",
+            "id": "6041251727"
+          }
+        }
       },
       "jira": {
-        "status": "To Do",
-        "lastCommentAt": null,
+        "status": "In Progress",
+        "lastCommentAt": "2026-10-07T15:36:37Z",
         "externalId": "W-017",
         "id": "10330",
-        "cloudId": "0a6a166e-8729-44fb-8ee6-7fcf65dd9ebe"
+        "cloudId": "0a6a166e-8729-44fb-8ee6-7fcf65dd9ebe",
+        "lastSync": {
+          "event": "claim",
+          "result": "moved",
+          "at": "2026-10-07T15:08:16Z",
+          "detail": null
+        },
+        "lastAttempt": {
+          "event": "claim",
+          "result": "moved",
+          "at": "2026-10-07T15:08:16Z",
+          "from": "To Do",
+          "to": "In Progress",
+          "error": null,
+          "detail": null
+        },
+        "startedAt": "2026-10-07T15:08:16Z",
+        "previousStatus": "To Do",
+        "comments": {
+          "claim": {
+            "at": "2026-10-07T15:08:16Z",
+            "id": "10448"
+          },
+          "pr-opened": {
+            "at": "2026-10-07T15:36:37Z",
+            "id": "10473"
+          }
+        }
       },
-      "events": [],
-      "updatedAt": null,
-      "jiraMapping": "mapped"
+      "events": [
+        {
+          "at": "2026-10-07T15:07:15Z",
+          "type": "status",
+          "from": "queued",
+          "to": "claimed"
+        }
+      ],
+      "updatedAt": "2026-10-07T15:07:15Z",
+      "jiraMapping": "mapped",
+      "claimedAt": "2026-10-07T15:07:15Z",
+      "workerStartedAt": "2026-10-07T15:07:15Z",
+      "recoveries": 0,
+      "worktree": ".warp/worktrees/W-017",
+      "checkout": "worktree",
+      "isolation": "worktree",
+      "plan": {
+        "body": "/workspace/.warp/worktrees/W-017/tasks/W-017/PLAN.md",
+        "blockers": [],
+        "decisions": []
+      },
+      "result": {
+        "body": "/workspace/.warp/worktrees/W-017/tasks/W-017/RESULT.json"
+      },
+      "subagentResult": "result: W-017 ok hostname=cursor branch=warp/W-017-FQA-299 cwd=/workspace/.warp/worktrees/W-017 memory=7GiB",
+      "reportedHostname": "cursor",
+      "parentHostname": "cursor"
     },
     "C-002": {
       "id": "C-002",
@@ -9975,29 +10847,74 @@
       "acs": null,
       "plannedStart": null,
       "plannedMerge": null,
-      "status": "claimed",
-      "agent": "shuttle-W-020",
+      "status": "merged",
+      "agent": "shuttle-W-020-r1",
       "branch": "warp/W-020-FQA-305",
-      "attempts": 0,
+      "attempts": 1,
       "minutes": 0,
       "alarm": null,
       "pr": {
-        "url": null,
+        "url": "https://github.com/smlsr/ForgeQA/pull/81",
         "id": null,
-        "openedAt": null,
+        "openedAt": "2026-10-07T14:15:03Z",
         "reviewedAt": null,
-        "bugbot": null,
-        "bugbotEvidence": null,
-        "ci": null,
+        "bugbot": "pass",
+        "bugbotEvidence": "checkAnswer accepts reasoning when strings.Contains(reasoning, ac.ID), so AC-1 matches inside AC-10. pkg/lib/stages/s10analyze/analyst.go:153-157.",
+        "ci": "green",
         "approvedAt": null,
-        "mergedAt": null
+        "mergedAt": "2026-10-07T15:42:49Z",
+        "agentFinished": true,
+        "opened": true,
+        "rollup": "green",
+        "bugbotFindings": 1,
+        "bugbotFixed": 1,
+        "ciRetries": 1,
+        "via": "local",
+        "sha": "dcc34e485b17921aade79d2dee676dfab323a414",
+        "mergeMethod": "squash"
       },
       "jira": {
-        "status": "To Do",
-        "lastCommentAt": null,
+        "status": "Done",
+        "lastCommentAt": "2026-10-07T15:43:42Z",
         "externalId": "W-020",
         "id": "10336",
-        "cloudId": "0a6a166e-8729-44fb-8ee6-7fcf65dd9ebe"
+        "cloudId": "0a6a166e-8729-44fb-8ee6-7fcf65dd9ebe",
+        "lastSync": {
+          "event": "done",
+          "result": "moved",
+          "at": "2026-10-07T15:43:42Z",
+          "detail": null
+        },
+        "lastAttempt": {
+          "event": "done",
+          "result": "moved",
+          "at": "2026-10-07T15:43:42Z",
+          "from": "In Progress",
+          "to": "Done",
+          "error": null,
+          "detail": null
+        },
+        "startedAt": "2026-10-07T13:54:07Z",
+        "previousStatus": "To Do",
+        "comments": {
+          "claim": {
+            "at": "2026-10-07T13:54:07Z",
+            "id": "10419"
+          },
+          "pr-opened": {
+            "at": "2026-10-07T14:15:09Z",
+            "id": "10435"
+          },
+          "bugbot": {
+            "at": "2026-10-07T15:11:11Z",
+            "id": "10452"
+          },
+          "merged": {
+            "at": "2026-10-07T15:43:42Z",
+            "id": "10475"
+          }
+        },
+        "doneAt": "2026-10-07T15:43:42Z"
       },
       "events": [
         {
@@ -10023,15 +10940,85 @@
           "type": "status",
           "from": "queued",
           "to": "claimed"
+        },
+        {
+          "at": "2026-10-07T13:44:49Z",
+          "type": "status",
+          "from": "claimed",
+          "to": "recovering"
+        },
+        {
+          "at": "2026-10-07T13:44:49Z",
+          "type": "recovery",
+          "recoveries": 1,
+          "agent": "shuttle-W-020-r1"
+        },
+        {
+          "at": "2026-10-07T15:10:15Z",
+          "type": "status",
+          "from": "review",
+          "to": "fix"
+        },
+        {
+          "at": "2026-10-07T15:10:15Z",
+          "type": "bugbot",
+          "value": "fail"
+        },
+        {
+          "at": "2026-10-07T15:10:15Z",
+          "type": "ci",
+          "value": "green"
+        },
+        {
+          "at": "2026-10-07T15:24:15Z",
+          "type": "status",
+          "from": "fix",
+          "to": "review"
+        },
+        {
+          "at": "2026-10-07T15:24:15Z",
+          "type": "bugbot",
+          "value": "pass"
+        },
+        {
+          "at": "2026-10-07T15:24:15Z",
+          "type": "ci",
+          "value": "pending"
+        },
+        {
+          "at": "2026-10-07T15:41:27Z",
+          "type": "ci",
+          "value": "green"
+        },
+        {
+          "at": "2026-10-07T15:42:49Z",
+          "type": "status",
+          "from": "review",
+          "to": "merged"
         }
       ],
-      "updatedAt": "2026-10-07T12:27:14Z",
+      "updatedAt": "2026-10-07T15:42:49Z",
       "jiraMapping": "mapped",
-      "recoveries": 0,
+      "recoveries": 1,
       "claimedAt": "2026-10-07T12:27:14Z",
-      "workerStartedAt": "2026-10-07T12:27:14Z",
-      "lastSeenAt": "2026-10-07T12:27:14Z",
-      "checkout": "cloud-vm"
+      "workerStartedAt": "2026-10-07T13:44:49Z",
+      "checkout": "worktree",
+      "recoveryPriorStatus": "claimed",
+      "recoveredAt": "2026-10-07T13:44:49Z",
+      "worktree": null,
+      "isolation": "worktree",
+      "lastSeenAt": "2026-10-07T13:51:14Z",
+      "plan": {
+        "body": "tasks/W-020/PLAN.md",
+        "blockers": [],
+        "decisions": []
+      },
+      "result": {
+        "body": "tasks/W-020/RESULT.json"
+      },
+      "subagentResult": "result: W-020 ok hostname=cursor branch=warp/W-020-FQA-305 cwd=/workspace/.warp/worktrees/W-020 memory=6",
+      "reportedHostname": "cursor",
+      "parentHostname": "cursor"
     },
     "A-017": {
       "id": "A-017",
@@ -10371,29 +11358,64 @@
       "acs": null,
       "plannedStart": null,
       "plannedMerge": null,
-      "status": "claimed",
-      "agent": "shuttle-W-021",
+      "status": "review",
+      "agent": "shuttle-W-021-r1",
       "branch": "warp/W-021-FQA-312",
-      "attempts": 0,
+      "attempts": 1,
       "minutes": 0,
       "alarm": null,
       "pr": {
-        "url": null,
+        "url": "https://github.com/smlsr/ForgeQA/pull/73",
         "id": null,
-        "openedAt": null,
+        "openedAt": "2026-10-07T14:11:19Z",
         "reviewedAt": null,
-        "bugbot": null,
-        "bugbotEvidence": null,
-        "ci": null,
+        "bugbot": "pass",
+        "bugbotEvidence": "bundleOf builds StageResult with only Output and drops StartedAt/EndedAt, so rendered comments omit the duration. pkg/lib/stages/s11dispose/dispose.go:199-210.",
+        "ci": "pending",
         "approvedAt": null,
-        "mergedAt": null
+        "mergedAt": null,
+        "agentFinished": true,
+        "opened": true,
+        "rollup": "pending",
+        "bugbotFindings": 1,
+        "bugbotFixed": 1,
+        "ciRetries": 1
       },
       "jira": {
-        "status": "To Do",
-        "lastCommentAt": null,
+        "status": "In Progress",
+        "lastCommentAt": "2026-10-07T15:11:11Z",
         "externalId": "W-021",
         "id": "10343",
-        "cloudId": "0a6a166e-8729-44fb-8ee6-7fcf65dd9ebe"
+        "cloudId": "0a6a166e-8729-44fb-8ee6-7fcf65dd9ebe",
+        "lastSync": {
+          "event": "claim",
+          "result": "already",
+          "at": "2026-10-07T13:54:09Z",
+          "detail": null
+        },
+        "lastAttempt": {
+          "event": "claim",
+          "result": "already",
+          "at": "2026-10-07T13:54:09Z",
+          "from": "In Progress",
+          "to": "In Progress",
+          "error": null,
+          "detail": null
+        },
+        "comments": {
+          "claim": {
+            "at": "2026-10-07T13:54:09Z",
+            "id": "10420"
+          },
+          "pr-opened": {
+            "at": "2026-10-07T14:11:27Z",
+            "id": "10429"
+          },
+          "bugbot": {
+            "at": "2026-10-07T15:11:11Z",
+            "id": "10455"
+          }
+        }
       },
       "events": [
         {
@@ -10419,15 +11441,74 @@
           "type": "status",
           "from": "queued",
           "to": "claimed"
+        },
+        {
+          "at": "2026-10-07T13:44:49Z",
+          "type": "status",
+          "from": "claimed",
+          "to": "recovering"
+        },
+        {
+          "at": "2026-10-07T13:44:49Z",
+          "type": "recovery",
+          "recoveries": 1,
+          "agent": "shuttle-W-021-r1"
+        },
+        {
+          "at": "2026-10-07T15:10:16Z",
+          "type": "status",
+          "from": "review",
+          "to": "fix"
+        },
+        {
+          "at": "2026-10-07T15:10:16Z",
+          "type": "bugbot",
+          "value": "fail"
+        },
+        {
+          "at": "2026-10-07T15:10:16Z",
+          "type": "ci",
+          "value": "green"
+        },
+        {
+          "at": "2026-10-07T15:24:15Z",
+          "type": "status",
+          "from": "fix",
+          "to": "review"
+        },
+        {
+          "at": "2026-10-07T15:24:15Z",
+          "type": "bugbot",
+          "value": "pass"
+        },
+        {
+          "at": "2026-10-07T15:24:15Z",
+          "type": "ci",
+          "value": "pending"
         }
       ],
-      "updatedAt": "2026-10-07T12:27:13Z",
+      "updatedAt": "2026-10-07T15:24:15Z",
       "jiraMapping": "mapped",
-      "recoveries": 0,
+      "recoveries": 1,
       "claimedAt": "2026-10-07T12:27:13Z",
-      "workerStartedAt": "2026-10-07T12:27:13Z",
-      "lastSeenAt": "2026-10-07T12:27:13Z",
-      "checkout": "cloud-vm"
+      "workerStartedAt": "2026-10-07T13:44:49Z",
+      "checkout": "worktree",
+      "recoveryPriorStatus": "claimed",
+      "recoveredAt": "2026-10-07T13:44:49Z",
+      "worktree": ".warp/worktrees/W-021",
+      "isolation": "worktree",
+      "lastSeenAt": "2026-10-07T13:51:14Z",
+      "plan": {
+        "body": "tasks/W-021/PLAN.md",
+        "blockers": [],
+        "decisions": []
+      },
+      "result": {
+        "body": "tasks/W-021/RESULT.json"
+      },
+      "subagentResult": "result: W-021 ok hostname=cursor branch=warp/W-021-FQA-312 cwd=/workspace/.warp/worktrees/W-021 memory=1",
+      "reportedHostname": "cursor",
+      "parentHostname": "cursor"
     },
     "W-022": {
       "id": "W-022",
@@ -10579,7 +11660,16 @@
       "locks": [
         "cmd/qa-api/handlers/skills",
         "tasks/A-005",
-        "docs/technical/api/skills-api.md"
+        "docs/technical/api/skills-api.md",
+        "api/openapi/forge-qa.yaml",
+        "cmd/qa-api/routes.go",
+        "db/migrations/009_skills.sql",
+        "db/migrations/README.md",
+        "docs/technical/contracts/SCHEMA-ADDENDUM-2.md",
+        "packages/contracts/scripts/spec.mjs",
+        "packages/contracts/src/generated/manifest.json",
+        "packages/contracts/src/generated/skills.ts",
+        "pkg/lib/auth/routes.go"
       ],
       "critical": false,
       "rankDays": 4.555555555555555,
@@ -10588,29 +11678,72 @@
       "acs": null,
       "plannedStart": null,
       "plannedMerge": null,
-      "status": "claimed",
-      "agent": "shuttle-A-005",
+      "status": "merged",
+      "agent": "shuttle-A-005-r1",
       "branch": "warp/A-005-FQA-314",
-      "attempts": 0,
+      "attempts": 1,
       "minutes": 0,
       "alarm": null,
       "pr": {
-        "url": null,
+        "url": "https://github.com/smlsr/ForgeQA/pull/77",
         "id": null,
-        "openedAt": null,
+        "openedAt": "2026-10-07T14:13:33Z",
         "reviewedAt": null,
-        "bugbot": null,
-        "bugbotEvidence": null,
-        "ci": null,
+        "bugbot": "pass",
+        "bugbotEvidence": "runSelfTest calls UpdateSelfTest with the sandbox deadline context. When that context is canceled, the row stays running while the SSE says completed. cmd/qa-api/handlers/skills/selftest.go:103-109.",
+        "ci": "green",
         "approvedAt": null,
-        "mergedAt": null
+        "mergedAt": "2026-10-07T15:41:32Z",
+        "agentFinished": true,
+        "opened": true,
+        "rollup": "green",
+        "bugbotFindings": 1,
+        "bugbotFixed": 1,
+        "ciRetries": 1,
+        "via": "local",
+        "sha": "1be3a7fb7cd4d6e1a8f0b76a044ac10a3e7c285c",
+        "mergeMethod": "squash"
       },
       "jira": {
-        "status": "To Do",
-        "lastCommentAt": null,
+        "status": "Done",
+        "lastCommentAt": "2026-10-07T15:41:59Z",
         "externalId": "A-005",
         "id": "10345",
-        "cloudId": "0a6a166e-8729-44fb-8ee6-7fcf65dd9ebe"
+        "cloudId": "0a6a166e-8729-44fb-8ee6-7fcf65dd9ebe",
+        "lastSync": {
+          "event": "done",
+          "result": "moved",
+          "at": "2026-10-07T15:41:59Z",
+          "detail": null
+        },
+        "lastAttempt": {
+          "event": "done",
+          "result": "moved",
+          "at": "2026-10-07T15:41:59Z",
+          "from": "In Progress",
+          "to": "Done",
+          "error": null,
+          "detail": null
+        },
+        "comments": {
+          "claim": {
+            "at": "2026-10-07T13:54:08Z",
+            "id": "10407"
+          },
+          "pr-opened": {
+            "at": "2026-10-07T14:13:42Z",
+            "id": "10431"
+          },
+          "bugbot": {
+            "at": "2026-10-07T15:11:11Z",
+            "id": "10454"
+          },
+          "merged": {
+            "at": "2026-10-07T15:41:59Z",
+            "id": "10474"
+          }
+        },
+        "doneAt": "2026-10-07T15:41:59Z"
       },
       "events": [
         {
@@ -10636,15 +11769,88 @@
           "type": "status",
           "from": "queued",
           "to": "claimed"
+        },
+        {
+          "at": "2026-10-07T13:44:49Z",
+          "type": "status",
+          "from": "claimed",
+          "to": "recovering"
+        },
+        {
+          "at": "2026-10-07T13:44:49Z",
+          "type": "recovery",
+          "recoveries": 1,
+          "agent": "shuttle-A-005-r1"
+        },
+        {
+          "at": "2026-10-07T15:10:15Z",
+          "type": "status",
+          "from": "review",
+          "to": "fix"
+        },
+        {
+          "at": "2026-10-07T15:10:15Z",
+          "type": "bugbot",
+          "value": "fail"
+        },
+        {
+          "at": "2026-10-07T15:10:15Z",
+          "type": "ci",
+          "value": "green"
+        },
+        {
+          "at": "2026-10-07T15:24:14Z",
+          "type": "status",
+          "from": "fix",
+          "to": "review"
+        },
+        {
+          "at": "2026-10-07T15:24:14Z",
+          "type": "bugbot",
+          "value": "pass"
+        },
+        {
+          "at": "2026-10-07T15:24:14Z",
+          "type": "ci",
+          "value": "pending"
+        },
+        {
+          "at": "2026-10-07T15:41:26Z",
+          "type": "ci",
+          "value": "green"
+        },
+        {
+          "at": "2026-10-07T15:41:32Z",
+          "type": "status",
+          "from": "review",
+          "to": "merged"
         }
       ],
-      "updatedAt": "2026-10-07T12:27:12Z",
+      "updatedAt": "2026-10-07T15:41:32Z",
       "jiraMapping": "mapped",
-      "recoveries": 0,
+      "recoveries": 1,
       "claimedAt": "2026-10-07T12:27:11Z",
-      "workerStartedAt": "2026-10-07T12:27:11Z",
-      "lastSeenAt": "2026-10-07T12:27:12Z",
-      "checkout": "cloud-vm"
+      "workerStartedAt": "2026-10-07T13:44:49Z",
+      "checkout": "worktree",
+      "recoveryPriorStatus": "claimed",
+      "recoveredAt": "2026-10-07T13:44:49Z",
+      "worktree": null,
+      "isolation": "worktree",
+      "lastSeenAt": "2026-10-07T13:51:14Z",
+      "plan": {
+        "body": "tasks/A-005/PLAN.md",
+        "blockers": [],
+        "decisions": []
+      },
+      "result": {
+        "body": "tasks/A-005/RESULT.json"
+      },
+      "subagentResult": "result: A-005 ok hostname=cursor branch=warp/A-005-FQA-314 cwd=/workspace/.warp/worktrees/A-005 memory=7",
+      "reportedHostname": "cursor",
+      "parentHostname": "cursor",
+      "assumptions": [
+        "OpenAPI, the skills migration, route files, and regenerated contracts are the shared files this ticket is allowed to update."
+      ]
     },
     "A-015": {
       "id": "A-015",
@@ -10669,7 +11875,12 @@
       "locks": [
         "cmd/qa-api/handlers/memory",
         "tasks/A-015",
-        "docs/technical/api/memory-scout-api.md"
+        "docs/technical/api/memory-scout-api.md",
+        "cmd/qa-api/routes.go",
+        "cmd/qa-api/routes_memory_test.go",
+        "pkg/lib/auth/routes.go",
+        "pkg/lib/bus/types.go",
+        "docs/technical/contracts/BUS_EVENTS.md"
       ],
       "critical": false,
       "rankDays": 4.555555555555555,
@@ -10678,29 +11889,59 @@
       "acs": null,
       "plannedStart": null,
       "plannedMerge": null,
-      "status": "claimed",
-      "agent": "shuttle-A-015",
+      "status": "review",
+      "agent": "shuttle-A-015-r1",
       "branch": "warp/A-015-FQA-316",
       "attempts": 0,
       "minutes": 0,
       "alarm": null,
       "pr": {
-        "url": null,
+        "url": "https://github.com/smlsr/ForgeQA/pull/72",
         "id": null,
-        "openedAt": null,
+        "openedAt": "2026-10-07T14:09:48Z",
         "reviewedAt": null,
-        "bugbot": null,
+        "bugbot": "pass",
         "bugbotEvidence": null,
-        "ci": null,
+        "ci": "pending",
         "approvedAt": null,
-        "mergedAt": null
+        "mergedAt": null,
+        "agentFinished": true,
+        "opened": true,
+        "rollup": "pending",
+        "bugbotFixed": 0,
+        "ciRetries": 1
       },
       "jira": {
-        "status": "To Do",
-        "lastCommentAt": null,
+        "status": "In Progress",
+        "lastCommentAt": "2026-10-07T14:09:54Z",
         "externalId": "A-015",
         "id": "10347",
-        "cloudId": "0a6a166e-8729-44fb-8ee6-7fcf65dd9ebe"
+        "cloudId": "0a6a166e-8729-44fb-8ee6-7fcf65dd9ebe",
+        "lastSync": {
+          "event": "claim",
+          "result": "already",
+          "at": "2026-10-07T13:54:08Z",
+          "detail": null
+        },
+        "lastAttempt": {
+          "event": "claim",
+          "result": "already",
+          "at": "2026-10-07T13:54:08Z",
+          "from": "In Progress",
+          "to": "In Progress",
+          "error": null,
+          "detail": null
+        },
+        "comments": {
+          "claim": {
+            "at": "2026-10-07T13:54:08Z",
+            "id": "10409"
+          },
+          "pr-opened": {
+            "at": "2026-10-07T14:09:54Z",
+            "id": "10427"
+          }
+        }
       },
       "events": [
         {
@@ -10726,15 +11967,59 @@
           "type": "status",
           "from": "queued",
           "to": "claimed"
+        },
+        {
+          "at": "2026-10-07T13:44:49Z",
+          "type": "status",
+          "from": "claimed",
+          "to": "recovering"
+        },
+        {
+          "at": "2026-10-07T13:44:49Z",
+          "type": "recovery",
+          "recoveries": 1,
+          "agent": "shuttle-A-015-r1"
+        },
+        {
+          "at": "2026-10-07T15:18:15Z",
+          "type": "bugbot",
+          "value": "pass"
+        },
+        {
+          "at": "2026-10-07T15:18:15Z",
+          "type": "ci",
+          "value": "pending"
         }
       ],
-      "updatedAt": "2026-10-07T12:27:12Z",
+      "updatedAt": "2026-10-07T15:18:15Z",
       "jiraMapping": "mapped",
-      "recoveries": 0,
+      "recoveries": 1,
       "claimedAt": "2026-10-07T12:27:12Z",
-      "workerStartedAt": "2026-10-07T12:27:12Z",
-      "lastSeenAt": "2026-10-07T12:27:12Z",
-      "checkout": "cloud-vm"
+      "workerStartedAt": "2026-10-07T13:44:49Z",
+      "checkout": "worktree",
+      "recoveryPriorStatus": "claimed",
+      "recoveredAt": "2026-10-07T13:44:49Z",
+      "worktree": ".warp/worktrees/A-015",
+      "isolation": "worktree",
+      "lastSeenAt": "2026-10-07T13:51:14Z",
+      "plan": {
+        "body": "tasks/A-015/PLAN.md",
+        "blockers": [],
+        "decisions": []
+      },
+      "result": {
+        "body": "tasks/A-015/RESULT.json"
+      },
+      "subagentResult": "result: A-015 ok hostname=cursor branch=warp/A-015-FQA-316 cwd=/workspace/.warp/worktrees/A-015 memory=3",
+      "reportedHostname": "cursor",
+      "parentHostname": "cursor",
+      "assumptions": [
+        "routes.go, auth/routes.go, bus/types.go and BUS_EVENTS.md are the append-only shared files this repo allows for a new route and bus event."
+      ],
+      "blockers": [
+        "No database-backed memory.Store, ScoutStore or Applier is on main; routes mount when routeDeps.Memory.Entries and ScoutStore are set.",
+        "The qa-worker consumer of com.forgeqa.scout.requested is a later ticket; this change only publishes the event."
+      ]
     },
     "A-016": {
       "id": "A-016",
@@ -11283,7 +12568,9 @@
       "locks": [
         "cmd/qa-api/handlers/library",
         "tasks/A-006",
-        "docs/technical/api/library-api.md"
+        "docs/technical/api/library-api.md",
+        "cmd/qa-api/routes.go",
+        "pkg/lib/auth/routes.go"
       ],
       "critical": false,
       "rankDays": 4.222222222222222,
@@ -11292,29 +12579,75 @@
       "acs": null,
       "plannedStart": null,
       "plannedMerge": null,
-      "status": "claimed",
-      "agent": "shuttle-A-006",
+      "status": "merged",
+      "agent": "shuttle-A-006-r1",
       "branch": "warp/A-006-FQA-324",
       "attempts": 0,
       "minutes": 0,
       "alarm": null,
       "pr": {
-        "url": null,
+        "url": "https://github.com/smlsr/ForgeQA/pull/67",
         "id": null,
-        "openedAt": null,
+        "openedAt": "2026-10-07T14:01:23Z",
         "reviewedAt": null,
-        "bugbot": null,
+        "bugbot": "pass",
         "bugbotEvidence": null,
-        "ci": null,
+        "ci": "green",
         "approvedAt": null,
-        "mergedAt": null
+        "mergedAt": "2026-10-07T15:04:36Z",
+        "agentFinished": true,
+        "opened": true,
+        "rollup": "green",
+        "bugbotFixed": 0,
+        "mergeAttempt": "rejected",
+        "via": "local",
+        "sha": "1c42e7d480272cdb13937b2e5cd8a1c704a9a877",
+        "mergeMethod": "squash"
       },
       "jira": {
-        "status": "To Do",
-        "lastCommentAt": null,
+        "status": "Done",
+        "lastCommentAt": "2026-10-07T15:06:17Z",
         "externalId": "A-006",
         "id": "10355",
-        "cloudId": "0a6a166e-8729-44fb-8ee6-7fcf65dd9ebe"
+        "cloudId": "0a6a166e-8729-44fb-8ee6-7fcf65dd9ebe",
+        "lastSync": {
+          "event": "done",
+          "result": "moved",
+          "at": "2026-10-07T15:06:16Z",
+          "detail": null
+        },
+        "lastAttempt": {
+          "event": "done",
+          "result": "moved",
+          "at": "2026-10-07T15:06:16Z",
+          "from": "In Progress",
+          "to": "Done",
+          "error": null,
+          "detail": null
+        },
+        "comments": {
+          "claim": {
+            "at": "2026-10-07T13:54:08Z",
+            "id": "10408"
+          },
+          "pr-opened": {
+            "at": "2026-10-07T14:01:23Z",
+            "id": "10422"
+          },
+          "bugbot": {
+            "at": "2026-10-07T15:06:16Z",
+            "id": "10443"
+          },
+          "ci": {
+            "at": "2026-10-07T15:06:16Z",
+            "id": "10443"
+          },
+          "merged": {
+            "at": "2026-10-07T15:06:17Z",
+            "id": "10443"
+          }
+        },
+        "doneAt": "2026-10-07T15:06:16Z"
       },
       "events": [
         {
@@ -11340,15 +12673,61 @@
           "type": "status",
           "from": "queued",
           "to": "claimed"
+        },
+        {
+          "at": "2026-10-07T13:44:49Z",
+          "type": "status",
+          "from": "claimed",
+          "to": "recovering"
+        },
+        {
+          "at": "2026-10-07T13:44:49Z",
+          "type": "recovery",
+          "recoveries": 1,
+          "agent": "shuttle-A-006-r1"
+        },
+        {
+          "at": "2026-10-07T15:03:11Z",
+          "type": "bugbot",
+          "value": "pass"
+        },
+        {
+          "at": "2026-10-07T15:03:11Z",
+          "type": "ci",
+          "value": "green"
+        },
+        {
+          "at": "2026-10-07T15:04:36Z",
+          "type": "status",
+          "from": "review",
+          "to": "merged"
         }
       ],
-      "updatedAt": "2026-10-07T12:27:08Z",
+      "updatedAt": "2026-10-07T15:04:36Z",
       "jiraMapping": "mapped",
-      "recoveries": 0,
+      "recoveries": 1,
       "claimedAt": "2026-10-07T12:27:08Z",
-      "workerStartedAt": "2026-10-07T12:27:08Z",
-      "lastSeenAt": "2026-10-07T12:27:08Z",
-      "checkout": "cloud-vm"
+      "workerStartedAt": "2026-10-07T13:44:49Z",
+      "checkout": "worktree",
+      "recoveryPriorStatus": "claimed",
+      "recoveredAt": "2026-10-07T13:44:49Z",
+      "worktree": null,
+      "isolation": "worktree",
+      "lastSeenAt": "2026-10-07T13:51:14Z",
+      "plan": {
+        "body": "tasks/A-006/PLAN.md",
+        "blockers": [],
+        "decisions": []
+      },
+      "result": {
+        "body": "tasks/A-006/RESULT.json"
+      },
+      "subagentResult": "result: A-006 ok hostname=cursor branch=warp/A-006-FQA-324 cwd=/workspace/.warp/worktrees/A-006 memory=3",
+      "reportedHostname": "cursor",
+      "parentHostname": "cursor",
+      "assumptions": [
+        "cmd/qa-api/routes.go and pkg/lib/auth/routes.go are the append-only route files this repo allows for a new route."
+      ]
     },
     "A-018": {
       "id": "A-018",
@@ -11373,7 +12752,10 @@
       "locks": [
         "cmd/qa-api/handlers/voice",
         "tasks/A-018",
-        "docs/technical/api/voice-api.md"
+        "docs/technical/api/voice-api.md",
+        "cmd/qa-api/routes.go",
+        "cmd/qa-api/routes_voice_test.go",
+        "pkg/lib/auth/routes.go"
       ],
       "critical": false,
       "rankDays": 4.222222222222222,
@@ -11382,29 +12764,77 @@
       "acs": null,
       "plannedStart": null,
       "plannedMerge": null,
-      "status": "claimed",
-      "agent": "shuttle-A-018",
+      "status": "merged",
+      "agent": "shuttle-A-018-r1",
       "branch": "warp/A-018-FQA-326",
       "attempts": 0,
       "minutes": 0,
       "alarm": null,
       "pr": {
-        "url": null,
+        "url": "https://github.com/smlsr/ForgeQA/pull/75",
         "id": null,
-        "openedAt": null,
+        "openedAt": "2026-10-07T14:11:20Z",
         "reviewedAt": null,
-        "bugbot": null,
+        "bugbot": "pass",
         "bugbotEvidence": null,
-        "ci": null,
+        "ci": "green",
         "approvedAt": null,
-        "mergedAt": null
+        "mergedAt": "2026-10-07T15:05:36Z",
+        "agentFinished": true,
+        "opened": true,
+        "rollup": "green",
+        "bugbotFixed": 0,
+        "mergeAttempt": "rejected",
+        "via": "local",
+        "sha": "6505713b1fbcf20eab77ad3acfbfb1e4cb649430",
+        "mergeMethod": "squash"
       },
       "jira": {
-        "status": "To Do",
-        "lastCommentAt": null,
+        "status": "Done",
+        "lastCommentAt": "2026-10-07T15:06:17Z",
         "externalId": "A-018",
         "id": "10357",
-        "cloudId": "0a6a166e-8729-44fb-8ee6-7fcf65dd9ebe"
+        "cloudId": "0a6a166e-8729-44fb-8ee6-7fcf65dd9ebe",
+        "lastSync": {
+          "event": "done",
+          "result": "moved",
+          "at": "2026-10-07T15:06:17Z",
+          "detail": null
+        },
+        "lastAttempt": {
+          "event": "done",
+          "result": "moved",
+          "at": "2026-10-07T15:06:17Z",
+          "from": "In Progress",
+          "to": "Done",
+          "error": null,
+          "detail": null
+        },
+        "startedAt": "2026-10-07T13:54:07Z",
+        "previousStatus": "To Do",
+        "comments": {
+          "claim": {
+            "at": "2026-10-07T13:54:07Z",
+            "id": "10410"
+          },
+          "pr-opened": {
+            "at": "2026-10-07T14:11:27Z",
+            "id": "10430"
+          },
+          "bugbot": {
+            "at": "2026-10-07T15:06:17Z",
+            "id": "10444"
+          },
+          "ci": {
+            "at": "2026-10-07T15:06:17Z",
+            "id": "10444"
+          },
+          "merged": {
+            "at": "2026-10-07T15:06:17Z",
+            "id": "10444"
+          }
+        },
+        "doneAt": "2026-10-07T15:06:17Z"
       },
       "events": [
         {
@@ -11430,15 +12860,61 @@
           "type": "status",
           "from": "queued",
           "to": "claimed"
+        },
+        {
+          "at": "2026-10-07T13:44:49Z",
+          "type": "status",
+          "from": "claimed",
+          "to": "recovering"
+        },
+        {
+          "at": "2026-10-07T13:44:49Z",
+          "type": "recovery",
+          "recoveries": 1,
+          "agent": "shuttle-A-018-r1"
+        },
+        {
+          "at": "2026-10-07T15:03:11Z",
+          "type": "bugbot",
+          "value": "pass"
+        },
+        {
+          "at": "2026-10-07T15:03:11Z",
+          "type": "ci",
+          "value": "green"
+        },
+        {
+          "at": "2026-10-07T15:05:36Z",
+          "type": "status",
+          "from": "review",
+          "to": "merged"
         }
       ],
-      "updatedAt": "2026-10-07T12:27:08Z",
+      "updatedAt": "2026-10-07T15:05:36Z",
       "jiraMapping": "mapped",
-      "recoveries": 0,
+      "recoveries": 1,
       "claimedAt": "2026-10-07T12:27:08Z",
-      "workerStartedAt": "2026-10-07T12:27:08Z",
-      "lastSeenAt": "2026-10-07T12:27:08Z",
-      "checkout": "cloud-vm"
+      "workerStartedAt": "2026-10-07T13:44:49Z",
+      "checkout": "worktree",
+      "recoveryPriorStatus": "claimed",
+      "recoveredAt": "2026-10-07T13:44:49Z",
+      "worktree": null,
+      "isolation": "worktree",
+      "lastSeenAt": "2026-10-07T13:51:14Z",
+      "plan": {
+        "body": "tasks/A-018/PLAN.md",
+        "blockers": [],
+        "decisions": []
+      },
+      "result": {
+        "body": "tasks/A-018/RESULT.json"
+      },
+      "subagentResult": "result: A-018 ok hostname=cursor branch=warp/A-018-FQA-326 cwd=/workspace/.warp/worktrees/A-018 memory=7",
+      "reportedHostname": "cursor",
+      "parentHostname": "cursor",
+      "assumptions": [
+        "cmd/qa-api/routes.go and pkg/lib/auth/routes.go are the append-only route files this repo allows for a new route."
+      ]
     },
     "A-022": {
       "id": "A-022",
@@ -11463,7 +12939,14 @@
       "locks": [
         "cmd/qa-api/handlers/datasets",
         "tasks/A-022",
-        "docs/technical/api/datasets-custom-verifiers-api.md"
+        "docs/technical/api/datasets-custom-verifiers-api.md",
+        "api/openapi/forge-qa.yaml",
+        "cmd/qa-api/routes.go",
+        "docs/technical/contracts/CONFIG-KEYS.md",
+        "packages/contracts/src/generated/datasets.ts",
+        "packages/contracts/src/generated/manifest.json",
+        "packages/contracts/src/generated/verifiers.ts",
+        "pkg/lib/auth/routes.go"
       ],
       "critical": false,
       "rankDays": 4.222222222222222,
@@ -11472,29 +12955,56 @@
       "acs": null,
       "plannedStart": null,
       "plannedMerge": null,
-      "status": "claimed",
-      "agent": "shuttle-A-022",
+      "status": "review",
+      "agent": "shuttle-A-022-r1",
       "branch": "warp/A-022-FQA-328",
       "attempts": 0,
       "minutes": 0,
       "alarm": null,
       "pr": {
-        "url": null,
+        "url": "https://github.com/smlsr/ForgeQA/pull/78",
         "id": null,
-        "openedAt": null,
+        "openedAt": "2026-10-07T14:13:33Z",
         "reviewedAt": null,
         "bugbot": null,
         "bugbotEvidence": null,
         "ci": null,
         "approvedAt": null,
-        "mergedAt": null
+        "mergedAt": null,
+        "agentFinished": true,
+        "opened": true
       },
       "jira": {
-        "status": "To Do",
-        "lastCommentAt": null,
+        "status": "In Progress",
+        "lastCommentAt": "2026-10-07T14:13:42Z",
         "externalId": "A-022",
         "id": "10359",
-        "cloudId": "0a6a166e-8729-44fb-8ee6-7fcf65dd9ebe"
+        "cloudId": "0a6a166e-8729-44fb-8ee6-7fcf65dd9ebe",
+        "lastSync": {
+          "event": "claim",
+          "result": "already",
+          "at": "2026-10-07T13:54:08Z",
+          "detail": null
+        },
+        "lastAttempt": {
+          "event": "claim",
+          "result": "already",
+          "at": "2026-10-07T13:54:08Z",
+          "from": "In Progress",
+          "to": "In Progress",
+          "error": null,
+          "detail": null
+        },
+        "comments": {
+          "claim": {
+            "at": "2026-10-07T13:54:09Z",
+            "id": "10412"
+          },
+          "pr-opened": {
+            "at": "2026-10-07T14:13:42Z",
+            "id": "10432"
+          }
+        }
       },
       "events": [
         {
@@ -11520,15 +13030,45 @@
           "type": "status",
           "from": "queued",
           "to": "claimed"
+        },
+        {
+          "at": "2026-10-07T13:44:49Z",
+          "type": "status",
+          "from": "claimed",
+          "to": "recovering"
+        },
+        {
+          "at": "2026-10-07T13:44:49Z",
+          "type": "recovery",
+          "recoveries": 1,
+          "agent": "shuttle-A-022-r1"
         }
       ],
-      "updatedAt": "2026-10-07T12:27:09Z",
+      "updatedAt": "2026-10-07T13:51:14Z",
       "jiraMapping": "mapped",
-      "recoveries": 0,
+      "recoveries": 1,
       "claimedAt": "2026-10-07T12:27:09Z",
-      "workerStartedAt": "2026-10-07T12:27:09Z",
-      "lastSeenAt": "2026-10-07T12:27:09Z",
-      "checkout": "cloud-vm"
+      "workerStartedAt": "2026-10-07T13:44:49Z",
+      "checkout": "worktree",
+      "recoveryPriorStatus": "claimed",
+      "recoveredAt": "2026-10-07T13:44:49Z",
+      "worktree": ".warp/worktrees/A-022",
+      "isolation": "worktree",
+      "lastSeenAt": "2026-10-07T13:51:14Z",
+      "plan": {
+        "body": "tasks/A-022/PLAN.md",
+        "blockers": [],
+        "decisions": []
+      },
+      "result": {
+        "body": "tasks/A-022/RESULT.json"
+      },
+      "subagentResult": "result: A-022 ok hostname=cursor branch=warp/A-022-FQA-328 cwd=/workspace/.warp/worktrees/A-022 memory=7",
+      "reportedHostname": "cursor",
+      "parentHostname": "cursor",
+      "assumptions": [
+        "OpenAPI, route files, CONFIG-KEYS.md, and regenerated contracts are the shared files this ticket is allowed to update."
+      ]
     },
     "A-003": {
       "id": "A-003",
@@ -11553,7 +13093,24 @@
         "cmd/qa-api/handlers/queue",
         "cmd/qa-api/handlers/dashboard",
         "tasks/A-003",
-        "docs/technical/api/work-queue-api-dashboard-counters.md"
+        "docs/technical/api/work-queue-api-dashboard-counters.md",
+        "api/openapi/forge-qa.yaml",
+        "apps/web/console/src/api/dashboard.test.tsx",
+        "cmd/qa-api/router.go",
+        "cmd/qa-api/routes.go",
+        "cmd/qa-api/work_dashboard_integration_test.go",
+        "cmd/qa-api/work_dashboard_test.go",
+        "db/migrations/008_rollups.sql",
+        "db/migrations/README.md",
+        "docs/technical/contracts/SCHEMA-ADDENDUM-2.md",
+        "packages/contracts/src/generated/dashboard.ts",
+        "packages/contracts/src/generated/manifest.json",
+        "packages/contracts/src/generated/queue.ts",
+        "packages/testing/src/fixtures/manual.ts",
+        "pkg/lib/auth/routes.go",
+        "pkg/lib/db/schema_test.go",
+        "pkg/lib/queue",
+        "tasks/lessons/general--A-003--ac-command-can-name-a-package-that-does-not-exist.md"
       ],
       "critical": false,
       "rankDays": 3.6666666666666665,
@@ -11562,29 +13119,60 @@
       "acs": null,
       "plannedStart": null,
       "plannedMerge": null,
-      "status": "claimed",
-      "agent": "shuttle-A-003",
+      "status": "review",
+      "agent": "shuttle-A-003-r1",
       "branch": "warp/A-003-FQA-325",
       "attempts": 0,
       "minutes": 0,
       "alarm": null,
       "pr": {
-        "url": null,
+        "url": "https://github.com/smlsr/ForgeQA/pull/84",
         "id": null,
-        "openedAt": null,
+        "openedAt": "2026-10-07T14:46:55Z",
         "reviewedAt": null,
         "bugbot": null,
         "bugbotEvidence": null,
         "ci": null,
         "approvedAt": null,
-        "mergedAt": null
+        "mergedAt": null,
+        "agentFinished": true,
+        "opened": true
       },
       "jira": {
-        "status": "To Do",
-        "lastCommentAt": null,
+        "status": "In Progress",
+        "lastCommentAt": "2026-10-07T15:48:37Z",
         "externalId": "A-003",
         "id": "10356",
-        "cloudId": "0a6a166e-8729-44fb-8ee6-7fcf65dd9ebe"
+        "cloudId": "0a6a166e-8729-44fb-8ee6-7fcf65dd9ebe",
+        "lastSync": {
+          "event": "claim",
+          "result": "already",
+          "at": "2026-10-07T13:54:08Z",
+          "detail": null
+        },
+        "lastAttempt": {
+          "event": "claim",
+          "result": "already",
+          "at": "2026-10-07T13:54:08Z",
+          "from": "In Progress",
+          "to": "In Progress",
+          "error": null,
+          "detail": null
+        },
+        "comments": {
+          "claim": {
+            "at": "2026-10-07T13:54:08Z",
+            "id": "10405"
+          },
+          "pr-opened": {
+            "at": "2026-10-07T14:47:49Z",
+            "id": "10438"
+          },
+          "ci": {
+            "at": "2026-10-07T15:48:37Z",
+            "id": "10476"
+          }
+        }
       },
       "events": [
         {
@@ -11610,15 +13198,42 @@
           "type": "status",
           "from": "queued",
           "to": "claimed"
+        },
+        {
+          "at": "2026-10-07T13:44:49Z",
+          "type": "status",
+          "from": "claimed",
+          "to": "recovering"
+        },
+        {
+          "at": "2026-10-07T13:44:49Z",
+          "type": "recovery",
+          "recoveries": 1,
+          "agent": "shuttle-A-003-r1"
         }
       ],
-      "updatedAt": "2026-10-07T12:27:06Z",
+      "updatedAt": "2026-10-07T13:51:14Z",
       "jiraMapping": "mapped",
-      "recoveries": 0,
+      "recoveries": 1,
       "claimedAt": "2026-10-07T12:27:06Z",
-      "workerStartedAt": "2026-10-07T12:27:06Z",
-      "lastSeenAt": "2026-10-07T12:27:06Z",
-      "checkout": "cloud-vm"
+      "workerStartedAt": "2026-10-07T13:44:49Z",
+      "checkout": "worktree",
+      "recoveryPriorStatus": "claimed",
+      "recoveredAt": "2026-10-07T13:44:49Z",
+      "worktree": ".warp/worktrees/A-003",
+      "isolation": "worktree",
+      "lastSeenAt": "2026-10-07T13:51:14Z",
+      "plan": {
+        "body": "tasks/A-003/PLAN.md",
+        "blockers": [],
+        "decisions": []
+      },
+      "result": {
+        "body": "tasks/A-003/RESULT.json"
+      },
+      "subagentResult": "result: A-003 ok hostname=cursor branch=warp/A-003-FQA-325 cwd=/workspace/.warp/worktrees/A-003 memory=7",
+      "reportedHostname": "cursor",
+      "parentHostname": "cursor"
     },
     "A-019": {
       "id": "A-019",
@@ -11643,7 +13258,9 @@
       "locks": [
         "cmd/qa-api/handlers/repo",
         "tasks/A-019",
-        "docs/technical/api/repository-api.md"
+        "docs/technical/api/repository-api.md",
+        "cmd/qa-api/routes.go",
+        "pkg/lib/auth/routes.go"
       ],
       "critical": false,
       "rankDays": 3.6666666666666665,
@@ -11652,29 +13269,77 @@
       "acs": null,
       "plannedStart": null,
       "plannedMerge": null,
-      "status": "claimed",
-      "agent": "shuttle-A-019",
+      "status": "review",
+      "agent": "shuttle-A-019-r1",
       "branch": "warp/A-019-FQA-327",
-      "attempts": 0,
+      "attempts": 1,
       "minutes": 0,
       "alarm": null,
       "pr": {
-        "url": null,
+        "url": "https://github.com/smlsr/ForgeQA/pull/68",
         "id": null,
-        "openedAt": null,
+        "openedAt": "2026-10-07T14:03:00Z",
         "reviewedAt": null,
-        "bugbot": null,
-        "bugbotEvidence": null,
-        "ci": null,
+        "bugbot": "pass",
+        "bugbotEvidence": "Re-review of the truncation fix found no bugs. Route files merged with main (voice, library, models, and repo) in 5a0bd6d. CI not green on that sha yet.",
+        "ci": "pending",
         "approvedAt": null,
-        "mergedAt": null
+        "mergedAt": null,
+        "agentFinished": true,
+        "opened": true,
+        "rollup": "pending",
+        "bugbotFindings": 1,
+        "comments": {
+          "bugbot": {
+            "at": "2026-10-07T15:33:46Z",
+            "id": "6041193350"
+          },
+          "ci": {
+            "at": "2026-10-07T15:33:46Z",
+            "id": "6041193350"
+          }
+        },
+        "bugbotFixed": 1
       },
       "jira": {
-        "status": "To Do",
-        "lastCommentAt": null,
+        "status": "In Progress",
+        "lastCommentAt": "2026-10-07T14:03:06Z",
         "externalId": "A-019",
         "id": "10358",
-        "cloudId": "0a6a166e-8729-44fb-8ee6-7fcf65dd9ebe"
+        "cloudId": "0a6a166e-8729-44fb-8ee6-7fcf65dd9ebe",
+        "lastSync": {
+          "event": "claim",
+          "result": "already",
+          "at": "2026-10-07T13:54:08Z",
+          "detail": null
+        },
+        "lastAttempt": {
+          "event": "claim",
+          "result": "already",
+          "at": "2026-10-07T13:54:08Z",
+          "from": "In Progress",
+          "to": "In Progress",
+          "error": null,
+          "detail": null
+        },
+        "comments": {
+          "claim": {
+            "at": "2026-10-07T13:54:08Z",
+            "id": "10411"
+          },
+          "pr-opened": {
+            "at": "2026-10-07T14:03:06Z",
+            "id": "10423"
+          },
+          "bugbot": {
+            "at": "2026-10-07T15:33:33Z",
+            "id": "10471"
+          },
+          "ci": {
+            "at": "2026-10-07T15:33:33Z",
+            "id": "10472"
+          }
+        }
       },
       "events": [
         {
@@ -11700,15 +13365,85 @@
           "type": "status",
           "from": "queued",
           "to": "claimed"
+        },
+        {
+          "at": "2026-10-07T13:44:49Z",
+          "type": "status",
+          "from": "claimed",
+          "to": "recovering"
+        },
+        {
+          "at": "2026-10-07T13:44:49Z",
+          "type": "recovery",
+          "recoveries": 1,
+          "agent": "shuttle-A-019-r1"
+        },
+        {
+          "at": "2026-10-07T15:18:15Z",
+          "type": "status",
+          "from": "review",
+          "to": "fix"
+        },
+        {
+          "at": "2026-10-07T15:18:15Z",
+          "type": "bugbot",
+          "value": "fail"
+        },
+        {
+          "at": "2026-10-07T15:18:15Z",
+          "type": "ci",
+          "value": "green"
+        },
+        {
+          "at": "2026-10-07T15:34:27Z",
+          "type": "status",
+          "from": "fix",
+          "to": "review"
+        },
+        {
+          "at": "2026-10-07T15:34:27Z",
+          "type": "bugbot",
+          "value": "pass"
+        },
+        {
+          "at": "2026-10-07T15:34:27Z",
+          "type": "ci",
+          "value": "pending"
+        },
+        {
+          "at": "2026-10-07T15:41:27Z",
+          "type": "ci",
+          "value": "green"
         }
       ],
-      "updatedAt": "2026-10-07T12:27:07Z",
+      "updatedAt": "2026-10-07T15:41:27Z",
       "jiraMapping": "mapped",
-      "recoveries": 0,
+      "recoveries": 1,
       "claimedAt": "2026-10-07T12:27:06Z",
-      "workerStartedAt": "2026-10-07T12:27:06Z",
-      "lastSeenAt": "2026-10-07T12:27:07Z",
-      "checkout": "cloud-vm"
+      "workerStartedAt": "2026-10-07T13:44:49Z",
+      "checkout": "worktree",
+      "recoveryPriorStatus": "claimed",
+      "recoveredAt": "2026-10-07T13:44:49Z",
+      "worktree": ".warp/worktrees/A-019",
+      "isolation": "worktree",
+      "lastSeenAt": "2026-10-07T13:51:14Z",
+      "plan": {
+        "body": "tasks/A-019/PLAN.md",
+        "blockers": [],
+        "decisions": []
+      },
+      "result": {
+        "body": "tasks/A-019/RESULT.json"
+      },
+      "subagentResult": "result: A-019 ok hostname=cursor branch=warp/A-019-FQA-327 cwd=/workspace/.warp/worktrees/A-019 memory=3",
+      "reportedHostname": "cursor",
+      "parentHostname": "cursor",
+      "assumptions": [
+        "cmd/qa-api/routes.go and pkg/lib/auth/routes.go are the append-only route files this repo allows for a new route."
+      ],
+      "blockers": [
+        "C-010 pkg/lib/repo and the local_fs Scm adapter are not on main; routes answer 503 repo_unavailable until a Resolver is wired into routeDeps.Repos."
+      ]
     },
     "U-003": {
       "id": "U-003",
@@ -12353,7 +14088,9 @@
         "pkg/lib/git",
         "pkg/lib/connectors/localfs",
         "tasks/C-006",
-        "docs/technical/connectors/git-operations-library-local-fs.md"
+        "docs/technical/connectors/git-operations-library-local-fs.md",
+        "docs/technical/contracts/CONFIG-KEYS.md",
+        "tasks/lessons/general--C-006--git-helper-gets-get-appended.md"
       ],
       "critical": false,
       "rankDays": 3.1666666666666665,
@@ -12362,29 +14099,68 @@
       "acs": null,
       "plannedStart": null,
       "plannedMerge": null,
-      "status": "claimed",
-      "agent": "shuttle-C-006",
+      "status": "fix",
+      "agent": "shuttle-C-006-r1",
       "branch": "warp/C-006-FQA-337",
-      "attempts": 0,
+      "attempts": 1,
       "minutes": 0,
       "alarm": null,
       "pr": {
-        "url": null,
+        "url": "https://github.com/smlsr/ForgeQA/pull/70",
         "id": null,
-        "openedAt": null,
+        "openedAt": "2026-10-07T14:07:08Z",
         "reviewedAt": null,
-        "bugbot": null,
-        "bugbotEvidence": null,
-        "ci": null,
+        "bugbot": "fail",
+        "bugbotEvidence": "On a cache miss, prepare clones with an empty ref, so a shallow cache cannot check out the requested qa/* or feature/* ref. pkg/lib/git/cache.go:170-183.",
+        "ci": "green",
         "approvedAt": null,
-        "mergedAt": null
+        "mergedAt": null,
+        "agentFinished": true,
+        "opened": true,
+        "rollup": "green",
+        "bugbotFindings": 1
       },
       "jira": {
-        "status": "To Do",
-        "lastCommentAt": null,
+        "status": "In Progress",
+        "lastCommentAt": "2026-10-07T15:48:37Z",
         "externalId": "C-006",
         "id": "10368",
-        "cloudId": "0a6a166e-8729-44fb-8ee6-7fcf65dd9ebe"
+        "cloudId": "0a6a166e-8729-44fb-8ee6-7fcf65dd9ebe",
+        "lastSync": {
+          "event": "claim",
+          "result": "moved",
+          "at": "2026-10-07T13:54:07Z",
+          "detail": null
+        },
+        "lastAttempt": {
+          "event": "claim",
+          "result": "moved",
+          "at": "2026-10-07T13:54:07Z",
+          "from": "To Do",
+          "to": "In Progress",
+          "error": null,
+          "detail": null
+        },
+        "startedAt": "2026-10-07T13:54:07Z",
+        "previousStatus": "To Do",
+        "comments": {
+          "claim": {
+            "at": "2026-10-07T13:54:07Z",
+            "id": "10416"
+          },
+          "pr-opened": {
+            "at": "2026-10-07T14:07:15Z",
+            "id": "10425"
+          },
+          "bugbot": {
+            "at": "2026-10-07T15:11:11Z",
+            "id": "10453"
+          },
+          "ci": {
+            "at": "2026-10-07T15:48:37Z",
+            "id": "10477"
+          }
+        }
       },
       "events": [
         {
@@ -12410,15 +14186,61 @@
           "type": "status",
           "from": "queued",
           "to": "claimed"
+        },
+        {
+          "at": "2026-10-07T13:44:49Z",
+          "type": "status",
+          "from": "claimed",
+          "to": "recovering"
+        },
+        {
+          "at": "2026-10-07T13:44:49Z",
+          "type": "recovery",
+          "recoveries": 1,
+          "agent": "shuttle-C-006-r1"
+        },
+        {
+          "at": "2026-10-07T15:10:15Z",
+          "type": "status",
+          "from": "review",
+          "to": "fix"
+        },
+        {
+          "at": "2026-10-07T15:10:15Z",
+          "type": "bugbot",
+          "value": "fail"
+        },
+        {
+          "at": "2026-10-07T15:10:15Z",
+          "type": "ci",
+          "value": "green"
         }
       ],
-      "updatedAt": "2026-10-07T12:27:05Z",
+      "updatedAt": "2026-10-07T15:10:15Z",
       "jiraMapping": "mapped",
-      "recoveries": 0,
+      "recoveries": 1,
       "claimedAt": "2026-10-07T12:27:05Z",
-      "workerStartedAt": "2026-10-07T12:27:05Z",
-      "lastSeenAt": "2026-10-07T12:27:05Z",
-      "checkout": "cloud-vm"
+      "workerStartedAt": "2026-10-07T13:44:49Z",
+      "checkout": "worktree",
+      "recoveryPriorStatus": "claimed",
+      "recoveredAt": "2026-10-07T13:44:49Z",
+      "worktree": ".warp/worktrees/C-006",
+      "isolation": "worktree",
+      "lastSeenAt": "2026-10-07T13:51:14Z",
+      "plan": {
+        "body": "tasks/C-006/PLAN.md",
+        "blockers": [],
+        "decisions": []
+      },
+      "result": {
+        "body": "tasks/C-006/RESULT.json"
+      },
+      "subagentResult": "result: C-006 ok hostname=cursor branch=warp/C-006-FQA-337 cwd=/workspace/.warp/worktrees/C-006 memory=2",
+      "reportedHostname": "cursor",
+      "parentHostname": "cursor",
+      "assumptions": [
+        "CONFIG-KEYS.md is the append-only config-key file, and tasks/lessons/ is a new lesson file this repo allows."
+      ]
     },
     "U-006": {
       "id": "U-006",
@@ -12720,7 +14542,11 @@
         "tasks/U-010",
         "docs/technical/console/voice-scenario-studio.md",
         "docs/user/console/voice-scenario-studio.md",
-        "docs/user/img/07-voice-studio.png"
+        "docs/user/img/07-voice-studio.png",
+        "apps/web/console/src/app/coming-soon.test.tsx",
+        "apps/web/console/e2e/smoke.spec.ts",
+        "apps/web/console/e2e/tasks.mjs",
+        "apps/web/console/e2e/voice-studio.spec.ts"
       ],
       "critical": false,
       "rankDays": 3.7222222222222223,
@@ -12729,12 +14555,12 @@
       "acs": null,
       "plannedStart": null,
       "plannedMerge": null,
-      "status": "queued",
-      "agent": null,
-      "branch": null,
+      "status": "claimed",
+      "agent": "repair-U-010-1",
+      "branch": "warp/U-010-FQA-344",
       "attempts": 0,
       "minutes": 0,
-      "alarm": null,
+      "alarm": "lock-escape",
       "pr": {
         "url": null,
         "id": null,
@@ -12747,15 +14573,121 @@
         "mergedAt": null
       },
       "jira": {
-        "status": "To Do",
-        "lastCommentAt": null,
+        "status": "In Progress",
+        "lastCommentAt": "2026-10-07T15:51:44Z",
         "externalId": "U-010",
         "id": "10375",
-        "cloudId": "0a6a166e-8729-44fb-8ee6-7fcf65dd9ebe"
+        "cloudId": "0a6a166e-8729-44fb-8ee6-7fcf65dd9ebe",
+        "lastSync": {
+          "event": "claim",
+          "result": "moved",
+          "at": "2026-10-07T15:08:15Z",
+          "detail": null
+        },
+        "lastAttempt": {
+          "event": "claim",
+          "result": "moved",
+          "at": "2026-10-07T15:08:15Z",
+          "from": "To Do",
+          "to": "In Progress",
+          "error": null,
+          "detail": null
+        },
+        "startedAt": "2026-10-07T15:08:15Z",
+        "previousStatus": "To Do",
+        "comments": {
+          "claim": {
+            "at": "2026-10-07T15:08:15Z",
+            "id": "10447"
+          },
+          "alarm": {
+            "at": "2026-10-07T15:51:44Z",
+            "id": "10481"
+          }
+        }
       },
-      "events": [],
-      "updatedAt": null,
-      "jiraMapping": "mapped"
+      "events": [
+        {
+          "at": "2026-10-07T15:07:14Z",
+          "type": "status",
+          "from": "queued",
+          "to": "claimed"
+        },
+        {
+          "at": "2026-10-07T15:51:09Z",
+          "type": "status",
+          "from": "claimed",
+          "to": "alarm"
+        },
+        {
+          "at": "2026-10-07T15:51:09Z",
+          "type": "alarm",
+          "value": "lock-escape"
+        },
+        {
+          "at": "2026-10-07T15:51:09Z",
+          "type": "status",
+          "from": "alarm",
+          "to": "claimed"
+        },
+        {
+          "at": "2026-10-07T15:51:09Z",
+          "type": "alarm-repair",
+          "value": "started",
+          "attempts": 1,
+          "agent": "repair-U-010-1",
+          "added": [
+            "apps/web/console/src/app/coming-soon.test.tsx",
+            "apps/web/console/e2e/smoke.spec.ts",
+            "apps/web/console/e2e/tasks.mjs",
+            "apps/web/console/e2e/voice-studio.spec.ts"
+          ]
+        }
+      ],
+      "updatedAt": "2026-10-07T15:51:09Z",
+      "jiraMapping": "mapped",
+      "claimedAt": "2026-10-07T15:07:14Z",
+      "workerStartedAt": "2026-10-07T15:51:09Z",
+      "recoveries": 0,
+      "worktree": ".warp/worktrees/U-010",
+      "checkout": "worktree",
+      "isolation": "worktree",
+      "plan": {
+        "body": "tasks/U-010/PLAN.md",
+        "blockers": [],
+        "decisions": []
+      },
+      "result": {
+        "body": "tasks/U-010/RESULT.json"
+      },
+      "escaped": [
+        "apps/web/console/src/app/coming-soon.test.tsx",
+        "apps/web/console/e2e/smoke.spec.ts",
+        "apps/web/console/e2e/tasks.mjs",
+        "apps/web/console/e2e/voice-studio.spec.ts"
+      ],
+      "addedLocks": [
+        "apps/web/console/src/app/coming-soon.test.tsx",
+        "apps/web/console/e2e/smoke.spec.ts",
+        "apps/web/console/e2e/tasks.mjs",
+        "apps/web/console/e2e/voice-studio.spec.ts"
+      ],
+      "alarmRepairs": 1,
+      "alarmRepair": {
+        "state": "working",
+        "attempts": 1,
+        "startedAt": "2026-10-07T15:51:09Z",
+        "agent": "repair-U-010-1",
+        "gaveUp": false,
+        "added": [
+          "apps/web/console/src/app/coming-soon.test.tsx",
+          "apps/web/console/e2e/smoke.spec.ts",
+          "apps/web/console/e2e/tasks.mjs",
+          "apps/web/console/e2e/voice-studio.spec.ts"
+        ]
+      },
+      "subagentResult": "result: U-010 failed lock-escape (no PR open, 4 paths outside the locks) hostname=cursor branch=warp/U-010-FQA-344 cwd=/workspace/.warp/worktrees/U-010 memory=7GiB",
+      "repairAgentId": "bc-8fe0ac7b-5749-51f9-84d6-c2a04ff2308d"
     },
     "U-002": {
       "id": "U-002",
@@ -13059,7 +14991,22 @@
         "pkg/lib/projects",
         "pkg/lib/audit",
         "tasks/A-001",
-        "docs/technical/api/projects-members-tenants-archive-audit.md"
+        "docs/technical/api/projects-members-tenants-archive-audit.md",
+        "api/openapi/forge-qa.yaml",
+        "apps/web/console/src/api/tenants.test.tsx",
+        "cmd/qa-api/routes.go",
+        "cmd/qa-api/routes_projects_test.go",
+        "packages/contracts/src/generated/audit.ts",
+        "packages/contracts/src/generated/manifest.json",
+        "packages/contracts/src/generated/projects.ts",
+        "packages/contracts/src/generated/tenants.ts",
+        "packages/contracts/test/imports.test.ts",
+        "packages/testing/src/fixtures/audit.ts",
+        "packages/testing/src/fixtures/projects.ts",
+        "packages/testing/src/fixtures/store.ts",
+        "pkg/lib/auth/routes.go",
+        "tasks/lessons/console--A-001--contracts-import-scan-matches-a-from-parameter.md",
+        "tasks/lessons/console--A-001--tightening-a-contract-breaks-shared-mock-fixtures.md"
       ],
       "critical": false,
       "rankDays": 3.111111111111111,
@@ -13068,29 +15015,56 @@
       "acs": null,
       "plannedStart": null,
       "plannedMerge": null,
-      "status": "claimed",
-      "agent": "shuttle-A-001",
+      "status": "review",
+      "agent": "shuttle-A-001-r1",
       "branch": "warp/A-001-FQA-346",
       "attempts": 0,
       "minutes": 0,
       "alarm": null,
       "pr": {
-        "url": null,
+        "url": "https://github.com/smlsr/ForgeQA/pull/82",
         "id": null,
-        "openedAt": null,
+        "openedAt": "2026-10-07T14:46:55Z",
         "reviewedAt": null,
         "bugbot": null,
         "bugbotEvidence": null,
         "ci": null,
         "approvedAt": null,
-        "mergedAt": null
+        "mergedAt": null,
+        "agentFinished": true,
+        "opened": true
       },
       "jira": {
-        "status": "To Do",
-        "lastCommentAt": null,
+        "status": "In Progress",
+        "lastCommentAt": "2026-10-07T14:47:49Z",
         "externalId": "A-001",
         "id": "10377",
-        "cloudId": "0a6a166e-8729-44fb-8ee6-7fcf65dd9ebe"
+        "cloudId": "0a6a166e-8729-44fb-8ee6-7fcf65dd9ebe",
+        "lastSync": {
+          "event": "claim",
+          "result": "already",
+          "at": "2026-10-07T13:54:08Z",
+          "detail": null
+        },
+        "lastAttempt": {
+          "event": "claim",
+          "result": "already",
+          "at": "2026-10-07T13:54:08Z",
+          "from": "In Progress",
+          "to": "In Progress",
+          "error": null,
+          "detail": null
+        },
+        "comments": {
+          "claim": {
+            "at": "2026-10-07T13:54:08Z",
+            "id": "10404"
+          },
+          "pr-opened": {
+            "at": "2026-10-07T14:47:49Z",
+            "id": "10437"
+          }
+        }
       },
       "events": [
         {
@@ -13116,15 +15090,42 @@
           "type": "status",
           "from": "queued",
           "to": "claimed"
+        },
+        {
+          "at": "2026-10-07T13:44:49Z",
+          "type": "status",
+          "from": "claimed",
+          "to": "recovering"
+        },
+        {
+          "at": "2026-10-07T13:44:49Z",
+          "type": "recovery",
+          "recoveries": 1,
+          "agent": "shuttle-A-001-r1"
         }
       ],
-      "updatedAt": "2026-10-07T12:27:05Z",
+      "updatedAt": "2026-10-07T13:51:14Z",
       "jiraMapping": "mapped",
-      "recoveries": 0,
+      "recoveries": 1,
       "claimedAt": "2026-10-07T12:27:04Z",
-      "workerStartedAt": "2026-10-07T12:27:04Z",
-      "lastSeenAt": "2026-10-07T12:27:05Z",
-      "checkout": "cloud-vm"
+      "workerStartedAt": "2026-10-07T13:44:49Z",
+      "checkout": "worktree",
+      "recoveryPriorStatus": "claimed",
+      "recoveredAt": "2026-10-07T13:44:49Z",
+      "worktree": ".warp/worktrees/A-001",
+      "isolation": "worktree",
+      "lastSeenAt": "2026-10-07T13:51:14Z",
+      "plan": {
+        "body": "tasks/A-001/PLAN.md",
+        "blockers": [],
+        "decisions": []
+      },
+      "result": {
+        "body": "tasks/A-001/RESULT.json"
+      },
+      "subagentResult": "result: A-001 ok hostname=cursor branch=warp/A-001-FQA-346 cwd=/workspace/.warp/worktrees/A-001 memory=7",
+      "reportedHostname": "cursor",
+      "parentHostname": "cursor"
     },
     "K-005": {
       "id": "K-005",
@@ -13335,7 +15336,13 @@
         "pkg/lib/models",
         "cmd/qa-api/handlers/models",
         "tasks/P-013",
-        "docs/technical/platform/model-router.md"
+        "docs/technical/platform/model-router.md",
+        "cmd/qa-api/routes.go",
+        "cmd/qa-api/ready.go",
+        "cmd/qa-api/ready_models_test.go",
+        "pkg/lib/auth/routes.go",
+        "docs/technical/contracts/CONFIG-KEYS.md",
+        "tasks/lessons/platform--P-013--bus-forbids-token-keys-in-event-data.md"
       ],
       "critical": false,
       "rankDays": 2.111111111111111,
@@ -13344,29 +15351,74 @@
       "acs": null,
       "plannedStart": null,
       "plannedMerge": null,
-      "status": "claimed",
-      "agent": "shuttle-P-013",
+      "status": "merged",
+      "agent": "shuttle-P-013-r1",
       "branch": "warp/P-013-FQA-363",
       "attempts": 0,
       "minutes": 0,
       "alarm": null,
       "pr": {
-        "url": null,
+        "url": "https://github.com/smlsr/ForgeQA/pull/80",
         "id": null,
-        "openedAt": null,
+        "openedAt": "2026-10-07T14:15:03Z",
         "reviewedAt": null,
-        "bugbot": null,
+        "bugbot": "pass",
         "bugbotEvidence": null,
-        "ci": null,
+        "ci": "green",
         "approvedAt": null,
-        "mergedAt": null
+        "mergedAt": "2026-10-07T15:03:38Z",
+        "agentFinished": true,
+        "opened": true,
+        "rollup": "green",
+        "bugbotFixed": 0,
+        "via": "local",
+        "sha": "5307ce432f0af6bf2697f772f060bb3f22226720",
+        "mergeMethod": "squash"
       },
       "jira": {
-        "status": "To Do",
-        "lastCommentAt": null,
+        "status": "Done",
+        "lastCommentAt": "2026-10-07T15:06:16Z",
         "externalId": "P-013",
         "id": "10394",
-        "cloudId": "0a6a166e-8729-44fb-8ee6-7fcf65dd9ebe"
+        "cloudId": "0a6a166e-8729-44fb-8ee6-7fcf65dd9ebe",
+        "lastSync": {
+          "event": "done",
+          "result": "moved",
+          "at": "2026-10-07T15:06:16Z",
+          "detail": null
+        },
+        "lastAttempt": {
+          "event": "done",
+          "result": "moved",
+          "at": "2026-10-07T15:06:16Z",
+          "from": "In Progress",
+          "to": "Done",
+          "error": null,
+          "detail": null
+        },
+        "comments": {
+          "claim": {
+            "at": "2026-10-07T13:54:09Z",
+            "id": "10417"
+          },
+          "pr-opened": {
+            "at": "2026-10-07T14:15:09Z",
+            "id": "10436"
+          },
+          "bugbot": {
+            "at": "2026-10-07T15:06:16Z",
+            "id": "10441"
+          },
+          "ci": {
+            "at": "2026-10-07T15:06:16Z",
+            "id": "10441"
+          },
+          "merged": {
+            "at": "2026-10-07T15:06:16Z",
+            "id": "10441"
+          }
+        },
+        "doneAt": "2026-10-07T15:06:16Z"
       },
       "events": [
         {
@@ -13392,15 +15444,61 @@
           "type": "status",
           "from": "queued",
           "to": "claimed"
+        },
+        {
+          "at": "2026-10-07T13:44:49Z",
+          "type": "status",
+          "from": "claimed",
+          "to": "recovering"
+        },
+        {
+          "at": "2026-10-07T13:44:49Z",
+          "type": "recovery",
+          "recoveries": 1,
+          "agent": "shuttle-P-013-r1"
+        },
+        {
+          "at": "2026-10-07T15:03:10Z",
+          "type": "bugbot",
+          "value": "pass"
+        },
+        {
+          "at": "2026-10-07T15:03:10Z",
+          "type": "ci",
+          "value": "green"
+        },
+        {
+          "at": "2026-10-07T15:03:38Z",
+          "type": "status",
+          "from": "review",
+          "to": "merged"
         }
       ],
-      "updatedAt": "2026-10-07T12:27:04Z",
+      "updatedAt": "2026-10-07T15:03:38Z",
       "jiraMapping": "mapped",
-      "recoveries": 0,
+      "recoveries": 1,
       "claimedAt": "2026-10-07T12:27:04Z",
-      "workerStartedAt": "2026-10-07T12:27:04Z",
-      "lastSeenAt": "2026-10-07T12:27:04Z",
-      "checkout": "cloud-vm"
+      "workerStartedAt": "2026-10-07T13:44:49Z",
+      "checkout": "worktree",
+      "recoveryPriorStatus": "claimed",
+      "recoveredAt": "2026-10-07T13:44:49Z",
+      "worktree": null,
+      "isolation": "worktree",
+      "lastSeenAt": "2026-10-07T13:51:14Z",
+      "plan": {
+        "body": "tasks/P-013/PLAN.md",
+        "blockers": [],
+        "decisions": []
+      },
+      "result": {
+        "body": "tasks/P-013/RESULT.json"
+      },
+      "subagentResult": "result: P-013 ok hostname=cursor branch=warp/P-013-FQA-363 cwd=/workspace/.warp/worktrees/P-013 memory=7",
+      "reportedHostname": "cursor",
+      "parentHostname": "cursor",
+      "assumptions": [
+        "routes.go, auth/routes.go, ready.go, and CONFIG-KEYS.md are the shared files this ticket updates. ready.go edits existing lines, so a later ticket touching that function can conflict."
+      ]
     },
     "I-004": {
       "id": "I-004",
@@ -14629,17 +16727,19 @@
   "metrics": {
     "total": 145,
     "byStatus": {
-      "merged": 42,
-      "claimed": 18,
-      "queued": 85,
+      "merged": 50,
+      "review": 13,
+      "queued": 77,
+      "claimed": 4,
+      "fix": 1,
       "done": 0
     },
-    "done": 42,
-    "pct": 29.0,
+    "done": 50,
+    "pct": 34.5,
     "minutes": 762,
-    "remainingHours": 1009.5,
+    "remainingHours": 940.5,
     "criticalHoursLeft": 68.0,
-    "etaHours": 126.2,
+    "etaHours": 117.6,
     "bySize": {
       "M": 58,
       "L": 39,
@@ -14649,26 +16749,30 @@
     "byModule": {
       "null": 145
     },
-    "computedAt": "2026-10-07T12:29:15Z"
+    "computedAt": "2026-10-07T15:51:09Z"
   },
   "runComplete": false,
-  "stoppedAt": "2026-10-07T12:29:09Z",
+  "stoppedAt": null,
   "listener": {
-    "state": "stopped",
-    "agentId": "listener-20261007-1225",
+    "state": "running",
+    "agentId": "listener-20261007-1345",
     "pid": null,
-    "startedAt": "2026-10-07T12:26:39Z",
-    "stoppedAt": "2026-10-07T12:29:09Z"
+    "startedAt": "2026-10-07T13:46:19Z",
+    "stoppedAt": null,
+    "lastSeenAt": "2026-10-07T13:46:19Z",
+    "turn": "turn-20261007-1345"
   },
   "runStartedAt": "2026-10-06T17:45:47Z",
   "alarmRepair": {
-    "tried": [],
-    "passOpen": false,
-    "passStartedAt": "2026-10-07T12:27:03Z",
-    "checkedAt": "2026-10-07T12:27:03Z",
-    "active": null,
+    "tried": [
+      "U-010"
+    ],
+    "passOpen": true,
+    "passStartedAt": "2026-10-07T15:51:09Z",
+    "checkedAt": "2026-10-07T15:51:09Z",
+    "active": "U-010",
     "naming": null
   },
-  "reportGeneratedAt": "2026-10-07T12:00:00Z",
-  "runEndedAt": "2026-10-07T12:00:00Z"
+  "reportGeneratedAt": "2026-10-07T12:29:17Z",
+  "runEndedAt": "2026-10-07T12:29:17Z"
 }
