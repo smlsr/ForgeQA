@@ -777,7 +777,11 @@ func TestPipeline_AC7_GracefulShutdownFinishesTheCurrentStageThenStops(t *testin
 	go func() {
 		done <- h.Runner.Handle(ctx, pipeline.RunStarted{RunID: pipelinetest.RunID, ProjectID: pipelinetest.ProjectID})
 	}()
-	<-started
+	select {
+	case <-started:
+	case <-time.After(5 * time.Second):
+		t.Fatal("S03 never started")
+	}
 	cancel()
 	time.Sleep(20 * time.Millisecond)
 	select {
