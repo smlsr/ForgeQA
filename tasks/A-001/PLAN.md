@@ -2,8 +2,8 @@
 ticket: A-001
 prompt: Implement A-001
 branch: warp/A-001-FQA-346
-status: building            # planning | building | verifying | pr-open | partial (see Blockers)
-updated: 2026-10-07T02:10
+status: pr-open            # planning | building | verifying | pr-open | partial (see Blockers)
+updated: 2026-10-07T02:25
 ---
 # A-001 — Projects, members, tenants, archive and audit API with tenancy enforcement
 
@@ -13,12 +13,12 @@ qa-api serves `/v1/projects`, members, archive, `/v1/tenants` and `/v1/audit` wi
 ## Acceptance criteria → tests
 | AC | Test names | Command | Status |
 |---|---|---|---|
-| AC-1 | `TestProjects_AC1_CreateReturns201AndClonesBasePackConfigAndAudit` (handler), `TestProjects_AC1_CreateSeedsSkillsEnvironmentRevision` (service) | `go test ./cmd/qa-api/... ./pkg/lib/projects/... -run AC1` | todo |
-| AC-2 | `TestProjects_AC2_BodyTenantIsIgnored` | `go test ./cmd/qa-api/... -run AC2` | todo |
-| AC-3 | `TestProjects_AC3_OtherTenantGets404WithoutNameOrKey`, `TestProjects_AC3_ListShowsOnlyOwnProjects` | `go test ./cmd/qa-api/... -run AC3` | todo |
-| AC-4 | `TestProjects_AC4_AssertActiveRejectsArchived`, `TestProjects_AC4_ArchiveIsIdempotent`, `TestProjects_AC4_LastProjectAdminCannotBeRemoved` | `go test ./cmd/qa-api/... ./pkg/lib/projects/... -run AC4` | todo |
-| AC-5 | `TestProjects_AC5_NonAdminCannotCreateProjectOrTenant`, `TestProjects_AC5_ViewerAuditShowsOnlyOwnProjects` | `go test ./cmd/qa-api/... -run AC5` | todo |
-| AC-6 | all of the above plus 401/403/404/409/422 cases, membership filtering, base-pack clone, audit recording | `go test ./cmd/qa-api/... ./pkg/lib/projects/... ./pkg/lib/audit/...` | todo |
+| AC-1 | `TestProjects_AC1_CreateReturns201AndClonesBasePackConfigAndAudit` (handler), `TestProjects_AC1_CreateSeedsSkillsEnvironmentRevision` (service) | `go test ./cmd/qa-api/... ./pkg/lib/projects/... -run AC1` | pass |
+| AC-2 | `TestProjects_AC2_BodyTenantIsIgnored` | `go test ./cmd/qa-api/... -run AC2` | pass |
+| AC-3 | `TestProjects_AC3_OtherTenantGets404WithoutNameOrKey`, `TestProjects_AC3_ListShowsOnlyOwnProjects` | `go test ./cmd/qa-api/... -run AC3` | pass |
+| AC-4 | `TestProjects_AC4_AssertActiveRejectsArchived`, `TestProjects_AC4_ArchiveIsIdempotent`, `TestProjects_AC4_LastProjectAdminCannotBeRemoved` | `go test ./cmd/qa-api/... ./pkg/lib/projects/... -run AC4` | pass |
+| AC-5 | `TestProjects_AC5_NonAdminCannotCreateProjectOrTenant`, `TestProjects_AC5_ViewerAuditShowsOnlyOwnProjects` | `go test ./cmd/qa-api/... -run AC5` | pass |
+| AC-6 | all of the above plus 401/403/404/409/422 cases, membership filtering, base-pack clone, audit recording | `go test ./cmd/qa-api/... ./pkg/lib/projects/... ./pkg/lib/audit/...` | pass |
 
 ## Files (all inside my lock units or the append-only list)
 - `pkg/lib/audit/` — `Record(ctx, action, payload)`, transactional insert, `List` query, middleware to carry the sink
@@ -31,13 +31,13 @@ qa-api serves `/v1/projects`, members, archive, `/v1/tenants` and `/v1/audit` wi
 
 ## Steps
 - [x] 1. Read ticket, middleware, db, models, fixtures, lessons
-- [ ] 2. `pkg/lib/audit` + tests — proves AC-1 (audit row), AC-5 (viewer filter), AC-6
-- [ ] 3. `pkg/lib/projects` + tests against dbtest — proves AC-1, AC-4, AC-6
-- [ ] 4. Handlers, route rules, `Mount` wiring + tests with fixture tokens — proves AC-1..AC-6
-- [ ] 5. OpenAPI schemas and regenerated contracts
-- [ ] 6. Technical page
-- [ ] Verify: every AC command, `make check`, self-review of the full diff
-- [ ] RESULT.json filled, PR opened
+- [x] 2. `pkg/lib/audit` + tests — proves AC-1 (audit row), AC-5 (viewer filter), AC-6
+- [x] 3. `pkg/lib/projects` + tests against dbtest — proves AC-1, AC-4, AC-6
+- [x] 4. Handlers, route rules, `Mount` wiring + tests with fixture tokens — proves AC-1..AC-6
+- [x] 5. OpenAPI schemas and regenerated contracts
+- [x] 6. Technical page
+- [x] Verify: every AC command, `make check`, self-review of the full diff
+- [x] RESULT.json filled, PR opened
 
 ## Decisions
 - **Route patterns use `{projectId}`.** `auth.Project` reads the path parameter by that name. OpenAPI keeps `{id}` for these paths (the merged spec already uses it and the stubs in `forge-qa-ext.yaml` use it); A-024 normalises parameter names. Source: P-008 page.
@@ -52,13 +52,20 @@ qa-api serves `/v1/projects`, members, archive, `/v1/tenants` and `/v1/audit` wi
 - **`packages/contracts` regenerated** because the definition of done asks for it when OpenAPI changes and the drift test fails otherwise.
 
 ## Blockers
-<!-- none yet -->
+- `make check` stops at `docs-check`, whose MkDocs build needs Docker (not on this runner); `go run ./cmd/docs-check` passes and every other gate (fmt, vet, lint, test, forbidden) passed.
+- `@forge-qa/ui` tests need the Playwright Chromium build, missing here; unrelated to this change.
+- Left open (RESULT.json openQuestions): durable idempotency store, cross-tenant tenant list, typed `from`/`to` audit parameters, typed 201 body of `POST /v1/tenants`.
 
 ## Re-plans
 <!-- none -->
 
 ## Verification
-<!-- filled before the PR -->
+- `go test -count=1 -cover ./cmd/qa-api/... ./pkg/lib/projects/... ./pkg/lib/audit/...` ok; coverage projects 92.6%, audit 91.9%; same with `-race`. Log: `/opt/cursor/artifacts/a-001-verification.log`.
+- Each AC command (`-run AC1` .. `AC5`) passes; full `go test ./...`, `go vet ./...`, `golangci-lint run ./...`, `gofmt -l`, `scripts/forbidden.sh` clean; `gitleaks dir` clean on touched directories.
+- Mutation checks: removing the last-admin guard fails `TestProjects_AC4_LastProjectAdminCannotBeRemoved` (service and HTTP); giving every caller the tenant-wide audit view fails `TestProjects_AC5_ViewerAuditShowsOnlyOwnProjects`.
+- Live run: qa-api built and run against Postgres as the unprivileged `forgeqa_app` role, real RLS: `/opt/cursor/artifacts/a-001-live-api.log` (201, body tenant ignored, 422, 409, 403, 404 without name, 401, archive, last_admin, viewer audit).
+- Behaviour on `Main` for comparison: `GET/POST /v1/projects` were not mounted at all (404 `not_found`).
+- Contracts: `pnpm --filter @forge-qa/contracts gen` changes only audit, projects, tenants and the manifest; `pnpm turbo run lint typecheck test` passes except `@forge-qa/ui` (no Chromium).
 
 ## Review
-<!-- filled before the PR -->
+What changed: the A-001 API (handlers, service, audit, route rules, mount), OpenAPI schemas, regenerated contracts, technical page. Why: first real resource that proves the tenancy rules. Risks: `router.go` and `packages/contracts/src/generated` are outside the lock units (see Decisions); `POST /v1/tenants` writes its audit row into the new tenant's log. Follow-ups: A-002 calls `projects.AssertActive`; A-024 matches `{projectId}` with `{id}`; K-001 replaces `cloneBasePack`. Lessons: three files in `tasks/lessons/`.

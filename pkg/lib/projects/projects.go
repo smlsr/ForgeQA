@@ -129,7 +129,7 @@ func (s *Service) Create(ctx context.Context, claims common.Claims, in CreateInp
 	if err := validateCreate(in); err != nil {
 		return Project{}, err
 	}
-	settings, pack, err := s.effectiveSettings(in.Settings)
+	settings, pack, err := effectiveSettings(in.Settings, s.basePack)
 	if err != nil {
 		return Project{}, err
 	}
@@ -190,9 +190,10 @@ func validateCreate(in CreateInput) error {
 }
 
 // effectiveSettings returns the settings document to store and the skill keys
-// to clone. A document without skills.basePack gets the service's pack, so the
-// first config revision records what was cloned.
-func (s *Service) effectiveSettings(raw json.RawMessage) (datatypes.JSON, []string, error) {
+// it names. When the document has no skills.basePack and fallback is not nil,
+// fallback is written into it, so the first config revision records what was
+// cloned; a nil fallback leaves the document as the caller wrote it.
+func effectiveSettings(raw json.RawMessage, fallback []string) (datatypes.JSON, []string, error) {
 	doc := map[string]any{}
 	if t := strings.TrimSpace(string(raw)); t != "" && t != "null" {
 		if err := json.Unmarshal(raw, &doc); err != nil || doc == nil {
@@ -217,14 +218,16 @@ func (s *Service) effectiveSettings(raw json.RawMessage) (datatypes.JSON, []stri
 			pack = append(pack, key)
 		}
 	} else {
-		pack = slices.Clone(s.basePack)
+		pack = slices.Clone(fallback)
 	}
 	pack = dedupe(pack)
-	if skills == nil {
-		skills = map[string]any{}
-		doc["skills"] = skills
+	if _, named := skills["basePack"]; named || fallback != nil {
+		if skills == nil {
+			skills = map[string]any{}
+			doc["skills"] = skills
+		}
+		skills["basePack"] = pack
 	}
-	skills["basePack"] = pack
 	body, err := json.Marshal(doc)
 	if err != nil {
 		return nil, nil, fmt.Errorf("projects: encode settings: %w", err)
@@ -449,7 +452,7 @@ func (s *Service) Update(ctx context.Context, claims common.Claims, id string, i
 	var settings datatypes.JSON
 	if hasSettings {
 		var err error
-		if settings, _, err = s.effectiveSettings(in.Settings); err != nil {
+		if settings, _, err = effectiveSettings(in.Settings, nil); err != nil {
 			return Project{}, err
 		}
 	}

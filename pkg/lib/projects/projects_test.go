@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"net/http"
+	"strings"
 	"testing"
 
 	"gorm.io/gorm"
@@ -273,11 +274,15 @@ func TestProjects_AC6_UpdateChangesNameAndWritesARevisionForSettings(t *testing.
 	if string(p.Settings) == "" {
 		t.Fatalf("settings missing from the answer")
 	}
-	if n := count(t, env, adminT1, &models.ConfigRevision{}, "project_id = 'p-hos' AND kind = 'qa'"); n != 1 {
-		t.Fatalf("qa revisions = %d, want 1", n)
+	p, err = svc.Update(ctx, adminT1, "p-hos", projects.UpdateInput{Settings: json.RawMessage(`{"pipeline":{"planApproval":false}}`)})
+	if err != nil || strings.Contains(string(p.Settings), "basePack") {
+		t.Fatalf("an update must not inject the default pack: %s (%v)", p.Settings, err)
 	}
-	if n := count(t, env, adminT1, &models.Audit{}, "project_id = 'p-hos' AND action = 'project.updated'"); n != 2 {
-		t.Fatalf("project.updated rows = %d, want 2", n)
+	if n := count(t, env, adminT1, &models.ConfigRevision{}, "project_id = 'p-hos' AND kind = 'qa'"); n != 2 {
+		t.Fatalf("qa revisions = %d, want 2", n)
+	}
+	if n := count(t, env, adminT1, &models.Audit{}, "project_id = 'p-hos' AND action = 'project.updated'"); n != 3 {
+		t.Fatalf("project.updated rows = %d, want 3", n)
 	}
 }
 
