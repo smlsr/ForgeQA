@@ -1878,3 +1878,18 @@
 {"commentId": "6044037810", "event": "pr-opened", "id": "A-024", "ts": "2026-10-07T18:16:59Z", "type": "jira-comment", "where": "pr"}
 {"commentId": "6044037828", "event": "pr-opened", "id": "K-001", "ts": "2026-10-07T18:16:59Z", "type": "jira-comment", "where": "pr"}
 {"commentId": "6044037812", "event": "pr-opened", "id": "W-009", "ts": "2026-10-07T18:16:59Z", "type": "jira-comment", "where": "pr"}
+{"ts": "2026-10-07T18:26:18Z", "type": "subagent-stop"}
+{"commentId": "pending", "event": "bugbot", "id": "A-003", "ts": "2026-10-07T18:26:18Z", "type": "jira-comment", "where": "jira"}
+{"detail": null, "event": "claim", "from": "To Do", "id": "P-012", "result": "moved", "to": "In Progress", "ts": "2026-10-07T18:26:51Z", "type": "jira"}
+{"commentId": "10517", "event": "claim", "id": "P-012", "ts": "2026-10-07T18:26:51Z", "type": "jira-comment", "where": "jira"}
+{"commentId": "10517", "event": "pr-opened", "id": "P-012", "ts": "2026-10-07T18:26:51Z", "type": "jira-comment", "where": "jira"}
+{"detail": null, "event": "claim", "from": "To Do", "id": "A-002", "result": "moved", "to": "In Progress", "ts": "2026-10-07T18:26:51Z", "type": "jira"}
+{"commentId": "10518", "event": "claim", "id": "A-002", "ts": "2026-10-07T18:26:51Z", "type": "jira-comment", "where": "jira"}
+{"commentId": "10518", "event": "pr-opened", "id": "A-002", "ts": "2026-10-07T18:26:52Z", "type": "jira-comment", "where": "jira"}
+{"detail": null, "event": "claim", "from": "To Do", "id": "W-006", "result": "moved", "to": "In Progress", "ts": "2026-10-07T18:26:52Z", "type": "jira"}
+{"commentId": "10519", "event": "claim", "id": "W-006", "ts": "2026-10-07T18:26:52Z", "type": "jira-comment", "where": "jira"}
+{"commentId": "10519", "event": "pr-opened", "id": "W-006", "ts": "2026-10-07T18:26:52Z", "type": "jira-comment", "where": "jira"}
+{"commentId": "10520", "event": "bugbot-rerun", "id": "A-003", "ts": "2026-10-07T18:26:52Z", "type": "jira-comment", "where": "jira"}
+{"agentId": "listener-20261007-1743", "reason": "turn-ended", "ts": "2026-10-07T18:26:52Z", "type": "listener-stop"}
+{"agentId": "listener-20261007-1826", "pid": null, "ts": "2026-10-07T18:26:52Z", "turn": "turn-20261007-1826", "type": "listener-start"}
+{"agentId": "listener-20261007-1826", "reason": "recycle", "restarts": 1, "ts": "2026-10-07T18:26:52Z", "type": "listener-restart"}
