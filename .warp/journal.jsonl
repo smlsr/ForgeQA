@@ -1834,3 +1834,10 @@
 {"detail": null, "event": "done", "from": "In Progress", "id": "W-007", "result": "moved", "to": "Done", "ts": "2026-10-07T17:52:48Z", "type": "jira"}
 {"commentId": "10498", "event": "merged", "id": "W-007", "ts": "2026-10-07T17:52:48Z", "type": "jira-comment", "where": "jira"}
 {"commentId": "noted", "event": "bugbot", "id": "A-022", "ts": "2026-10-07T17:52:48Z", "type": "jira-comment", "where": "jira"}
+{"agent": "shuttle-A-013-r1", "from": "review", "id": "A-013", "to": "review", "ts": "2026-10-07T17:55:11Z", "type": "set"}
+{"actions": ["bugbot", "bugbot", "ci", "ci"], "id": "A-013", "ts": "2026-10-07T17:55:11Z", "type": "jira-intent"}
+{"agent": "shuttle-A-011", "from": "review", "id": "A-011", "to": "fix", "ts": "2026-10-07T17:55:11Z", "type": "set"}
+{"actions": ["bugbot", "bugbot"], "id": "A-011", "ts": "2026-10-07T17:55:12Z", "type": "jira-intent"}
+{"commentId": "10502", "event": "bugbot", "id": "A-013", "ts": "2026-10-07T17:55:39Z", "type": "jira-comment", "where": "jira"}
+{"commentId": "10502", "event": "ci", "id": "A-013", "ts": "2026-10-07T17:55:39Z", "type": "jira-comment", "where": "jira"}
+{"commentId": "10503", "event": "bugbot", "id": "A-011", "ts": "2026-10-07T17:55:39Z", "type": "jira-comment", "where": "jira"}

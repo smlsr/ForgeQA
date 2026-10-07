@@ -5862,9 +5862,9 @@
         "id": null,
         "openedAt": "2026-10-07T14:13:33Z",
         "reviewedAt": null,
-        "bugbot": null,
-        "bugbotEvidence": null,
-        "ci": null,
+        "bugbot": "fail",
+        "bugbotEvidence": "Review of 31 files found no bugs. webhook.go and ticket.go were not reviewed. Held.",
+        "ci": "green",
         "approvedAt": null,
         "mergedAt": null,
         "agentFinished": true,
@@ -5931,7 +5931,7 @@
             "log": "trivy rejects a known-vulnerable image green"
           }
         ],
-        "rollup": "green",
+        "rollup": "pending",
         "check": "green",
         "checkName": "make ci",
         "bugbotRequested": true,
@@ -10060,9 +10060,9 @@
         "id": null,
         "openedAt": "2026-10-07T16:00:04Z",
         "reviewedAt": null,
-        "bugbot": null,
-        "bugbotEvidence": null,
-        "ci": "green",
+        "bugbot": "pass",
+        "bugbotEvidence": "Bugbot found no bugs. Clarification routes kept beside repo routes on main. CI not green on that sha yet.",
+        "ci": "pending",
         "approvedAt": null,
         "mergedAt": null,
         "agentFinished": true,
@@ -10135,15 +10135,17 @@
             "log": "trivy rejects a known-vulnerable image green"
           }
         ],
-        "rollup": "green",
+        "rollup": "pending",
         "check": "green",
         "checkName": "make ci",
         "bugbotRequested": true,
-        "bugbotRequestedCycle": 0
+        "bugbotRequestedCycle": 0,
+        "bugbotFixed": 0,
+        "ciRetries": 1
       },
       "jira": {
         "status": "In Progress",
-        "lastCommentAt": "2026-10-07T16:00:17Z",
+        "lastCommentAt": "2026-10-07T17:55:39Z",
         "externalId": "A-013",
         "id": "10324",
         "cloudId": "0a6a166e-8729-44fb-8ee6-7fcf65dd9ebe",
@@ -10172,6 +10174,14 @@
           "pr-opened": {
             "at": "2026-10-07T16:00:17Z",
             "id": "10488"
+          },
+          "bugbot": {
+            "at": "2026-10-07T17:55:39Z",
+            "id": "10502"
+          },
+          "ci": {
+            "at": "2026-10-07T17:55:39Z",
+            "id": "10502"
           }
         }
       },
@@ -10204,9 +10214,19 @@
           "at": "2026-10-07T17:48:48Z",
           "type": "ci",
           "value": "green"
+        },
+        {
+          "at": "2026-10-07T17:55:11Z",
+          "type": "bugbot",
+          "value": "pass"
+        },
+        {
+          "at": "2026-10-07T17:55:11Z",
+          "type": "ci",
+          "value": "pending"
         }
       ],
-      "updatedAt": "2026-10-07T17:48:48Z",
+      "updatedAt": "2026-10-07T17:55:11Z",
       "jiraMapping": "mapped",
       "claimedAt": "2026-10-07T15:48:50Z",
       "workerStartedAt": "2026-10-07T17:43:06Z",
@@ -10499,8 +10519,8 @@
         "openedAt": "2026-10-07T16:21:40Z",
         "reviewedAt": null,
         "bugbot": null,
-        "bugbotEvidence": null,
-        "ci": null,
+        "bugbotEvidence": "Bugbot reported 2 findings and the validator removed all of them, so the review was not clean. No surviving defect. CI is green. Held.",
+        "ci": "green",
         "approvedAt": null,
         "mergedAt": null,
         "agentFinished": true,
@@ -10573,7 +10593,7 @@
             "log": "trivy rejects a known-vulnerable image green"
           }
         ],
-        "rollup": "green",
+        "rollup": "pending",
         "check": "green",
         "checkName": "make ci",
         "bugbotRequested": true,
@@ -11052,10 +11072,10 @@
       "acs": null,
       "plannedStart": null,
       "plannedMerge": null,
-      "status": "review",
+      "status": "fix",
       "agent": "shuttle-A-011",
       "branch": "warp/A-011-FQA-292",
-      "attempts": 0,
+      "attempts": 1,
       "minutes": 0,
       "alarm": null,
       "pr": {
@@ -11063,8 +11083,8 @@
         "id": null,
         "openedAt": "2026-10-07T15:29:56Z",
         "reviewedAt": null,
-        "bugbot": null,
-        "bugbotEvidence": null,
+        "bugbot": "fail",
+        "bugbotEvidence": "After rework, a later approve is rejected already_decided because check treats every qa_plan_approvals row as final. pkg/lib/approvals/plan.go:372-376.",
         "ci": null,
         "approvedAt": null,
         "mergedAt": null,
@@ -11138,15 +11158,16 @@
             "log": "trivy rejects a known-vulnerable image green"
           }
         ],
-        "rollup": "green",
+        "rollup": "pending",
         "check": "green",
         "checkName": "make ci",
         "bugbotRequested": true,
-        "bugbotRequestedCycle": 0
+        "bugbotRequestedCycle": 0,
+        "bugbotFindings": 1
       },
       "jira": {
         "status": "In Progress",
-        "lastCommentAt": "2026-10-07T15:08:16Z",
+        "lastCommentAt": "2026-10-07T17:55:39Z",
         "externalId": "A-011",
         "id": "10323",
         "cloudId": "0a6a166e-8729-44fb-8ee6-7fcf65dd9ebe",
@@ -11175,6 +11196,10 @@
           "pr-opened": {
             "at": "2026-10-07T15:33:33Z",
             "id": "10470"
+          },
+          "bugbot": {
+            "at": "2026-10-07T17:55:39Z",
+            "id": "10503"
           }
         }
       },
@@ -11196,9 +11221,20 @@
           "type": "status",
           "from": "coding",
           "to": "review"
+        },
+        {
+          "at": "2026-10-07T17:55:11Z",
+          "type": "status",
+          "from": "review",
+          "to": "fix"
+        },
+        {
+          "at": "2026-10-07T17:55:11Z",
+          "type": "bugbot",
+          "value": "fail"
         }
       ],
-      "updatedAt": "2026-10-07T16:12:22Z",
+      "updatedAt": "2026-10-07T17:55:11Z",
       "jiraMapping": "mapped",
       "claimedAt": "2026-10-07T15:07:15Z",
       "workerStartedAt": "2026-10-07T15:07:15Z",
@@ -19468,9 +19504,10 @@
     "total": 145,
     "byStatus": {
       "merged": 55,
-      "review": 13,
+      "review": 12,
       "coding": 12,
       "queued": 65,
+      "fix": 1,
       "done": 0
     },
     "done": 55,
@@ -19488,7 +19525,7 @@
     "byModule": {
       "null": 145
     },
-    "computedAt": "2026-10-07T17:52:48Z"
+    "computedAt": "2026-10-07T17:55:11Z"
   },
   "runComplete": false,
   "stoppedAt": null,
