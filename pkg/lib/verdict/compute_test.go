@@ -269,11 +269,13 @@ func TestCompute_unmappedFailuresStillMoveTheOverall(t *testing.T) {
 
 func TestCompute_overallInputsThatCapAtRisk(t *testing.T) {
 	for name, mod := range map[string]func(*verdict.Input){
-		"budget stopped":   func(in *verdict.Input) { in.BudgetStopped = true },
-		"assumptions":      func(in *verdict.Input) { in.Assumptions = []string{"assumed staging seed"} },
-		"integrity failed": func(in *verdict.Input) { in.Integrity = []common.IntegrityCheck{{Check: "assertion_density", Passed: false}} },
-		"risk gate":        func(in *verdict.Input) { in.Measurements.MutationScore = verdict.Float(10) },
-		"no ACs at all":    func(in *verdict.Input) { in.ACs, in.Cases = nil, nil },
+		"budget stopped": func(in *verdict.Input) { in.BudgetStopped = true },
+		"assumptions":    func(in *verdict.Input) { in.Assumptions = []string{"assumed staging seed"} },
+		"integrity failed": func(in *verdict.Input) {
+			in.Integrity = []common.IntegrityCheck{{Check: "assertion_density", Passed: false}}
+		},
+		"risk gate":     func(in *verdict.Input) { in.Measurements.MutationScore = verdict.Float(10) },
+		"no ACs at all": func(in *verdict.Input) { in.ACs, in.Cases = nil, nil },
 	} {
 		in := base("AC-1")
 		in.Suites = []common.SuiteResult{suite("gotest-unit", passed("T1", "C-AC-1"))}
