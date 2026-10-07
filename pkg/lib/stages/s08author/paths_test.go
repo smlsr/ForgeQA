@@ -164,6 +164,16 @@ func TestS08_AC6_aSecondTicketOfTheRunAddsToTheSamePassBranch(t *testing.T) {
 	if prs, _ := r.scm.ListPRs(context.Background()); len(prs) != 1 {
 		t.Errorf("pull requests = %d, want one for both tickets", len(prs))
 	}
+	if n := len(r.scm.CallsTo("OpenPR")); n != 1 {
+		t.Errorf("OpenPR calls = %d: a continuing ticket must not open the pull request again", n)
+	}
+	prs, _ := r.scm.ListPRs(context.Background())
+	if second.Output.PRURL != prs[0].URL {
+		t.Errorf("PRURL = %q, want the existing %q", second.Output.PRURL, prs[0].URL)
+	}
+	if _, ok := r.scm.PRComment(prs[0].ID, "forge-qa:s08:HOS-77"); !ok {
+		t.Error("the existing pull request comment was not updated")
+	}
 }
 
 func TestS08_AC6_pushFailureFailsWithTheCommitRecorded(t *testing.T) {
