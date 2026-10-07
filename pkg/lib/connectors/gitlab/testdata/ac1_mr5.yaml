@@ -1,0 +1,367 @@
+---
+version: 2
+interactions:
+    - id: 0
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: gitlab.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+            Private-Token:
+                - '[REDACTED]'
+        url: https://gitlab.com/api/v4/projects/acme%2Fapp/merge_requests/5
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 279
+        uncompressed: false
+        body: |
+            {"iid":5,"title":"FQA-12 Add login","description":"Adds the login form.\n\nCloses FQA-12.","state":"opened","source_branch":"feature/FQA-12-login","target_branch":"main","sha":"79b4301f0a6a1f8bace3010aa3f14ccb169434cd","web_url":"https://gitlab.com/acme/app/-/merge_requests/5"}
+        headers:
+            Content-Length:
+                - "279"
+            Content-Type:
+                - application/json
+            Date:
+                - Wed, 07 Oct 2026 14:00:26 GMT
+        status: 200 OK
+        code: 200
+        duration: 783.675µs
+    - id: 1
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: gitlab.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+            Private-Token:
+                - '[REDACTED]'
+        url: https://gitlab.com/api/v4/projects/acme%2Fapp/merge_requests/5
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 279
+        uncompressed: false
+        body: |
+            {"iid":5,"title":"FQA-12 Add login","description":"Adds the login form.\n\nCloses FQA-12.","state":"opened","source_branch":"feature/FQA-12-login","target_branch":"main","sha":"79b4301f0a6a1f8bace3010aa3f14ccb169434cd","web_url":"https://gitlab.com/acme/app/-/merge_requests/5"}
+        headers:
+            Content-Length:
+                - "279"
+            Content-Type:
+                - application/json
+            Date:
+                - Wed, 07 Oct 2026 14:00:26 GMT
+        status: 200 OK
+        code: 200
+        duration: 125.599µs
+    - id: 2
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: gitlab.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+            Private-Token:
+                - '[REDACTED]'
+        url: https://gitlab.com/api/v4/projects/acme%2Fapp/merge_requests/5/diffs?page=1&per_page=100
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 607
+        uncompressed: false
+        body: |
+            [{"deleted_file":false,"diff":"@@ -1,2 +1,3 @@\n package main\n+func login() {}\n \n","new_file":false,"new_path":"src/login.go","old_path":"src/login.go","renamed_file":false},{"deleted_file":false,"diff":"@@ -0,0 +1 @@\n+package main\n","new_file":true,"new_path":"src/form.go","old_path":"src/form.go","renamed_file":false},{"deleted_file":false,"diff":"","new_file":false,"new_path":"docs/readme.md","old_path":"old/readme.md","renamed_file":true},{"deleted_file":true,"diff":"@@ -1 +0,0 @@\n-package main\n","new_file":false,"new_path":"src/legacy.go","old_path":"src/legacy.go","renamed_file":false}]
+        headers:
+            Content-Length:
+                - "607"
+            Content-Type:
+                - application/json
+            Date:
+                - Wed, 07 Oct 2026 14:00:26 GMT
+        status: 200 OK
+        code: 200
+        duration: 439.642µs
+    - id: 3
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: gitlab.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+            Private-Token:
+                - '[REDACTED]'
+        url: https://gitlab.com/api/v4/projects/acme%2Fapp/merge_requests/5/notes?order_by=created_at&page=1&per_page=100&sort=asc
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 301
+        uncompressed: false
+        body: |
+            [{"id":9001,"body":"assigned to @jdoe","system":true,"author":{"username":"root"}},{"id":9002,"body":"Looks good to me.","system":false,"author":{"username":"reviewer"}},{"id":9003,"body":"\u003c!-- forge-qa:verdict --\u003e\nQA verdict: pending","system":false,"author":{"username":"forge-qa-bot"}}]
+        headers:
+            Content-Length:
+                - "301"
+            Content-Type:
+                - application/json
+            Date:
+                - Wed, 07 Oct 2026 14:00:26 GMT
+        status: 200 OK
+        code: 200
+        duration: 181.696µs
+    - id: 4
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: gitlab.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+            Private-Token:
+                - '[REDACTED]'
+        url: https://gitlab.com/api/v4/projects/acme%2Fapp/merge_requests/5/notes?order_by=created_at&page=1&per_page=100&sort=asc
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 301
+        uncompressed: false
+        body: |
+            [{"id":9001,"body":"assigned to @jdoe","system":true,"author":{"username":"root"}},{"id":9002,"body":"Looks good to me.","system":false,"author":{"username":"reviewer"}},{"id":9003,"body":"\u003c!-- forge-qa:verdict --\u003e\nQA verdict: pending","system":false,"author":{"username":"forge-qa-bot"}}]
+        headers:
+            Content-Length:
+                - "301"
+            Content-Type:
+                - application/json
+            Date:
+                - Wed, 07 Oct 2026 14:00:26 GMT
+        status: 200 OK
+        code: 200
+        duration: 130.949µs
+    - id: 5
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 64
+        transfer_encoding: []
+        trailer: {}
+        host: gitlab.com
+        remote_addr: ""
+        request_uri: ""
+        body: '{"body":"\u003c!-- forge-qa:verdict --\u003e\nQA verdict: PASS"}'
+        form: {}
+        headers:
+            Accept:
+                - application/json
+            Content-Type:
+                - application/json
+            Private-Token:
+                - '[REDACTED]'
+        url: https://gitlab.com/api/v4/projects/acme%2Fapp/merge_requests/5/notes/9003
+        method: PUT
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 127
+        uncompressed: false
+        body: |
+            {"id":9003,"body":"\u003c!-- forge-qa:verdict --\u003e\nQA verdict: PASS","system":false,"author":{"username":"forge-qa-bot"}}
+        headers:
+            Content-Length:
+                - "127"
+            Content-Type:
+                - application/json
+            Date:
+                - Wed, 07 Oct 2026 14:00:26 GMT
+        status: 200 OK
+        code: 200
+        duration: 88.737µs
+    - id: 6
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: gitlab.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+            Private-Token:
+                - '[REDACTED]'
+        url: https://gitlab.com/api/v4/projects/acme%2Fapp/merge_requests/5/notes?order_by=created_at&page=1&per_page=100&sort=asc
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 298
+        uncompressed: false
+        body: |
+            [{"id":9001,"body":"assigned to @jdoe","system":true,"author":{"username":"root"}},{"id":9002,"body":"Looks good to me.","system":false,"author":{"username":"reviewer"}},{"id":9003,"body":"\u003c!-- forge-qa:verdict --\u003e\nQA verdict: PASS","system":false,"author":{"username":"forge-qa-bot"}}]
+        headers:
+            Content-Length:
+                - "298"
+            Content-Type:
+                - application/json
+            Date:
+                - Wed, 07 Oct 2026 14:00:26 GMT
+        status: 200 OK
+        code: 200
+        duration: 133.067µs
+    - id: 7
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 61
+        transfer_encoding: []
+        trailer: {}
+        host: gitlab.com
+        remote_addr: ""
+        request_uri: ""
+        body: '{"body":"\u003c!-- forge-qa:coverage --\u003e\ncoverage 91%"}'
+        form: {}
+        headers:
+            Accept:
+                - application/json
+            Content-Type:
+                - application/json
+            Private-Token:
+                - '[REDACTED]'
+        url: https://gitlab.com/api/v4/projects/acme%2Fapp/merge_requests/5/notes
+        method: POST
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 124
+        uncompressed: false
+        body: |
+            {"id":9101,"body":"\u003c!-- forge-qa:coverage --\u003e\ncoverage 91%","system":false,"author":{"username":"forge-qa-bot"}}
+        headers:
+            Content-Length:
+                - "124"
+            Content-Type:
+                - application/json
+            Date:
+                - Wed, 07 Oct 2026 14:00:26 GMT
+        status: 201 Created
+        code: 201
+        duration: 103.875µs
+    - id: 8
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: gitlab.com
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+            Private-Token:
+                - '[REDACTED]'
+        url: https://gitlab.com/api/v4/projects/acme%2Fapp/merge_requests/999
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: 28
+        uncompressed: false
+        body: |
+            {"message":"404 Not found"}
+        headers:
+            Content-Length:
+                - "28"
+            Content-Type:
+                - application/json
+            Date:
+                - Wed, 07 Oct 2026 14:00:26 GMT
+        status: 404 Not Found
+        code: 404
+        duration: 71.653µs

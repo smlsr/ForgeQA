@@ -1,0 +1,80 @@
+{
+  "tempId": "W-026",
+  "summary": "pkg/lib/learn: learning engine. OnRunFinished (S11), VerifierUsed (W-031 Learner), Nightly and ProposeHuman create proposals of kind gap, repeated_verifier, pattern, failure_pattern and human with evidence and a draft (skill folder zip, strategy body, template patch, MEMORY suggestions); proposals are deduplicated per signature or shared evidence, published as com.forgeqa.strategy.proposed and notified. Decide applies approve/reject/request_changes and records the decision in MEMORY strategies. Promote promotes experimental skills after green runs and demotes flaky ones.",
+  "acs": [
+    {
+      "id": "AC-1",
+      "status": "pass",
+      "test": "TestLearn_AC1_repeatedVerifierDraftsSkillZip, TestLearn_AC1_repeatedVerifierIsDedupedAndGrows, TestLearn_AC1_twoVerifiersFromOneRunAreNotThree, TestLearn_AC1_modelFailureLeavesNoProposal, TestLearn_AC1_zipIsDeterministic",
+      "evidence": "go test ./pkg/lib/learn/... -run AC1: ok; three sip-header-diff variants (loaded with verifiers.Load, reported through VerifierUsed) give one repeated_verifier proposal with 3 evidence entries; the zip holds skill.yaml (validated against schemas/skill.json), SKILL.md from qa-planner, templates/check.py.tmpl and selftest/ naming the fixture; the unrelated csv-row-count verifier is not clustered"
+    },
+    {
+      "id": "AC-2",
+      "status": "pass",
+      "test": "TestLearn_AC2_gapProposalAndEvent and four more TestLearn_AC2_*",
+      "evidence": "go test ./pkg/lib/learn/... -run AC2: ok; a perf gap with k6-perf not enabled gives a gap proposal with the case as evidence, enableSkill k6-perf and a pin strategy; strategy.proposed published on the bus and sent to the notifier"
+    },
+    {
+      "id": "AC-3",
+      "status": "pass",
+      "test": "TestLearn_AC3_failurePatternDedupedPerSignature and three more TestLearn_AC3_*",
+      "evidence": "go test ./pkg/lib/learn/... -run AC3: ok; 5 runs of 'connection refused 127.0.0.1:6379' classified environment give one failure_pattern proposal with an environments MEMORY suggestion and a strategy note; 4 runs give none; repeated Nightly and a sixth run add evidence to the same open proposal"
+    },
+    {
+      "id": "AC-4",
+      "status": "pass",
+      "test": "TestLearn_AC4_promotionAndDemotion and six more TestLearn_AC4_*",
+      "evidence": "go test ./pkg/lib/learn/... -run AC4: ok; experimental skill with 5 green runs and flake 0.0 becomes approved and MEMORY strategies records it; a skill with 7 green and 3 flaky runs (flake 0.3) is set to proposed and disabled and MEMORY records the rate"
+    },
+    {
+      "id": "AC-5",
+      "status": "pass",
+      "test": "every TestLearn_* test (detectors, drafts with mocks, dedupe, Decide effects, promotion and demotion)",
+      "evidence": "go test ./pkg/lib/learn/... ./pkg/lib/strategies/... -run Learn: ok (learn 89.5% statements, strategies has no Learn tests); go test -race ./pkg/lib/learn/...: ok"
+    }
+  ],
+  "filesChanged": [],
+  "filesAdded": [
+    "pkg/lib/learn/ (doc.go, types.go, engine.go, gap.go, failure.go, pattern.go, verifier.go, verifierhook.go, skillzip.go, human.go, nightly.go, promote.go, decide.go, memstore.go, util.go)",
+    "pkg/lib/learn/*_test.go",
+    "pkg/lib/learn/testdata/runs/ (three sip-header-diff variants and csv-row-count)",
+    "docs/technical/worker/learning-engine.md",
+    "tasks/W-026/PLAN.md",
+    "tasks/W-026/RESULT.json"
+  ],
+  "docs": {
+    "technical": [
+      "docs/technical/worker/learning-engine.md"
+    ],
+    "user": [],
+    "screenshots": []
+  },
+  "migrations": [],
+  "openapiChanged": false,
+  "busEventsChanged": false,
+  "configKeysAdded": [],
+  "assumptions": [
+    "No port covers installing an experimental skill, changing a project skill's maturity, listing the catalog for a test kind, writing a strategy configuration revision or opening a template patch pull request, so learn defines narrow interfaces (Registry, Catalog, Strategies, TemplatePatcher) and tests them with fakes. A-005 and A-016 implement them.",
+    "qa_project_skills has no maturity column; maturity lives on the skill (qa_skills), so Registry.SetMaturity is the single seam for a project-scoped maturity change.",
+    "qa_strategy_proposals has no signature column, so the dedupe signature is stored inside draft JSON; the table store belongs to A-016, MemStore serves tests and processes with no database.",
+    "OnRunFinished takes a RunFinished struct (run, cases, selections, facts, classified failures, authored templates, skill run outcomes) because S11 owns assembling it; the ticket names only OnRunFinished(run).",
+    "Detector thresholds (3 verifier runs, similarity 0.85, 5 pattern runs and 0.8 overlap, 5 failure runs, 3 runs before a demotion) are learn.Config fields with defaults; the ticket lists no config key. learning.promoteAfterGreenRuns and demoteOnFlakeRate are read from the project configuration, then the skill's learning block.",
+    "Demotion applies to experimental skills and to approved skills with origin learned; bundled skills are never demoted by the learner. Product failures never become failure_pattern proposals.",
+    "Deps.Notifier is called directly in addition to the bus event; wiring leaves it nil where the notifier already consumes com.forgeqa.strategy.proposed.",
+    "pkg/lib/strategies has no Learn tests and is not edited; the AC-5 command passes with 'no tests to run' for it."
+  ],
+  "openQuestions": [
+    "The ticket text says skills.Registry.InstallExperimental; no such package exists on main yet, so learn.Registry declares that method and A-005 should satisfy it."
+  ],
+  "blockers": [],
+  "lessons": [],
+  "commands": [
+    "go test ./pkg/lib/learn/... ./pkg/lib/strategies/... -run Learn",
+    "go test -race -cover ./pkg/lib/learn/...",
+    "go test ./pkg/... ./cmd/... ./ci/...",
+    "golangci-lint run ./pkg/lib/learn/...",
+    "make fmt-check vet forbidden",
+    "go run ./cmd/docs-check",
+    "gitleaks detect --log-opts=origin/main..HEAD"
+  ]
+}

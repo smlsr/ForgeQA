@@ -1,0 +1,26 @@
+{
+  "test": {
+    "id": "t04",
+    "caseId": "c-1",
+    "name": "TestOrders_AC1_list",
+    "status": "fail",
+    "attempts": [
+      {
+        "n": 1,
+        "status": "fail",
+        "error": "Get \"http://api.stage.internal:8080/orders\": context deadline exceeded (Client.Timeout exceeded while awaiting headers)"
+      }
+    ]
+  },
+  "acs": [
+    {
+      "id": "AC-1",
+      "text": "Given a cart with items, when the customer places the order, then the API answers 201 and stores the order."
+    }
+  ],
+  "skillKey": "gotest-unit",
+  "envHosts": [
+    "api.stage.internal:8080",
+    "api.stage.internal"
+  ]
+}

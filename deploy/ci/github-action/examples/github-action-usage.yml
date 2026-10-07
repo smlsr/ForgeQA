@@ -1,0 +1,26 @@
+# .github/workflows/forge-qa.yml in a repository under test
+name: forge-qa
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+  issue_comment:
+    types: [created] # /forge-qa retest | fix | approve-plan | accept-risk
+jobs:
+  qa:
+    # an issue_comment event also fires for plain issues and for every comment
+    if: github.event_name == 'pull_request' || (github.event.issue.pull_request && startsWith(github.event.comment.body, '/forge-qa'))
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+      checks: write
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - name: Install the forge-qa CLI
+        run: ./scripts/install-forge-qa.sh # your own step: put the forge-qa binary on PATH
+      - uses: ttec/forge-qa-action@v1 # or: uses: ./deploy/ci/github-action
+        with:
+          api-url: https://qa.example.com
+          api-key: ${{ secrets.FORGE_QA_API_KEY }}
+          project: HOS

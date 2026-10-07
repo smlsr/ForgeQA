@@ -1,0 +1,101 @@
+{
+  "tempId": "W-021",
+  "summary": "S11 dispose: pkg/lib/render (jira_comment, pr_comment, check_summary, slack, verdict_json) and pkg/lib/stages/s11dispose: renders into qa_output_renders, builds the WritePlan in 11-report.json, applies the FAIL-vs-manual-queue disposition, registers authored tests as library candidates, finalizes ledger.json and bundle.json, calls the learner hook.",
+  "acs": [
+    {
+      "id": "AC-1",
+      "status": "pass",
+      "test": "TestS11_AC1_passVerdictRendersEnqueuesAndFinishes, TestRender_AC1_jiraCommentCarriesTheLivingSections",
+      "evidence": "go test ./pkg/lib/render/... ./pkg/lib/stages/s11dispose/... -run AC1: jira_comment with marker, AC matrix, gates, pass history, one label qa:pass; pr_comment and verdict_json stored; write plan in 11-report; one manual queue row; queue.enqueued and run.finished published once; work item done; lock released"
+    },
+    {
+      "id": "AC-2",
+      "status": "pass",
+      "test": "TestS11_AC2_failVerdictKicksBackAndNeverEntersTheManualQueue, TestLabels_AC2_exactlyOneExclusiveLabelForEveryOverall",
+      "evidence": "no manual queue row, work item kicked-back, label qa:fail with remove [qa:pass qa:risk qa:queued-manual qa:needs-clarification], check failure, run.kicked_back published once"
+    },
+    {
+      "id": "AC-3",
+      "status": "pass",
+      "test": "TestS11_AC3_riskEntersTheQueueAndSkipWhenKeepsCleanPassOut, TestS11_AC3_withoutSkipWhenACleanPassIsQueued",
+      "evidence": "risk with skipWhen=pass_and_no_risk: one row overall risk, qa:risk; clean pass: no row, qa:pass; pass with a RISK criterion: row"
+    },
+    {
+      "id": "AC-4",
+      "status": "pass",
+      "test": "TestS11_AC4_ticketlessPlanIsWouldWrite, TestRender_AC4_ticketlessCommentSaysWouldWrite",
+      "evidence": "wouldWrite=true, no tracker part, no check, PR comment only when ref.prUrl exists"
+    },
+    {
+      "id": "AC-5",
+      "status": "pass",
+      "test": "TestS11_AC5_authoredTestsBecomeLibraryCandidates, TestS11_AC5_anUnreadableAssetIsAWarningNotAFailure",
+      "evidence": "two candidate assets with provenance {runId, ticketRef, stepsRev 3, acIds} and 64-hex fingerprint; asset.registered published twice; inventory AC map has both links"
+    },
+    {
+      "id": "AC-6",
+      "status": "pass",
+      "test": "TestRender_AC6_goldenPerOverall, TestS11_AC6_dispositionIsExclusiveForEveryOverall, TestS11_AC6_bundleFilesAndLedgerAreFinalised, TestS11Integration_AC1_rendersHistoryAndInventoryPersistInPostgres",
+      "evidence": "go test ./pkg/lib/render/... ./pkg/lib/stages/s11dispose/... -race: ok; goldens for pass/fail/risk/kicked_back/ticketless; label exclusivity for every overall; XOR; asset registration; lock release and events through the real runner"
+    }
+  ],
+  "filesChanged": [],
+  "filesAdded": [
+    "pkg/lib/render/doc.go",
+    "pkg/lib/render/render.go",
+    "pkg/lib/render/view.go",
+    "pkg/lib/render/labels.go",
+    "pkg/lib/render/render_test.go",
+    "pkg/lib/render/testdata/*.golden",
+    "templates/render/embed.go",
+    "templates/render/jira_comment.md.tmpl",
+    "templates/render/pr_comment.md.tmpl",
+    "templates/render/check_summary.tmpl",
+    "templates/render/slack.tmpl",
+    "pkg/lib/stages/s11dispose/doc.go",
+    "pkg/lib/stages/s11dispose/dispose.go",
+    "pkg/lib/stages/s11dispose/plan.go",
+    "pkg/lib/stages/s11dispose/assets.go",
+    "pkg/lib/stages/s11dispose/store.go",
+    "pkg/lib/stages/s11dispose/store_gorm.go",
+    "pkg/lib/stages/s11dispose/helpers_test.go",
+    "pkg/lib/stages/s11dispose/dispose_test.go",
+    "pkg/lib/stages/s11dispose/store_gorm_integration_test.go",
+    "docs/technical/worker/s11-dispose.md",
+    "tasks/W-021/PLAN.md",
+    "tasks/W-021/RESULT.json"
+  ],
+  "docs": [
+    "docs/technical/worker/s11-dispose.md"
+  ],
+  "migrations": [],
+  "openapiChanged": false,
+  "busEventsChanged": false,
+  "configKeysAdded": [],
+  "assumptions": [
+    "The runner publishes run.finished and releases the lock after S11; S11 moves the work item and publishes run.kicked_back only.",
+    "queue.enqueued is published by the real manual queue (A-007); tests use a double that follows that contract.",
+    "S11 applies manualQueue.skipWhen itself because the port fake ignores it.",
+    "kicked_back verdict labels qa:needs-clarification; running verdict fails the stage.",
+    "RISK check state is pending because ports.Scm.SetStatus has no neutral state.",
+    "Ticketless = local ticket has no tracker key (or S00 source is not jira); dry-run is not stored on the run and is not detected.",
+    "Pass history comes from Store.PreviousVerdicts (qa_verdicts joined to qa_runs).",
+    "Authored test content is read from the SCM at ref.commit, else ref.branch; skill and criteria come from the S06 case with the same path.",
+    "No new otel metric: the catalog is outside the lock units."
+  ],
+  "openQuestions": [],
+  "blockers": [
+    "Not registered in cmd/qa-worker: needs s11dispose.NewGormStore(db) and s11dispose.Register; cmd/ is outside the lock units.",
+    "Real manual queue (A-007) and the learner (W-026) are not on main; the stage uses ports.ManualQueue and a Learner interface.",
+    "qa-poller (C-007) applies the write plan and writes 11-report.applied.json."
+  ],
+  "lessons": [],
+  "commands": [
+    "go test ./pkg/lib/render/... ./pkg/lib/stages/s11dispose/... -race -cover",
+    "go test -tags integration ./pkg/lib/stages/s11dispose/ -run Integration",
+    "golangci-lint run ./pkg/lib/render/... ./pkg/lib/stages/... ./templates/render/...",
+    "make fmt-check vet forbidden",
+    "go run ./cmd/docs-check",
+    "go test ./pkg/lib/pipeline/... ./cmd/..."
+  ]
+}
