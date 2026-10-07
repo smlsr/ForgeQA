@@ -41,9 +41,15 @@ type scripted struct {
 	specs    []common.SandboxSpec
 	execs    []execCall
 	sessions int
+	failWith error
+	// real, when set, runs every session in a real sandbox instead of the script.
+	real ports.Sandbox
 }
 
 var sb = &scripted{}
+
+// failStart makes the next sandbox start fail, set by a test and read by run.
+var failStart error
 
 func init() {
 	ports.Register(ports.KindSandbox, "scripted", func(context.Context, func(string) string) (any, error) { return sb, nil })
@@ -52,7 +58,7 @@ func init() {
 func (s *scripted) reset(h handler) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	s.h, s.specs, s.execs, s.sessions = h, nil, nil, 0
+	s.h, s.specs, s.execs, s.sessions, s.failWith, s.real = h, nil, nil, 0, nil, nil
 }
 
 func (s *scripted) calls() []execCall {
@@ -74,9 +80,15 @@ func (s *scripted) lastSpec() common.SandboxSpec {
 }
 
 // Start implements ports.Sandbox.
-func (s *scripted) Start(_ context.Context, spec common.SandboxSpec) (ports.Session, error) {
+func (s *scripted) Start(ctx context.Context, spec common.SandboxSpec) (ports.Session, error) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
+	if s.real != nil {
+		return s.real.Start(ctx, spec)
+	}
+	if s.failWith != nil {
+		return nil, s.failWith
+	}
 	s.sessions++
 	s.specs = append(s.specs, spec)
 	return &session{sb: s, files: map[string][]byte{}}, nil
@@ -250,6 +262,8 @@ type scenario struct {
 	retries *int
 	prepare func(h *pipelinetest.Harness)
 	after   []pipeline.Stage
+	// real runs the suites in a real sandbox instead of the script.
+	real ports.Sandbox
 }
 
 type env struct {
@@ -294,6 +308,7 @@ func run(t *testing.T, sc scenario) *env {
 		h = defaultHandler
 	}
 	sb.reset(h)
+	sb.failWith, sb.real = failStart, sc.real
 	opts := sc.opts
 	if sc.retries != nil {
 		r := *sc.retries

@@ -149,7 +149,7 @@ func (r *suiteRun) run(ctx context.Context) error {
 			return nil
 		}
 	}
-	sess, err := ex.s.startSandbox(ctx, ex, r)
+	sess, err := r.startSandbox(ctx)
 	if err != nil {
 		if ctx.Err() != nil {
 			return ctx.Err()
@@ -173,17 +173,16 @@ func (r *suiteRun) run(ctx context.Context) error {
 	return r.execute(ctx)
 }
 
-func (s *Stage) startSandbox(ctx context.Context, ex *execution, r *suiteRun) (ports.Session, error) {
-	g := r.g
+func (r *suiteRun) startSandbox(ctx context.Context) (ports.Session, error) {
 	spec := common.SandboxSpec{
-		Image:       g.skill.Execution.Image,
-		RepoURL:     ex.ws.RepoURL,
-		Ref:         ex.ws.Ref,
+		Image:       r.g.skill.Execution.Image,
+		RepoURL:     r.ex.ws.RepoURL,
+		Ref:         r.ex.ws.Ref,
 		TimeoutMin:  r.timeoutSec / 60,
 		WriteScope:  common.WriteScope{Allow: append(r.spec.WriteGlobs(), secretsDir+"/**")},
-		EgressAllow: egressHosts(g),
+		EgressAllow: egressHosts(r.g),
 	}
-	return ex.rc.Adapters.Sandbox.Start(ctx, spec)
+	return r.ex.rc.Adapters.Sandbox.Start(ctx, spec)
 }
 
 func egressHosts(g *group) []string {
@@ -375,6 +374,13 @@ func (r *suiteRun) execute(ctx context.Context) error {
 	argv, err := r.spec.Argv(params)
 	if err != nil {
 		r.stop(common.TestStatusError, ReasonRunnerFailed+": "+err.Error(), HintInfra)
+		return nil
+	}
+	if err := r.sess.WriteFile(ctx, path.Join(params.OutDir, ".keep"), nil); err != nil {
+		if ctx.Err() != nil {
+			return ctx.Err()
+		}
+		r.stop(common.TestStatusError, ReasonSandboxFailed+": cannot create the out directory: "+err.Error(), HintInfra)
 		return nil
 	}
 	out, err := r.exec(ctx, argv, r.runEnv(params))

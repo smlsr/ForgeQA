@@ -56,6 +56,12 @@ func (r *suiteRun) attempt(ctx context.Context, ref runners.TestRef, n int) (com
 	if len(argv) == 0 {
 		return common.TestStatusError, "the runner cannot run one test on its own", 0, nil
 	}
+	if err := r.sess.WriteFile(ctx, path.Join(outDir, ".keep"), nil); err != nil {
+		if ctx.Err() != nil {
+			return "", "", 0, ctx.Err()
+		}
+		return common.TestStatusError, "cannot create " + outDir + ": " + err.Error(), 0, nil
+	}
 	out, err := r.exec(ctx, argv, r.runEnv(params))
 	if err != nil {
 		if ctx.Err() != nil {

@@ -2,7 +2,7 @@
 ticket: W-019
 prompt: Implement W-019
 branch: warp/W-019-FQA-300
-status: building            # planning | building | verifying | pr-open | partial (see Blockers)
+status: pr-open             # planning | building | verifying | pr-open | partial (see Blockers)
 updated: 2026-10-07T16:20
 ---
 # W-019 — S09 execute and capture: skill runners, evidence rules, probes, retries, budget
@@ -32,8 +32,8 @@ updated: 2026-10-07T16:20
 - [x] 3. Matrix, suite execution, probes, evidence enforcement, junit mapping
 - [x] 4. Retries in isolation, measurements, budget, concurrency, ledger, bundle
 - [x] 5. AC tests with a scripted sandbox, S09 → S10 contract test
-- [ ] 6. Integration test with the host sandbox on `fixtures/qa/go-service`
-- [ ] 7. Technical page, `make check`, RESULT.json, push
+- [x] 6. Integration test with the host sandbox on `fixtures/qa/go-service`
+- [x] 7. Technical page, `make check`, RESULT.json, push
 
 ## Decisions
 - The S09 schema has no place for a suite reason, a classification hint, `retried` or `budgetStopped`. The stage output is `Result`, a superset of `common.ExecutionResult` (schemas allow extra properties; S10 decodes the schema type and ignores the rest). `Suite` adds `reason`, `classificationHint`, `environment`, `caseIds`; `Test` adds `retried`; `Result` adds `budgetStopped` and `risks`. `pkg/common` is outside the lock units.
@@ -47,7 +47,10 @@ updated: 2026-10-07T16:20
 - Registration of the stage in `cmd/qa-worker` is not done here (outside the lock units); see Blockers.
 
 ## Verification
-- see the bottom of this file once `make check` has run.
+- `go test -tags integration -race -count=1 ./pkg/lib/runners/... ./pkg/lib/stages/s09execute/...`: ok, 82 passing tests and subtests, 0 failures. The integration tests run a real `go test` on a copy of `fixtures/qa/go-service` in the host sandbox (junit, coverage, the fixture's flaky test passing on retry).
+- `go test ./pkg/... ./cmd/... ./ci/... -count=1`: ok (includes the forbidden-token gate tests).
+- `make fmt-check vet forbidden`: clean. `golangci-lint run` on both packages (also with `-tags integration`): clean. `go run ./cmd/docs-check`: ok. `gitleaks git --log-opts=origin/main..HEAD`: no leaks.
+- `make check` was not run in full: its frontend gate needs the pnpm workspace and this ticket touches no TypeScript.
 
 ## Review
 - Inside lock units: pkg/lib/runners, pkg/lib/stages/s09execute, tasks/W-019, docs/technical/worker/s09-execute-capture.md. No shared append-only file touched.

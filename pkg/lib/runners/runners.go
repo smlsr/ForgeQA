@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"path"
 	"regexp"
+	"slices"
 	"sort"
 	"strings"
 
@@ -131,25 +132,27 @@ func (s Spec) Argv(p Params) ([]string, error) {
 		argv = append(argv, p.Targets...)
 	}
 	if s.flags != nil {
+		own := slices.Clone(argv)
 		for _, f := range s.flags(p) {
 			if strings.HasSuffix(f, "=") || strings.HasSuffix(f, " ") {
 				continue
 			}
-			argv = addFlag(argv, f)
+			argv = addFlag(argv, own, f)
 		}
 	}
 	return argv, nil
 }
 
 // addFlag appends flag (one word, or "name value" as two words joined by a
-// space) unless argv already sets a flag of that name.
-func addFlag(argv []string, flag string) []string {
+// space) unless the command's own words already set a flag of that name. A
+// flag may repeat among the flags the runner adds.
+func addFlag(argv, own []string, flag string) []string {
 	parts := strings.SplitN(flag, " ", 2)
 	name := parts[0]
 	if i := strings.IndexByte(name, '='); i >= 0 {
 		name = name[:i]
 	}
-	for _, a := range argv {
+	for _, a := range own {
 		if a == name || strings.HasPrefix(a, name+"=") {
 			return argv
 		}
