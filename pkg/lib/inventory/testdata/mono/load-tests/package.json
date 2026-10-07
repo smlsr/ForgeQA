@@ -1,0 +1,1 @@
+{ "scripts": { "load": "k6 run load.k6.js" } }

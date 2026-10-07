@@ -1,0 +1,10 @@
+prompts:
+  - "Summarise {{text}}"
+tests:
+  # @ac AC-1
+  - description: summary stays short
+    vars:
+      text: hello
+  - description: refuses unsafe asks [AC-2]
+    vars:
+      text: bad
