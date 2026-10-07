@@ -182,6 +182,33 @@ func TestS03_AC3_areasComeFromTheRepositoryWhenNoLoaderIsSet(t *testing.T) {
 	}
 }
 
+func TestS03_AC3_yamlAreaComponentIsWrittenWhenNoLoaderIsSet(t *testing.T) {
+	base := t.TempDir()
+	writeFile(t, base, "go.mod", "module example.com/shop\n\ngo 1.23\n")
+	writeFile(t, base, ".forge/qa/areas.yaml", "areas:\n  - slug: billing\n    title: Billing\n    component: Billing API\n    rules:\n      - path: \"cmd/billing/**\"\n")
+	writeFile(t, base, "cmd/billing/main.go", "package main\n\nfunc main() {}\n")
+	dir := newRepo(t, base, "feature/b", func(dir string) {
+		writeFile(t, dir, "cmd/billing/main.go", "package main\n\nfunc main() { _ = 1 }\n")
+	})
+	tracker := fakes.NewTracker().OnGetIssue("FQA-9", common.RawIssue{Summary: "x"})
+	e := newEnv("feature/b")
+	e.deps.Tracker = tracker
+	e.stage(t, Options{Source: gitSource(dir)})
+	issue, _ := tracker.GetIssue(context.Background(), "FQA-9")
+	if comps, _ := issue.Fields["components"].([]string); !equalStrings(comps, []string{"Billing API"}) {
+		t.Errorf("components = %v, want the YAML component Billing API", issue.Fields["components"])
+	}
+
+	e2 := newEnv("feature/b")
+	tracker2 := fakes.NewTracker().OnGetIssue("FQA-9", common.RawIssue{Summary: "x"})
+	e2.deps.Tracker = tracker2
+	e2.stage(t, Options{Source: gitSource(dir), Components: map[string]string{"billing": "Override"}})
+	issue2, _ := tracker2.GetIssue(context.Background(), "FQA-9")
+	if comps, _ := issue2.Fields["components"].([]string); !equalStrings(comps, []string{"Override"}) {
+		t.Errorf("components = %v, want Options.Components to override", issue2.Fields["components"])
+	}
+}
+
 func TestS03_AC3_aBrokenModelDoesNotFailTheStage(t *testing.T) {
 	dir := billingRepo(t)
 	for name, m := range map[string]*stubModels{

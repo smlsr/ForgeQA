@@ -35,6 +35,7 @@ type Options struct {
 	// from the head tree; the composition root supplies the qa_areas rows.
 	Areas func(ctx context.Context, projectID string, head fs.FS) ([]AreaRule, error)
 	// Components maps an area slug to the tracker component set with its label.
+	// An entry replaces the component of the same area in the area rules.
 	Components map[string]string
 	// SharedModuleGlobs replaces DefaultSharedModuleGlobs (config sharedModuleGlobs).
 	SharedModuleGlobs []string
@@ -203,13 +204,13 @@ func (s *Stage) Run(ctx context.Context, rc *pipeline.RunContext) (pipeline.Stag
 		SharedModules:  sharedModules(touched, s.opts.SharedModuleGlobs),
 	}
 
-	areas, areaCost, err := s.tagAreas(ctx, rc, ws, text, touched, impact, api.Tags)
+	areas, rules, areaCost, err := s.tagAreas(ctx, rc, ws, text, touched, impact, api.Tags)
 	if err != nil {
 		return pipeline.StageOutput{}, err
 	}
 	cost += areaCost
 	if rc.Ticket != nil {
-		if err := writeLabels(ctx, rc.Adapters.Tracker, rc.Ticket.Key, areas.Applied, s.opts.Components, s.opts.DryRun, rc.Logger); err != nil {
+		if err := writeLabels(ctx, rc.Adapters.Tracker, rc.Ticket.Key, areas.Applied, componentsFor(rules, s.opts.Components), s.opts.DryRun, rc.Logger); err != nil {
 			return pipeline.StageOutput{}, err
 		}
 	}
@@ -253,7 +254,7 @@ func (s *Stage) writeBundle(ctx context.Context, rc *pipeline.RunContext, out Ou
 	return nil
 }
 
-func (s *Stage) tagAreas(ctx context.Context, rc *pipeline.RunContext, ws Workspace, text string, touched []string, impact common.ImpactSet, tags []string) (common.AreaTags, int64, error) {
+func (s *Stage) tagAreas(ctx context.Context, rc *pipeline.RunContext, ws Workspace, text string, touched []string, impact common.ImpactSet, tags []string) (common.AreaTags, []AreaRule, int64, error) {
 	var rules []AreaRule
 	var err error
 	if s.opts.Areas != nil {
@@ -262,10 +263,10 @@ func (s *Stage) tagAreas(ctx context.Context, rc *pipeline.RunContext, ws Worksp
 		rules, err = ParseAreaRules(data)
 	}
 	if err != nil {
-		return common.AreaTags{}, 0, err
+		return common.AreaTags{}, nil, 0, err
 	}
 	if len(rules) == 0 {
-		return common.AreaTags{}, 0, nil
+		return common.AreaTags{}, nil, 0, nil
 	}
 	syms := append([]string(nil), impact.Symbols...)
 	for _, q := range impact.Symbols {
@@ -278,7 +279,7 @@ func (s *Stage) tagAreas(ctx context.Context, rc *pipeline.RunContext, ws Worksp
 	if rc.Adapters.Models != nil {
 		applied, proposed, c, err := tagByModel(ctx, rc.Adapters.Models, rc.Run.ID, text, impact, left)
 		if err != nil {
-			return common.AreaTags{}, 0, err
+			return common.AreaTags{}, nil, 0, err
 		}
 		areas.Applied = append(areas.Applied, applied...)
 		areas.Proposed = append(areas.Proposed, proposed...)
@@ -286,7 +287,22 @@ func (s *Stage) tagAreas(ctx context.Context, rc *pipeline.RunContext, ws Worksp
 	}
 	sortTags(areas.Applied)
 	sortTags(areas.Proposed)
-	return areas, cost, nil
+	return areas, rules, cost, nil
+}
+
+// componentsFor maps an area slug to its tracker component: the area's own
+// configured component, replaced by the Options.Components entry when set.
+func componentsFor(rules []AreaRule, override map[string]string) map[string]string {
+	out := make(map[string]string, len(rules)+len(override))
+	for _, r := range rules {
+		if r.Component != "" {
+			out[r.Slug] = r.Component
+		}
+	}
+	for slug, c := range override {
+		out[slug] = c
+	}
+	return out
 }
 
 func projectOpenAPI(p *common.ProjectConfig) []string {
