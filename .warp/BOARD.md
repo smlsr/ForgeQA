@@ -1,6 +1,6 @@
 # Warp board
 
-Updated 2026-10-07T16:12:30Z · paused=True
+Updated 2026-10-07T17:41:45Z · paused=True
 
 - Tickets: **50/145** (34.5%)
 - Tokens: **0** · agent minutes: **762**
@@ -13,8 +13,8 @@ Updated 2026-10-07T16:12:30Z · paused=True
 |---|---|
 | queued | 77 |
 | planning | 1 |
-| coding | 2 |
-| review | 8 |
+| coding | 1 |
+| review | 9 |
 | fix | 6 |
 | merged | 50 |
 | alarm | 1 |
@@ -48,7 +48,7 @@ None.
 - **A-004** review agent=shuttle-A-004-r1 locks=cmd/qa-api/handlers/tickets, pkg/lib/tickets, …
 - **W-007** review agent=shuttle-W-007 locks=pkg/lib/stages/s03bbrief, pkg/lib/brief, …
 - **A-013** coding agent=shuttle-A-013 locks=cmd/qa-api/handlers/clarifications, tasks/A-013, …
-- **W-019** coding agent=shuttle-W-019 locks=pkg/lib/stages/s09execute, pkg/lib/runners, …
+- **W-019** review agent=shuttle-W-019 locks=pkg/lib/stages/s09execute, pkg/lib/runners, …
 - **P-011** review agent=shuttle-P-011 locks=pkg/lib/vault, cmd/qa-api/handlers/secrets, …
 - **A-011** review agent=shuttle-A-011 locks=cmd/qa-api/handlers/approvals, pkg/lib/approvals, …
 - **W-008** fix agent=None locks=pkg/lib/stages/s04scores, tasks/W-008, …

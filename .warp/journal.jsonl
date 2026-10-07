@@ -1779,3 +1779,17 @@
 {"ts": "2026-10-07T16:21:19Z", "type": "subagent-stop"}
 {"commentId": "10493", "event": "pr-opened", "id": "W-019", "ts": "2026-10-07T16:21:56Z", "type": "jira-comment", "where": "jira"}
 {"commentId": "6042079585", "event": "pr-opened", "id": "W-019", "ts": "2026-10-07T16:21:56Z", "type": "jira-comment", "where": "pr"}
+{"reason": null, "ts": "2026-10-07T17:43:06Z", "type": "running"}
+{"line": "P-011 check-green", "ts": "2026-10-07T17:43:15Z", "type": "remote"}
+{"line": "W-007 check-green", "ts": "2026-10-07T17:43:15Z", "type": "remote"}
+{"line": "W-019 check-green", "ts": "2026-10-07T17:43:15Z", "type": "remote"}
+{"agent": "shuttle-A-003-r2", "branch": "warp/A-003-FQA-325", "from": "fix", "id": "A-003", "recoveries": 2, "ts": "2026-10-07T17:43:15Z", "type": "shuttle-recover"}
+{"agent": "shuttle-A-013-r1", "branch": "warp/A-013-FQA-293", "from": "coding", "id": "A-013", "recoveries": 1, "ts": "2026-10-07T17:43:15Z", "type": "shuttle-recover"}
+{"agent": "shuttle-A-015-r2", "branch": "warp/A-015-FQA-316", "from": "planning", "id": "A-015", "recoveries": 2, "ts": "2026-10-07T17:43:15Z", "type": "shuttle-recover"}
+{"agent": "shuttle-A-019-r2", "branch": "warp/A-019-FQA-327", "from": "fix", "id": "A-019", "recoveries": 2, "ts": "2026-10-07T17:43:15Z", "type": "shuttle-recover"}
+{"agent": "shuttle-C-006-r2", "branch": "warp/C-006-FQA-337", "from": "fix", "id": "C-006", "recoveries": 2, "ts": "2026-10-07T17:43:15Z", "type": "shuttle-recover"}
+{"agent": "shuttle-W-008-r1", "branch": "warp/W-008-FQA-296", "from": "fix", "id": "W-008", "recoveries": 1, "ts": "2026-10-07T17:43:15Z", "type": "shuttle-recover"}
+{"agent": "shuttle-W-021-r2", "branch": "warp/W-021-FQA-312", "from": "fix", "id": "W-021", "recoveries": 2, "ts": "2026-10-07T17:43:15Z", "type": "shuttle-recover"}
+{"agent": "shuttle-W-026-r2", "branch": "warp/W-026-FQA-267", "from": "fix", "id": "W-026", "recoveries": 2, "ts": "2026-10-07T17:43:15Z", "type": "shuttle-recover"}
+{"agentId": "listener-20261007-1743", "pid": null, "ts": "2026-10-07T17:43:32Z", "turn": "turn-20261007-1743", "type": "listener-start"}
+{"action": "start", "added": [], "agent": "repair-U-010-2", "attempts": 2, "id": "U-010", "ts": "2026-10-07T17:45:16Z", "type": "alarm-repair"}
