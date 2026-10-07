@@ -4,7 +4,7 @@ Warp v1.4.15
 
 effective: runner=cloud subagentVm=false memoryCheck=false maxLocalSubagents=10 launch=worktree
 
-Updated 2026-10-07T18:10:57Z · runState=running
+Updated 2026-10-07T18:36:23Z · runState=running
 
 Done 55 · working 25 · left 65
 
@@ -12,31 +12,31 @@ Estimate · agent 1421.5h · human 1.0h · elapsed 116.0h
 
 ## Working now
 
-- **A-001** review bugbot=pass ci=pending fixed=0 agent=shuttle-A-001-r1 pr=https://github.com/smlsr/ForgeQA/pull/82 — Projects, members, tenants, archive and audit API with tenancy enforcement
-- **A-002** coding bugbot=none ci=none fixed=0 agent=subagent:A-002 pr=— — Runs API: start (lock, pass, idempotency), list, detail, SSE, cancel, resume
-- **A-003** review bugbot=none ci=pending fixed=0 agent=None pr=https://github.com/smlsr/ForgeQA/pull/84 — Work queue API and dashboard counters
+- **A-001** review bugbot=pass ci=green fixed=0 agent=shuttle-A-001-r1 pr=https://github.com/smlsr/ForgeQA/pull/82 — Projects, members, tenants, archive and audit API with tenancy enforcement
+- **A-002** fix bugbot=fail ci=pending fixed=0 agent=subagent:A-002 pr=https://github.com/smlsr/ForgeQA/pull/102 — Runs API: start (lock, pass, idempotency), list, detail, SSE, cancel, resume
+- **A-003** bugbot_running bugbot=none ci=pending fixed=0 agent=None pr=https://github.com/smlsr/ForgeQA/pull/84 — Work queue API and dashboard counters
 - **A-004** review bugbot=pass ci=pending fixed=1 agent=shuttle-A-004-r1 pr=https://github.com/smlsr/ForgeQA/pull/83 — Tickets API: one parser (Jira/paste/JSON/file), workbench GET/PUT, gate, link
-- **A-011** review bugbot=fail ci=pending fixed=0 agent=shuttle-A-011 pr=https://github.com/smlsr/ForgeQA/pull/87 — Plan API and approvals inbox: approve/rework plan, generic approval kinds
-- **A-012** coding bugbot=none ci=none fixed=0 agent=subagent:A-012 pr=— — Test steps API: revisions, comments, English rework, accept/reject, Jira write
-- **A-013** review bugbot=pass ci=pending fixed=0 agent=shuttle-A-013-r1 pr=https://github.com/smlsr/ForgeQA/pull/90 — Clarifications API: list, answer, resume run, memory qa_answers
+- **A-011** fix bugbot=fail ci=pending fixed=0 agent=shuttle-A-011 pr=https://github.com/smlsr/ForgeQA/pull/87 — Plan API and approvals inbox: approve/rework plan, generic approval kinds
+- **A-012** bugbot_running bugbot=none ci=pending fixed=0 agent=subagent:A-012 pr=https://github.com/smlsr/ForgeQA/pull/98 — Test steps API: revisions, comments, English rework, accept/reject, Jira write
+- **A-013** review bugbot=pass ci=green fixed=0 agent=shuttle-A-013-r1 pr=https://github.com/smlsr/ForgeQA/pull/90 — Clarifications API: list, answer, resume run, memory qa_answers
 - **A-015** review bugbot=pass ci=pending fixed=0 agent=shuttle-A-015-r2 pr=https://github.com/smlsr/ForgeQA/pull/72 — Memory and Scout API: entries, confirm/reject, render, import, scout run/apply
 - **A-022** review bugbot=pass ci=green fixed=0 agent=shuttle-A-022-r1 pr=https://github.com/smlsr/ForgeQA/pull/78 — Datasets and custom verifiers API
-- **A-024** coding bugbot=none ci=none fixed=0 agent=subagent:A-024 pr=— — Merged /openapi.json, readiness aggregation, docs page, route coverage test
-- **C-003** review bugbot=fail ci=green fixed=0 agent=shuttle-C-003-r1 pr=https://github.com/smlsr/ForgeQA/pull/76 — Bitbucket Cloud and DC SCM connector: PRs, comments, build status, webhooks
-- **K-001** coding bugbot=none ci=none fixed=0 agent=subagent:K-001 pr=— — Skill registry and runtime: manifests, loader, project pins, selftest, Q8 guard
-- **P-011** review bugbot=pass ci=pending fixed=1 agent=shuttle-P-011 pr=https://github.com/smlsr/ForgeQA/pull/86 — Secret vault: AES-GCM store, secret_ref resolver, write-only API
-- **P-012** coding bugbot=none ci=none fixed=0 agent=subagent:P-012 pr=— — Object store adapter (S3/GCS/fs), evidence keys, artifact index, signed URLs
-- **P-015** review bugbot=none ci=none fixed=0 agent=subagent:P-015 pr=https://github.com/smlsr/ForgeQA/pull/96 — Config engine: schemas, DB revisions, precedence merge, rollback, repo sync
-- **U-010** review bugbot=none ci=red fixed=0 agent=repair-U-010-2 pr=https://github.com/smlsr/ForgeQA/pull/89 — Voice Scenario Studio: timeline, compile lint, run, replay, routes, artifacts
-- **W-005** review bugbot=none ci=none fixed=0 agent=subagent:W-005 pr=https://github.com/smlsr/ForgeQA/pull/95 — S02 AC sufficiency judge: rubric scoring, rewrites, proposed ACs, auto-apply
-- **W-006** coding bugbot=none ci=none fixed=0 agent=subagent:W-006 pr=— — S03 impact analysis and area tagging (symbols, diff, OpenAPI, schema)
-- **W-008** review bugbot=none ci=pending fixed=0 agent=None pr=https://github.com/smlsr/ForgeQA/pull/85 — S04 complexity scores and blast radius: deterministic factors, Jira fields
-- **W-009** coding bugbot=none ci=none fixed=0 agent=subagent:W-009 pr=— — S05 inventory indexer: frameworks, test parsing, incremental cache, flake scores
-- **W-013** coding bugbot=none ci=none fixed=0 agent=subagent:W-013 pr=— — S06 plan generator: cases, RTM, environments, data needs, gates, Jira attachment
-- **W-015** review bugbot=none ci=none fixed=0 agent=subagent:W-015 pr=https://github.com/smlsr/ForgeQA/pull/93 — Clarification engine: questions, delivery, parking, answers, assume mode
-- **W-016** review bugbot=none ci=none fixed=0 agent=subagent:W-016 pr=https://github.com/smlsr/ForgeQA/pull/94 — S07 authoring ticket: Forge-format render, split by kind, inline or sub-tasks
-- **W-017** review bugbot=pass ci=pending fixed=1 agent=shuttle-W-017 pr=https://github.com/smlsr/ForgeQA/pull/88 — S08 authoring worker: harness adapter, skill injection, RESULT.json, commit, PR
-- **W-019** review bugbot=none ci=green fixed=0 agent=shuttle-W-019 pr=https://github.com/smlsr/ForgeQA/pull/92 — S09 execute and capture: skill runners, evidence rules, probes, retries, budget
+- **A-024** bugbot_running bugbot=none ci=pending fixed=0 agent=subagent:A-024 pr=https://github.com/smlsr/ForgeQA/pull/99 — Merged /openapi.json, readiness aggregation, docs page, route coverage test
+- **C-003** fix bugbot=fail ci=green fixed=0 agent=shuttle-C-003-r1 pr=https://github.com/smlsr/ForgeQA/pull/76 — Bitbucket Cloud and DC SCM connector: PRs, comments, build status, webhooks
+- **K-001** bugbot_running bugbot=none ci=pending fixed=0 agent=subagent:K-001 pr=https://github.com/smlsr/ForgeQA/pull/100 — Skill registry and runtime: manifests, loader, project pins, selftest, Q8 guard
+- **P-011** review bugbot=pass ci=green fixed=1 agent=shuttle-P-011 pr=https://github.com/smlsr/ForgeQA/pull/86 — Secret vault: AES-GCM store, secret_ref resolver, write-only API
+- **P-012** fix bugbot=fail ci=pending fixed=0 agent=subagent:P-012 pr=https://github.com/smlsr/ForgeQA/pull/103 — Object store adapter (S3/GCS/fs), evidence keys, artifact index, signed URLs
+- **P-015** bugbot_running bugbot=none ci=pending fixed=0 agent=subagent:P-015 pr=https://github.com/smlsr/ForgeQA/pull/96 — Config engine: schemas, DB revisions, precedence merge, rollback, repo sync
+- **U-010** fix bugbot=none ci=red fixed=0 agent=repair-U-010-2 pr=https://github.com/smlsr/ForgeQA/pull/89 — Voice Scenario Studio: timeline, compile lint, run, replay, routes, artifacts
+- **W-005** bugbot_running bugbot=none ci=pending fixed=0 agent=subagent:W-005 pr=https://github.com/smlsr/ForgeQA/pull/95 — S02 AC sufficiency judge: rubric scoring, rewrites, proposed ACs, auto-apply
+- **W-006** fix bugbot=fail ci=pending fixed=0 agent=subagent:W-006 pr=https://github.com/smlsr/ForgeQA/pull/104 — S03 impact analysis and area tagging (symbols, diff, OpenAPI, schema)
+- **W-008** bugbot_running bugbot=none ci=pending fixed=0 agent=None pr=https://github.com/smlsr/ForgeQA/pull/85 — S04 complexity scores and blast radius: deterministic factors, Jira fields
+- **W-009** bugbot_running bugbot=none ci=pending fixed=0 agent=subagent:W-009 pr=https://github.com/smlsr/ForgeQA/pull/101 — S05 inventory indexer: frameworks, test parsing, incremental cache, flake scores
+- **W-013** bugbot_running bugbot=none ci=pending fixed=0 agent=subagent:W-013 pr=https://github.com/smlsr/ForgeQA/pull/97 — S06 plan generator: cases, RTM, environments, data needs, gates, Jira attachment
+- **W-015** bugbot_running bugbot=none ci=pending fixed=0 agent=subagent:W-015 pr=https://github.com/smlsr/ForgeQA/pull/93 — Clarification engine: questions, delivery, parking, answers, assume mode
+- **W-016** bugbot_running bugbot=none ci=pending fixed=0 agent=subagent:W-016 pr=https://github.com/smlsr/ForgeQA/pull/94 — S07 authoring ticket: Forge-format render, split by kind, inline or sub-tasks
+- **W-017** review bugbot=pass ci=green fixed=1 agent=shuttle-W-017 pr=https://github.com/smlsr/ForgeQA/pull/88 — S08 authoring worker: harness adapter, skill injection, RESULT.json, commit, PR
+- **W-019** bugbot_running bugbot=none ci=green fixed=0 agent=shuttle-W-019 pr=https://github.com/smlsr/ForgeQA/pull/92 — S09 execute and capture: skill runners, evidence rules, probes, retries, budget
 
 ## Done
 
@@ -130,99 +130,105 @@ Estimate · agent 1421.5h · human 1.0h · elapsed 116.0h
 
 open: 90
 alarms: 0
-stalls: 0
-counts: implementing=8 queued=65 reviewing=17
+stalls: 6
+A-001 state=reviewing step=reviewing age=51m last=2026-10-07T14:15:55Z pr=https://github.com/smlsr/ForgeQA/pull/82 bugbot=pass ci=green ac=unknown stalled=yes retries=2 alarm=none next=rebase onto main
+A-004 state=reviewing step=reviewing age=51m last=2026-10-07T14:19:49Z pr=https://github.com/smlsr/ForgeQA/pull/83 bugbot=pass ci=pending ac=unknown stalled=yes retries=3 alarm=none next=rebase onto main
+A-015 state=reviewing step=reviewing age=51m last=2026-10-07T17:48:48Z pr=https://github.com/smlsr/ForgeQA/pull/72 bugbot=pass ci=pending ac=unknown stalled=yes retries=1 alarm=none next=rebase onto main
+A-022 state=reviewing step=reviewing age=51m last=2026-10-07T14:10:22Z pr=https://github.com/smlsr/ForgeQA/pull/78 bugbot=pass ci=green ac=unknown stalled=yes retries=1 alarm=none next=rebase onto main
+P-011 state=reviewing step=reviewing age=51m last=2026-10-07T17:43:06Z pr=https://github.com/smlsr/ForgeQA/pull/86 bugbot=pass ci=green ac=unknown stalled=yes retries=3 alarm=none next=rebase onto main
+W-019 state=reviewing step=reviewing age=51m last=2026-10-07T17:43:06Z pr=https://github.com/smlsr/ForgeQA/pull/92 bugbot=none ci=green ac=unknown stalled=yes retries=2 alarm=none next=ask Bugbot again
+counts: fixing=6 queued=65 reviewing=19
 open-work:
-A-001 state=reviewing step=reviewing age=25m last=2026-10-07T14:15:55Z pr=https://github.com/smlsr/ForgeQA/pull/82 bugbot=pass ci=pending ac=unknown stalled=no retries=0 alarm=none next=wait for CI
-A-002 state=implementing step=implement age=25m last=2026-10-07T17:45:16Z pr=none bugbot=none ci=none ac=unknown stalled=no retries=0 alarm=none next=wait for the Shuttle
-A-003 state=reviewing step=fix age=0m last=2026-10-07T17:48:49Z pr=https://github.com/smlsr/ForgeQA/pull/84 bugbot=none ci=pending ac=unknown stalled=no retries=3 alarm=none next=wait for Bugbot
-A-004 state=reviewing step=reviewing age=25m last=2026-10-07T14:19:49Z pr=https://github.com/smlsr/ForgeQA/pull/83 bugbot=pass ci=pending ac=unknown stalled=no retries=1 alarm=none next=wait for CI
-A-007 state=queued step=queued age=25m last=2026-10-07T17:45:16Z pr=none bugbot=none ci=none ac=unknown stalled=no retries=0 alarm=none next=start when a slot is free
-A-008 state=queued step=queued age=25m last=2026-10-07T17:45:16Z pr=none bugbot=none ci=none ac=unknown stalled=no retries=0 alarm=none next=start when a slot is free
-A-009 state=queued step=queued age=25m last=2026-10-07T17:45:16Z pr=none bugbot=none ci=none ac=unknown stalled=no retries=0 alarm=none next=start when a slot is free
-A-010 state=queued step=queued age=25m last=2026-10-07T17:45:16Z pr=none bugbot=none ci=none ac=unknown stalled=no retries=0 alarm=none next=start when a slot is free
-A-011 state=reviewing step=reviewing age=25m last=2026-10-07T15:22:28Z pr=https://github.com/smlsr/ForgeQA/pull/87 bugbot=fail ci=pending ac=unknown stalled=no retries=1 alarm=none next=wait for CI
-A-012 state=implementing step=implement age=25m last=2026-10-07T17:45:16Z pr=none bugbot=none ci=none ac=unknown stalled=no retries=0 alarm=none next=wait for the Shuttle
-A-013 state=reviewing step=reviewing age=25m last=2026-10-07T17:43:06Z pr=https://github.com/smlsr/ForgeQA/pull/90 bugbot=pass ci=pending ac=unknown stalled=no retries=0 alarm=none next=wait for CI
-A-014 state=queued step=queued age=25m last=2026-10-07T17:45:16Z pr=none bugbot=none ci=none ac=unknown stalled=no retries=0 alarm=none next=start when a slot is free
-A-015 state=reviewing step=reviewing age=25m last=2026-10-07T17:43:06Z pr=https://github.com/smlsr/ForgeQA/pull/72 bugbot=pass ci=pending ac=unknown stalled=no retries=0 alarm=none next=wait for CI
-A-016 state=queued step=queued age=25m last=2026-10-07T17:45:16Z pr=none bugbot=none ci=none ac=unknown stalled=no retries=0 alarm=none next=start when a slot is free
-A-017 state=queued step=queued age=25m last=2026-10-07T17:45:16Z pr=none bugbot=none ci=none ac=unknown stalled=no retries=0 alarm=none next=start when a slot is free
-A-020 state=queued step=queued age=25m last=2026-10-07T17:45:16Z pr=none bugbot=none ci=none ac=unknown stalled=no retries=0 alarm=none next=start when a slot is free
-A-021 state=queued step=queued age=25m last=2026-10-07T17:45:16Z pr=none bugbot=none ci=none ac=unknown stalled=no retries=0 alarm=none next=start when a slot is free
-A-022 state=reviewing step=reviewing age=25m last=2026-10-07T14:10:22Z pr=https://github.com/smlsr/ForgeQA/pull/78 bugbot=pass ci=green ac=unknown stalled=no retries=0 alarm=none next=continue reviewing
-A-023 state=queued step=queued age=25m last=2026-10-07T17:45:16Z pr=none bugbot=none ci=none ac=unknown stalled=no retries=0 alarm=none next=start when a slot is free
-A-024 state=implementing step=implement age=25m last=2026-10-07T17:45:16Z pr=none bugbot=none ci=none ac=unknown stalled=no retries=0 alarm=none next=wait for the Shuttle
-C-002 state=queued step=queued age=25m last=2026-10-07T17:45:16Z pr=none bugbot=none ci=none ac=unknown stalled=no retries=0 alarm=none next=start when a slot is free
-C-003 state=reviewing step=reviewing age=25m last=2026-10-07T14:10:18Z pr=https://github.com/smlsr/ForgeQA/pull/76 bugbot=fail ci=green ac=unknown stalled=no retries=0 alarm=none next=continue reviewing
-C-007 state=queued step=queued age=25m last=2026-10-07T17:45:16Z pr=none bugbot=none ci=none ac=unknown stalled=no retries=0 alarm=none next=start when a slot is free
-C-009 state=queued step=queued age=25m last=2026-10-07T17:45:16Z pr=none bugbot=none ci=none ac=unknown stalled=no retries=0 alarm=none next=start when a slot is free
-C-010 state=queued step=queued age=25m last=2026-10-07T17:45:16Z pr=none bugbot=none ci=none ac=unknown stalled=no retries=0 alarm=none next=start when a slot is free
-C-012 state=queued step=queued age=25m last=2026-10-07T17:45:16Z pr=none bugbot=none ci=none ac=unknown stalled=no retries=0 alarm=none next=start when a slot is free
-E-001 state=queued step=queued age=25m last=2026-10-07T17:45:16Z pr=none bugbot=none ci=none ac=unknown stalled=no retries=0 alarm=none next=start when a slot is free
-E-002 state=queued step=queued age=25m last=2026-10-07T17:45:16Z pr=none bugbot=none ci=none ac=unknown stalled=no retries=0 alarm=none next=start when a slot is free
-E-003 state=queued step=queued age=25m last=2026-10-07T17:45:16Z pr=none bugbot=none ci=none ac=unknown stalled=no retries=0 alarm=none next=start when a slot is free
-E-004 state=queued step=queued age=25m last=2026-10-07T17:45:16Z pr=none bugbot=none ci=none ac=unknown stalled=no retries=0 alarm=none next=start when a slot is free
-E-005 state=queued step=queued age=25m last=2026-10-07T17:45:16Z pr=none bugbot=none ci=none ac=unknown stalled=no retries=0 alarm=none next=start when a slot is free
-E-006 state=queued step=queued age=25m last=2026-10-07T17:45:16Z pr=none bugbot=none ci=none ac=unknown stalled=no retries=0 alarm=none next=start when a slot is free
-F-001 state=queued step=queued age=25m last=2026-10-07T17:45:16Z pr=none bugbot=none ci=none ac=unknown stalled=no retries=0 alarm=none next=start when a slot is free
-F-002 state=queued step=queued age=25m last=2026-10-07T17:45:16Z pr=none bugbot=none ci=none ac=unknown stalled=no retries=0 alarm=none next=start when a slot is free
-F-003 state=queued step=queued age=25m last=2026-10-07T17:45:16Z pr=none bugbot=none ci=none ac=unknown stalled=no retries=0 alarm=none next=start when a slot is free
-I-001 state=queued step=queued age=25m last=2026-10-07T17:45:16Z pr=none bugbot=none ci=none ac=unknown stalled=no retries=0 alarm=none next=start when a slot is free
-I-002 state=queued step=queued age=25m last=2026-10-07T17:45:16Z pr=none bugbot=none ci=none ac=unknown stalled=no retries=0 alarm=none next=start when a slot is free
-I-003 state=queued step=queued age=25m last=2026-10-07T17:45:16Z pr=none bugbot=none ci=none ac=unknown stalled=no retries=0 alarm=none next=start when a slot is free
-I-004 state=queued step=queued age=25m last=2026-10-07T17:45:16Z pr=none bugbot=none ci=none ac=unknown stalled=no retries=0 alarm=none next=start when a slot is free
-I-005 state=queued step=queued age=25m last=2026-10-07T17:45:16Z pr=none bugbot=none ci=none ac=unknown stalled=no retries=0 alarm=none next=start when a slot is free
-I-006 state=queued step=queued age=25m last=2026-10-07T17:45:16Z pr=none bugbot=none ci=none ac=unknown stalled=no retries=0 alarm=none next=start when a slot is free
-I-007 state=queued step=queued age=25m last=2026-10-07T17:45:16Z pr=none bugbot=none ci=none ac=unknown stalled=no retries=0 alarm=none next=start when a slot is free
-K-001 state=implementing step=implement age=25m last=2026-10-07T17:45:16Z pr=none bugbot=none ci=none ac=unknown stalled=no retries=0 alarm=none next=wait for the Shuttle
-K-002 state=queued step=queued age=25m last=2026-10-07T17:45:16Z pr=none bugbot=none ci=none ac=unknown stalled=no retries=0 alarm=none next=start when a slot is free
-K-003 state=queued step=queued age=25m last=2026-10-07T17:45:16Z pr=none bugbot=none ci=none ac=unknown stalled=no retries=0 alarm=none next=start when a slot is free
-K-004 state=queued step=queued age=25m last=2026-10-07T17:45:16Z pr=none bugbot=none ci=none ac=unknown stalled=no retries=0 alarm=none next=start when a slot is free
-K-005 state=queued step=queued age=25m last=2026-10-07T17:45:16Z pr=none bugbot=none ci=none ac=unknown stalled=no retries=0 alarm=none next=start when a slot is free
-K-006 state=queued step=queued age=25m last=2026-10-07T17:45:16Z pr=none bugbot=none ci=none ac=unknown stalled=no retries=0 alarm=none next=start when a slot is free
-K-007 state=queued step=queued age=25m last=2026-10-07T17:45:16Z pr=none bugbot=none ci=none ac=unknown stalled=no retries=0 alarm=none next=start when a slot is free
-K-008 state=queued step=queued age=25m last=2026-10-07T17:45:16Z pr=none bugbot=none ci=none ac=unknown stalled=no retries=0 alarm=none next=start when a slot is free
-K-009 state=queued step=queued age=25m last=2026-10-07T17:45:16Z pr=none bugbot=none ci=none ac=unknown stalled=no retries=0 alarm=none next=start when a slot is free
-K-010 state=queued step=queued age=25m last=2026-10-07T17:45:16Z pr=none bugbot=none ci=none ac=unknown stalled=no retries=0 alarm=none next=start when a slot is free
-K-011 state=queued step=queued age=25m last=2026-10-07T17:45:16Z pr=none bugbot=none ci=none ac=unknown stalled=no retries=0 alarm=none next=start when a slot is free
-K-012 state=queued step=queued age=25m last=2026-10-07T17:45:16Z pr=none bugbot=none ci=none ac=unknown stalled=no retries=0 alarm=none next=start when a slot is free
-P-009 state=queued step=queued age=25m last=2026-10-07T17:45:16Z pr=none bugbot=none ci=none ac=unknown stalled=no retries=0 alarm=none next=start when a slot is free
-P-011 state=reviewing step=reviewing age=25m last=2026-10-07T17:43:06Z pr=https://github.com/smlsr/ForgeQA/pull/86 bugbot=pass ci=pending ac=unknown stalled=no retries=1 alarm=none next=wait for CI
-P-012 state=implementing step=implement age=25m last=2026-10-07T17:45:16Z pr=none bugbot=none ci=none ac=unknown stalled=no retries=0 alarm=none next=wait for the Shuttle
-P-015 state=reviewing step=implement age=1m last=2026-10-07T18:09:05Z pr=https://github.com/smlsr/ForgeQA/pull/96 bugbot=none ci=none ac=unknown stalled=no retries=0 alarm=none next=wait for Bugbot
-U-002 state=queued step=queued age=25m last=2026-10-07T17:45:16Z pr=none bugbot=none ci=none ac=unknown stalled=no retries=0 alarm=none next=start when a slot is free
-U-003 state=queued step=queued age=25m last=2026-10-07T17:45:16Z pr=none bugbot=none ci=none ac=unknown stalled=no retries=0 alarm=none next=start when a slot is free
-U-004 state=queued step=queued age=25m last=2026-10-07T17:45:16Z pr=none bugbot=none ci=none ac=unknown stalled=no retries=0 alarm=none next=start when a slot is free
-U-005 state=queued step=queued age=25m last=2026-10-07T17:45:16Z pr=none bugbot=none ci=none ac=unknown stalled=no retries=0 alarm=none next=start when a slot is free
-U-006 state=queued step=queued age=25m last=2026-10-07T17:45:16Z pr=none bugbot=none ci=none ac=unknown stalled=no retries=0 alarm=none next=start when a slot is free
-U-007 state=queued step=queued age=25m last=2026-10-07T17:45:16Z pr=none bugbot=none ci=none ac=unknown stalled=no retries=0 alarm=none next=start when a slot is free
-U-008 state=queued step=queued age=25m last=2026-10-07T17:45:16Z pr=none bugbot=none ci=none ac=unknown stalled=no retries=0 alarm=none next=start when a slot is free
-U-009 state=queued step=queued age=25m last=2026-10-07T17:45:16Z pr=none bugbot=none ci=none ac=unknown stalled=no retries=0 alarm=none next=start when a slot is free
-U-010 state=reviewing step=repair age=0m last=2026-10-07T17:52:48Z pr=https://github.com/smlsr/ForgeQA/pull/89 bugbot=none ci=red ac=unknown stalled=no retries=0 alarm=none next=wait for Bugbot
-U-011 state=queued step=queued age=25m last=2026-10-07T17:45:16Z pr=none bugbot=none ci=none ac=unknown stalled=no retries=0 alarm=none next=start when a slot is free
-U-012 state=queued step=queued age=25m last=2026-10-07T17:45:16Z pr=none bugbot=none ci=none ac=unknown stalled=no retries=0 alarm=none next=start when a slot is free
-U-013 state=queued step=queued age=25m last=2026-10-07T17:45:16Z pr=none bugbot=none ci=none ac=unknown stalled=no retries=0 alarm=none next=start when a slot is free
-U-014 state=queued step=queued age=25m last=2026-10-07T17:45:16Z pr=none bugbot=none ci=none ac=unknown stalled=no retries=0 alarm=none next=start when a slot is free
-V-008 state=queued step=queued age=25m last=2026-10-07T17:45:16Z pr=none bugbot=none ci=none ac=unknown stalled=no retries=0 alarm=none next=start when a slot is free
-V-009 state=queued step=queued age=25m last=2026-10-07T17:45:16Z pr=none bugbot=none ci=none ac=unknown stalled=no retries=0 alarm=none next=start when a slot is free
-W-002 state=queued step=queued age=25m last=2026-10-07T17:45:16Z pr=none bugbot=none ci=none ac=unknown stalled=no retries=0 alarm=none next=start when a slot is free
-W-003 state=queued step=queued age=25m last=2026-10-07T17:45:16Z pr=none bugbot=none ci=none ac=unknown stalled=no retries=0 alarm=none next=start when a slot is free
-W-004 state=queued step=queued age=25m last=2026-10-07T17:45:16Z pr=none bugbot=none ci=none ac=unknown stalled=no retries=0 alarm=none next=start when a slot is free
-W-005 state=reviewing step=implement age=0m last=2026-10-07T18:10:56Z pr=https://github.com/smlsr/ForgeQA/pull/95 bugbot=none ci=none ac=unknown stalled=no retries=0 alarm=none next=wait for Bugbot
-W-006 state=implementing step=implement age=25m last=2026-10-07T17:45:16Z pr=none bugbot=none ci=none ac=unknown stalled=no retries=0 alarm=none next=wait for the Shuttle
-W-008 state=reviewing step=fix age=0m last=2026-10-07T17:48:49Z pr=https://github.com/smlsr/ForgeQA/pull/85 bugbot=none ci=pending ac=unknown stalled=no retries=3 alarm=none next=wait for Bugbot
-W-009 state=implementing step=implement age=25m last=2026-10-07T17:45:16Z pr=none bugbot=none ci=none ac=unknown stalled=no retries=0 alarm=none next=wait for the Shuttle
-W-010 state=queued step=queued age=25m last=2026-10-07T17:45:16Z pr=none bugbot=none ci=none ac=unknown stalled=no retries=0 alarm=none next=start when a slot is free
-W-013 state=implementing step=implement age=25m last=2026-10-07T17:45:16Z pr=none bugbot=none ci=none ac=unknown stalled=no retries=0 alarm=none next=wait for the Shuttle
-W-014 state=queued step=queued age=25m last=2026-10-07T17:45:16Z pr=none bugbot=none ci=none ac=unknown stalled=no retries=0 alarm=none next=start when a slot is free
-W-015 state=reviewing step=implement age=0m last=2026-10-07T18:10:56Z pr=https://github.com/smlsr/ForgeQA/pull/93 bugbot=none ci=none ac=unknown stalled=no retries=0 alarm=none next=wait for Bugbot
-W-016 state=reviewing step=implement age=0m last=2026-10-07T18:10:56Z pr=https://github.com/smlsr/ForgeQA/pull/94 bugbot=none ci=none ac=unknown stalled=no retries=0 alarm=none next=wait for Bugbot
-W-017 state=reviewing step=fix age=0m last=2026-10-07T15:30:57Z pr=https://github.com/smlsr/ForgeQA/pull/88 bugbot=pass ci=pending ac=unknown stalled=no retries=2 alarm=none next=wait for CI
-W-019 state=reviewing step=reviewing age=25m last=2026-10-07T17:43:06Z pr=https://github.com/smlsr/ForgeQA/pull/92 bugbot=none ci=green ac=unknown stalled=no retries=0 alarm=none next=wait for Bugbot
-W-022 state=queued step=queued age=25m last=2026-10-07T17:45:16Z pr=none bugbot=none ci=none ac=unknown stalled=no retries=0 alarm=none next=start when a slot is free
-W-023 state=queued step=queued age=25m last=2026-10-07T17:45:16Z pr=none bugbot=none ci=none ac=unknown stalled=no retries=0 alarm=none next=start when a slot is free
-W-032 state=queued step=queued age=25m last=2026-10-07T17:45:16Z pr=none bugbot=none ci=none ac=unknown stalled=no retries=0 alarm=none next=start when a slot is free
-sweep: at=2026-10-07T17:45:16Z findings=67 actions=50 skipped=10 escalated=0
+A-001 state=reviewing step=reviewing age=51m last=2026-10-07T14:15:55Z pr=https://github.com/smlsr/ForgeQA/pull/82 bugbot=pass ci=green ac=unknown stalled=yes retries=2 alarm=none next=rebase onto main
+A-002 state=fixing step=fix age=2m last=2026-10-07T18:26:18Z pr=https://github.com/smlsr/ForgeQA/pull/102 bugbot=fail ci=pending ac=unknown stalled=no retries=1 alarm=none next=wait for the Shuttle
+A-003 state=reviewing step=fix age=4m last=2026-10-07T17:48:49Z pr=https://github.com/smlsr/ForgeQA/pull/84 bugbot=none ci=pending ac=unknown stalled=no retries=4 alarm=none next=wait for Bugbot
+A-004 state=reviewing step=reviewing age=51m last=2026-10-07T14:19:49Z pr=https://github.com/smlsr/ForgeQA/pull/83 bugbot=pass ci=pending ac=unknown stalled=yes retries=3 alarm=none next=rebase onto main
+A-007 state=queued step=queued age=51m last=2026-10-07T17:45:16Z pr=none bugbot=none ci=none ac=unknown stalled=no retries=0 alarm=none next=start when a slot is free
+A-008 state=queued step=queued age=51m last=2026-10-07T17:45:16Z pr=none bugbot=none ci=none ac=unknown stalled=no retries=0 alarm=none next=start when a slot is free
+A-009 state=queued step=queued age=51m last=2026-10-07T17:45:16Z pr=none bugbot=none ci=none ac=unknown stalled=no retries=0 alarm=none next=start when a slot is free
+A-010 state=queued step=queued age=51m last=2026-10-07T17:45:16Z pr=none bugbot=none ci=none ac=unknown stalled=no retries=0 alarm=none next=start when a slot is free
+A-011 state=fixing step=fix age=19m last=2026-10-07T15:22:28Z pr=https://github.com/smlsr/ForgeQA/pull/87 bugbot=fail ci=pending ac=unknown stalled=no retries=2 alarm=none next=wait for the Shuttle
+A-012 state=reviewing step=implement age=21m last=2026-10-07T18:14:45Z pr=https://github.com/smlsr/ForgeQA/pull/98 bugbot=none ci=pending ac=unknown stalled=no retries=0 alarm=none next=rebase onto main
+A-013 state=reviewing step=reviewing age=51m last=2026-10-07T17:55:11Z pr=https://github.com/smlsr/ForgeQA/pull/90 bugbot=pass ci=green ac=unknown stalled=no retries=0 alarm=none next=continue reviewing
+A-014 state=queued step=queued age=51m last=2026-10-07T17:45:16Z pr=none bugbot=none ci=none ac=unknown stalled=no retries=0 alarm=none next=start when a slot is free
+A-015 state=reviewing step=reviewing age=51m last=2026-10-07T17:48:48Z pr=https://github.com/smlsr/ForgeQA/pull/72 bugbot=pass ci=pending ac=unknown stalled=yes retries=1 alarm=none next=rebase onto main
+A-016 state=queued step=queued age=51m last=2026-10-07T17:45:16Z pr=none bugbot=none ci=none ac=unknown stalled=no retries=0 alarm=none next=start when a slot is free
+A-017 state=queued step=queued age=51m last=2026-10-07T17:45:16Z pr=none bugbot=none ci=none ac=unknown stalled=no retries=0 alarm=none next=start when a slot is free
+A-020 state=queued step=queued age=51m last=2026-10-07T17:45:16Z pr=none bugbot=none ci=none ac=unknown stalled=no retries=0 alarm=none next=start when a slot is free
+A-021 state=queued step=queued age=51m last=2026-10-07T17:45:16Z pr=none bugbot=none ci=none ac=unknown stalled=no retries=0 alarm=none next=start when a slot is free
+A-022 state=reviewing step=reviewing age=51m last=2026-10-07T14:10:22Z pr=https://github.com/smlsr/ForgeQA/pull/78 bugbot=pass ci=green ac=unknown stalled=yes retries=1 alarm=none next=rebase onto main
+A-023 state=queued step=queued age=51m last=2026-10-07T17:45:16Z pr=none bugbot=none ci=none ac=unknown stalled=no retries=0 alarm=none next=start when a slot is free
+A-024 state=reviewing step=fix age=2m last=2026-10-07T18:29:16Z pr=https://github.com/smlsr/ForgeQA/pull/99 bugbot=none ci=pending ac=unknown stalled=no retries=1 alarm=none next=wait for Bugbot
+C-002 state=queued step=queued age=51m last=2026-10-07T17:45:16Z pr=none bugbot=none ci=none ac=unknown stalled=no retries=0 alarm=none next=start when a slot is free
+C-003 state=fixing step=fix age=19m last=2026-10-07T14:10:18Z pr=https://github.com/smlsr/ForgeQA/pull/76 bugbot=fail ci=green ac=unknown stalled=no retries=1 alarm=none next=wait for the Shuttle
+C-007 state=queued step=queued age=51m last=2026-10-07T17:45:16Z pr=none bugbot=none ci=none ac=unknown stalled=no retries=0 alarm=none next=start when a slot is free
+C-009 state=queued step=queued age=51m last=2026-10-07T17:45:16Z pr=none bugbot=none ci=none ac=unknown stalled=no retries=0 alarm=none next=start when a slot is free
+C-010 state=queued step=queued age=51m last=2026-10-07T17:45:16Z pr=none bugbot=none ci=none ac=unknown stalled=no retries=0 alarm=none next=start when a slot is free
+C-012 state=queued step=queued age=51m last=2026-10-07T17:45:16Z pr=none bugbot=none ci=none ac=unknown stalled=no retries=0 alarm=none next=start when a slot is free
+E-001 state=queued step=queued age=51m last=2026-10-07T17:45:16Z pr=none bugbot=none ci=none ac=unknown stalled=no retries=0 alarm=none next=start when a slot is free
+E-002 state=queued step=queued age=51m last=2026-10-07T17:45:16Z pr=none bugbot=none ci=none ac=unknown stalled=no retries=0 alarm=none next=start when a slot is free
+E-003 state=queued step=queued age=51m last=2026-10-07T17:45:16Z pr=none bugbot=none ci=none ac=unknown stalled=no retries=0 alarm=none next=start when a slot is free
+E-004 state=queued step=queued age=51m last=2026-10-07T17:45:16Z pr=none bugbot=none ci=none ac=unknown stalled=no retries=0 alarm=none next=start when a slot is free
+E-005 state=queued step=queued age=51m last=2026-10-07T17:45:16Z pr=none bugbot=none ci=none ac=unknown stalled=no retries=0 alarm=none next=start when a slot is free
+E-006 state=queued step=queued age=51m last=2026-10-07T17:45:16Z pr=none bugbot=none ci=none ac=unknown stalled=no retries=0 alarm=none next=start when a slot is free
+F-001 state=queued step=queued age=51m last=2026-10-07T17:45:16Z pr=none bugbot=none ci=none ac=unknown stalled=no retries=0 alarm=none next=start when a slot is free
+F-002 state=queued step=queued age=51m last=2026-10-07T17:45:16Z pr=none bugbot=none ci=none ac=unknown stalled=no retries=0 alarm=none next=start when a slot is free
+F-003 state=queued step=queued age=51m last=2026-10-07T17:45:16Z pr=none bugbot=none ci=none ac=unknown stalled=no retries=0 alarm=none next=start when a slot is free
+I-001 state=queued step=queued age=51m last=2026-10-07T17:45:16Z pr=none bugbot=none ci=none ac=unknown stalled=no retries=0 alarm=none next=start when a slot is free
+I-002 state=queued step=queued age=51m last=2026-10-07T17:45:16Z pr=none bugbot=none ci=none ac=unknown stalled=no retries=0 alarm=none next=start when a slot is free
+I-003 state=queued step=queued age=51m last=2026-10-07T17:45:16Z pr=none bugbot=none ci=none ac=unknown stalled=no retries=0 alarm=none next=start when a slot is free
+I-004 state=queued step=queued age=51m last=2026-10-07T17:45:16Z pr=none bugbot=none ci=none ac=unknown stalled=no retries=0 alarm=none next=start when a slot is free
+I-005 state=queued step=queued age=51m last=2026-10-07T17:45:16Z pr=none bugbot=none ci=none ac=unknown stalled=no retries=0 alarm=none next=start when a slot is free
+I-006 state=queued step=queued age=51m last=2026-10-07T17:45:16Z pr=none bugbot=none ci=none ac=unknown stalled=no retries=0 alarm=none next=start when a slot is free
+I-007 state=queued step=queued age=51m last=2026-10-07T17:45:16Z pr=none bugbot=none ci=none ac=unknown stalled=no retries=0 alarm=none next=start when a slot is free
+K-001 state=reviewing step=fix age=2m last=2026-10-07T18:29:16Z pr=https://github.com/smlsr/ForgeQA/pull/100 bugbot=none ci=pending ac=unknown stalled=no retries=1 alarm=none next=wait for Bugbot
+K-002 state=queued step=queued age=51m last=2026-10-07T17:45:16Z pr=none bugbot=none ci=none ac=unknown stalled=no retries=0 alarm=none next=start when a slot is free
+K-003 state=queued step=queued age=51m last=2026-10-07T17:45:16Z pr=none bugbot=none ci=none ac=unknown stalled=no retries=0 alarm=none next=start when a slot is free
+K-004 state=queued step=queued age=51m last=2026-10-07T17:45:16Z pr=none bugbot=none ci=none ac=unknown stalled=no retries=0 alarm=none next=start when a slot is free
+K-005 state=queued step=queued age=51m last=2026-10-07T17:45:16Z pr=none bugbot=none ci=none ac=unknown stalled=no retries=0 alarm=none next=start when a slot is free
+K-006 state=queued step=queued age=51m last=2026-10-07T17:45:16Z pr=none bugbot=none ci=none ac=unknown stalled=no retries=0 alarm=none next=start when a slot is free
+K-007 state=queued step=queued age=51m last=2026-10-07T17:45:16Z pr=none bugbot=none ci=none ac=unknown stalled=no retries=0 alarm=none next=start when a slot is free
+K-008 state=queued step=queued age=51m last=2026-10-07T17:45:16Z pr=none bugbot=none ci=none ac=unknown stalled=no retries=0 alarm=none next=start when a slot is free
+K-009 state=queued step=queued age=51m last=2026-10-07T17:45:16Z pr=none bugbot=none ci=none ac=unknown stalled=no retries=0 alarm=none next=start when a slot is free
+K-010 state=queued step=queued age=51m last=2026-10-07T17:45:16Z pr=none bugbot=none ci=none ac=unknown stalled=no retries=0 alarm=none next=start when a slot is free
+K-011 state=queued step=queued age=51m last=2026-10-07T17:45:16Z pr=none bugbot=none ci=none ac=unknown stalled=no retries=0 alarm=none next=start when a slot is free
+K-012 state=queued step=queued age=51m last=2026-10-07T17:45:16Z pr=none bugbot=none ci=none ac=unknown stalled=no retries=0 alarm=none next=start when a slot is free
+P-009 state=queued step=queued age=51m last=2026-10-07T17:45:16Z pr=none bugbot=none ci=none ac=unknown stalled=no retries=0 alarm=none next=start when a slot is free
+P-011 state=reviewing step=reviewing age=51m last=2026-10-07T17:43:06Z pr=https://github.com/smlsr/ForgeQA/pull/86 bugbot=pass ci=green ac=unknown stalled=yes retries=3 alarm=none next=rebase onto main
+P-012 state=fixing step=fix age=2m last=2026-10-07T18:26:18Z pr=https://github.com/smlsr/ForgeQA/pull/103 bugbot=fail ci=pending ac=unknown stalled=no retries=1 alarm=none next=wait for the Shuttle
+P-015 state=reviewing step=fix age=2m last=2026-10-07T18:29:16Z pr=https://github.com/smlsr/ForgeQA/pull/96 bugbot=none ci=pending ac=unknown stalled=no retries=1 alarm=none next=rebase onto main
+U-002 state=queued step=queued age=51m last=2026-10-07T17:45:16Z pr=none bugbot=none ci=none ac=unknown stalled=no retries=0 alarm=none next=start when a slot is free
+U-003 state=queued step=queued age=51m last=2026-10-07T17:45:16Z pr=none bugbot=none ci=none ac=unknown stalled=no retries=0 alarm=none next=start when a slot is free
+U-004 state=queued step=queued age=51m last=2026-10-07T17:45:16Z pr=none bugbot=none ci=none ac=unknown stalled=no retries=0 alarm=none next=start when a slot is free
+U-005 state=queued step=queued age=51m last=2026-10-07T17:45:16Z pr=none bugbot=none ci=none ac=unknown stalled=no retries=0 alarm=none next=start when a slot is free
+U-006 state=queued step=queued age=51m last=2026-10-07T17:45:16Z pr=none bugbot=none ci=none ac=unknown stalled=no retries=0 alarm=none next=start when a slot is free
+U-007 state=queued step=queued age=51m last=2026-10-07T17:45:16Z pr=none bugbot=none ci=none ac=unknown stalled=no retries=0 alarm=none next=start when a slot is free
+U-008 state=queued step=queued age=51m last=2026-10-07T17:45:16Z pr=none bugbot=none ci=none ac=unknown stalled=no retries=0 alarm=none next=start when a slot is free
+U-009 state=queued step=queued age=51m last=2026-10-07T17:45:16Z pr=none bugbot=none ci=none ac=unknown stalled=no retries=0 alarm=none next=start when a slot is free
+U-010 state=fixing step=fix age=19m last=2026-10-07T17:52:48Z pr=https://github.com/smlsr/ForgeQA/pull/89 bugbot=none ci=red ac=unknown stalled=no retries=1 alarm=none next=wait for the Shuttle
+U-011 state=queued step=queued age=51m last=2026-10-07T17:45:16Z pr=none bugbot=none ci=none ac=unknown stalled=no retries=0 alarm=none next=start when a slot is free
+U-012 state=queued step=queued age=51m last=2026-10-07T17:45:16Z pr=none bugbot=none ci=none ac=unknown stalled=no retries=0 alarm=none next=start when a slot is free
+U-013 state=queued step=queued age=51m last=2026-10-07T17:45:16Z pr=none bugbot=none ci=none ac=unknown stalled=no retries=0 alarm=none next=start when a slot is free
+U-014 state=queued step=queued age=51m last=2026-10-07T17:45:16Z pr=none bugbot=none ci=none ac=unknown stalled=no retries=0 alarm=none next=start when a slot is free
+V-008 state=queued step=queued age=51m last=2026-10-07T17:45:16Z pr=none bugbot=none ci=none ac=unknown stalled=no retries=0 alarm=none next=start when a slot is free
+V-009 state=queued step=queued age=51m last=2026-10-07T17:45:16Z pr=none bugbot=none ci=none ac=unknown stalled=no retries=0 alarm=none next=start when a slot is free
+W-002 state=queued step=queued age=51m last=2026-10-07T17:45:16Z pr=none bugbot=none ci=none ac=unknown stalled=no retries=0 alarm=none next=start when a slot is free
+W-003 state=queued step=queued age=51m last=2026-10-07T17:45:16Z pr=none bugbot=none ci=none ac=unknown stalled=no retries=0 alarm=none next=start when a slot is free
+W-004 state=queued step=queued age=51m last=2026-10-07T17:45:16Z pr=none bugbot=none ci=none ac=unknown stalled=no retries=0 alarm=none next=start when a slot is free
+W-005 state=reviewing step=fix age=2m last=2026-10-07T18:29:16Z pr=https://github.com/smlsr/ForgeQA/pull/95 bugbot=none ci=pending ac=unknown stalled=no retries=1 alarm=none next=wait for Bugbot
+W-006 state=fixing step=fix age=2m last=2026-10-07T18:26:18Z pr=https://github.com/smlsr/ForgeQA/pull/104 bugbot=fail ci=pending ac=unknown stalled=no retries=1 alarm=none next=wait for the Shuttle
+W-008 state=reviewing step=fix age=2m last=2026-10-07T18:29:16Z pr=https://github.com/smlsr/ForgeQA/pull/85 bugbot=none ci=pending ac=unknown stalled=no retries=4 alarm=none next=wait for Bugbot
+W-009 state=reviewing step=fix age=2m last=2026-10-07T18:29:16Z pr=https://github.com/smlsr/ForgeQA/pull/101 bugbot=none ci=pending ac=unknown stalled=no retries=1 alarm=none next=wait for Bugbot
+W-010 state=queued step=queued age=51m last=2026-10-07T17:45:16Z pr=none bugbot=none ci=none ac=unknown stalled=no retries=0 alarm=none next=start when a slot is free
+W-013 state=reviewing step=fix age=2m last=2026-10-07T18:29:16Z pr=https://github.com/smlsr/ForgeQA/pull/97 bugbot=none ci=pending ac=unknown stalled=no retries=1 alarm=none next=wait for Bugbot
+W-014 state=queued step=queued age=51m last=2026-10-07T17:45:16Z pr=none bugbot=none ci=none ac=unknown stalled=no retries=0 alarm=none next=start when a slot is free
+W-015 state=reviewing step=fix age=2m last=2026-10-07T18:29:16Z pr=https://github.com/smlsr/ForgeQA/pull/93 bugbot=none ci=pending ac=unknown stalled=no retries=1 alarm=none next=wait for Bugbot
+W-016 state=reviewing step=fix age=2m last=2026-10-07T18:29:16Z pr=https://github.com/smlsr/ForgeQA/pull/94 bugbot=none ci=pending ac=unknown stalled=no retries=1 alarm=none next=wait for Bugbot
+W-017 state=reviewing step=fix age=25m last=2026-10-07T15:30:57Z pr=https://github.com/smlsr/ForgeQA/pull/88 bugbot=pass ci=green ac=unknown stalled=no retries=2 alarm=none next=continue reviewing
+W-019 state=reviewing step=reviewing age=51m last=2026-10-07T17:43:06Z pr=https://github.com/smlsr/ForgeQA/pull/92 bugbot=none ci=green ac=unknown stalled=yes retries=2 alarm=none next=ask Bugbot again
+W-022 state=queued step=queued age=51m last=2026-10-07T17:45:16Z pr=none bugbot=none ci=none ac=unknown stalled=no retries=0 alarm=none next=start when a slot is free
+W-023 state=queued step=queued age=51m last=2026-10-07T17:45:16Z pr=none bugbot=none ci=none ac=unknown stalled=no retries=0 alarm=none next=start when a slot is free
+W-032 state=queued step=queued age=51m last=2026-10-07T17:45:16Z pr=none bugbot=none ci=none ac=unknown stalled=no retries=0 alarm=none next=start when a slot is free
+sweep: at=2026-10-07T18:32:16Z findings=25 actions=1 skipped=17 escalated=7
 
 Report: warp-complete.html generated 2026-10-07T16:12:31Z
