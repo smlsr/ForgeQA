@@ -1,0 +1,7 @@
+environments:
+  - name: local-compose
+    baseUrl: http://localhost:3001
+    capabilities: [docker]
+    healthcheck: "http://localhost:3001/openapi.json"
+    seedCommand: "make build"
+    allowLoad: false

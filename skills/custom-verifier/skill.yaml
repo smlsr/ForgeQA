@@ -1,0 +1,46 @@
+key: custom-verifier
+version: 0.1.0
+maturity: experimental
+title: Project-authored verifier tool
+summary: Write a small verifier under tests/tools/<name>/ for an acceptance criterion no other skill covers, and run it in the sandbox as evidence.
+proves: [custom]
+languages: [python, go, node, bash]
+applicability:
+  signals:
+    - skill.gap: [custom]
+    - ac.mentions: [diff, compare, replay, export, header, queue]
+  vetoSignals:
+    - memory.do_not: [custom-verifier]
+  costClass: low
+requires:
+  env: []
+  tools: [python3]
+  secrets: []
+  network: []
+outputPaths:
+  python: ["tests/tools/**"]
+  go: ["tests/tools/**"]
+  node: ["tests/tools/**"]
+  bash: ["tests/tools/**"]
+execution:
+  runner: custom
+  image: skill-python
+  command: "forge-qa verifier run tests/tools/{name}"
+  timeoutMinutes: 5
+  parallelism: 1
+evidenceRules:
+  required: [junit]
+  optional: [json, logs]
+assertionVocabulary:
+  - "header <name> equals <value> in the captured message"
+  - "the diff output reports 0 mismatches"
+  - "output <name> has <path> <op> <expected>"
+mcpTools: []
+memorySections: [data_and_fixtures, environments]
+selfTest:
+  fixture: skills/custom-verifier/examples/sip-header-diff
+  command: "go test ./pkg/lib/verifiers/... -run AC1"
+  expect: pass
+learning:
+  promoteAfterGreenRuns: 5
+  demoteOnFlakeRate: 0.25

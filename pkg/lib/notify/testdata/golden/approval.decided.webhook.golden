@@ -1,0 +1,11 @@
+{
+  "event": "approval.decided",
+  "title": "Approval decided",
+  "project": "p-hos",
+  "link": "https://console.example.test/qa/approvals",
+  "data": {
+    "kind": "plan",
+    "state": "accepted",
+    "actor": "user-7"
+  }
+}

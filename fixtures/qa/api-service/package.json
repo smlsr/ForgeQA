@@ -1,0 +1,17 @@
+{
+  "name": "qa-fixture-api-service",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Fixture system under test: Hono REST service with openapi.yaml",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test test/*.test.js"
+  },
+  "dependencies": {
+    "@hono/node-server": "^1.13.0",
+    "hono": "^4.6.0",
+    "yaml": "^2.5.0"
+  }
+}

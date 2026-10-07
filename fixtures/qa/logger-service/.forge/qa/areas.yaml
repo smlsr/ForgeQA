@@ -1,0 +1,8 @@
+areas:
+  - slug: logging
+    title: Log consumer
+    rules:
+      - path: "logger.go"
+      - path: "main.go"
+    includeInFull: true
+    nightly: false

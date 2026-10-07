@@ -1,0 +1,51 @@
+{
+  "text": "QA run kicked back",
+  "blocks": [
+    {
+      "type": "header",
+      "text": {
+        "type": "plain_text",
+        "text": "QA run kicked back"
+      }
+    },
+    {
+      "type": "section",
+      "fields": [
+        {
+          "type": "mrkdwn",
+          "text": "*Ticket*\nFQA-12"
+        },
+        {
+          "type": "mrkdwn",
+          "text": "*Reason*\nmissing acceptance criteria"
+        },
+        {
+          "type": "mrkdwn",
+          "text": "*Missing*\nAC list, owner"
+        }
+      ]
+    },
+    {
+      "type": "context",
+      "elements": [
+        {
+          "type": "mrkdwn",
+          "text": "Project p-hos"
+        }
+      ]
+    },
+    {
+      "type": "actions",
+      "elements": [
+        {
+          "type": "button",
+          "text": {
+            "type": "plain_text",
+            "text": "Open in console"
+          },
+          "url": "https://console.example.test/qa/runs/01RUN"
+        }
+      ]
+    }
+  ]
+}

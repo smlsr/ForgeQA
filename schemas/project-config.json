@@ -1,0 +1,486 @@
+{
+  "$defs": {
+    "AuthoringConfig": {
+      "properties": {
+        "maxCasesPerTicket": {
+          "description": "Cases per authoring ticket before it is split. Default 12.",
+          "minimum": 1,
+          "type": "integer"
+        },
+        "target": {
+          "description": "inline or jira_subtasks.",
+          "enum": [
+            "inline",
+            "jira_subtasks"
+          ],
+          "type": "string"
+        }
+      },
+      "title": "AuthoringConfig",
+      "type": "object"
+    },
+    "AutoContinue": {
+      "properties": {
+        "AtoB": {
+          "description": "Run phase B after phase A passes.",
+          "type": "boolean"
+        },
+        "BtoC": {
+          "description": "Run phase C after phase B completes.",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "AtoB",
+        "BtoC"
+      ],
+      "title": "AutoContinue",
+      "type": "object"
+    },
+    "BriefConfig": {
+      "properties": {
+        "maxMinutes": {
+          "description": "Time budget in minutes. Default 10.",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "maxTokens": {
+          "description": "Token budget. Default 60000.",
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "title": "BriefConfig",
+      "type": "object"
+    },
+    "BudgetConfig": {
+      "properties": {
+        "perDayUsd": {
+          "description": "Spend limit per day in US dollars.",
+          "minimum": 0,
+          "type": "number"
+        },
+        "perRunUsd": {
+          "description": "Spend limit per run in US dollars. Default 25.",
+          "minimum": 0,
+          "type": "number"
+        }
+      },
+      "title": "BudgetConfig",
+      "type": "object"
+    },
+    "ClarificationConfig": {
+      "properties": {
+        "mode": {
+          "description": "ask or assume_and_flag.",
+          "enum": [
+            "ask",
+            "assume_and_flag"
+          ],
+          "type": "string"
+        },
+        "ttlHours": {
+          "description": "Hours before an open request expires. Default 72.",
+          "minimum": 1,
+          "type": "integer"
+        }
+      },
+      "title": "ClarificationConfig",
+      "type": "object"
+    },
+    "DatasetsConfig": {
+      "properties": {
+        "defaultRows": {
+          "description": "Rows generated per table when not specified. Default 200.",
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "title": "DatasetsConfig",
+      "type": "object"
+    },
+    "EvidenceConfig": {
+      "properties": {
+        "ttlDays": {
+          "description": "Days evidence is kept. Default 90.",
+          "minimum": 1,
+          "type": "integer"
+        }
+      },
+      "title": "EvidenceConfig",
+      "type": "object"
+    },
+    "JiraConfig": {
+      "properties": {
+        "componentsFromAreas": {
+          "description": "Set tracker components from area tags.",
+          "type": "boolean"
+        },
+        "fields": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "Logical field name to tracker custom field id.",
+          "type": "object"
+        },
+        "planTarget": {
+          "description": "Where the plan is written, for example attachment.",
+          "type": "string"
+        },
+        "stepsTarget": {
+          "description": "Where accepted steps are written.",
+          "enum": [
+            "description_section",
+            "attachment",
+            "comment",
+            "xray",
+            "zephyr"
+          ],
+          "type": "string"
+        },
+        "transitions": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "Logical transition name to tracker transition name.",
+          "type": "object"
+        }
+      },
+      "title": "JiraConfig",
+      "type": "object"
+    },
+    "LibraryConfig": {
+      "properties": {
+        "autoApproveAfterPasses": {
+          "description": "Passing runs before a candidate is approved. Default 2.",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "retireAfterFails": {
+          "description": "Consecutive failures before an asset retires. Default 3.",
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "title": "LibraryConfig",
+      "type": "object"
+    },
+    "ManualQueueConfig": {
+      "properties": {
+        "skipWhen": {
+          "description": "Condition that skips manual QA, for example pass_and_no_risk.",
+          "type": "string"
+        },
+        "slaHours": {
+          "description": "Hours a queue item may wait. Default 24.",
+          "minimum": 1,
+          "type": "integer"
+        }
+      },
+      "title": "ManualQueueConfig",
+      "type": "object"
+    },
+    "MemoryConfig": {
+      "properties": {
+        "injectTokens": {
+          "description": "Token budget for injected memory. Default 6000.",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "sync": {
+          "description": "Whether memory is mirrored to the repository.",
+          "enum": [
+            "store_only",
+            "repo_file",
+            "both"
+          ],
+          "type": "string"
+        }
+      },
+      "title": "MemoryConfig",
+      "type": "object"
+    },
+    "Notification": {
+      "properties": {
+        "channel": {
+          "description": "Delivery channel.",
+          "enum": [
+            "slack",
+            "teams",
+            "email",
+            "webhook"
+          ],
+          "type": "string"
+        },
+        "enabled": {
+          "description": "Whether the notification is active.",
+          "type": "boolean"
+        },
+        "events": {
+          "description": "Events that trigger it, for example run.finished.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "targetRef": {
+          "description": "Secret reference name of the target. Never the URL itself.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "channel",
+        "targetRef",
+        "enabled"
+      ],
+      "title": "Notification",
+      "type": "object"
+    },
+    "PhasesConfig": {
+      "properties": {
+        "autoContinue": {
+          "$ref": "#/$defs/AutoContinue",
+          "description": "Whether a finished phase starts the next."
+        }
+      },
+      "required": [
+        "autoContinue"
+      ],
+      "title": "PhasesConfig",
+      "type": "object"
+    },
+    "PipelineConfig": {
+      "properties": {
+        "planApproval": {
+          "description": "Require an approver to accept the plan before authoring.",
+          "type": "boolean"
+        },
+        "requireAcceptedSteps": {
+          "description": "Require accepted test steps before phase C.",
+          "type": "boolean"
+        }
+      },
+      "title": "PipelineConfig",
+      "type": "object"
+    },
+    "RecordingConfig": {
+      "properties": {
+        "chapters": {
+          "description": "Write WebVTT chapters per step.",
+          "type": "boolean"
+        },
+        "enabled": {
+          "description": "Record UI and voice runs.",
+          "type": "boolean"
+        }
+      },
+      "title": "RecordingConfig",
+      "type": "object"
+    },
+    "ReportConfig": {
+      "properties": {
+        "commentPerPass": {
+          "description": "Write one tracker comment per pass in addition to the living comment.",
+          "type": "boolean"
+        }
+      },
+      "title": "ReportConfig",
+      "type": "object"
+    },
+    "ScoutConfig": {
+      "properties": {
+        "nightly": {
+          "description": "Run the scout every night; nightly runs only propose.",
+          "type": "boolean"
+        }
+      },
+      "title": "ScoutConfig",
+      "type": "object"
+    },
+    "SkillLearning": {
+      "properties": {
+        "demoteOnFlakeRate": {
+          "description": "Flake rate above which the skill is demoted.",
+          "maximum": 1,
+          "minimum": 0,
+          "type": "number"
+        },
+        "promoteAfterGreenRuns": {
+          "description": "Green runs before experimental becomes approved.",
+          "minimum": 1,
+          "type": "integer"
+        }
+      },
+      "title": "SkillLearning",
+      "type": "object"
+    },
+    "SkillsConfig": {
+      "properties": {
+        "basePack": {
+          "description": "Skill keys cloned when a project is created.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "costCeiling": {
+          "description": "Highest cost class skills may have without approval.",
+          "enum": [
+            "low",
+            "medium",
+            "high"
+          ],
+          "type": "string"
+        }
+      },
+      "title": "SkillsConfig",
+      "type": "object"
+    },
+    "VoiceConfig": {
+      "properties": {
+        "areaLabels": {
+          "description": "Area labels that turn voice testing on.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "paths": {
+          "description": "Repository paths that count as voice surfaces.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "title": "VoiceConfig",
+      "type": "object"
+    },
+    "WriteScope": {
+      "properties": {
+        "allow": {
+          "description": "Globs the worker may write to.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "deny": {
+          "description": "Globs the worker may never write to.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "title": "WriteScope",
+      "type": "object"
+    }
+  },
+  "$id": "https://forge-qa.example/schemas/project-config.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "Project configuration, qa.yaml (qa_projects.settings).",
+  "properties": {
+    "authoring": {
+      "$ref": "#/$defs/AuthoringConfig",
+      "description": "Authoring settings."
+    },
+    "brief": {
+      "$ref": "#/$defs/BriefConfig",
+      "description": "Code brief budget."
+    },
+    "budget": {
+      "$ref": "#/$defs/BudgetConfig",
+      "description": "Spend limits."
+    },
+    "clarification": {
+      "$ref": "#/$defs/ClarificationConfig",
+      "description": "Clarification settings."
+    },
+    "configSync": {
+      "description": "Whether config is mirrored to .forge/qa in the repository.",
+      "enum": [
+        "store_only",
+        "repo_file",
+        "both"
+      ],
+      "type": "string"
+    },
+    "datasets": {
+      "$ref": "#/$defs/DatasetsConfig",
+      "description": "Synthetic dataset settings."
+    },
+    "evidence": {
+      "$ref": "#/$defs/EvidenceConfig",
+      "description": "Evidence retention."
+    },
+    "jira": {
+      "$ref": "#/$defs/JiraConfig",
+      "description": "Tracker write-back settings."
+    },
+    "learning": {
+      "$ref": "#/$defs/SkillLearning",
+      "description": "Promotion and demotion thresholds."
+    },
+    "library": {
+      "$ref": "#/$defs/LibraryConfig",
+      "description": "Approved library settings."
+    },
+    "manualQueue": {
+      "$ref": "#/$defs/ManualQueueConfig",
+      "description": "Manual QA queue settings."
+    },
+    "memory": {
+      "$ref": "#/$defs/MemoryConfig",
+      "description": "Memory settings."
+    },
+    "notifications": {
+      "description": "Outbound notifications.",
+      "items": {
+        "$ref": "#/$defs/Notification"
+      },
+      "type": "array"
+    },
+    "openapi": {
+      "description": "OpenAPI files or URLs of the project.",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "phases": {
+      "$ref": "#/$defs/PhasesConfig",
+      "description": "Phase switches."
+    },
+    "pipeline": {
+      "$ref": "#/$defs/PipelineConfig",
+      "description": "Pipeline switches."
+    },
+    "recording": {
+      "$ref": "#/$defs/RecordingConfig",
+      "description": "Recording settings."
+    },
+    "report": {
+      "$ref": "#/$defs/ReportConfig",
+      "description": "Report settings."
+    },
+    "scout": {
+      "$ref": "#/$defs/ScoutConfig",
+      "description": "Scout settings."
+    },
+    "skills": {
+      "$ref": "#/$defs/SkillsConfig",
+      "description": "Skill selection settings."
+    },
+    "voice": {
+      "$ref": "#/$defs/VoiceConfig",
+      "description": "Voice settings."
+    },
+    "writeScope": {
+      "$ref": "#/$defs/WriteScope",
+      "description": "Where authored tests may be written."
+    }
+  },
+  "title": "ProjectConfig",
+  "type": "object"
+}

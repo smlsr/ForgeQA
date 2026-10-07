@@ -1,0 +1,4 @@
+oasdiff breaking changes: 1
+  error  response-property-removed  GET /orders/{id}  removed the response property total
+spectral: 0 errors
+Gate apiBreaking=block: FAIL

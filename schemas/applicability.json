@@ -1,0 +1,62 @@
+{
+  "$id": "https://forge-qa.example/schemas/applicability.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "Whether one test kind applies to a run (S05a).",
+  "properties": {
+    "actor": {
+      "description": "Who overrode the decision.",
+      "type": "string"
+    },
+    "applicable": {
+      "description": "Whether the kind applies.",
+      "type": "boolean"
+    },
+    "kind": {
+      "description": "Test kind.",
+      "enum": [
+        "unit",
+        "integration",
+        "api",
+        "contract",
+        "ui",
+        "visual",
+        "a11y",
+        "perf",
+        "security",
+        "ai",
+        "observability",
+        "voice",
+        "data",
+        "cli",
+        "custom",
+        "manual"
+      ],
+      "type": "string"
+    },
+    "overridable": {
+      "description": "Whether a human may override the decision.",
+      "type": "boolean"
+    },
+    "reason": {
+      "description": "Why it applies or not, for example not applicable - no voice surfaces.",
+      "type": "string"
+    },
+    "source": {
+      "description": "rule, model or human.",
+      "enum": [
+        "rule",
+        "model",
+        "human"
+      ],
+      "type": "string"
+    }
+  },
+  "required": [
+    "kind",
+    "applicable",
+    "reason",
+    "source"
+  ],
+  "title": "ApplicabilityDecision",
+  "type": "object"
+}

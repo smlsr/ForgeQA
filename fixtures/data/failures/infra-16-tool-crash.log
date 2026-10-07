@@ -1,0 +1,4 @@
+k6: panic: runtime error: invalid memory address or nil pointer dereference
+goroutine 1 [running]:
+main.run(...)
+sandbox tool crashed before any request was sent

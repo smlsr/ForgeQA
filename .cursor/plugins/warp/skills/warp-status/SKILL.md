@@ -1,0 +1,29 @@
+---
+name: warp-status
+description: "Write and report the Warp status file: done, working, and left. Use when the user asks what is done, what is left, or what is in flight."
+---
+
+# Warp status
+
+```bash
+python3 <plugin>/scripts/scan.py status --beam .warp/beam.json
+python3 <plugin>/scripts/beam.py board --beam .warp/beam.json
+```
+
+`scan.py status` prints the resume hint first (`scripts/resume_hint.py`). Follow it. Do not dispatch from this command. Plugin hooks do not run on cloud runners.
+
+`scan.py ?` and `beam.py ?` print the options. Quote `?` if the shell expands it.
+
+Hand the user these paths:
+
+- `.warp/STATUS.md` — done, working now, left
+- `.warp/status.json` — the same, machine-readable, full lists
+- `.warp/BOARD.md` — gates, alarms, next ready, tokens, ETA
+- `.warp/board.html` — the same board in a browser
+- `.warp/warp-complete.html` — the completion report, when the status footer names it
+
+Lead the reply with the three counts and the working ids. Do not paste the whole left list if it is long; point at the file.
+
+The status script prints the plugin version (`Warp v<version>`, the installed copy, and the source copy). If it says the project copy is older, tell the user to run `/warp-uninstall` then `/warp-init`. Do not uninstall unless they ask.
+
+Reconcile live PR and Jira state first if the user asked for current status rather than the last checkpoint.

@@ -1,0 +1,10 @@
+<!doctype html>
+<html><body style="font-family:sans-serif">
+<h2>Scout finished</h2>
+<table cellpadding="4">
+<tr><th align="left">Scout run</th><td>01SCOUT</td></tr>
+<tr><th align="left">Proposals</th><td>4</td></tr>
+<tr><th align="left">Project</th><td>p-hos</td></tr>
+</table>
+<p><a href="https://console.example.test/qa/scout">Open in console</a></p>
+</body></html>

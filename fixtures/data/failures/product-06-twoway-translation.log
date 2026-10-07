@@ -1,0 +1,5 @@
+=== RUN   Validate_French_Translation
+    Have: "Qui sera-je aujourd hui"
+    Expected: "Qui serai-je aujourd'hui ?"
+--- FAIL: Validate_French_Translation (0.01s)
+FAIL

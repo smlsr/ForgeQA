@@ -1,0 +1,79 @@
+{
+  "$defs": {
+    "BundleFile": {
+      "properties": {
+        "bytes": {
+          "description": "File size in bytes.",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "name": {
+          "description": "File name under the bundle prefix.",
+          "type": "string"
+        },
+        "sha256": {
+          "description": "Hex SHA-256 of the file.",
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "sha256",
+        "bytes"
+      ],
+      "title": "BundleFile",
+      "type": "object"
+    }
+  },
+  "$id": "https://forge-qa.example/schemas/bundle.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "RunBundle index: every evidence file of a run with its hash.",
+  "properties": {
+    "createdAt": {
+      "description": "When the bundle was written (UTC).",
+      "format": "date-time",
+      "type": "string"
+    },
+    "files": {
+      "description": "Every file in the bundle.",
+      "items": {
+        "$ref": "#/$defs/BundleFile"
+      },
+      "type": "array"
+    },
+    "overall": {
+      "description": "Overall outcome.",
+      "enum": [
+        "pass",
+        "fail",
+        "risk",
+        "kicked_back",
+        "running"
+      ],
+      "type": "string"
+    },
+    "pass": {
+      "description": "Pass number.",
+      "minimum": 1,
+      "type": "integer"
+    },
+    "runId": {
+      "description": "Run id.",
+      "type": "string"
+    },
+    "ticketRef": {
+      "description": "Ticket under test.",
+      "type": "string"
+    }
+  },
+  "required": [
+    "runId",
+    "ticketRef",
+    "pass",
+    "overall",
+    "files"
+  ],
+  "title": "Bundle",
+  "type": "object"
+}

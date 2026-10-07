@@ -1,0 +1,11 @@
+{
+  "event": "run.finished",
+  "title": "QA run finished",
+  "project": "p-hos",
+  "link": "https://console.example.test/qa/runs/01RUN",
+  "data": {
+    "ticketRef": "FQA-12",
+    "overall": "RISK",
+    "pass": 2
+  }
+}

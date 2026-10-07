@@ -1,0 +1,578 @@
+{
+  "$defs": {
+    "ClarificationAnswer": {
+      "properties": {
+        "n": {
+          "description": "Question number.",
+          "minimum": 1,
+          "type": "integer"
+        },
+        "text": {
+          "description": "The answer.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "n",
+        "text"
+      ],
+      "title": "ClarificationAnswer",
+      "type": "object"
+    },
+    "ClarificationQuestion": {
+      "properties": {
+        "blocks": {
+          "description": "Step ids that cannot be written without the answer.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "n": {
+          "description": "Question number; answered with /forge-qa answer n.",
+          "minimum": 1,
+          "type": "integer"
+        },
+        "text": {
+          "description": "The question.",
+          "type": "string"
+        },
+        "why": {
+          "description": "Why the answer is needed.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "n",
+        "text"
+      ],
+      "title": "ClarificationQuestion",
+      "type": "object"
+    },
+    "ClarificationRequest": {
+      "properties": {
+        "answers": {
+          "description": "Answers received so far.",
+          "items": {
+            "$ref": "#/$defs/ClarificationAnswer"
+          },
+          "type": "array"
+        },
+        "channels": {
+          "description": "Where the questions were delivered: console, jira or slack.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "expiresAt": {
+          "description": "When the request expires (UTC).",
+          "format": "date-time",
+          "type": "string"
+        },
+        "id": {
+          "description": "Clarification id (ULID).",
+          "type": "string"
+        },
+        "questions": {
+          "description": "Numbered questions.",
+          "items": {
+            "$ref": "#/$defs/ClarificationQuestion"
+          },
+          "minItems": 1,
+          "type": "array"
+        },
+        "runId": {
+          "description": "Run waiting for the answers.",
+          "type": "string"
+        },
+        "stage": {
+          "description": "Stage that asked.",
+          "enum": [
+            "S00",
+            "S01",
+            "S02",
+            "S03",
+            "S03b",
+            "S04",
+            "S05",
+            "S06",
+            "S07",
+            "S08",
+            "S09",
+            "S10",
+            "S11"
+          ],
+          "type": "string"
+        },
+        "status": {
+          "description": "open, answered, assumed or expired.",
+          "enum": [
+            "open",
+            "answered",
+            "assumed",
+            "expired"
+          ],
+          "type": "string"
+        }
+      },
+      "required": [
+        "questions",
+        "status"
+      ],
+      "title": "ClarificationRequest",
+      "type": "object"
+    },
+    "PlanEstimates": {
+      "properties": {
+        "cases": {
+          "description": "Number of cases.",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "costUsdMicros": {
+          "description": "Estimated spend in micros of a US dollar.",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "minutes": {
+          "description": "Estimated execution minutes.",
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "cases"
+      ],
+      "title": "PlanEstimates",
+      "type": "object"
+    },
+    "RTMEntry": {
+      "properties": {
+        "acId": {
+          "description": "Criterion id.",
+          "type": "string"
+        },
+        "caseIds": {
+          "description": "Cases that prove it.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "acId",
+        "caseIds"
+      ],
+      "title": "RTMEntry",
+      "type": "object"
+    },
+    "Step": {
+      "properties": {
+        "acId": {
+          "description": "Criterion the step proves.",
+          "type": "string"
+        },
+        "action": {
+          "description": "What the tester does.",
+          "type": "string"
+        },
+        "automationRef": {
+          "description": "Path of the automated test, when one exists.",
+          "type": "string"
+        },
+        "data": {
+          "description": "Data to use.",
+          "type": "string"
+        },
+        "environment": {
+          "description": "Environment name.",
+          "type": "string"
+        },
+        "expected": {
+          "description": "What the tester must observe.",
+          "type": "string"
+        },
+        "id": {
+          "description": "Step id.",
+          "type": "string"
+        },
+        "kind": {
+          "description": "manual, automated or either.",
+          "enum": [
+            "manual",
+            "automated",
+            "either"
+          ],
+          "type": "string"
+        },
+        "order": {
+          "description": "Position within the set.",
+          "minimum": 1,
+          "type": "integer"
+        },
+        "preconditions": {
+          "description": "State required before the step.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "provedBy": {
+          "description": "Skill keys that prove the step.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "acId",
+        "order",
+        "action",
+        "expected",
+        "kind"
+      ],
+      "title": "Step",
+      "type": "object"
+    },
+    "StrategyAlternative": {
+      "properties": {
+        "score": {
+          "description": "Score it received.",
+          "type": "number"
+        },
+        "skillKey": {
+          "description": "Skill key.",
+          "type": "string"
+        },
+        "whyNot": {
+          "description": "Why it was not picked.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "skillKey",
+        "score"
+      ],
+      "title": "StrategyAlternative",
+      "type": "object"
+    },
+    "StrategySelection": {
+      "properties": {
+        "alternatives": {
+          "description": "Other candidates and why they lost.",
+          "items": {
+            "$ref": "#/$defs/StrategyAlternative"
+          },
+          "type": "array"
+        },
+        "caseId": {
+          "description": "Test case id.",
+          "type": "string"
+        },
+        "gap": {
+          "description": "True when no skill fit; a strategy proposal and a RISK note follow.",
+          "type": "boolean"
+        },
+        "reasons": {
+          "description": "Why the skill was chosen.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "score": {
+          "description": "Final score of the chosen skill.",
+          "type": "number"
+        },
+        "skillKey": {
+          "description": "Chosen skill. Empty when there is a selection gap.",
+          "type": "string"
+        },
+        "strategyKey": {
+          "description": "Strategy that adjusted the weights.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "caseId",
+        "score"
+      ],
+      "title": "StrategySelection",
+      "type": "object"
+    },
+    "TestCase": {
+      "properties": {
+        "acIds": {
+          "description": "Criteria the case proves.",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "type": "array"
+        },
+        "data": {
+          "description": "Test data to use. Synthetic only.",
+          "type": "string"
+        },
+        "decision": {
+          "description": "new, reuse or amend.",
+          "enum": [
+            "reuse",
+            "amend",
+            "new",
+            "skip"
+          ],
+          "type": "string"
+        },
+        "environment": {
+          "description": "Environment the case runs in.",
+          "type": "string"
+        },
+        "expected": {
+          "description": "Observable results.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "id": {
+          "description": "Case id.",
+          "type": "string"
+        },
+        "kind": {
+          "description": "Test kind.",
+          "enum": [
+            "unit",
+            "integration",
+            "api",
+            "contract",
+            "ui",
+            "visual",
+            "a11y",
+            "perf",
+            "security",
+            "ai",
+            "observability",
+            "voice",
+            "data",
+            "cli",
+            "custom",
+            "manual"
+          ],
+          "type": "string"
+        },
+        "path": {
+          "description": "Path the test is written to.",
+          "type": "string"
+        },
+        "preconditions": {
+          "description": "State required before the case runs.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "priority": {
+          "description": "P0 to P3.",
+          "enum": [
+            "P0",
+            "P1",
+            "P2",
+            "P3"
+          ],
+          "type": "string"
+        },
+        "reuseOf": {
+          "description": "Asset reused or amended.",
+          "type": "string"
+        },
+        "skillKey": {
+          "description": "Skill that executes the case.",
+          "type": "string"
+        },
+        "steps": {
+          "description": "Ordered actions.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "target": {
+          "description": "What is under test: endpoint, route, function.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "acIds",
+        "kind"
+      ],
+      "title": "TestCase",
+      "type": "object"
+    },
+    "TestPlan": {
+      "properties": {
+        "cases": {
+          "description": "Planned cases.",
+          "items": {
+            "$ref": "#/$defs/TestCase"
+          },
+          "minItems": 1,
+          "type": "array"
+        },
+        "data": {
+          "description": "Datasets used.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "environments": {
+          "description": "Environments used.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "estimates": {
+          "$ref": "#/$defs/PlanEstimates",
+          "description": "Size of the plan."
+        },
+        "exitCriteria": {
+          "description": "Conditions that end testing.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "regression": {
+          "description": "Regression tests included.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "rtm": {
+          "description": "Requirements traceability matrix.",
+          "items": {
+            "$ref": "#/$defs/RTMEntry"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "cases",
+        "estimates"
+      ],
+      "title": "TestPlan",
+      "type": "object"
+    },
+    "TestStepSet": {
+      "properties": {
+        "acceptedAt": {
+          "description": "When it was accepted (UTC).",
+          "format": "date-time",
+          "type": "string"
+        },
+        "acceptedBy": {
+          "description": "Approver who accepted the revision.",
+          "type": "string"
+        },
+        "id": {
+          "description": "Step set id (ULID).",
+          "type": "string"
+        },
+        "instruction": {
+          "description": "Rework instruction that produced the revision.",
+          "type": "string"
+        },
+        "notes": {
+          "description": "Free-form notes.",
+          "type": "string"
+        },
+        "revision": {
+          "description": "Revision number, starting at 1.",
+          "minimum": 1,
+          "type": "integer"
+        },
+        "runId": {
+          "description": "Run that produced the revision.",
+          "type": "string"
+        },
+        "source": {
+          "description": "Who wrote the revision.",
+          "enum": [
+            "ai",
+            "ai_rework",
+            "human"
+          ],
+          "type": "string"
+        },
+        "status": {
+          "description": "Review state.",
+          "enum": [
+            "in_review",
+            "accepted",
+            "superseded",
+            "rejected"
+          ],
+          "type": "string"
+        },
+        "steps": {
+          "description": "Ordered steps.",
+          "items": {
+            "$ref": "#/$defs/Step"
+          },
+          "minItems": 1,
+          "type": "array"
+        },
+        "ticketRef": {
+          "description": "Ticket the steps belong to.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "revision",
+        "status",
+        "source",
+        "steps"
+      ],
+      "title": "TestStepSet",
+      "type": "object"
+    }
+  },
+  "$id": "https://forge-qa.example/schemas/stage-S06.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "Test plan, English steps, skill selections and clarifications.",
+  "properties": {
+    "clarification": {
+      "$ref": "#/$defs/ClarificationRequest",
+      "description": "Open questions, when facts are missing."
+    },
+    "plan": {
+      "$ref": "#/$defs/TestPlan",
+      "description": "Test plan."
+    },
+    "selections": {
+      "description": "Skill selection per case.",
+      "items": {
+        "$ref": "#/$defs/StrategySelection"
+      },
+      "type": "array"
+    },
+    "steps": {
+      "$ref": "#/$defs/TestStepSet",
+      "description": "English test steps, revision 1 or later."
+    }
+  },
+  "required": [
+    "plan",
+    "steps"
+  ],
+  "title": "Stage S06 output",
+  "type": "object"
+}

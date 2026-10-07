@@ -1,0 +1,672 @@
+{
+  "$defs": {
+    "AcceptanceCriterion": {
+      "properties": {
+        "id": {
+          "description": "Criterion id, AC-n. Numbers are never reused or renumbered.",
+          "pattern": "^AC-\\d+$",
+          "type": "string"
+        },
+        "kind": {
+          "description": "happy, negative, edge, flag_on, flag_off or nfr.",
+          "enum": [
+            "happy",
+            "negative",
+            "edge",
+            "flag_on",
+            "flag_off",
+            "nfr"
+          ],
+          "type": "string"
+        },
+        "number": {
+          "description": "The n of AC-n.",
+          "minimum": 1,
+          "type": "integer"
+        },
+        "raw": {
+          "description": "The full source line the criterion was parsed from.",
+          "type": "string"
+        },
+        "tags": {
+          "description": "Lower-case tags such as proposed or declined. The gate ignores proposed and declined criteria.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "text": {
+          "description": "Given ... when ... then ... body, verbatim.",
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "text"
+      ],
+      "title": "AcceptanceCriterion",
+      "type": "object"
+    },
+    "AnalyticsEvent": {
+      "properties": {
+        "attributes": {
+          "description": "Attribute names.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "consumer": {
+          "description": "Who reads the event.",
+          "type": "string"
+        },
+        "name": {
+          "description": "Event name.",
+          "type": "string"
+        },
+        "when": {
+          "description": "When the event fires.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "title": "AnalyticsEvent",
+      "type": "object"
+    },
+    "DependenciesRisks": {
+      "properties": {
+        "dependsOn": {
+          "description": "Planning ids the ticket depends on.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "risks": {
+          "description": "Known risks.",
+          "type": "string"
+        },
+        "rollback": {
+          "description": "How to roll the change back.",
+          "type": "string"
+        },
+        "vendorsInTest": {
+          "description": "Vendors that appear in tests.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "title": "DependenciesRisks",
+      "type": "object"
+    },
+    "FeatureFlag": {
+      "properties": {
+        "behaviorWhenOff": {
+          "description": "What users see while the flag is off.",
+          "type": "string"
+        },
+        "cleanupTicketTempId": {
+          "description": "Planning id of the ticket that removes the flag.",
+          "type": "string"
+        },
+        "defaults": {
+          "$ref": "#/$defs/FeatureFlagDefaults",
+          "description": "Default value per environment."
+        },
+        "killSwitch": {
+          "description": "How the feature is switched off in an incident.",
+          "type": "string"
+        },
+        "name": {
+          "description": "Flag name.",
+          "type": "string"
+        },
+        "owner": {
+          "description": "Person or team that owns the flag.",
+          "type": "string"
+        },
+        "rolloutPlan": {
+          "description": "How the flag is rolled out.",
+          "type": "string"
+        }
+      },
+      "title": "FeatureFlag",
+      "type": "object"
+    },
+    "FeatureFlagDefaults": {
+      "properties": {
+        "localCompose": {
+          "description": "Default in local compose.",
+          "type": "string"
+        },
+        "preview": {
+          "description": "Default in preview environments.",
+          "type": "string"
+        },
+        "prod": {
+          "description": "Default in production.",
+          "type": "string"
+        },
+        "staging": {
+          "description": "Default in staging.",
+          "type": "string"
+        }
+      },
+      "title": "FeatureFlagDefaults",
+      "type": "object"
+    },
+    "Link": {
+      "properties": {
+        "title": {
+          "description": "Link text.",
+          "type": "string"
+        },
+        "url": {
+          "description": "Link target.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "title",
+        "url"
+      ],
+      "title": "Link",
+      "type": "object"
+    },
+    "LogEvent": {
+      "properties": {
+        "fields": {
+          "description": "Fields the event carries.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "level": {
+          "description": "Log level.",
+          "type": "string"
+        },
+        "name": {
+          "description": "Event name.",
+          "type": "string"
+        },
+        "when": {
+          "description": "When the event is logged.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "title": "LogEvent",
+      "type": "object"
+    },
+    "LoggingSpec": {
+      "properties": {
+        "events": {
+          "description": "Log events the change emits.",
+          "items": {
+            "$ref": "#/$defs/LogEvent"
+          },
+          "type": "array"
+        },
+        "neverLog": {
+          "description": "Data classes that must never appear in logs.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "requiredFieldsEveryLine": {
+          "description": "Fields every log line carries.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "retention": {
+          "description": "Log retention.",
+          "type": "string"
+        }
+      },
+      "title": "LoggingSpec",
+      "type": "object"
+    },
+    "MetricSpec": {
+      "properties": {
+        "labels": {
+          "description": "Label names.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "name": {
+          "description": "Metric name.",
+          "type": "string"
+        },
+        "type": {
+          "description": "Metric type: counter, gauge or histogram.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "title": "MetricSpec",
+      "type": "object"
+    },
+    "MetricsSpec": {
+      "properties": {
+        "alerts": {
+          "description": "Alerts that fire on them.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "dashboard": {
+          "description": "Dashboard that shows them.",
+          "type": "string"
+        },
+        "metrics": {
+          "description": "Metrics the change emits.",
+          "items": {
+            "$ref": "#/$defs/MetricSpec"
+          },
+          "type": "array"
+        },
+        "sloTouched": {
+          "description": "SLO the change affects, or none.",
+          "type": "string"
+        }
+      },
+      "title": "MetricsSpec",
+      "type": "object"
+    },
+    "NFR": {
+      "properties": {
+        "id": {
+          "description": "Requirement id, NFR-n.",
+          "pattern": "^NFR-\\d+$",
+          "type": "string"
+        },
+        "text": {
+          "description": "The requirement, with a number and a unit.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "text"
+      ],
+      "title": "NFR",
+      "type": "object"
+    },
+    "ReleaseNotes": {
+      "properties": {
+        "audience": {
+          "description": "Who the note is for.",
+          "enum": [
+            "customer",
+            "internal",
+            "both"
+          ],
+          "type": "string"
+        },
+        "description": {
+          "description": "Release-note text, at most 280 characters.",
+          "maxLength": 280,
+          "type": "string"
+        },
+        "impacts": {
+          "description": "At most three user-visible impacts.",
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 3,
+          "type": "array"
+        },
+        "title": {
+          "description": "Release-note title.",
+          "type": "string"
+        },
+        "visibility": {
+          "description": "Whether the note is announced or silent.",
+          "enum": [
+            "announce",
+            "silent"
+          ],
+          "type": "string"
+        }
+      },
+      "required": [
+        "title",
+        "description",
+        "audience",
+        "visibility"
+      ],
+      "title": "ReleaseNotes",
+      "type": "object"
+    },
+    "TechnicalDetails": {
+      "properties": {
+        "apiContract": {
+          "description": "additive, breaking or none, plus the operations affected.",
+          "type": "string"
+        },
+        "configKeys": {
+          "description": "Config key names. Never secret values.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "dataMigration": {
+          "description": "Data migration the ticket ships, or none.",
+          "type": "string"
+        },
+        "idempotency": {
+          "description": "How repeated requests are made safe.",
+          "type": "string"
+        },
+        "implementerNotes": {
+          "description": "Hints for the implementer.",
+          "type": "string"
+        },
+        "services": {
+          "description": "Services and lock folders the ticket edits.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "vendors": {
+          "description": "External vendors the change calls.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "title": "TechnicalDetails",
+      "type": "object"
+    },
+    "TicketEnvironment": {
+      "properties": {
+        "name": {
+          "description": "staging, preview, local-compose or a named project environment.",
+          "type": "string"
+        },
+        "testData": {
+          "description": "Test data to use. Synthetic only, never production PII.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "title": "TicketEnvironment",
+      "type": "object"
+    },
+    "TicketSystem": {
+      "properties": {
+        "component": {
+          "description": "Tracker component or area slug, for example translation.",
+          "type": "string"
+        },
+        "system": {
+          "description": "Product or system name, for example humanifyos-voice.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "system",
+        "component"
+      ],
+      "title": "TicketSystem",
+      "type": "object"
+    },
+    "UserInterface": {
+      "properties": {
+        "accessibility": {
+          "description": "Accessibility requirements.",
+          "type": "string"
+        },
+        "browsers": {
+          "description": "Browsers to verify in.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "designLink": {
+          "description": "Link to the design.",
+          "type": "string"
+        },
+        "routes": {
+          "description": "Console routes.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "screens": {
+          "description": "Screen ids.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "states": {
+          "description": "UI states to cover: loading, empty, error and so on.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "visualBaseline": {
+          "description": "Visual baseline reference.",
+          "type": "string"
+        }
+      },
+      "title": "UserInterface",
+      "type": "object"
+    }
+  },
+  "$id": "https://forge-qa.example/schemas/ticket.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "Normalized ticket produced by the one template parser.",
+  "properties": {
+    "acceptanceCriteria": {
+      "description": "Acceptance criteria in Given/When/Then form. The S01 gate wants at least two.",
+      "items": {
+        "$ref": "#/$defs/AcceptanceCriterion"
+      },
+      "minItems": 1,
+      "type": "array"
+    },
+    "analyticsEvents": {
+      "description": "Product analytics events the change emits.",
+      "items": {
+        "$ref": "#/$defs/AnalyticsEvent"
+      },
+      "type": "array"
+    },
+    "areasProposed": {
+      "description": "Area slugs the author proposes.",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "blockedByTempIds": {
+      "description": "Planning ids of tickets that must merge first.",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "dependenciesRisks": {
+      "$ref": "#/$defs/DependenciesRisks",
+      "description": "Dependencies, risks and rollback plan."
+    },
+    "environment": {
+      "$ref": "#/$defs/TicketEnvironment",
+      "description": "Environment and test data the ticket is verified in."
+    },
+    "featureFlag": {
+      "$ref": "#/$defs/FeatureFlag",
+      "description": "Feature flag and rollout plan."
+    },
+    "forgeMode": {
+      "description": "Forge mode: feature, bug, refactor, docs, upgrade, plan or test-coverage.",
+      "type": "string"
+    },
+    "forgeRepo": {
+      "description": "Repository URL the implementation lives in.",
+      "type": "string"
+    },
+    "issueType": {
+      "description": "Tracker issue type.",
+      "enum": [
+        "Story",
+        "Bug",
+        "Task",
+        "Spike"
+      ],
+      "type": "string"
+    },
+    "key": {
+      "description": "Tracker issue key when the ticket is linked to one, for example FQA-229.",
+      "type": "string"
+    },
+    "labels": {
+      "description": "Tracker labels.",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "layer": {
+      "description": "Which side of the stack the ticket changes.",
+      "enum": [
+        "ui",
+        "backend",
+        "full_stack"
+      ],
+      "type": "string"
+    },
+    "links": {
+      "description": "Reference links.",
+      "items": {
+        "$ref": "#/$defs/Link"
+      },
+      "type": "array"
+    },
+    "logging": {
+      "$ref": "#/$defs/LoggingSpec",
+      "description": "Log events and fields the change must emit."
+    },
+    "metrics": {
+      "$ref": "#/$defs/MetricsSpec",
+      "description": "Metrics, dashboards, alerts and SLOs the change touches."
+    },
+    "nfrs": {
+      "description": "Non-functional requirements, each with a number and a unit.",
+      "items": {
+        "$ref": "#/$defs/NFR"
+      },
+      "type": "array"
+    },
+    "notes": {
+      "description": "Free-form notes from the author.",
+      "type": "string"
+    },
+    "outOfScope": {
+      "description": "Things the ticket explicitly does not cover.",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "parentTempId": {
+      "description": "Planning id of the parent ticket.",
+      "type": "string"
+    },
+    "priority": {
+      "description": "Tracker priority.",
+      "enum": [
+        "Highest",
+        "High",
+        "Medium",
+        "Low",
+        "Lowest"
+      ],
+      "type": "string"
+    },
+    "releaseNotes": {
+      "$ref": "#/$defs/ReleaseNotes",
+      "description": "Release-note block used for the weekly changelog."
+    },
+    "source": {
+      "description": "Where the ticket came from: jira, pasted, api, file or pr.",
+      "enum": [
+        "jira",
+        "pasted",
+        "api",
+        "file",
+        "pr"
+      ],
+      "type": "string"
+    },
+    "summary": {
+      "description": "One-line ticket title.",
+      "maxLength": 255,
+      "minLength": 1,
+      "type": "string"
+    },
+    "systems": {
+      "description": "Systems and components the ticket touches.",
+      "items": {
+        "$ref": "#/$defs/TicketSystem"
+      },
+      "type": "array"
+    },
+    "technicalDetails": {
+      "$ref": "#/$defs/TechnicalDetails",
+      "description": "Services, contracts and config the ticket touches."
+    },
+    "tempId": {
+      "description": "Planning id used before a tracker key exists, for example P-003.",
+      "type": "string"
+    },
+    "userInterface": {
+      "$ref": "#/$defs/UserInterface",
+      "description": "Screens, routes and states for UI tickets."
+    },
+    "what": {
+      "description": "What will be built or changed.",
+      "type": "string"
+    },
+    "why": {
+      "description": "Why the work matters, 40 to 150 words (checked by the S01 gate, not by the schema).",
+      "type": "string"
+    }
+  },
+  "required": [
+    "summary",
+    "issueType",
+    "why",
+    "what",
+    "acceptanceCriteria"
+  ],
+  "title": "Ticket",
+  "type": "object"
+}

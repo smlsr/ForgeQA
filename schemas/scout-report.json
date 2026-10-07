@@ -1,0 +1,164 @@
+{
+  "$defs": {
+    "ScoutProposal": {
+      "properties": {
+        "body": {
+          "description": "Proposed content.",
+          "type": "string"
+        },
+        "confidence": {
+          "description": "Confidence from 0 to 1.",
+          "maximum": 1,
+          "minimum": 0,
+          "type": "number"
+        },
+        "kind": {
+          "description": "What the proposal would change.",
+          "enum": [
+            "memory",
+            "area",
+            "environment",
+            "test_command",
+            "connector",
+            "skill"
+          ],
+          "type": "string"
+        },
+        "section": {
+          "description": "Memory section, for memory proposals.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "body"
+      ],
+      "title": "ScoutProposal",
+      "type": "object"
+    }
+  },
+  "$id": "https://forge-qa.example/schemas/scout-report.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "Result of scanning a repository (qa_scout_runs.report).",
+  "properties": {
+    "ciFiles": {
+      "description": "CI configuration files.",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "composeFiles": {
+      "description": "Compose files.",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "createdAt": {
+      "description": "When the scan ran (UTC).",
+      "format": "date-time",
+      "type": "string"
+    },
+    "dockerfiles": {
+      "description": "Dockerfiles.",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "envExamples": {
+      "description": "Example env files.",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "frameworks": {
+      "description": "Frameworks found.",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "languages": {
+      "description": "Languages found.",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "makeTargets": {
+      "description": "Makefile targets.",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "migrations": {
+      "description": "Migration directories.",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "openapiFiles": {
+      "description": "OpenAPI files.",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "proposals": {
+      "description": "Proposed memory entries and settings.",
+      "items": {
+        "$ref": "#/$defs/ScoutProposal"
+      },
+      "type": "array"
+    },
+    "repos": {
+      "description": "Repositories scanned.",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "runCommands": {
+      "description": "Run commands found in README, AGENTS.md and CONTRIBUTING.",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "scm": {
+      "description": "Source-control kind that was scanned.",
+      "enum": [
+        "bitbucket",
+        "bitbucket_dc",
+        "github",
+        "gitlab",
+        "local_fs"
+      ],
+      "type": "string"
+    },
+    "testRoots": {
+      "description": "Test root directories.",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "voicePaths": {
+      "description": "Paths that look like voice surfaces.",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "scm"
+  ],
+  "title": "ScoutReport",
+  "type": "object"
+}

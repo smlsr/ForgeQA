@@ -1,0 +1,44 @@
+{
+  "name": "orders-baseline",
+  "locales": ["en_US"],
+  "tables": [
+    {
+      "name": "customers",
+      "rows": 50,
+      "columns": [
+        { "name": "id", "generator": "uuid", "unique": true },
+        { "name": "full_name", "generator": "name" },
+        { "name": "email", "generator": "email", "unique": true },
+        { "name": "phone", "generator": "phone", "nullable": true },
+        { "name": "address", "generator": "address" },
+        { "name": "marketing_opt_in", "generator": "bool" },
+        { "name": "payment_token", "generator": "template:'tok_{{uuid}}'" },
+        { "name": "created_at", "generator": "datetime", "from": "2024-01-01", "to": "2025-06-30" }
+      ]
+    },
+    {
+      "name": "orders",
+      "rows": 200,
+      "columns": [
+        { "name": "id", "generator": "uuid", "unique": true },
+        { "name": "customer_id", "generator": "ref:customers.id" },
+        { "name": "status", "generator": "weighted:[[\"paid\",6],[\"refunded\",3],[\"disputed\",1]]" },
+        { "name": "amount_usd", "generator": "money", "min": 5, "max": 2500 },
+        { "name": "item_count", "generator": "int", "min": 1, "max": 12 },
+        { "name": "note", "generator": "text", "nullable": true },
+        { "name": "placed_at", "generator": "datetime", "from": "2024-07-01", "to": "2025-12-31" }
+      ]
+    },
+    {
+      "name": "refunds",
+      "rows": 30,
+      "columns": [
+        { "name": "id", "generator": "uuid", "unique": true },
+        { "name": "order_id", "generator": "ref:orders.id" },
+        { "name": "amount_usd", "generator": "money", "min": 1, "max": 500 },
+        { "name": "reason", "generator": "enum", "values": ["damaged", "late", "duplicate", "changed_mind"] },
+        { "name": "issued_on", "generator": "date", "from": "2025-01-01", "to": "2025-12-31" }
+      ]
+    }
+  ]
+}

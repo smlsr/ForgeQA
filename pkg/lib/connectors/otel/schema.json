@@ -1,0 +1,9 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "otel connector config",
+  "type": "object",
+  "required": ["endpoint"],
+  "properties": {
+    "endpoint": {"type": "string", "minLength": 1, "description": "OTLP endpoint of the project's collector."}
+  }
+}

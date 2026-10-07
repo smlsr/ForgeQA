@@ -1,0 +1,54 @@
+{
+  "name": "@forge-qa/platform",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Framework-free platform layer for FORGE-QA front ends: Result, utils, HTTP client, auth core + storage adapters, SSE, OpenTelemetry wrapper, flags, and a React binding subpath.",
+  "sideEffects": false,
+  "exports": {
+    "./result": "./src/result/index.ts",
+    "./utils": "./src/utils/index.ts",
+    "./http": "./src/http/index.ts",
+    "./auth": "./src/auth/index.ts",
+    "./sse": "./src/sse/index.ts",
+    "./telemetry": "./src/telemetry/index.ts",
+    "./flags": "./src/flags/index.ts",
+    "./react": "./src/react/index.ts"
+  },
+  "files": [
+    "src"
+  ],
+  "scripts": {
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@opentelemetry/api": "catalog:",
+    "@opentelemetry/exporter-trace-otlp-http": "catalog:",
+    "@opentelemetry/resources": "catalog:",
+    "@opentelemetry/sdk-trace-web": "catalog:"
+  },
+  "devDependencies": {
+    "@forge-qa/eslint-config": "workspace:*",
+    "@forge-qa/tsconfig": "workspace:*",
+    "@types/node": "catalog:",
+    "@types/react": "catalog:",
+    "@types/react-dom": "catalog:",
+    "eslint": "catalog:",
+    "react": "catalog:",
+    "react-dom": "catalog:",
+    "typescript": "catalog:",
+    "typescript-eslint": "catalog:",
+    "vitest": "catalog:",
+    "zod": "catalog:"
+  },
+  "peerDependencies": {
+    "react": "catalog:"
+  },
+  "peerDependenciesMeta": {
+    "react": {
+      "optional": true
+    }
+  }
+}

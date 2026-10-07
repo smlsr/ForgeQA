@@ -1,0 +1,47 @@
+{
+  "text": "Approval requested",
+  "blocks": [
+    {
+      "type": "header",
+      "text": {
+        "type": "plain_text",
+        "text": "Approval requested"
+      }
+    },
+    {
+      "type": "section",
+      "fields": [
+        {
+          "type": "mrkdwn",
+          "text": "*Kind*\nplan"
+        },
+        {
+          "type": "mrkdwn",
+          "text": "*Subject*\nPlan for FQA-12"
+        }
+      ]
+    },
+    {
+      "type": "context",
+      "elements": [
+        {
+          "type": "mrkdwn",
+          "text": "Project p-hos"
+        }
+      ]
+    },
+    {
+      "type": "actions",
+      "elements": [
+        {
+          "type": "button",
+          "text": {
+            "type": "plain_text",
+            "text": "Open in console"
+          },
+          "url": "https://console.example.test/qa/approvals"
+        }
+      ]
+    }
+  ]
+}

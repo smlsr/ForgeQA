@@ -1,0 +1,212 @@
+# Detection tables for the scout. Data, not code: adding a framework, a
+# capability or a skill recommendation is an edit here (product lock: skills are
+# data). Matching rules are in tables.go.
+
+# Directories the walker never enters.
+ignoreDirs:
+  - .git
+  - .hg
+  - .svn
+  - node_modules
+  - vendor
+  - dist
+  - build
+  - target
+  - out
+  - coverage
+  - .venv
+  - venv
+  - __pycache__
+  - .next
+  - .turbo
+  - .cache
+  - .gradle
+  - .idea
+  - .vscode
+  - .terraform
+  - .pytest_cache
+  - testdata
+
+# Manifest file name -> language.
+manifests:
+  go.mod: go
+  package.json: javascript
+  pyproject.toml: python
+  requirements.txt: python
+  setup.py: python
+  Pipfile: python
+  pom.xml: java
+  build.gradle: java
+  build.gradle.kts: java
+  Cargo.toml: rust
+  Gemfile: ruby
+  composer.json: php
+
+# A dependency (exact for node, python and java; module prefix for go) implies a
+# framework. kind is the service kind the framework implies, when it implies one.
+frameworks:
+  - {eco: go, dep: github.com/go-chi/chi, name: chi, kind: api}
+  - {eco: go, dep: github.com/gin-gonic/gin, name: gin, kind: api}
+  - {eco: go, dep: github.com/labstack/echo, name: echo, kind: api}
+  - {eco: go, dep: github.com/gofiber/fiber, name: fiber, kind: api}
+  - {eco: go, dep: github.com/gorilla/mux, name: gorilla-mux, kind: api}
+  - {eco: go, dep: google.golang.org/grpc, name: grpc, kind: api}
+  - {eco: node, dep: react, name: react, kind: ui}
+  - {eco: node, dep: vue, name: vue, kind: ui}
+  - {eco: node, dep: svelte, name: svelte, kind: ui}
+  - {eco: node, dep: "@angular/core", name: angular, kind: ui}
+  - {eco: node, dep: next, name: next, kind: ui}
+  - {eco: node, dep: vite, name: vite}
+  - {eco: node, dep: express, name: express, kind: api}
+  - {eco: node, dep: hono, name: hono, kind: api}
+  - {eco: node, dep: fastify, name: fastify, kind: api}
+  - {eco: node, dep: "@nestjs/core", name: nestjs, kind: api}
+  - {eco: python, dep: fastapi, name: fastapi, kind: api}
+  - {eco: python, dep: flask, name: flask, kind: api}
+  - {eco: python, dep: django, name: django, kind: api}
+  - {eco: python, dep: celery, name: celery}
+  - {eco: java, dep: spring-boot, name: spring-boot, kind: api}
+
+# Dependency names containing one of these talk to a message broker.
+brokerDeps:
+  - redis
+  - kafka
+  - nats
+  - amqp
+  - rabbit
+  - pubsub
+  - sqs
+  - celery
+  - bull
+  - pika
+
+# Words in a path (split on / - _ .) that hint at a service kind.
+pathKinds:
+  consumer: [consumer, subscriber, listener, stream]
+  worker: [worker, jobs, cron, scheduler]
+  logger: [logger, logging, logsink, sink, shipper]
+  ui: [frontend, webapp]
+
+# Test frameworks. A root holds the framework when it has a file matching files
+# and, if deps is set, the owning service depends on one of deps.
+testFrameworks:
+  - {name: gotest, files: ["*_test.go"]}
+  - {name: vitest, files: ["*.test.ts", "*.test.tsx", "*.test.js", "*.spec.ts", "*.spec.tsx", "*.spec.js"], deps: [vitest], yieldTo: [playwright]}
+  - {name: jest, files: ["*.test.ts", "*.test.tsx", "*.test.js", "*.spec.ts", "*.spec.tsx", "*.spec.js"], deps: [jest, ts-jest, "@jest/globals"], yieldTo: [playwright]}
+  - {name: playwright, files: ["*.spec.ts", "*.spec.js", "*.e2e.ts"], deps: ["@playwright/test", playwright]}
+  - {name: pytest, files: ["test_*.py", "*_test.py"]}
+  - {name: junit, files: ["*Test.java", "*Tests.java"]}
+
+# Directory names that are test roots by convention.
+testDirs: [test, tests, __tests__, spec, specs, e2e, integration]
+
+# Compose image (base name, no registry or tag) containing token -> capability.
+capabilities:
+  - {token: postgres, capability: db}
+  - {token: postgis, capability: db}
+  - {token: mysql, capability: db}
+  - {token: mariadb, capability: db}
+  - {token: mongo, capability: db}
+  - {token: cockroach, capability: db}
+  - {token: redis, capability: redis}
+  - {token: valkey, capability: redis}
+  - {token: keydb, capability: redis}
+  - {token: kafka, capability: kafka}
+  - {token: redpanda, capability: kafka}
+  - {token: rabbitmq, capability: amqp}
+  - {token: nats, capability: nats}
+  - {token: selenium, capability: browser}
+  - {token: chrome, capability: browser}
+  - {token: playwright, capability: browser}
+  - {token: browserless, capability: browser}
+  - {token: asterisk, capability: sip}
+  - {token: freeswitch, capability: sip}
+  - {token: kamailio, capability: sip}
+  - {token: opensips, capability: sip}
+  - {token: drachtio, capability: sip}
+  - {token: minio, capability: objectstore}
+  - {token: localstack, capability: objectstore}
+  - {token: loki, capability: observability}
+  - {token: grafana, capability: observability}
+  - {token: prometheus, capability: observability}
+  - {token: jaeger, capability: observability}
+  - {token: tempo, capability: observability}
+  - {token: otel, capability: observability}
+  - {token: mailhog, capability: smtp}
+  - {token: mailpit, capability: smtp}
+  - {token: elasticsearch, capability: search}
+  - {token: opensearch, capability: search}
+
+# Voice surfaces: whole words in a path, or dependency names containing a token.
+voice:
+  pathWords: [sip, rtp, twoway, voice, ivr, telephony, asterisk, freeswitch, kamailio, dtmf, pbx]
+  depTokens: [sipgo, pion/rtp, pjsua, drachtio, jssip, sip.js, twoway]
+
+# Makefile target names by role. Order is the preference order.
+makeRoles:
+  test: [test, tests, unit, unit-test, check]
+  run: [run, up, start, dev, serve]
+  build: [build, compile, all]
+  seed: [seed, seed-dev, seed-data, fixtures, load-data]
+  lint: [lint, vet, fmt-check]
+  extraTest: ["test-integration", integration, e2e, "test-e2e", "test-unit"]
+
+# Words that make a CI or doc command a test command.
+testCommandPattern: '(?i)(^|[\s;&|(])(go test|pytest|py\.test|vitest|jest|mocha|playwright test|mvn(w)? [^\n]*\btest\b|gradle(w)? [^\n]*\btest\b|cargo test|npm (run )?test|pnpm (run )?test|yarn test|make (test|tests|check|unit)|rspec|phpunit)\b'
+
+# Commands that install or prepare rather than run.
+setupCommandPattern: '(?i)\b(install|bootstrap|download|sync)\b|\bnpm ci\b|\bpnpm i\b|^yarn\s*$'
+
+# README, AGENTS.md and CONTRIBUTING: files and the headings whose fenced code
+# blocks hold commands.
+docs:
+  files: [README.md, README.rst, README.txt, AGENTS.md, CONTRIBUTING.md]
+  headingPattern: '(?i)\b(run(ning)?|tests?|testing|set-?up|set up|start(ing)?|quick ?start|getting started|develop(ment)?|build(ing)?)\b'
+  runHeadingPattern: '(?i)\b(run(ning)?|start(ing)?|quick ?start|getting started|develop(ment)?)\b'
+  testHeadingPattern: '(?i)\b(tests?|testing)\b'
+  commandPrefixes: [make, go, npm, npx, pnpm, yarn, docker, docker-compose, python, python3, pytest, pip, pip3, uv, poetry, mvn, ./mvnw, gradle, ./gradlew, cargo, bundle, rake, php, composer, ./, bash, sh]
+
+# CI files by path pattern (path.Match on the full path, or on the base name when
+# the pattern has no slash).
+ciFiles:
+  - ".github/workflows/*.yml"
+  - ".github/workflows/*.yaml"
+  - ".gitlab-ci.yml"
+  - "bitbucket-pipelines.yml"
+  - "Jenkinsfile"
+  - ".circleci/config.yml"
+  - "azure-pipelines.yml"
+  - ".drone.yml"
+  - ".travis.yml"
+  - "cloudbuild.yaml"
+
+# Env example file names.
+envExamples: [".env.example", ".env.sample", ".env.template", ".env.dist", "env.example", ".env.local.example"]
+
+# Skills the scout may recommend. A rule fires when every token in all is in the
+# signal set and, when any is set, at least one of any is. Tokens: language:<x>,
+# framework:<x>, testfw:<x>, capability:<x>, kind:<x>, has:<openapi|migrations|
+# seed|voice|compose|ci>.
+skills:
+  - {key: gotest-unit, all: ["testfw:gotest"], confidence: 0.85, reason: Go tests found}
+  - {key: vitest-unit, all: ["testfw:vitest"], confidence: 0.85, reason: Vitest tests found}
+  - {key: pytest-unit, all: ["testfw:pytest"], confidence: 0.85, reason: pytest tests found}
+  - {key: junit-unit, all: ["testfw:junit"], confidence: 0.85, reason: JUnit tests found}
+  - {key: playwright-ui, all: ["kind:ui"], confidence: 0.7, reason: web application found}
+  - {key: axe-a11y, all: ["kind:ui"], confidence: 0.5, reason: web application found}
+  - {key: playwright-api, all: ["kind:api"], confidence: 0.6, reason: HTTP API found}
+  - {key: openapi-schemathesis, all: ["has:openapi"], confidence: 0.6, reason: OpenAPI file found}
+  - {key: k6-perf, all: ["kind:api", "has:openapi"], confidence: 0.4, reason: documented HTTP API}
+  - {key: redis-inject, all: ["capability:redis"], confidence: 0.75, reason: redis in compose}
+  - {key: kafka-inject, all: ["capability:kafka"], confidence: 0.75, reason: kafka in compose}
+  - {key: db-seed-and-query, all: ["capability:db"], confidence: 0.75, reason: database in compose}
+  - {key: observability-logs-metrics, all: [], any: ["capability:observability"], confidence: 0.5, reason: logging or metrics stack in compose}
+  - {key: twoway-voice-e2e, all: ["has:voice"], confidence: 0.6, reason: voice paths found}
+
+# Areas come from top-level directories. Container directories contribute their
+# children instead; ignored names never become an area.
+areaContainers: [cmd, internal, pkg, apps, services, packages, src, lib]
+areaIgnoreDirs: [docs, doc, scripts, script, test, tests, testdata, spec, specs, e2e, deploy, ci, build, dist, tools, tool, examples, example, fixtures, assets, images, config, configs, deployments, hack, bin, api, db, migrations, vendor, public, static, tmp]
+
+# Words in a path that never count as evidence of a service kind or a voice surface.
+evidenceSkipWords: [test, tests, testdata, spec, specs, e2e, docs, doc, examples, example, fixtures, mocks, mock]

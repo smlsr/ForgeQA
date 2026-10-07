@@ -1,0 +1,7 @@
+{
+  "name": "@forge-qa/fixture-direct-zod",
+  "private": true,
+  "dependencies": {
+    "zod": "^3.22.0"
+  }
+}

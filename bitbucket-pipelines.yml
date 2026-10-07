@@ -1,0 +1,82 @@
+# CI = make ci. Every pipeline runs the same two commands as .github/workflows/ci.yml
+# and scripts/ci-local.sh; ci/testdata/steps.golden pins the steps. No credentials
+# live in this file: add Bitbucket repository variables for anything a step needs.
+image: golang:1.23
+
+options:
+  max-time: 10
+
+definitions:
+  caches:
+    go-mod:
+      key:
+        files:
+          - go.sum
+      path: /go/pkg/mod
+    go-bin: /go/bin
+    pnpm:
+      key:
+        files:
+          - pnpm-lock.yaml
+      path: ~/.local/share/pnpm/store
+    turbo: .turbo
+  services:
+    postgres:
+      image: postgres:16
+      variables:
+        POSTGRES_DB: forgeqa
+        POSTGRES_USER: forgeqa
+        POSTGRES_HOST_AUTH_METHOD: trust
+    redis:
+      image: redis:7
+  steps:
+    - step: &make-ci
+        name: make ci
+        size: 2x
+        caches:
+          - go-mod
+          - go-bin
+          - pnpm
+          - turbo
+        services:
+          - postgres
+          - redis
+          - docker
+        script:
+          - bash ci/setup-image.sh
+          - make ci
+        after-script:
+          - mkdir -p test-results
+          - cp -r reports/. test-results/ || true
+        artifacts:
+          - coverage/**
+          - reports/**
+    - step: &skill-images
+        name: skill images
+        size: 2x
+        max-time: 60
+        services:
+          - docker
+        script:
+          - bash ci/setup-image.sh
+          - export DOCKER_BUILDKIT=1
+          - id="$(docker create aquasec/trivy:0.57.1@sha256:5c59e08f980b5d4d503329773480fcea2c9bdad7e381d846fbf9f2ecb8050f6b)"
+          - docker cp "$id:/usr/local/bin/trivy" /usr/local/bin/trivy
+          - docker rm "$id"
+          - QA_IMAGES_DOCKER=1 go test ./images/ -run 'AC4' -count=1 -v
+          - |
+            for n in $(make -s images-changed IMAGES_BASE=origin/main); do
+              make images IMAGES="$n" IMAGES_BUILD_CMD="docker build" || exit 1
+              make images-scan IMAGES="$n" || exit 1
+              make images-smoke IMAGES="$n" || exit 1
+              docker system prune --all --force
+            done
+
+pipelines:
+  branches:
+    '{main,Main}':
+      - step: *make-ci
+  pull-requests:
+    '**':
+      - step: *make-ci
+      - step: *skill-images

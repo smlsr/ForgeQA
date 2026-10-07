@@ -1,0 +1,19 @@
+areas:
+  - slug: ui-settings
+    title: Settings page
+    rules:
+      - path: "src/pages/Settings.jsx"
+    includeInFull: true
+    nightly: false
+  - slug: ui-orders
+    title: Orders page
+    rules:
+      - path: "src/pages/Orders.jsx"
+    includeInFull: true
+    nightly: false
+  - slug: ui-shared
+    title: Shared components
+    rules:
+      - path: "src/components/**"
+    includeInFull: true
+    nightly: false

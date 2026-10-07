@@ -1,0 +1,30 @@
+{
+  "call_id": "example-call-id",
+  "transaction_id": "example-transaction-id",
+  "analysis": {
+    "ttec_pq_score": {
+      "score": 75,
+      "rationale": "Example product-quality rationale for e2e path documentation."
+    },
+    "sentence_error_analysis": {
+      "total_sentences": 4,
+      "error_rate_percentage": "12.5%"
+    },
+    "word_error_analysis": {
+      "total_words": 40,
+      "error_rate_percentage": "5.0%"
+    },
+    "csat_score": {
+      "score": 4,
+      "rationale": "Example CSAT rationale."
+    },
+    "cr_score": {
+      "score": 80,
+      "rationale": "Example contact-resolution rationale."
+    },
+    "sentiment_scores": {
+      "caller_sentiment": 70,
+      "rationale": "Example sentiment rationale."
+    }
+  }
+}

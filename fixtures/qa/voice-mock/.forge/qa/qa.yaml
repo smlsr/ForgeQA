@@ -1,0 +1,22 @@
+configSync: repo_file
+writeScope:
+  allow:
+    - "testdata/**"
+    - "**/*_test.go"
+  deny:
+    - "*.go"
+voice:
+  paths:
+    - .
+  areaLabels:
+    - voice
+skills:
+  basePack:
+    - twoway-voice-e2e
+    - custom-verifier
+    - manual
+  costCeiling: low
+pipeline:
+  planApproval: false
+clarification:
+  mode: assume_and_flag

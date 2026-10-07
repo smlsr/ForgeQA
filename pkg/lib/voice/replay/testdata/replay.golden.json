@@ -1,0 +1,376 @@
+{
+  "version": 1,
+  "scenario": {
+    "id": "01JFAKESCENARIO000000000001",
+    "name": "Order status with a PIN",
+    "route": "12345",
+    "acIds": [
+      "AC-1",
+      "AC-2",
+      "AC-3"
+    ]
+  },
+  "ids": {
+    "runId": "01JFAKERUN00000000000000001",
+    "transactionId": "CAmock0001",
+    "serverCid": "srv-0001@0.0.0.0",
+    "clientCid": "cli-0001@0.0.0.0"
+  },
+  "overall": "pass",
+  "classification": {
+    "class": "pass"
+  },
+  "verdicts": [
+    {
+      "acId": "AC-1",
+      "status": "pass",
+      "tests": 3,
+      "failed": 0
+    },
+    {
+      "acId": "AC-2",
+      "status": "pass",
+      "tests": 1,
+      "failed": 0
+    },
+    {
+      "acId": "AC-3",
+      "status": "pass",
+      "tests": 2,
+      "failed": 0
+    }
+  ],
+  "audio": {
+    "input": {
+      "label": "Input WAV (what the call played)",
+      "url": "https://artifacts.example.test/qa/t1/p1/FQA-1/pass1/voice/input.wav?X-Sig=abc123\u0026X-Expires=900",
+      "durationMs": 14000
+    },
+    "output": {
+      "label": "twoway recording (-out)",
+      "url": "https://artifacts.example.test/qa/t1/p1/FQA-1/pass1/voice/output_mock.wav?X-Sig=def456\u0026X-Expires=900",
+      "durationMs": 14000
+    },
+    "channels": {
+      "caller": "L",
+      "agent": "R"
+    }
+  },
+  "timeline": {
+    "durationMs": 14000,
+    "turns": [
+      {
+        "index": 1,
+        "party": "caller",
+        "lang": "en-US",
+        "startMs": 0,
+        "endMs": 3200
+      },
+      {
+        "index": 2,
+        "party": "agent",
+        "lang": "es-ES",
+        "startMs": 3000,
+        "endMs": 6500
+      },
+      {
+        "index": 3,
+        "party": "caller",
+        "lang": "en-US",
+        "startMs": 7000,
+        "endMs": 8200
+      },
+      {
+        "index": 4,
+        "party": "caller",
+        "lang": "en-US",
+        "startMs": 8500,
+        "endMs": 10500
+      },
+      {
+        "index": 5,
+        "party": "agent",
+        "lang": "es-ES",
+        "startMs": 10800,
+        "endMs": 13000
+      }
+    ],
+    "overlaps": [
+      {
+        "startMs": 3000,
+        "endMs": 3200,
+        "turns": [
+          1,
+          2
+        ]
+      }
+    ],
+    "dtmf": [
+      {
+        "atMs": 7000,
+        "digits": "1234#",
+        "party": "caller",
+        "turn": 3
+      }
+    ]
+  },
+  "turns": [
+    {
+      "index": 1,
+      "party": "caller",
+      "lang": "en-US",
+      "scripted": "Hello, I need help with my order.",
+      "asr": "hello i need help with my order",
+      "translated": "Hola, necesito ayuda con mi pedido.",
+      "startMs": 0,
+      "endMs": 3200,
+      "wer": 0
+    },
+    {
+      "index": 2,
+      "party": "agent",
+      "lang": "es-ES",
+      "scripted": "Claro, ¿me da su número de pedido?",
+      "asr": "claro me da su número de pedido",
+      "translated": "Sure, can I have your order number?",
+      "startMs": 3000,
+      "endMs": 6500,
+      "wer": 0
+    },
+    {
+      "index": 3,
+      "party": "caller",
+      "lang": "en-US",
+      "startMs": 7000,
+      "endMs": 8200,
+      "dtmf": "1234#"
+    },
+    {
+      "index": 4,
+      "party": "caller",
+      "lang": "en-US",
+      "scripted": "My order is one two three four.",
+      "asr": "my order is one two three for",
+      "translated": "Mi pedido es uno dos tres cuatro.",
+      "startMs": 8500,
+      "endMs": 10500,
+      "wer": 0.14285714285714285,
+      "qualityFlags": [
+        "low_confidence"
+      ]
+    },
+    {
+      "index": 5,
+      "party": "agent",
+      "lang": "es-ES",
+      "scripted": "Su pedido sale hoy.",
+      "asr": "su pedido sale hoy",
+      "translated": "Your order ships today.",
+      "startMs": 10800,
+      "endMs": 13000,
+      "wer": 0
+    }
+  ],
+  "native": [
+    {
+      "name": "LegsCheck",
+      "source": "STATS",
+      "location": "legs",
+      "op": "=",
+      "expected": "2",
+      "have": "2",
+      "status": "pass",
+      "acId": "AC-1"
+    },
+    {
+      "name": "Agent_Asks_Order_Number",
+      "source": "TRANSCRIPT",
+      "location": "elements[].translated",
+      "op": "ContainsI",
+      "expected": "order number",
+      "have": "Sure, can I have your order number?",
+      "status": "pass",
+      "acId": "AC-1"
+    },
+    {
+      "name": "Agent_DTMF_Count",
+      "source": "STATS",
+      "location": "sessions[{APP.ServerCID}].telephony.dtmf_count",
+      "op": "=",
+      "expected": "5",
+      "have": "5",
+      "status": "pass",
+      "acId": "AC-2"
+    },
+    {
+      "name": "CSAT_Min",
+      "source": "SCORE",
+      "location": "analysis.csat_score.score",
+      "op": "\u003e=",
+      "expected": "4",
+      "have": "4",
+      "status": "pass",
+      "acId": "AC-3"
+    }
+  ],
+  "agent": [
+    {
+      "kind": "wer",
+      "target": "caller turn 4",
+      "threshold": 0.15,
+      "measured": 0.143,
+      "status": "pass",
+      "acId": "AC-1"
+    },
+    {
+      "kind": "timing",
+      "target": "e2e_latency_ms",
+      "threshold": 1500,
+      "measured": 940,
+      "status": "pass",
+      "acId": "AC-3"
+    }
+  ],
+  "panels": {
+    "stats": {
+      "source": "STATS",
+      "produced": true,
+      "rows": [
+        {
+          "label": "legs",
+          "value": "2"
+        },
+        {
+          "label": "errors",
+          "value": "0"
+        },
+        {
+          "label": "e2e_latency_ms",
+          "value": "940 ms"
+        },
+        {
+          "label": "session cli-0001 rtp_rx",
+          "value": "640"
+        },
+        {
+          "label": "session cli-0001 rtp_tx",
+          "value": "702"
+        },
+        {
+          "label": "session cli-0001 dtmf_count",
+          "value": "0"
+        },
+        {
+          "label": "session cli-0001 tts_ttfa_ms",
+          "value": "395 ms"
+        },
+        {
+          "label": "session srv-0001 rtp_rx",
+          "value": "700"
+        },
+        {
+          "label": "session srv-0001 rtp_tx",
+          "value": "650"
+        },
+        {
+          "label": "session srv-0001 dtmf_count",
+          "value": "5"
+        },
+        {
+          "label": "session srv-0001 translation_time_max_ms",
+          "value": "220 ms"
+        },
+        {
+          "label": "session srv-0001 tts_ttfa_ms",
+          "value": "410 ms"
+        }
+      ]
+    },
+    "qa": {
+      "source": "QA",
+      "produced": true,
+      "rows": [
+        {
+          "label": "dead_air_time",
+          "value": "3"
+        },
+        {
+          "label": "hold_time",
+          "value": "0"
+        },
+        {
+          "label": "non_responsive",
+          "value": "false"
+        },
+        {
+          "label": "intent_primary",
+          "value": "order_status"
+        },
+        {
+          "label": "greeting",
+          "value": "true"
+        },
+        {
+          "label": "transferred",
+          "value": "false"
+        }
+      ]
+    },
+    "score": {
+      "source": "SCORE",
+      "produced": true,
+      "rows": [
+        {
+          "label": "ttec_pq_score",
+          "value": "82",
+          "note": "Clear greeting and a correct order lookup."
+        },
+        {
+          "label": "csat_score",
+          "value": "4",
+          "note": "Caller thanked the agent."
+        },
+        {
+          "label": "cr_score",
+          "value": "90",
+          "note": "Order status was given."
+        },
+        {
+          "label": "caller_sentiment",
+          "value": "70",
+          "note": "Neutral to positive."
+        },
+        {
+          "label": "sentence_error_analysis error rate",
+          "value": "0.0%"
+        },
+        {
+          "label": "word_error_analysis error rate",
+          "value": "2.5%"
+        }
+      ]
+    }
+  },
+  "artifacts": [
+    {
+      "source": "TRANSCRIPT",
+      "url": "https://artifacts.example.test/qa/t1/p1/FQA-1/pass1/voice/CAmock0001.json?X-Sig=t",
+      "produced": true
+    },
+    {
+      "source": "STATS",
+      "url": "https://artifacts.example.test/qa/t1/p1/FQA-1/pass1/voice/CAmock0001_stats.json?X-Sig=s",
+      "produced": true
+    },
+    {
+      "source": "QA",
+      "url": "https://artifacts.example.test/qa/t1/p1/FQA-1/pass1/voice/CAmock0001_qa.json?X-Sig=q",
+      "produced": true
+    },
+    {
+      "source": "SCORE",
+      "url": "https://artifacts.example.test/qa/t1/p1/FQA-1/pass1/voice/CAmock0001_score.json?X-Sig=c",
+      "produced": true
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+configSync: repo_file
+writeScope:
+  allow:
+    - "**/*_test.go"
+  deny:
+    - "*.go"
+skills:
+  basePack:
+    - gotest-unit
+    - observability-logs-metrics
+    - manual
+  costCeiling: low
+pipeline:
+  planApproval: false
+clarification:
+  mode: assume_and_flag

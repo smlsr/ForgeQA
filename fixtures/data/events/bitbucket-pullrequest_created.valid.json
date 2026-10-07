@@ -1,0 +1,40 @@
+{
+  "source": "bitbucket",
+  "event": "pullrequest_created",
+  "signatureValid": true,
+  "signingSecret": "webhook-test-secret",
+  "signedBody": "compact JSON of payload with sorted keys (separators , and :)",
+  "headers": {
+    "X-Hub-Signature": "sha256=cb719e2a87afe433f85932a16ea609c46066ee6f2fce93a998d3532d5c8668fa",
+    "Content-Type": "application/json"
+  },
+  "payload": {
+    "pullrequest": {
+      "id": 42,
+      "title": "HOS-1 retry settings",
+      "state": "OPEN",
+      "source": {
+        "branch": {
+          "name": "feature/HOS-1-retry"
+        },
+        "commit": {
+          "hash": "1111111111111111111111111111111111111111"
+        }
+      },
+      "destination": {
+        "branch": {
+          "name": "main"
+        }
+      },
+      "author": {
+        "display_name": "Dev Eloper"
+      }
+    },
+    "repository": {
+      "full_name": "acme/hos-voice"
+    },
+    "actor": {
+      "display_name": "Dev Eloper"
+    }
+  }
+}

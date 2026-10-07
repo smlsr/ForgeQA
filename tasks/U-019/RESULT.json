@@ -1,0 +1,70 @@
+{
+  "tempId": "U-019",
+  "summary": "Adds @forge-qa/testing (contract-validated fixture builders, MSW handlers for 20 resource groups, SSE helper, scenario switches, cursor pagination, setupMsw for Vitest) and @forge-qa/mock-api (Hono server on :8787 that serves the same handlers via msw getResponse, CORS for :3100, POST /__reset).",
+  "acs": [
+    {
+      "id": "AC-1",
+      "status": "pass",
+      "test": "it(\"AC-1 GET /v1/runs/run-1 with tok-t1-qa and p-hos returns the run-pass fixture and parses with RunDetailSchema\") in packages/testing/test/handlers-runs.test.ts",
+      "evidence": "pnpm --filter @forge-qa/testing test: 7 files, 150 tests passed"
+    },
+    {
+      "id": "AC-2",
+      "status": "pass",
+      "test": "it(\"AC-2 tok-t1-loom reading the p-hos run is 404 with the IDOR body from idor-run.json\") in services/mock-api/test/idor.test.ts; http.test.ts repeats it over a real socket",
+      "evidence": "pnpm --filter @forge-qa/mock-api test: 3 files, 16 tests passed"
+    },
+    {
+      "id": "AC-3",
+      "status": "pass",
+      "test": "it(\"AC-3 a run-pass fixture edited to overall 'maybe' fails validation naming the fixture and the path\") in packages/testing/test/fixtures.test.ts",
+      "evidence": "validateFixtures reports fixture run-pass.json, path overall; assertFixturesValid throws 'run-pass.json: overall: ...'"
+    },
+    {
+      "id": "AC-4",
+      "status": "pass",
+      "test": "AC-4 tests in packages/testing/test/{fixtures,routes,scenarios,pagination,sse,kit}.test.ts and services/mock-api/test/{reset,http}.test.ts",
+      "evidence": "pnpm --filter @forge-qa/testing --filter @forge-qa/mock-api test: 166 tests passed"
+    }
+  ],
+  "filesChanged": ["pnpm-workspace.yaml", "pnpm-lock.yaml"],
+  "filesAdded": [
+    "packages/testing/**",
+    "services/mock-api/**",
+    "docs/technical/console/packages-testing-services-mock-api.md",
+    "tasks/U-019/PLAN.md",
+    "tasks/U-019/RESULT.json",
+    "tasks/lessons/console--U-019--msw-peer-needs-a-peer-rule.md"
+  ],
+  "docs": {
+    "technical": ["docs/technical/console/packages-testing-services-mock-api.md"],
+    "user": [],
+    "screenshots": []
+  },
+  "migrations": [],
+  "openapiChanged": false,
+  "busEventsChanged": false,
+  "configKeysAdded": [],
+  "assumptions": [
+    "fixtures/data/*.json is not on main yet; the seed loader falls back to the identical frozen copies in FORGEQA/spec/fixtures (same rule as packages/contracts tests).",
+    "Hono forwards requests to msw getResponse instead of @mswjs/http-middleware (Express based); the ticket allows 'or equivalent'.",
+    "Operations typed any in OpenAPI are checked for their envelope and for id/projectId only.",
+    "POST /v1/tenants is 403 for every seeded token because the spec says platform_admin only and no fixture token has that role.",
+    "A cancelled run keeps overall and only changes status, because the spec has no cancelled overall."
+  ],
+  "openQuestions": [],
+  "blockers": [
+    "make docs-check needs Docker for the MkDocs build; not available on this runner. go run ./cmd/docs-check passes.",
+    "pnpm install --frozen-lockfile needs Node >= 22.22 since U-015 added jsdom; verified on 22.22.2."
+  ],
+  "lessons": ["tasks/lessons/console--U-019--msw-peer-needs-a-peer-rule.md"],
+  "commands": [
+    "pnpm --filter @forge-qa/testing --filter @forge-qa/mock-api test",
+    "pnpm turbo run lint typecheck test",
+    "node scripts/check-boundaries.mjs",
+    "make frontend",
+    "make schemas-check",
+    "bash scripts/forbidden.sh",
+    "go run ./cmd/docs-check"
+  ]
+}

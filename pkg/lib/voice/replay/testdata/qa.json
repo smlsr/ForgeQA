@@ -1,0 +1,8 @@
+{
+  "intent_primary": "order_status",
+  "hold_time": 0,
+  "dead_air_time": 3,
+  "greeting": true,
+  "non_responsive": false,
+  "transferred": false
+}

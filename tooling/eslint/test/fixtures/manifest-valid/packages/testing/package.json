@@ -1,0 +1,1 @@
+{ "name": "@forge-qa/testing", "dependencies": { "@forge-qa/contracts": "workspace:*", "@forge-qa/platform": "workspace:*" } }

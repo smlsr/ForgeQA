@@ -1,0 +1,10 @@
+{
+  "event": "scout.finished",
+  "title": "Scout finished",
+  "project": "p-hos",
+  "link": "https://console.example.test/qa/scout",
+  "data": {
+    "scoutRunId": "01SCOUT",
+    "proposalCount": 4
+  }
+}

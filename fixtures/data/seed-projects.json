@@ -1,0 +1,8 @@
+{
+  "tenants": [{ "id": "t1", "name": "Acme" }, { "id": "t2", "name": "Other" }],
+  "projects": [
+    { "id": "p-hos", "tenantId": "t1", "key": "HOS", "name": "HumanifyOS", "archived": false },
+    { "id": "p-loom", "tenantId": "t1", "key": "LOOM", "name": "Loom", "archived": false },
+    { "id": "p-other", "tenantId": "t2", "key": "OTH", "name": "Other", "archived": false }
+  ]
+}

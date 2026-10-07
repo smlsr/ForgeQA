@@ -1,0 +1,34 @@
+{
+  "name": "@forge-qa/testing",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Contract-validated fixtures and MSW handlers for FORGE-QA front-end tests and the local mock API.",
+  "sideEffects": false,
+  "exports": {
+    "./*": "./src/*.ts"
+  },
+  "files": [
+    "src"
+  ],
+  "scripts": {
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@forge-qa/contracts": "workspace:*",
+    "@forge-qa/platform": "workspace:*",
+    "msw": "catalog:",
+    "vitest": "catalog:",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@forge-qa/eslint-config": "workspace:*",
+    "@forge-qa/tsconfig": "workspace:*",
+    "@types/node": "catalog:",
+    "eslint": "catalog:",
+    "typescript": "catalog:",
+    "typescript-eslint": "catalog:"
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "text": "Notifications dropped (rate limit)",
+  "blocks": [
+    {
+      "type": "header",
+      "text": {
+        "type": "plain_text",
+        "text": "Notifications dropped (rate limit)"
+      }
+    },
+    {
+      "type": "section",
+      "fields": [
+        {
+          "type": "mrkdwn",
+          "text": "*Dropped*\n3"
+        },
+        {
+          "type": "mrkdwn",
+          "text": "*Window start*\n2026-03-01T09:00:00Z"
+        }
+      ]
+    },
+    {
+      "type": "context",
+      "elements": [
+        {
+          "type": "mrkdwn",
+          "text": "Project p-hos"
+        }
+      ]
+    },
+    {
+      "type": "actions",
+      "elements": [
+        {
+          "type": "button",
+          "text": {
+            "type": "plain_text",
+            "text": "Open in console"
+          },
+          "url": "https://console.example.test/qa/config"
+        }
+      ]
+    }
+  ]
+}

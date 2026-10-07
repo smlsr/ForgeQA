@@ -1,0 +1,10 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "gitlab connector config",
+  "type": "object",
+  "required": ["projectPath"],
+  "properties": {
+    "baseUrl": {"type": "string", "format": "uri", "pattern": "^https?://", "description": "Instance URL; defaults to gitlab.com."},
+    "projectPath": {"type": "string", "minLength": 1, "description": "Namespace and project, for example group/app."}
+  }
+}

@@ -1,0 +1,321 @@
+{
+  "$defs": {
+    "AcResult": {
+      "properties": {
+        "acId": {
+          "description": "Criterion id.",
+          "type": "string"
+        },
+        "caseIds": {
+          "description": "Cases mapped to the criterion.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "evidenceKeys": {
+          "description": "Evidence that proves the status.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "reasons": {
+          "description": "Why the criterion got this status.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "status": {
+          "description": "pass, fail, risk, untested, blocked or na.",
+          "enum": [
+            "pass",
+            "fail",
+            "risk",
+            "untested",
+            "blocked",
+            "na"
+          ],
+          "type": "string"
+        }
+      },
+      "required": [
+        "acId",
+        "status"
+      ],
+      "title": "AcResult",
+      "type": "object"
+    },
+    "AcceptedRisk": {
+      "properties": {
+        "acId": {
+          "description": "Criterion id.",
+          "type": "string"
+        },
+        "actor": {
+          "description": "Approver who accepted it.",
+          "type": "string"
+        },
+        "reason": {
+          "description": "Why the risk is accepted.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "acId",
+        "reason",
+        "actor"
+      ],
+      "title": "AcceptedRisk",
+      "type": "object"
+    },
+    "CaseResult": {
+      "properties": {
+        "acId": {
+          "description": "Criterion the case proves.",
+          "type": "string"
+        },
+        "caseId": {
+          "description": "Case id.",
+          "type": "string"
+        },
+        "classification": {
+          "description": "Why it failed, when it did.",
+          "enum": [
+            "product",
+            "environment",
+            "flaky",
+            "infra",
+            "test_defect"
+          ],
+          "type": "string"
+        },
+        "skillKey": {
+          "description": "Skill that ran it.",
+          "type": "string"
+        },
+        "status": {
+          "description": "Outcome.",
+          "enum": [
+            "pass",
+            "fail",
+            "skipped",
+            "error"
+          ],
+          "type": "string"
+        }
+      },
+      "required": [
+        "caseId",
+        "status"
+      ],
+      "title": "CaseResult",
+      "type": "object"
+    },
+    "Gate": {
+      "properties": {
+        "name": {
+          "description": "Gate name, for example coverageChangedPct.",
+          "type": "string"
+        },
+        "passed": {
+          "description": "Whether the gate passed.",
+          "type": "boolean"
+        },
+        "severity": {
+          "description": "What a failed gate does to the verdict.",
+          "enum": [
+            "fail",
+            "risk"
+          ],
+          "type": "string"
+        },
+        "threshold": {
+          "description": "Configured threshold.",
+          "type": "number"
+        },
+        "value": {
+          "description": "Measured value.",
+          "type": "number"
+        }
+      },
+      "required": [
+        "name",
+        "value",
+        "threshold",
+        "passed"
+      ],
+      "title": "Gate",
+      "type": "object"
+    },
+    "IntegrityCheck": {
+      "properties": {
+        "check": {
+          "description": "Check name, for example path-allowlist or assertion-density.",
+          "type": "string"
+        },
+        "details": {
+          "description": "What the check found.",
+          "type": "string"
+        },
+        "passed": {
+          "description": "Whether the check passed.",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "check",
+        "passed"
+      ],
+      "title": "IntegrityCheck",
+      "type": "object"
+    },
+    "VerdictDeltas": {
+      "properties": {
+        "costDeltaUsdMicros": {
+          "description": "Change in spend in micros of a US dollar.",
+          "type": "integer"
+        },
+        "coverageDeltaPct": {
+          "description": "Change in changed-line coverage, in percentage points.",
+          "type": "number"
+        },
+        "flakes": {
+          "description": "Tests that flipped between attempts.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "newlyFailing": {
+          "description": "Tests that passed before and fail now.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "newlyPassing": {
+          "description": "Tests that failed before and pass now.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "title": "VerdictDeltas",
+      "type": "object"
+    }
+  },
+  "$id": "https://forge-qa.example/schemas/stage-S10.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "Verdict.",
+  "properties": {
+    "acceptedRisks": {
+      "description": "Risks a human accepted.",
+      "items": {
+        "$ref": "#/$defs/AcceptedRisk"
+      },
+      "type": "array"
+    },
+    "cases": {
+      "description": "Verdict per case.",
+      "items": {
+        "$ref": "#/$defs/CaseResult"
+      },
+      "type": "array"
+    },
+    "classification": {
+      "additionalProperties": {
+        "type": "integer"
+      },
+      "description": "Count of failures per classification.",
+      "type": "object"
+    },
+    "costUsdMicros": {
+      "description": "Run spend in micros of a US dollar.",
+      "minimum": 0,
+      "type": "integer"
+    },
+    "deltas": {
+      "$ref": "#/$defs/VerdictDeltas",
+      "description": "Difference from the previous pass."
+    },
+    "evidenceKeys": {
+      "description": "Every evidence key referenced by the verdict.",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "gates": {
+      "description": "Quality gates.",
+      "items": {
+        "$ref": "#/$defs/Gate"
+      },
+      "type": "array"
+    },
+    "integrity": {
+      "description": "Authoring integrity checks.",
+      "items": {
+        "$ref": "#/$defs/IntegrityCheck"
+      },
+      "type": "array"
+    },
+    "notes": {
+      "description": "Analyst notes, at most 60 words, citing evidence labels.",
+      "type": "string"
+    },
+    "overall": {
+      "description": "Overall outcome.",
+      "enum": [
+        "pass",
+        "fail",
+        "risk",
+        "kicked_back",
+        "running"
+      ],
+      "type": "string"
+    },
+    "pass": {
+      "description": "Pass number.",
+      "minimum": 1,
+      "type": "integer"
+    },
+    "perAc": {
+      "description": "Verdict per criterion.",
+      "items": {
+        "$ref": "#/$defs/AcResult"
+      },
+      "type": "array"
+    },
+    "projectId": {
+      "description": "Project id.",
+      "type": "string"
+    },
+    "reports": {
+      "additionalProperties": {
+        "type": "string"
+      },
+      "description": "Evidence key of each specialised report: api, a11y, perf, security, voice.",
+      "type": "object"
+    },
+    "runId": {
+      "description": "Run id.",
+      "type": "string"
+    },
+    "ticketRef": {
+      "description": "Ticket under test.",
+      "type": "string"
+    }
+  },
+  "required": [
+    "runId",
+    "projectId",
+    "ticketRef",
+    "pass",
+    "overall"
+  ],
+  "title": "Stage S10 output",
+  "type": "object"
+}

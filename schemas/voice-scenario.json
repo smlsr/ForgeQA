@@ -1,0 +1,275 @@
+{
+  "$defs": {
+    "VoiceAgentAssertion": {
+      "properties": {
+        "kind": {
+          "description": "wer, chrf, judge, timing or trend.",
+          "enum": [
+            "wer",
+            "chrf",
+            "judge",
+            "timing",
+            "trend"
+          ],
+          "type": "string"
+        },
+        "target": {
+          "description": "What the assertion measures.",
+          "type": "string"
+        },
+        "threshold": {
+          "description": "Pass threshold.",
+          "type": "number"
+        }
+      },
+      "required": [
+        "kind",
+        "target",
+        "threshold"
+      ],
+      "title": "VoiceAgentAssertion",
+      "type": "object"
+    },
+    "VoiceAudio": {
+      "properties": {
+        "channels": {
+          "$ref": "#/$defs/VoiceChannels",
+          "description": "Channel assignment."
+        },
+        "codec": {
+          "description": "pcmu round-trips through mu-law; pcm16 does not.",
+          "enum": [
+            "pcmu",
+            "pcm16"
+          ],
+          "type": "string"
+        },
+        "hangupOffsetMs": {
+          "description": "Delay between the last turn and hangup.",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "leadInMs": {
+          "description": "Silence before the first turn for call setup and greeting.",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "sampleRate": {
+          "description": "Sample rate in hertz; always 8000.",
+          "enum": [
+            8000
+          ],
+          "type": "integer"
+        }
+      },
+      "required": [
+        "sampleRate",
+        "channels",
+        "codec"
+      ],
+      "title": "VoiceAudio",
+      "type": "object"
+    },
+    "VoiceChannels": {
+      "properties": {
+        "agent": {
+          "description": "Channel carrying the agent.",
+          "enum": [
+            "L",
+            "R"
+          ],
+          "type": "string"
+        },
+        "caller": {
+          "description": "Channel carrying the caller.",
+          "enum": [
+            "L",
+            "R"
+          ],
+          "type": "string"
+        }
+      },
+      "required": [
+        "caller",
+        "agent"
+      ],
+      "title": "VoiceChannels",
+      "type": "object"
+    },
+    "VoiceExpectation": {
+      "properties": {
+        "acId": {
+          "description": "Criterion the expectation proves.",
+          "type": "string"
+        },
+        "expected": {
+          "description": "Expected value; type depends on the operation."
+        },
+        "location": {
+          "description": "Dot path into the artifact.",
+          "type": "string"
+        },
+        "op": {
+          "description": "Comparison operation, for example Contains or Range.",
+          "type": "string"
+        },
+        "source": {
+          "description": "Artifact the expectation reads.",
+          "enum": [
+            "APP",
+            "TRANSCRIPT",
+            "STATS",
+            "QA",
+            "SCORE"
+          ],
+          "type": "string"
+        },
+        "tolerance": {
+          "description": "Allowed deviation for numeric comparisons.",
+          "minimum": 0,
+          "type": "number"
+        }
+      },
+      "required": [
+        "source",
+        "location",
+        "op"
+      ],
+      "title": "VoiceExpectation",
+      "type": "object"
+    },
+    "VoiceLanguages": {
+      "properties": {
+        "agent": {
+          "description": "Agent language tag.",
+          "type": "string"
+        },
+        "caller": {
+          "description": "Caller language tag, for example en-US.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "caller",
+        "agent"
+      ],
+      "title": "VoiceLanguages",
+      "type": "object"
+    },
+    "VoiceTurn": {
+      "properties": {
+        "dtmf": {
+          "description": "DTMF digits sent in band.",
+          "pattern": "^[0-9A-D*#]+$",
+          "type": "string"
+        },
+        "gapMs": {
+          "description": "Silence before the turn in milliseconds.",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "lang": {
+          "description": "Language tag of the turn.",
+          "type": "string"
+        },
+        "overlap": {
+          "description": "Whether the turn may overlap the previous one.",
+          "type": "boolean"
+        },
+        "party": {
+          "description": "caller or agent.",
+          "enum": [
+            "caller",
+            "agent"
+          ],
+          "type": "string"
+        },
+        "ssml": {
+          "description": "SSML override of the text.",
+          "type": "string"
+        },
+        "startMs": {
+          "description": "Absolute start offset in milliseconds.",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "text": {
+          "description": "Spoken text.",
+          "type": "string"
+        },
+        "voice": {
+          "description": "TTS voice name.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "party",
+        "lang",
+        "text"
+      ],
+      "title": "VoiceTurn",
+      "type": "object"
+    }
+  },
+  "$id": "https://forge-qa.example/schemas/voice-scenario.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "Voice test scenario (qa_voice_scenarios.timeline).",
+  "properties": {
+    "acIds": {
+      "description": "Criteria the scenario proves.",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "agentAssertions": {
+      "description": "Agent-side assertions.",
+      "items": {
+        "$ref": "#/$defs/VoiceAgentAssertion"
+      },
+      "type": "array"
+    },
+    "audio": {
+      "$ref": "#/$defs/VoiceAudio",
+      "description": "Audio settings."
+    },
+    "expectations": {
+      "description": "Native twoway expectations.",
+      "items": {
+        "$ref": "#/$defs/VoiceExpectation"
+      },
+      "type": "array"
+    },
+    "id": {
+      "description": "Scenario id (ULID).",
+      "type": "string"
+    },
+    "languages": {
+      "$ref": "#/$defs/VoiceLanguages",
+      "description": "Languages of the two parties."
+    },
+    "name": {
+      "description": "Scenario name.",
+      "type": "string"
+    },
+    "route": {
+      "description": "twoway route destination.",
+      "type": "string"
+    },
+    "turns": {
+      "description": "Ordered turns.",
+      "items": {
+        "$ref": "#/$defs/VoiceTurn"
+      },
+      "minItems": 1,
+      "type": "array"
+    }
+  },
+  "required": [
+    "name",
+    "route",
+    "turns"
+  ],
+  "title": "VoiceScenario",
+  "type": "object"
+}

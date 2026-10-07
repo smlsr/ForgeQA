@@ -1,0 +1,13 @@
+openapi: 3.0.3
+info:
+  title: Widgets
+  version: "1.0"
+tags:
+  - name: widgets
+paths:
+  /widgets:
+    get:
+      tags: [widgets]
+      responses:
+        "200":
+          description: ok

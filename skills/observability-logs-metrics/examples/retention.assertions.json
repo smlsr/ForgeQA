@@ -1,0 +1,37 @@
+[
+  {
+    "kind": "log",
+    "source": "stdout",
+    "query": "logs.retention.trimmed",
+    "window": { "fromMark": "before", "toMark": "after" },
+    "expect": { "fields": { "removed": "1", "tenant_id": "t-default" } },
+    "acId": "AC-1",
+    "caseId": "retention-trim-logged"
+  },
+  {
+    "kind": "metric",
+    "source": "prometheus",
+    "query": "logger_retention_removed_total",
+    "window": { "fromMark": "before", "toMark": "after" },
+    "expect": { "count": { "op": ">=", "n": 1 } },
+    "acId": "AC-2",
+    "caseId": "retention-counter-increments"
+  },
+  {
+    "kind": "metric",
+    "source": "prometheus",
+    "query": "histogram_quantile(0.95, rate(logger_ingest_seconds_bucket[1m]))",
+    "window": { "fromMark": "before", "toMark": "after" },
+    "expect": { "percentile": { "p": 95, "op": "<", "v": 0.2 } },
+    "acId": "AC-3",
+    "caseId": "ingest-p95-under-budget"
+  },
+  {
+    "kind": "trace",
+    "source": "otlp-capture",
+    "query": "ingest.envelope",
+    "expect": { "fields": { "status": "ok" } },
+    "acId": "AC-4",
+    "caseId": "ingest-span-recorded"
+  }
+]

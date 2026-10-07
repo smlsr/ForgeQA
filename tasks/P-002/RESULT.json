@@ -1,0 +1,88 @@
+{
+  "tempId": "P-002",
+  "summary": "make ci now writes reports/junit.xml and coverage/coverage.out through mk/ci.mk (go mod verify, gotestsum, gitleaks on the change's commits, front-end turbo build and Vitest JUnit), run by bitbucket-pipelines.yml, a GitHub Actions mirror and scripts/ci-local.sh. The root Makefile is untouched.",
+  "acs": [
+    {
+      "id": "AC-1",
+      "status": "pass",
+      "test": "TestCI_AC1_MakeCIWritesReports",
+      "evidence": "go test ./ci/... -run AC1 -> ok; DOCKER=\"sudo -n docker\" make ci -> exit 0, reports/junit.xml and coverage/coverage.out written"
+    },
+    {
+      "id": "AC-2",
+      "status": "pass",
+      "test": "TestCI_AC2_FailingTestReachesJUnit",
+      "evidence": "go test ./ci/... -run AC2 -> ok; scratch module step exits non-zero and junit.xml names TestScratch_DeliberateFailure (Bitbucket itself not run)"
+    },
+    {
+      "id": "AC-3",
+      "status": "pass",
+      "test": "TestCI_AC3_GitleaksNamesFileAndLine",
+      "evidence": "go test ./ci/... -run AC3 -> ok; gitleaks output names deploy.env line 3, key value redacted"
+    },
+    {
+      "id": "AC-4",
+      "status": "pass",
+      "test": "TestCI_AC4_NoPlaintextCredentials",
+      "evidence": "go test ./ci/... -run AC4 -> ok; no line in either pipeline file matches token|password|secret"
+    },
+    {
+      "id": "AC-5",
+      "status": "pass",
+      "test": "TestCI_AC5_LocalScriptStepsMatchGolden",
+      "evidence": "go test ./ci/... -run AC5 -> ok; scripts/ci-local.sh --list equals ci/testdata/steps.golden, make ci-steps and make -n ci agree"
+    },
+    {
+      "id": "NFR-1",
+      "status": "not-measured",
+      "test": "",
+      "evidence": "full make ci took 73 s locally with warm caches; no Bitbucket run available"
+    }
+  ],
+  "filesChanged": [
+    "README.md"
+  ],
+  "filesAdded": [
+    ".github/workflows/ci.yml",
+    "bitbucket-pipelines.yml",
+    "ci/ci_test.go",
+    "ci/doc.go",
+    "ci/setup-image.sh",
+    "ci/testdata/steps.golden",
+    "docs/technical/platform/ci-pipeline.md",
+    "mk/ci.mk",
+    "scripts/ci-local.sh",
+    "tasks/P-002/PLAN.md",
+    "tasks/P-002/RESULT.json",
+    "tasks/lessons/general--P-002--make-orders-recipe-rule-prereqs-first.md",
+    "tasks/lessons/general--P-002--no-atomic-coverage-with-timing-tests.md"
+  ],
+  "docs": [
+    "docs/technical/platform/ci-pipeline.md"
+  ],
+  "migrations": [],
+  "openapiChanged": false,
+  "busEventsChanged": false,
+  "configKeysAdded": [],
+  "assumptions": [
+    "`ci` in the ticket's lock list means the ci/ directory.",
+    "make help already lists ci from the Makefile; mk/ci.mk documents the new sub-targets instead of a second ci entry.",
+    "Coverage uses -covermode=count because atomic fails pkg/util/redact's timing test.",
+    "gotestsum v1.12.0 and gitleaks v8.21.2 are defaulted in mk/ci.mk; versions.yaml is outside the locks.",
+    "Bitbucket test reports come from test-results/, filled by an after-script copy of reports/."
+  ],
+  "openQuestions": [
+    "AC-2 names the Bitbucket pipeline; it needs a real Bitbucket run on a scratch branch to confirm the PR build status."
+  ],
+  "blockers": [],
+  "lessons": [
+    "tasks/lessons/general--P-002--make-orders-recipe-rule-prereqs-first.md",
+    "tasks/lessons/general--P-002--no-atomic-coverage-with-timing-tests.md"
+  ],
+  "commands": [
+    "go test ./ci/... -v",
+    "DOCKER=\"sudo -n docker\" make ci",
+    "scripts/ci-local.sh --list",
+    "sudo scripts/ci-local.sh (golang:1.23 container)"
+  ]
+}

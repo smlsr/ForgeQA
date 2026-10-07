@@ -1,0 +1,128 @@
+{
+  "$defs": {
+    "ClarificationAnswer": {
+      "properties": {
+        "n": {
+          "description": "Question number.",
+          "minimum": 1,
+          "type": "integer"
+        },
+        "text": {
+          "description": "The answer.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "n",
+        "text"
+      ],
+      "title": "ClarificationAnswer",
+      "type": "object"
+    },
+    "ClarificationQuestion": {
+      "properties": {
+        "blocks": {
+          "description": "Step ids that cannot be written without the answer.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "n": {
+          "description": "Question number; answered with /forge-qa answer n.",
+          "minimum": 1,
+          "type": "integer"
+        },
+        "text": {
+          "description": "The question.",
+          "type": "string"
+        },
+        "why": {
+          "description": "Why the answer is needed.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "n",
+        "text"
+      ],
+      "title": "ClarificationQuestion",
+      "type": "object"
+    }
+  },
+  "$id": "https://forge-qa.example/schemas/clarification.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "Numbered questions the agent needs answered (qa_clarifications).",
+  "properties": {
+    "answers": {
+      "description": "Answers received so far.",
+      "items": {
+        "$ref": "#/$defs/ClarificationAnswer"
+      },
+      "type": "array"
+    },
+    "channels": {
+      "description": "Where the questions were delivered: console, jira or slack.",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "expiresAt": {
+      "description": "When the request expires (UTC).",
+      "format": "date-time",
+      "type": "string"
+    },
+    "id": {
+      "description": "Clarification id (ULID).",
+      "type": "string"
+    },
+    "questions": {
+      "description": "Numbered questions.",
+      "items": {
+        "$ref": "#/$defs/ClarificationQuestion"
+      },
+      "minItems": 1,
+      "type": "array"
+    },
+    "runId": {
+      "description": "Run waiting for the answers.",
+      "type": "string"
+    },
+    "stage": {
+      "description": "Stage that asked.",
+      "enum": [
+        "S00",
+        "S01",
+        "S02",
+        "S03",
+        "S03b",
+        "S04",
+        "S05",
+        "S06",
+        "S07",
+        "S08",
+        "S09",
+        "S10",
+        "S11"
+      ],
+      "type": "string"
+    },
+    "status": {
+      "description": "open, answered, assumed or expired.",
+      "enum": [
+        "open",
+        "answered",
+        "assumed",
+        "expired"
+      ],
+      "type": "string"
+    }
+  },
+  "required": [
+    "questions",
+    "status"
+  ],
+  "title": "ClarificationRequest",
+  "type": "object"
+}

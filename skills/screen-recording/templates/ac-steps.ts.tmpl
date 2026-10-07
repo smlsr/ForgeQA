@@ -1,0 +1,12 @@
+import { test } from "@playwright/test";
+
+// `ac("AC-2")` annotates the running test with the criterion it proves. S09
+// reads the annotation and calls Mark(label, "AC-2", stepId) at the test boundary.
+export function ac(id: string): void {
+  test.info().annotations.push({ type: "ac", description: id });
+}
+
+// `step` names one action of the test. S09 turns each into a chapter.
+export async function step<T>(acId: string, n: number, label: string, body: () => Promise<T>): Promise<T> {
+  return test.step(`@ac ${acId} · step ${n} · ${label}`, body);
+}

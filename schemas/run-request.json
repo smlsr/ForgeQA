@@ -1,0 +1,155 @@
+{
+  "$defs": {
+    "RunOptions": {
+      "properties": {
+        "budgetUsdMicros": {
+          "description": "Spend limit for the run in micros of a US dollar. Zero uses the project default.",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "dryRun": {
+          "description": "Run without writing to the tracker or SCM; writes are logged as would-write.",
+          "type": "boolean"
+        },
+        "planApproval": {
+          "description": "Stop after S06 until an approver accepts the plan.",
+          "type": "boolean"
+        },
+        "stages": {
+          "description": "Run only these stages.",
+          "items": {
+            "enum": [
+              "S00",
+              "S01",
+              "S02",
+              "S03",
+              "S03b",
+              "S04",
+              "S05",
+              "S06",
+              "S07",
+              "S08",
+              "S09",
+              "S10",
+              "S11"
+            ],
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "title": "RunOptions",
+      "type": "object"
+    },
+    "RunRef": {
+      "properties": {
+        "branch": {
+          "description": "Branch name.",
+          "type": "string"
+        },
+        "commit": {
+          "description": "Commit SHA.",
+          "type": "string"
+        },
+        "prId": {
+          "description": "Pull request id on the SCM.",
+          "type": "string"
+        },
+        "prUrl": {
+          "description": "Pull request URL.",
+          "type": "string"
+        }
+      },
+      "title": "RunRef",
+      "type": "object"
+    }
+  },
+  "$id": "https://forge-qa.example/schemas/run-request.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "Request to start a run (S00 input).",
+  "properties": {
+    "caller": {
+      "description": "Surface that sent the request.",
+      "enum": [
+        "forge",
+        "cli",
+        "server",
+        "ci"
+      ],
+      "type": "string"
+    },
+    "fromStage": {
+      "description": "Stage to start from when re-entering a run.",
+      "enum": [
+        "S00",
+        "S01",
+        "S02",
+        "S03",
+        "S03b",
+        "S04",
+        "S05",
+        "S06",
+        "S07",
+        "S08",
+        "S09",
+        "S10",
+        "S11"
+      ],
+      "type": "string"
+    },
+    "idempotencyKey": {
+      "description": "Client key that makes a repeated start return the same run.",
+      "type": "string"
+    },
+    "mode": {
+      "description": "Run mode. Defaults to fresh.",
+      "enum": [
+        "fresh",
+        "retest",
+        "test_fix",
+        "replan",
+        "steps_rework",
+        "regression",
+        "manual_only"
+      ],
+      "type": "string"
+    },
+    "options": {
+      "$ref": "#/$defs/RunOptions",
+      "description": "Per-run options."
+    },
+    "phase": {
+      "description": "Run only this phase.",
+      "enum": [
+        "A",
+        "B",
+        "C"
+      ],
+      "type": "string"
+    },
+    "ref": {
+      "$ref": "#/$defs/RunRef",
+      "description": "Branch, commit and pull request to verify."
+    },
+    "ticketRef": {
+      "description": "Tracker key or local ticket reference of the ticket under test.",
+      "minLength": 1,
+      "type": "string"
+    },
+    "trigger": {
+      "description": "How the run was started.",
+      "enum": [
+        "manual",
+        "webhook",
+        "poll",
+        "schedule"
+      ],
+      "type": "string"
+    }
+  },
+  "required": [
+    "ticketRef"
+  ],
+  "title": "RunRequest",
+  "type": "object"
+}

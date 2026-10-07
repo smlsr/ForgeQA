@@ -1,0 +1,21 @@
+configSync: repo_file
+writeScope:
+  allow:
+    - "test/**"
+  deny:
+    - "src/**"
+    - "openapi.yaml"
+openapi:
+  - openapi.yaml
+skills:
+  basePack:
+    - playwright-api
+    - openapi-schemathesis
+    - spectral-oasdiff
+    - custom-verifier
+    - manual
+  costCeiling: low
+pipeline:
+  planApproval: false
+clarification:
+  mode: assume_and_flag

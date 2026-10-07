@@ -1,0 +1,11 @@
+<!doctype html>
+<html><body style="font-family:sans-serif">
+<h2>Run stopped at its budget</h2>
+<table cellpadding="4">
+<tr><th align="left">Ticket</th><td>FQA-12</td></tr>
+<tr><th align="left">Spent</th><td>$25.00</td></tr>
+<tr><th align="left">Budget</th><td>$25.00</td></tr>
+<tr><th align="left">Project</th><td>p-hos</td></tr>
+</table>
+<p><a href="https://console.example.test/qa/runs/01RUN">Open in console</a></p>
+</body></html>

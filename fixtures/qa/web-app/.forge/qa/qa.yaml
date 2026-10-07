@@ -1,0 +1,19 @@
+configSync: repo_file
+writeScope:
+  allow:
+    - "src/**/*.test.jsx"
+    - "tests/**"
+  deny:
+    - "src/pages/**"
+    - "src/components/**"
+skills:
+  basePack:
+    - playwright-ui
+    - axe-a11y
+    - vitest-unit
+    - manual
+  costCeiling: low
+pipeline:
+  planApproval: false
+clarification:
+  mode: assume_and_flag

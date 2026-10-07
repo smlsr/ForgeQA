@@ -1,0 +1,1399 @@
+#!/usr/bin/env python3
+"""Warp beam tools: ingest, ready-set, status transitions, ETA, board.
+
+The beam (.warp/beam.json) is the restartable source of truth. Agents call
+these scripts; they do not hand-edit the JSON.
+
+  ingest   build a beam from HOS plan/schedule.json
+  ready    tickets that may start now (deps, locks, gates, cap)
+  set      transition a ticket and append the journal
+  spend    add tokens / minutes
+  usage    record tokens in, out, cached, and cost for one ticket
+  eta      remaining critical path and rough finish
+  board    write BOARD.md and board.html
+  check    validate beam invariants
+"""
+
+from __future__ import annotations
+
+import argparse
+import fcntl
+import json
+import os
+import re
+import sys
+import tempfile
+from collections import defaultdict
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Optional
+
+SIZE_CLASS = {"S": "LOW", "M": "MEDIUM", "L": "HIGH", "XL": "CRITICAL"}
+DEFAULT_AUTO_MERGE_SIZES = ["S", "M"]
+_SIZE_TOKEN = re.compile(r"^(XL|S|M|L)\b", re.I)
+TERMINAL = {"merged", "done", "skipped"}
+ACTIVE = {"claimed", "recovering", "planning", "coding", "review", "bugbot_running", "fix", "awaiting_approval", "merging"}
+# Shuttle-owned work. review and later belong to Reed or a person. recovering
+# is the visible status while a replacement Shuttle is being started.
+SHUTTLE_WORK = {"claimed", "planning", "coding", "fix", "recovering"}
+DEFAULT_STALE_MINUTES = 15
+DEFAULT_MAX_RECOVERIES = 3
+STATUSES = [
+    "queued",
+    "claimed",
+    "recovering",
+    "planning",
+    "coding",
+    "review",
+    "bugbot_running",
+    "fix",
+    "awaiting_approval",
+    "merging",
+    "merged",
+    "done",
+    "blocked",
+    "alarm",
+    "skipped",
+]
+
+
+def utcnow() -> str:
+    return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def load_json(path: Path) -> dict:
+    with path.open() as f:
+        return json.load(f)
+
+
+def atomic_write(path: Path, text: str) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    fd, tmp = tempfile.mkstemp(dir=str(path.parent), prefix=path.name + ".", suffix=".tmp")
+    try:
+        with os.fdopen(fd, "w") as f:
+            f.write(text)
+        os.replace(tmp, path)
+    except Exception:
+        try:
+            os.unlink(tmp)
+        except OSError:
+            pass
+        raise
+
+
+def journal(beam_path: Path, event: dict) -> None:
+    path = beam_path.parent / "journal.jsonl"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    event = {"ts": utcnow(), **event}
+    with path.open("a") as f:
+        f.write(json.dumps(event, separators=(",", ":")) + "\n")
+
+
+def append_ticket_event(beam_path: Path, ticket: dict, event: dict) -> None:
+    """Append one status, bugbot, ci, alarm, or usage event. Also writes .warp/events.jsonl."""
+    row = dict(event)
+    row.setdefault("at", utcnow())
+    events = ticket.get("events")
+    if not isinstance(events, list):
+        events = []
+        ticket["events"] = events
+    events.append(row)
+    line = {"id": ticket.get("id"), **row}
+    path = beam_path.parent / "events.jsonl"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("a") as f:
+        f.write(json.dumps(line, separators=(",", ":")) + "\n")
+
+
+def apply_usage(ticket: dict, args) -> tuple:
+    """Replace reported usage totals. Missing flags leave the previous value."""
+    usage = ticket.get("usage")
+    if not isinstance(usage, dict):
+        usage = {}
+        ticket["usage"] = usage
+    changed = False
+    recorded = {"type": "usage"}
+    for arg, key, cast in (
+        ("tokens_in", "tokensIn", int),
+        ("tokens_out", "tokensOut", int),
+        ("tokens_cached", "tokensCached", int),
+        ("cost", "cost", float),
+    ):
+        val = getattr(args, arg, None)
+        if val is None:
+            continue
+        usage[key] = cast(val)
+        recorded[key] = usage[key]
+        changed = True
+    return changed, recorded
+
+
+def _record_set_events(beam_path: Path, data: dict, ticket: dict, before: dict, args) -> None:
+    at = utcnow()
+    pr = ticket.get("pr") or {}
+    if ticket.get("status") != before.get("status"):
+        append_ticket_event(
+            beam_path,
+            ticket,
+            {"at": at, "type": "status", "from": before.get("status"), "to": ticket.get("status")},
+        )
+        if not data.get("runStartedAt") and ticket.get("status") not in {"queued", "skipped"}:
+            data["runStartedAt"] = at
+    bug = pr.get("bugbot")
+    if bug and bug != before.get("bugbot"):
+        append_ticket_event(beam_path, ticket, {"at": at, "type": "bugbot", "value": bug})
+    ci = pr.get("ci")
+    if ci and ci != before.get("ci"):
+        if str(ci).strip().casefold() != "green":
+            pr["ciRetries"] = int(pr.get("ciRetries") or 0) + 1
+        append_ticket_event(beam_path, ticket, {"at": at, "type": "ci", "value": ci})
+    alarm = ticket.get("alarm")
+    if alarm and alarm != before.get("alarm"):
+        append_ticket_event(beam_path, ticket, {"at": at, "type": "alarm", "value": alarm})
+    changed, recorded = apply_usage(ticket, args)
+    if changed:
+        recorded["at"] = at
+        append_ticket_event(beam_path, ticket, recorded)
+
+
+def complexity(size: str, auto_sizes: set[str]) -> str:
+    return SIZE_CLASS.get(normalize_size(size) or "", "HIGH")
+
+
+def normalize_size(text) -> Optional[str]:
+    """Map a size label to S, M, L, or XL.
+
+    Accepts "L", "size:L", "L — …", and the class words LOW, MEDIUM, HIGH,
+    and CRITICAL. Returns None when the text has no size.
+    """
+    raw = "" if text is None else str(text).strip()
+    if not raw:
+        return None
+    body = raw
+    prefixed = re.match(r"(?i)^size\s*:\s*(.+)$", body)
+    if prefixed:
+        body = prefixed.group(1).strip()
+    upper = body.upper()
+    token = _SIZE_TOKEN.match(upper)
+    if token:
+        return token.group(1).upper()
+    if "XL" in upper or "CRITICAL" in upper:
+        return "XL"
+    if re.search(r"\bL\b", upper) or "HIGH" in upper:
+        return "L"
+    if re.search(r"\bS\b", upper) or re.search(r"\bLOW\b", upper):
+        return "S"
+    if re.search(r"\bM\b", upper) or "MEDIUM" in upper:
+        return "M"
+    return None
+
+
+def parse_size_list(value) -> list[str]:
+    """Normalize autoMergeSizes from a list, a set, or a yaml inline list."""
+    if value is None:
+        return []
+    parts: list = []
+    if isinstance(value, str):
+        text = value.strip()
+        if text.startswith("[") and text.endswith("]"):
+            text = text[1:-1]
+        parts = [p.strip().strip("\"'") for p in text.split(",") if p.strip()]
+    elif isinstance(value, (list, tuple, set)):
+        for item in value:
+            if isinstance(item, str) and ("," in item or item.strip().startswith("[")):
+                parts.extend(parse_size_list(item))
+            else:
+                parts.append(item)
+    else:
+        parts = [value]
+    out: list[str] = []
+    for part in parts:
+        size = part if isinstance(part, str) and part.strip().upper() in {"S", "M", "L", "XL"} else normalize_size(part)
+        if isinstance(size, str):
+            size = size.upper()
+        if size in {"S", "M", "L", "XL"} and size not in out:
+            out.append(size)
+    return out
+
+
+def yaml_size_list(text: str, key: str) -> Optional[list]:
+    """A top-level yaml list, or None when the key is absent.
+
+    An empty list means the key is set and nothing is in it.
+    """
+    lines = (text or "").splitlines()
+    for i, line in enumerate(lines):
+        match = re.match(rf"^{re.escape(key)}:[ \t]*(.*)$", line)
+        if not match:
+            continue
+        inline = match.group(1).split("#", 1)[0].strip()
+        if inline:
+            return [inline]
+        items = []
+        for nxt in lines[i + 1 :]:
+            if not nxt.strip() or nxt.lstrip().startswith("#"):
+                continue
+            item = re.match(r"^[ \t]+-[ \t]*(.*?)\s*$", nxt)
+            if not item:
+                break
+            val = item.group(1).split("#", 1)[0].strip().strip("\"'")
+            if val:
+                items.append(val)
+        return items
+    return None
+
+
+def config_yaml_path(beam_path: Path) -> Path:
+    parent = Path(beam_path).parent
+    if parent.name == ".warp":
+        return parent / "config.yaml"
+    return parent / ".warp" / "config.yaml"
+
+
+def resolve_auto_merge_sizes(config: Optional[dict] = None, yaml_path: Optional[Path] = None) -> list[str]:
+    """autoMergeSizes from the beam copy, then .warp/config.yaml.
+
+    The yaml key wins when it is present, including when the list is empty.
+    A missing key keeps the beam copy, then the default S, M.
+    """
+    sizes = None
+    if isinstance(config, dict) and "autoMergeSizes" in config and config.get("autoMergeSizes") is not None:
+        sizes = parse_size_list(config.get("autoMergeSizes"))
+    if yaml_path is not None and Path(yaml_path).is_file():
+        found = yaml_size_list(Path(yaml_path).read_text(), "autoMergeSizes")
+        if found is not None:
+            sizes = parse_size_list(found)
+    if sizes is None:
+        return list(DEFAULT_AUTO_MERGE_SIZES)
+    return sizes
+
+
+def auto_merge(size: str, auto_sizes) -> bool:
+    """True when this size is in autoMergeSizes. L and XL are not special."""
+    norm = normalize_size(size)
+    if not norm:
+        return False
+    return norm in set(parse_size_list(auto_sizes))
+
+
+def assign_auto_merge(ticket: dict, auto_sizes) -> bool:
+    """Store the normalized size and the flag the list decides. The list wins."""
+    sizes = parse_size_list(auto_sizes)
+    norm = normalize_size(ticket.get("size"))
+    if norm:
+        ticket["size"] = norm
+    elif not ticket.get("size"):
+        ticket["size"] = "M"
+        norm = "M"
+    merged = bool(norm) and norm in set(sizes)
+    ticket["autoMerge"] = merged
+    return merged
+
+
+def ingest(schedule_path: Path, plan_path: Optional[Path], out: Path, config: dict, previous: Optional[dict] = None) -> dict:
+    sched = load_json(schedule_path)
+    auto_sizes = resolve_auto_merge_sizes(config, config_yaml_path(out))
+    config = dict(config)
+    config["autoMergeSizes"] = auto_sizes
+    tickets = {}
+    for t in sched["tickets"]:
+        size = normalize_size(t.get("size")) or "M"
+        # The config list is the source of truth. A size in it auto-merges.
+        # A schedule autoMerge flag does not override that.
+        merged = auto_merge(size, auto_sizes)
+        jira = {"status": t.get("jiraStatus") or None, "lastCommentAt": None}
+        if t.get("externalId"):
+            jira["externalId"] = t.get("externalId")
+        prev = (previous or {}).get(t["id"]) or {}
+        prev_jira = prev.get("jira") if isinstance(prev.get("jira"), dict) else {}
+        for field in ("id", "cloudId", "lastAttempt"):
+            if prev_jira.get(field):
+                jira[field] = prev_jira[field]
+        tickets[t["id"]] = {
+            "id": t["id"],
+            "jiraKey": t.get("jiraKey") or None,
+            "jiraKeySource": t.get("jiraKeySource"),
+            "jiraKeyForced": bool(t.get("jiraKeyForced")),
+            "jiraKeyConfidence": t.get("jiraKeyConfidence"),
+            "summary": t.get("summary", ""),
+            "module": t.get("module"),
+            "layer": t.get("layer"),
+            "group": t.get("group"),
+            "owner": t.get("owner") or t.get("home"),
+            "size": size,
+            "complexity": complexity(size, auto_sizes),
+            "autoMerge": merged,
+            "hours": t.get("hours"),
+            "deps": list(t.get("deps") or []),
+            "unlocks": list(t.get("unlocks") or []),
+            "locks": list(t.get("locks") or []),
+            "critical": bool(t.get("critical")),
+            "rankDays": t.get("rankDays"),
+            "gate": t.get("gate") or None,
+            "priority": t.get("priority"),
+            "acs": t.get("acs"),
+            "plannedStart": t.get("startLabel"),
+            "plannedMerge": t.get("mergeLabel"),
+            "status": "queued",
+            "agent": None,
+            "branch": None,
+            "attempts": 0,
+            "tokens": 0,
+            "minutes": 0,
+            "alarm": None,
+            "pr": {
+                "url": None,
+                "id": None,
+                "openedAt": None,
+                "reviewedAt": None,
+                "bugbot": None,
+                "bugbotEvidence": None,
+                "ci": None,
+                "approvedAt": None,
+                "mergedAt": None,
+            },
+            "jira": jira,
+            "events": [],
+            "usage": {},
+            "updatedAt": None,
+        }
+    try:
+        import jira_sync
+
+        jira_sync.assign_keys(list(tickets.values()), config, out, previous)
+    except Exception:
+        pass
+    gates = []
+    for g in sched.get("gates") or []:
+        gates.append(
+            {
+                "key": g["key"],
+                "name": g.get("name"),
+                "blocking": bool(g.get("blocking", True)),
+                "members": list(g.get("members") or []),
+                "checks": list(g.get("checks") or []),
+                "ifRed": g.get("ifRed"),
+                "status": "pending",
+                "evidence": None,
+                "greenAt": None,
+            }
+        )
+    beam = {
+        "version": 1,
+        "name": "warp-beam",
+        "generatedAt": utcnow(),
+        "source": {
+            "schedule": str(schedule_path),
+            "plan": str(plan_path) if plan_path else None,
+            "generated": sched.get("generated"),
+            "module": sched.get("module"),
+        },
+        "program": {
+            "tickets": len(tickets),
+            "criticalPath": list(sched.get("criticalPath") or []),
+            "criticalHours": sched.get("criticalHours"),
+            "people": sched.get("people"),
+            "agentsPerPerson": sched.get("agentsPerPerson"),
+            "mergeWindows": sched.get("mergeWindows"),
+            "durationsHours": sched.get("durationsHours"),
+            "lockConflicts": sched.get("lockConflicts") or [],
+            "peakAgents": sched.get("peakAgents"),
+            "agentHours": sched.get("agentHours"),
+        },
+        "config": config,
+        "paused": False,
+        "pauseReason": None,
+        "runState": "stopped",
+        "gates": gates,
+        "tickets": tickets,
+        "agents": {},
+        "metrics": {},
+    }
+    beam["metrics"] = metrics(beam)
+    atomic_write(out, json.dumps(beam, indent=2) + "\n")
+    journal(out, {"type": "ingest", "tickets": len(tickets), "gates": len(gates)})
+    return beam
+
+
+def gate_index(beam: dict) -> dict[str, dict]:
+    return {g["key"]: g for g in beam["gates"]}
+
+
+def member_gate(beam: dict) -> dict[str, list[str]]:
+    m: dict[str, list[str]] = defaultdict(list)
+    for g in beam["gates"]:
+        for tid in g["members"]:
+            m[tid].append(g["key"])
+    return m
+
+
+def ancestors(tickets: dict, tid: str, cache: dict, stack: Optional[set] = None) -> set[str]:
+    if tid in cache:
+        return cache[tid]
+    stack = stack or set()
+    if tid in stack:
+        return set()
+    stack.add(tid)
+    acc: set[str] = set()
+    for d in tickets.get(tid, {}).get("deps") or []:
+        if d == tid:
+            continue
+        acc.add(d)
+        acc |= ancestors(tickets, d, cache, stack)
+    stack.discard(tid)
+    cache[tid] = acc
+    return acc
+
+
+def lock_overlap(a: list[str], b: list[str]) -> bool:
+    sa, sb = set(a), set(b)
+    if sa & sb:
+        return True
+    # prefix overlap: HumanifyOS/internal/app blocks HumanifyOS/internal/app/stub
+    for x in sa:
+        for y in sb:
+            if x == y or x.startswith(y.rstrip("/") + "/") or y.startswith(x.rstrip("/") + "/"):
+                return True
+    return False
+
+
+def held_locks(beam: dict) -> list[tuple[str, list[str]]]:
+    held = []
+    for t in beam["tickets"].values():
+        if t["status"] in ACTIVE:
+            held.append((t["id"], t["locks"]))
+    return held
+
+
+def gate_blocks(beam: dict, tid: str, anc_cache: dict) -> Optional[str]:
+    """A blocking gate that is not green blocks non-members that depend on a member."""
+    anc = ancestors(beam["tickets"], tid, anc_cache)
+    for g in beam["gates"]:
+        if not g.get("blocking", True) or g.get("status") == "green":
+            continue
+        if tid in g["members"]:
+            continue
+        if anc & set(g["members"]):
+            return g["key"]
+    return None
+
+
+def ready(beam: dict, limit: Optional[int] = None) -> list[dict]:
+    # People are not a scheduling axis. A human roster belonged to the manual
+    # plan. The only cap is maxAgents (concurrent Shuttles).
+    state = beam.get("runState") or ("paused" if beam.get("paused") else "running")
+    if beam.get("paused") or state in {"paused", "stopped"}:
+        return []
+    cfg = beam.get("config") or {}
+    cap = int(cfg.get("maxAgents", 18))
+    running = sum(1 for t in beam["tickets"].values() if t["status"] in ACTIVE)
+    slots = max(0, cap - running)
+    if limit is not None:
+        slots = min(slots, limit)
+    if slots == 0:
+        return []
+    anc_cache: dict = {}
+    held = held_locks(beam)
+    candidates = []
+    for t in beam["tickets"].values():
+        if t["status"] not in {"queued", "blocked"}:
+            continue
+        unmet = [d for d in t["deps"] if beam["tickets"].get(d, {}).get("status") not in TERMINAL]
+        if unmet:
+            continue
+        gb = gate_blocks(beam, t["id"], anc_cache)
+        if gb:
+            continue
+        conflict = None
+        for oid, locks in held:
+            if lock_overlap(t["locks"], locks):
+                conflict = oid
+                break
+        if conflict:
+            continue
+        candidates.append(t)
+    candidates.sort(key=lambda t: (not t["critical"], -(t.get("rankDays") or 0), t["id"]))
+    chosen = []
+    for t in candidates:
+        if len(chosen) >= slots:
+            break
+        if any(lock_overlap(t["locks"], c["locks"]) for c in chosen):
+            continue
+        chosen.append(t)
+    return chosen
+
+
+def metrics(beam: dict) -> dict:
+    by = defaultdict(int)
+    tokens = 0
+    minutes = 0
+    by_size = defaultdict(int)
+    by_mod = defaultdict(int)
+    for t in beam["tickets"].values():
+        by[t["status"]] += 1
+        tokens += int(t.get("tokens") or 0)
+        minutes += int(t.get("minutes") or 0)
+        by_size[t["size"]] += 1
+        by_mod[t["module"]] += 1
+    done = by["merged"] + by["done"]
+    total = len(beam["tickets"]) or 1
+    remaining_hours = sum(
+        (t.get("hours") or 0)
+        for t in beam["tickets"].values()
+        if t["status"] not in TERMINAL
+    )
+    cap = int((beam.get("config") or {}).get("maxAgents", 18))
+    # rough: remaining agent-hours / parallelism, critical path still bounds it
+    crit = beam.get("program", {}).get("criticalPath") or []
+    crit_left = [
+        beam["tickets"][i]["hours"]
+        for i in crit
+        if i in beam["tickets"] and beam["tickets"][i]["status"] not in TERMINAL
+    ]
+    crit_hours = sum(crit_left)
+    parallel_hours = remaining_hours / max(1, min(cap, 8))
+    eta_hours = max(crit_hours, parallel_hours)
+    return {
+        "total": total,
+        "byStatus": dict(by),
+        "done": done,
+        "pct": round(100.0 * done / total, 1),
+        "tokens": tokens,
+        "minutes": minutes,
+        "remainingHours": remaining_hours,
+        "criticalHoursLeft": crit_hours,
+        "etaHours": round(eta_hours, 1),
+        "bySize": dict(by_size),
+        "byModule": dict(by_mod),
+        "computedAt": utcnow(),
+    }
+
+
+def cmd_set(beam_path: Path, args: argparse.Namespace) -> None:
+    beam = load_json(beam_path)
+    t = beam["tickets"].get(args.id)
+    if not t:
+        sys.exit(f"unknown ticket {args.id}")
+    if args.status and args.status not in STATUSES:
+        sys.exit(f"bad status {args.status}; use {STATUSES}")
+    pr = t.get("pr") or {}
+    before = {
+        "status": t.get("status"),
+        "pr_url": pr.get("url"),
+        "bugbot": pr.get("bugbot"),
+        "ci": pr.get("ci"),
+        "alarm": t.get("alarm"),
+        "branch": t.get("branch"),
+        "agent": t.get("agent"),
+        "sha": pr.get("sha"),
+    }
+    prev = t["status"]
+    if args.agent is not None:
+        t["agent"] = args.agent
+    if args.branch is not None:
+        t["branch"] = args.branch
+    if args.jira is not None:
+        import jira_sync
+
+        cfg = jira_sync.settings(beam_path, beam)
+        prefixes = jira_sync.prefixes_from(cfg)
+        key = jira_sync.normalize_key(args.jira)
+        if not key:
+            sys.exit(f"jira: {args.jira!r} is not a Jira issue key (PROJECT-123)")
+        if prefixes and not jira_sync.prefix_ok(key, prefixes) and not args.force:
+            sys.exit(
+                f"jira: {key} does not match jiraProject/jiraKeyPrefixes ({', '.join(prefixes)}). Pass --force to store it."
+            )
+        t["jiraKey"] = key
+        t["jiraKeySource"] = "manual"
+        t["jiraKeyForced"] = bool(args.force and prefixes and not jira_sync.prefix_ok(key, prefixes))
+        t["jiraMapping"] = "mapped"
+        jira_sync.remember_map(beam_path, args.id, key)
+    if args.pr is not None:
+        t["pr"]["url"] = args.pr
+    if getattr(args, "via", None) is not None:
+        t["pr"]["via"] = args.via
+    import jira_sync
+
+    cfg = jira_sync.settings(beam_path, beam)
+    sizes = resolve_auto_merge_sizes(beam.get("config"), config_yaml_path(beam_path))
+    beam.setdefault("config", {})["autoMergeSizes"] = sizes
+    assign_auto_merge(t, sizes)
+    # A size in the list does not wait. Record Bugbot and CI, then refuse the hold.
+    refused_manual = args.status == "awaiting_approval" and bool(t.get("autoMerge"))
+    if refused_manual:
+        args.status = None
+    note = jira_sync.apply_review(t, cfg, args)
+    if note and note.startswith("refusing "):
+        print(f"{args.id}: {note}")
+        sys.exit(1)
+    if t.get("status") == "claimed" and prev != "claimed":
+        stamp = utcnow()
+        t["claimedAt"] = stamp
+        t["workerStartedAt"] = stamp
+        t["recoveries"] = 0
+        t.pop("recoveredAt", None)
+        t.pop("recoveryPriorStatus", None)
+        t.pop("lastSeenAt", None)
+    if args.alarm is not None:
+        t["alarm"] = None if args.alarm == "-" else args.alarm
+    if args.status in {"coding", "claimed"} and not t["pr"]["openedAt"] and args.pr:
+        t["pr"]["openedAt"] = utcnow()
+    try:
+        prefixes = jira_sync.prefixes_from(cfg)
+        if t.get("jiraKey") and not jira_sync.jira_key(t, prefixes) and not t.get("jiraKeyForced"):
+            t["jiraKey"] = None
+            t["jiraKeySource"] = None
+            t["jiraMapping"] = "needs mapping"
+        if not jira_sync.jira_key(t, prefixes):
+            inferred = jira_sync.infer_key(t, prefixes)
+            if inferred:
+                t["jiraKey"] = inferred
+                t["jiraKeySource"] = "inferred"
+                t["jiraMapping"] = "mapped"
+    except Exception:
+        jira_sync = None
+    _record_set_events(beam_path, beam, t, before, args)
+    t["updatedAt"] = utcnow()
+    beam["metrics"] = metrics(beam)
+    atomic_write(beam_path, json.dumps(beam, indent=2) + "\n")
+    journal(
+        beam_path,
+        {"type": "set", "id": args.id, "from": prev, "to": t["status"], "agent": t.get("agent")},
+    )
+    extra = f" ({note})" if note else ""
+    print(f"{args.id} {prev} -> {t['status']}{extra}")
+    if t["status"] in {"merged", "done"} and prev not in {"merged", "done"}:
+        refresh_outputs(beam_path, beam)
+    try:
+        if jira_sync is None:
+            import jira_sync as jira_sync  # noqa: F811
+        jira_sync.on_set(beam_path, beam, t, before)
+    except Exception as e:  # fail-soft: Jira sync never blocks a transition
+        print(f"jira: skipped ({e})")
+    try:
+        import report
+
+        report.maybe_complete(beam_path)
+    except Exception as e:  # a report problem must not undo the transition
+        print(f"report: skipped ({e})")
+    if refused_manual:
+        print(
+            f"{args.id}: refusing awaiting_approval: size {t.get('size')} is in autoMergeSizes; "
+            "Bugbot and CI clean means merge and move Jira to Done"
+        )
+        sys.exit(1)
+
+
+def cmd_spend(beam_path: Path, args: argparse.Namespace) -> None:
+    beam = load_json(beam_path)
+    t = beam["tickets"].get(args.id)
+    if not t:
+        sys.exit(f"unknown ticket {args.id}")
+    t["tokens"] = int(t.get("tokens") or 0) + int(args.tokens or 0)
+    t["minutes"] = int(t.get("minutes") or 0) + int(args.minutes or 0)
+    t["updatedAt"] = utcnow()
+    beam["metrics"] = metrics(beam)
+    atomic_write(beam_path, json.dumps(beam, indent=2) + "\n")
+    journal(beam_path, {"type": "spend", "id": args.id, "tokens": args.tokens, "minutes": args.minutes})
+    print(f"{args.id} tokens={t['tokens']} minutes={t['minutes']}")
+
+
+def cmd_usage(beam_path: Path, args: argparse.Namespace) -> None:
+    beam = load_json(beam_path)
+    t = beam["tickets"].get(args.id)
+    if not t:
+        sys.exit(f"unknown ticket {args.id}")
+    changed, recorded = apply_usage(t, args)
+    if not changed:
+        sys.exit("pass --tokens-in, --tokens-out, --tokens-cached, or --cost")
+    recorded["at"] = utcnow()
+    append_ticket_event(beam_path, t, recorded)
+    t["updatedAt"] = utcnow()
+    beam["metrics"] = metrics(beam)
+    atomic_write(beam_path, json.dumps(beam, indent=2) + "\n")
+    journal(beam_path, {"type": "usage", "id": args.id, **{k: recorded[k] for k in recorded if k not in {"type", "at"}}})
+    print(f"{args.id} usage recorded")
+    if beam.get("runComplete"):
+        try:
+            import report
+
+            report.maybe_complete(beam_path, announce=False)
+        except Exception as e:
+            print(f"report: skipped ({e})")
+
+
+def cmd_gate(beam_path: Path, args: argparse.Namespace) -> None:
+    beam = load_json(beam_path)
+    g = next((x for x in beam["gates"] if x["key"] == args.key), None)
+    if not g:
+        sys.exit(f"unknown gate {args.key}")
+    if args.status not in {"pending", "green", "red"}:
+        sys.exit("gate status must be pending|green|red")
+    g["status"] = args.status
+    g["evidence"] = args.evidence
+    g["greenAt"] = utcnow() if args.status == "green" else None
+    beam["metrics"] = metrics(beam)
+    atomic_write(beam_path, json.dumps(beam, indent=2) + "\n")
+    journal(beam_path, {"type": "gate", "key": args.key, "status": args.status})
+    print(f"{args.key} -> {args.status}")
+
+
+def cmd_pause(beam_path: Path, paused: bool, reason: Optional[str]) -> None:
+    beam = load_json(beam_path)
+    beam["paused"] = paused
+    beam["pauseReason"] = reason
+    beam["runState"] = "paused" if paused else "running"
+    atomic_write(beam_path, json.dumps(beam, indent=2) + "\n")
+    journal(beam_path, {"type": "pause" if paused else "resume", "reason": reason})
+    if paused:
+        import session_note
+
+        session_note.note(beam_path.parent, "session-stop")
+        try:
+            import inbound
+
+            print(inbound.release(beam_path))
+        except Exception as e:
+            print("listener: not stopped (%s)" % e)
+    print("paused" if paused else "resumed")
+    if not paused:
+        for line in watchdog(beam_path):
+            print(line)
+
+
+def render_board(beam: dict) -> str:
+    m = beam.get("metrics") or metrics(beam)
+    by = m.get("byStatus") or {}
+    lines = [
+        "# Warp board",
+        "",
+        f"Updated {m.get('computedAt', utcnow())} · paused={beam.get('paused')}",
+        "",
+        f"- Tickets: **{m.get('done', 0)}/{m.get('total', 0)}** ({m.get('pct', 0)}%)",
+        f"- Tokens: **{m.get('tokens', 0):,}** · agent minutes: **{m.get('minutes', 0):,}**",
+        f"- Remaining agent-hours: **{m.get('remainingHours', 0)}** · critical path left: **{m.get('criticalHoursLeft', 0)}h** · ETA ~**{m.get('etaHours', 0)}h** at current cap",
+        f"- Cap: {beam.get('config', {}).get('maxAgents')} agents · model `{beam.get('config', {}).get('model')}`",
+        "",
+        "## Status",
+        "",
+        "| status | n |",
+        "|---|---|",
+    ]
+    for s in STATUSES:
+        if by.get(s):
+            lines.append(f"| {s} | {by[s]} |")
+    lines += ["", "## Gates", "", "| gate | status | members |", "|---|---|---|"]
+    for g in beam["gates"]:
+        lines.append(f"| {g['key']} {g.get('name') or ''} | {g['status']} | {', '.join(g['members'])} |")
+    alarms = [t for t in beam["tickets"].values() if t["status"] == "alarm" or t.get("alarm")]
+    lines += ["", "## Alarms", ""]
+    if not alarms:
+        lines.append("None.")
+    else:
+        for t in alarms:
+            lines.append(f"- **{t['id']}** {t.get('alarm') or t['status']} — {t['summary']}")
+    waiting = [t for t in beam["tickets"].values() if t["status"] == "awaiting_approval"]
+    lines += ["", "## Awaiting approval", ""]
+    if not waiting:
+        lines.append("None.")
+    else:
+        for t in waiting:
+            bug = t["pr"].get("bugbot") or "none"
+            ci = t["pr"].get("ci") or "none"
+            lines.append(f"- **{t['id']}** ({t['size']}) bugbot={bug} ci={ci} {t['pr'].get('url') or 'no PR'} — {t['summary']}")
+    active = [t for t in beam["tickets"].values() if t["status"] in ACTIVE]
+    lines += ["", "## In flight", ""]
+    if not active:
+        lines.append("None.")
+    else:
+        for t in active:
+            lines.append(f"- **{t['id']}** {t['status']} agent={t.get('agent')} locks={', '.join(t['locks'][:2])}")
+    merged_rows = [t for t in beam["tickets"].values() if t["status"] in {"merged", "done"}]
+    lines += ["", "## Merged", ""]
+    if not merged_rows:
+        lines.append("None.")
+    else:
+        for t in sorted(merged_rows, key=lambda x: x["id"])[:20]:
+            pr = t.get("pr") or {}
+            jira_bit = "Done" if (t.get("jira") or {}).get("doneAt") else "not Done"
+            lines.append(
+                f"- **{t['id']}** sha={pr.get('sha') or 'none'} via={pr.get('via') or 'none'} jira={jira_bit} — {t['summary']}"
+            )
+        if len(merged_rows) > 20:
+            lines.append(f"- … {len(merged_rows) - 20} more")
+    nxt = ready(beam, limit=12)
+    lines += ["", "## Next ready (critical first)", ""]
+    if not nxt:
+        lines.append("None — paused, capped, gated, or lock-blocked.")
+    else:
+        for t in nxt:
+            lines.append(
+                f"- **{t['id']}** {t.get('size')}/{t.get('complexity')} {'AUTO' if t.get('autoMerge') else 'REVIEW'} — {t.get('summary')}"
+            )
+    lines.append("")
+    return "\n".join(lines)
+
+
+def render_html(beam: dict) -> str:
+    m = beam.get("metrics") or metrics(beam)
+    by = m.get("byStatus") or {}
+    rows = []
+    order = {"alarm": 0, "awaiting_approval": 1, "fix": 2, "bugbot_running": 3, "review": 4, "coding": 5, "claimed": 6}
+    shown = [t for t in beam["tickets"].values() if t["status"] != "queued"]
+    shown.sort(key=lambda t: (order.get(t["status"], 9), t["id"]))
+    for t in shown[:80]:
+        rows.append(
+            "<tr><td>{id}</td><td>{st}</td><td>{sz}</td><td>{mod}</td><td>{sum}</td></tr>".format(
+                id=t["id"],
+                st=t["status"],
+                sz=t["size"],
+                mod=t["module"],
+                sum=(t["summary"] or "").replace("<", "<")[:80],
+            )
+        )
+    gates = "".join(
+        f"<li><b>{g['key']}</b> {g['status']} — {g.get('name') or ''}</li>" for g in beam["gates"]
+    )
+    return f"""<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Warp board</title>
+<style>
+body {{ margin:0; background:#0E1719; color:#F7FAFA; font:15px/1.45 ui-sans-serif, system-ui, sans-serif; }}
+main {{ max-width:980px; margin:0 auto; padding:32px 24px 64px; }}
+h1 {{ font-weight:560; letter-spacing:-.03em; }}
+.stat {{ display:flex; gap:18px; flex-wrap:wrap; color:#43B3AD; }}
+table {{ width:100%; border-collapse:collapse; margin-top:18px; }}
+td,th {{ text-align:left; padding:6px 8px; border-bottom:1px solid #1c2c30; }}
+.muted {{ color:#9bb; }}
+</style></head><body><main>
+<h1>Warp</h1>
+<p class="muted">HumanifyOS beam · {m.get('computedAt','')}</p>
+<div class="stat">
+  <span>{m.get('done',0)}/{m.get('total',0)} done ({m.get('pct',0)}%)</span>
+  <span>{m.get('tokens',0):,} tokens</span>
+  <span>{m.get('minutes',0):,} min</span>
+  <span>ETA ~{m.get('etaHours',0)}h</span>
+</div>
+<p class="muted">in flight {sum(by.get(s,0) for s in ACTIVE)} · alarms {by.get('alarm',0)} · awaiting approval {by.get('awaiting_approval',0)}</p>
+<h2>Gates</h2><ul>{gates}</ul>
+<h2>Not queued</h2>
+<table><thead><tr><th>id</th><th>status</th><th>size</th><th>module</th><th>summary</th></tr></thead>
+<tbody>{''.join(rows) or '<tr><td colspan=5>Nothing started.</td></tr>'}</tbody></table>
+</main></body></html>
+"""
+
+
+def refresh_outputs(beam_path: Path, beam: dict) -> None:
+    """Rewrite status and board files after a merge. A failure here does not undo the beam write."""
+    parent = beam_path.parent
+    try:
+        import scan
+
+        scan.write_status(beam_path)
+    except Exception as e:
+        print(f"status: not rewritten ({e})")
+    try:
+        (parent / "BOARD.md").write_text(render_board(beam))
+        (parent / "board.html").write_text(render_html(beam))
+    except Exception as e:
+        print(f"board: not rewritten ({e})")
+
+
+def parse_ts(value) -> Optional[datetime]:
+    """Parse a beam timestamp. Anything else is missing."""
+    if not value or not isinstance(value, str):
+        return None
+    try:
+        return datetime.strptime(value, "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc)
+    except ValueError:
+        return None
+
+
+def coerce_now(now) -> tuple:
+    if isinstance(now, datetime):
+        dt = now if now.tzinfo else now.replace(tzinfo=timezone.utc)
+    elif now:
+        dt = parse_ts(str(now)) or datetime.now(timezone.utc)
+    else:
+        dt = datetime.now(timezone.utc)
+    return dt, dt.strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def config_int(data: dict, beam_path: Path, key: str, default: int) -> int:
+    """Beam config, then .warp/config.yaml. A missing or bad value keeps the default."""
+    val = default
+    cfg = data.get("config") if isinstance(data.get("config"), dict) else {}
+    if key in cfg and cfg[key] not in (None, ""):
+        val = cfg[key]
+    path = Path(beam_path).parent / "config.yaml"
+    if path.is_file():
+        match = re.search(rf"^{re.escape(key)}:[ \t]*(.*?)[ \t]*(#.*)?$", path.read_text(), re.M)
+        if match and match.group(1).strip():
+            val = match.group(1).strip().strip("\"'")
+    try:
+        return int(val)
+    except (TypeError, ValueError):
+        return default
+
+
+def worker_is_dead(last_seen, started, now: datetime, stale_minutes: int) -> bool:
+    """Dead when the heartbeat is older than staleMinutes, or there is no heartbeat and the start is.
+
+    A missing start as well as a missing heartbeat is not dead: Warp cannot prove the age.
+    A fresh heartbeat is alive even when the original claim is old.
+    """
+    seen = parse_ts(last_seen)
+    if seen is not None:
+        return (now - seen).total_seconds() / 60.0 > stale_minutes
+    start = parse_ts(started)
+    if start is None:
+        return False
+    return (now - start).total_seconds() / 60.0 > stale_minutes
+
+
+def _run_live(data: dict) -> tuple:
+    state = data.get("runState") or ("paused" if data.get("paused") else "running")
+    if data.get("paused") or state == "paused":
+        return False, "paused"
+    if state == "stopped":
+        return False, "stopped"
+    return True, "running"
+
+
+def _unique_id(prefix: str, number: int, current: Optional[str]) -> tuple:
+    """(id, number) that does not reuse the dead worker's id."""
+    n = number
+    candidate = "%s-r%d" % (prefix, n)
+    while current and candidate == current:
+        n += 1
+        candidate = "%s-r%d" % (prefix, n)
+    return candidate, n
+
+
+def _recover_listener(data: dict, beam_path: Path, now: datetime, now_s: str, stale: int, lines: list, events: list) -> bool:
+    raw = data.get("listener") if isinstance(data.get("listener"), dict) else {}
+    state = raw.get("state") if raw.get("state") in {"running", "stopped"} else "stopped"
+    agent = raw.get("agentId") or None
+    if state != "running" or not agent:
+        lines.append("listener: stopped")
+        return False
+    if not worker_is_dead(raw.get("lastSeenAt"), raw.get("startedAt"), now, stale):
+        kind = "alive" if raw.get("lastSeenAt") else "fresh"
+        lines.append("listener: %s %s" % (kind, agent))
+        return False
+    number = int(raw.get("recoveries") or 0) + 1
+    new_id, number = _unique_id("listener", number, agent)
+    # Replace the record in one write. The old running flag is gone, so it
+    # cannot block a new listener, and the new id is already reserved so a
+    # second tick sees a fresh start instead of launching another.
+    data["listener"] = {
+        "state": "running",
+        "agentId": new_id,
+        "pid": None,
+        "startedAt": now_s,
+        "stoppedAt": None,
+        "recoveredAt": now_s,
+        "recoveries": number,
+        "replacedAgentId": agent,
+    }
+    lines.append("listener: died %s" % agent)
+    lines.append("listener: replace %s" % new_id)
+    lines.append("herald: Listener died. A new one started.")
+    events.append({"type": "listener-died", "agentId": agent, "replacedBy": new_id})
+    events.append({"type": "listener-replace", "agentId": new_id, "replaced": agent, "recoveries": number})
+    return True
+
+
+def _shuttle_anchor(ticket: dict) -> Optional[str]:
+    return ticket.get("workerStartedAt") or ticket.get("claimedAt") or ticket.get("updatedAt")
+
+
+def _recover_shuttles(data: dict, beam_path: Path, now: datetime, now_s: str, stale: int, cap: int, lines: list, events: list) -> bool:
+    changed = False
+    tickets = data.get("tickets") if isinstance(data.get("tickets"), dict) else {}
+    for tid in sorted(tickets):
+        ticket = tickets[tid]
+        if not isinstance(ticket, dict) or ticket.get("status") not in SHUTTLE_WORK:
+            continue
+        if not worker_is_dead(ticket.get("lastSeenAt"), _shuttle_anchor(ticket), now, stale):
+            kind = "alive" if ticket.get("lastSeenAt") else "fresh"
+            lines.append("shuttle: %s %s" % (kind, tid))
+            continue
+        count = int(ticket.get("recoveries") or 0)
+        if count >= cap:
+            prev = ticket.get("status")
+            ticket["status"] = "alarm"
+            ticket["alarm"] = "worker-died"
+            ticket["updatedAt"] = now_s
+            append_ticket_event(beam_path, ticket, {"at": now_s, "type": "status", "from": prev, "to": "alarm"})
+            append_ticket_event(beam_path, ticket, {"at": now_s, "type": "alarm", "value": "worker-died"})
+            lines.append("shuttle: alarm %s worker-died" % tid)
+            lines.append("herald: %s worker died. Recovery cap reached." % tid)
+            events.append({"type": "shuttle-alarm", "id": tid, "alarm": "worker-died", "recoveries": count})
+            changed = True
+            continue
+        number = count + 1
+        new_agent, number = _unique_id("shuttle-%s" % tid, number, ticket.get("agent"))
+        prev = ticket.get("status")
+        if prev != "recovering":
+            ticket["recoveryPriorStatus"] = prev
+        ticket["status"] = "recovering"
+        ticket["agent"] = new_agent
+        ticket["recoveries"] = number
+        ticket["recoveredAt"] = now_s
+        ticket["workerStartedAt"] = now_s
+        ticket.pop("lastSeenAt", None)
+        ticket["updatedAt"] = now_s
+        append_ticket_event(beam_path, ticket, {"at": now_s, "type": "status", "from": prev, "to": "recovering"})
+        append_ticket_event(
+            beam_path,
+            ticket,
+            {"at": now_s, "type": "recovery", "recoveries": number, "agent": new_agent},
+        )
+        branch = ticket.get("branch") or ""
+        lines.append("shuttle: replace %s agent=%s branch=%s" % (tid, new_agent, branch))
+        lines.append("herald: %s worker died. A new Shuttle started." % tid)
+        events.append(
+            {
+                "type": "shuttle-recover",
+                "id": tid,
+                "agent": new_agent,
+                "branch": branch,
+                "recoveries": number,
+                "from": prev,
+            }
+        )
+        changed = True
+    return changed
+
+
+def watchdog(beam_path: Path, now=None) -> list:
+    """Detect dead Shuttles and the listener. Reserve at most one replacement each.
+
+    Paused and stopped runs change nothing. A fresh heartbeat, or a start newer
+    than staleMinutes, is left alone. The caller launches the agent named on
+    each `replace` line. This does not look at a process table.
+    """
+    beam_path = Path(beam_path)
+    if not beam_path.is_file():
+        return ["watchdog: no beam at %s" % beam_path]
+    lock_path = beam_path.parent / ".watchdog.lock"
+    lock_path.parent.mkdir(parents=True, exist_ok=True)
+    with lock_path.open("a") as lock:
+        fcntl.flock(lock.fileno(), fcntl.LOCK_EX)
+        try:
+            return _watchdog_locked(beam_path, now)
+        finally:
+            fcntl.flock(lock.fileno(), fcntl.LOCK_UN)
+
+
+def _watchdog_locked(beam_path: Path, now) -> list:
+    data = load_json(beam_path)
+    now_dt, now_s = coerce_now(now)
+    live, why = _run_live(data)
+    if not live:
+        return ["watchdog: skipped (%s)" % why]
+    stale = config_int(data, beam_path, "staleMinutes", DEFAULT_STALE_MINUTES)
+    cap = config_int(data, beam_path, "maxRecoveries", DEFAULT_MAX_RECOVERIES)
+    lines: list = []
+    events: list = []
+    listener_changed = _recover_listener(data, beam_path, now_dt, now_s, stale, lines, events)
+    shuttles_changed = _recover_shuttles(data, beam_path, now_dt, now_s, stale, cap, lines, events)
+    if listener_changed or shuttles_changed:
+        if shuttles_changed:
+            data["metrics"] = metrics(data)
+        atomic_write(beam_path, json.dumps(data, indent=2) + "\n")
+        for event in events:
+            journal(beam_path, event)
+        herald = [line[len("herald: ") :] for line in lines if line.startswith("herald: ")]
+        if herald:
+            atomic_write(
+                beam_path.parent / "recovery.json",
+                json.dumps({"at": now_s, "lines": herald}, indent=2) + "\n",
+            )
+    return lines
+
+
+def cmd_heartbeat(beam_path: Path, args: argparse.Namespace) -> None:
+    """Record lastSeenAt and the owning agent. Does not journal each beat."""
+    beam = load_json(beam_path)
+    ticket = beam["tickets"].get(args.id)
+    if not ticket:
+        sys.exit(f"unknown ticket {args.id}")
+    if ticket.get("status") not in SHUTTLE_WORK and ticket.get("status") not in ACTIVE:
+        sys.exit(f"{args.id}: heartbeat refused ({ticket.get('status')})")
+    agent = args.agent or ticket.get("agent")
+    if not agent:
+        sys.exit(f"{args.id}: heartbeat needs --agent")
+    if ticket.get("agent") and ticket["agent"] != agent:
+        sys.exit(f"{args.id}: heartbeat agent {agent} does not own the ticket ({ticket['agent']})")
+    stamp = utcnow()
+    ticket["agent"] = agent
+    ticket["lastSeenAt"] = stamp
+    ticket["updatedAt"] = stamp
+    if not ticket.get("workerStartedAt"):
+        ticket["workerStartedAt"] = ticket.get("claimedAt") or stamp
+    beam["metrics"] = metrics(beam)
+    atomic_write(beam_path, json.dumps(beam, indent=2) + "\n")
+    print(f"{args.id} heartbeat {agent}")
+
+
+def cmd_check(beam: dict) -> int:
+    errors = []
+    ids = set(beam["tickets"])
+    for t in beam["tickets"].values():
+        for d in t["deps"]:
+            if d not in ids:
+                errors.append(f"{t['id']} dep missing {d}")
+        if t["status"] not in STATUSES:
+            errors.append(f"{t['id']} bad status {t['status']}")
+    # cycle check
+    color = {}
+
+    def dfs(n: str) -> None:
+        color[n] = 1
+        for d in beam["tickets"][n]["deps"]:
+            if d not in beam["tickets"]:
+                continue
+            if color.get(d) == 1:
+                errors.append(f"cycle at {n}->{d}")
+            elif color.get(d) != 2:
+                dfs(d)
+        color[n] = 2
+
+    for i in ids:
+        if color.get(i) != 2:
+            dfs(i)
+    active = [t for t in beam["tickets"].values() if t["status"] in ACTIVE]
+    for i, a in enumerate(active):
+        for b in active[i + 1 :]:
+            if lock_overlap(a["locks"], b["locks"]):
+                errors.append(f"lock overlap {a['id']} vs {b['id']}")
+    if errors:
+        print("\n".join(errors))
+        return 1
+    print(f"ok {len(ids)} tickets, {len(beam['gates'])} gates")
+    return 0
+
+
+def default_config() -> dict:
+    return {
+        "model": "claude-sonnet-5-5-high",
+        "maxAgents": 18,
+        "autoMergeSizes": list(DEFAULT_AUTO_MERGE_SIZES),
+        "messenger": "both",
+        "notify": "verbose",
+        "runner": "cloud",
+        "jiraProject": "",
+        "jiraKeyPrefixes": "",
+        "jiraKeyMap": {},
+        "jiraExternalIdField": "externalId",
+        "jiraExternalIdFieldName": "External ID",
+        "jiraWriteExternalId": False,
+        "jiraCreateExternalIdField": False,
+        "jiraExternalIdFallback": "label",
+        "jiraTransition": True,
+        "jiraInProgressStatus": "In Progress",
+        "jiraRestoreOnRelease": False,
+        "jiraQaReadyStatus": "QA Ready",
+        "jiraDoneStatus": "Done",
+        "jiraDoneOnManualMerge": True,
+        "jiraMcp": "atlassian",
+        "jiraSite": "",
+        "bugbotRequired": True,
+        "bugbotManual": True,
+        "maxFixAttempts": 3,
+        "stuckAfterMinutes": 90,
+        "staleMinutes": DEFAULT_STALE_MINUTES,
+        "maxRecoveries": DEFAULT_MAX_RECOVERIES,
+        "respectMergeWindows": False,
+        "mergeWindows": ["08:30", "13:00", "17:00"],
+        "pollSeconds": 300,
+        "reportOnComplete": True,
+        "reportPath": ".warp/warp-complete.html",
+    }
+
+
+BEAM_HELP = """
+examples:
+  python3 scripts/beam.py ?
+  python3 scripts/beam.py ready --beam .warp/beam.json
+  python3 scripts/beam.py set --beam .warp/beam.json --id T-9 --status claimed
+  python3 scripts/beam.py board --beam .warp/beam.json
+  python3 scripts/beam.py heartbeat --beam .warp/beam.json --id T-9 --agent shuttle-T-9
+  python3 scripts/beam.py watchdog --beam .warp/beam.json
+
+Subcommands: ingest, ready, set, spend, usage, gate, pause, resume, board, check, eta, heartbeat, watchdog.
+set takes --status, --agent, --branch, --jira, --pr, --sha,
+--via local|connected, --approved-by, --proceeded-by, --merge-method,
+--bugbot pass|fail, --ci green, --alarm, --attempts, --force,
+--tokens-in, --tokens-out, --tokens-cached, --cost.
+usage records the same token and cost totals for one ticket, replacing the
+previous report. Pass the totals Cursor reported for this ticket. If the run
+did not report usage, do not call usage and do not invent numbers.
+awaiting_approval, merging, and merged wait for CI green and, when Bugbot
+applies, --bugbot pass. A new --sha while awaiting_approval returns the ticket
+to bugbot_running and does not move Jira backwards. Setting merged records
+sha, mergedAt, via, merge method, and who approved, then prints one
+post-merge MUST DO (Jira Done, comments, locks, dependents, Slack).
+--jira KEY is rejected when it does not match jiraProject or jiraKeyPrefixes,
+unless --force is set. A plan id is not a Jira key.
+ready's only cap is maxAgents. Do not hand-edit beam.json.
+heartbeat writes lastSeenAt and the agent id for one Shuttle. The listener
+uses inbound.py heartbeat. watchdog runs on every Warp tick and on start
+and resume. A worker is dead when lastSeenAt is older than staleMinutes,
+or it never heartbeated and the claim or listener start is older than that.
+It replaces a dead listener once and re-dispatches a dead Shuttle once.
+Paused and stopped runs do nothing. A fresh heartbeat is left alone.
+Past maxRecoveries the ticket is alarm worker-died.
+
+?, help, -h, and --help print this text. Quote ? if the shell expands it.
+"""
+
+
+def main() -> None:
+    p = argparse.ArgumentParser(
+        description="Warp beam",
+        epilog=BEAM_HELP,
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+    )
+    sub = p.add_subparsers(dest="cmd", required=True)
+
+    pi = sub.add_parser("ingest")
+    pi.add_argument("--schedule", required=True)
+    pi.add_argument("--plan")
+    pi.add_argument("--out", required=True)
+    pi.add_argument("--config")
+    pi.add_argument("--max-agents", type=int)
+    pi.add_argument("--model")
+
+    pr = sub.add_parser("ready")
+    pr.add_argument("--beam", required=True)
+    pr.add_argument("--limit", type=int)
+
+    ps = sub.add_parser("set")
+    ps.add_argument("--beam", required=True)
+    ps.add_argument("--id", required=True)
+    ps.add_argument("--status")
+    ps.add_argument("--agent")
+    ps.add_argument("--branch")
+    ps.add_argument("--jira")
+    ps.add_argument("--force", action="store_true", help="store a Jira key whose project prefix is not configured")
+    ps.add_argument("--pr")
+    ps.add_argument("--sha", help="merge commit sha, stored on pr.sha and included in the Jira comment")
+    ps.add_argument("--via", choices=["local", "connected"], help="how this merge happened; local skips pull-request comments")
+    ps.add_argument("--approved-by", help="who approved the merge; stored on pr.approvedBy")
+    ps.add_argument("--proceeded-by", help="who said warp:proceed; stored on pr.proceededBy")
+    ps.add_argument("--merge-method", help="merge method, default squash once status is merged")
+    ps.add_argument("--bugbot")
+    ps.add_argument("--ci")
+    ps.add_argument("--alarm")
+    ps.add_argument("--attempts", type=int)
+    ps.add_argument("--tokens-in", type=int)
+    ps.add_argument("--tokens-out", type=int)
+    ps.add_argument("--tokens-cached", type=int)
+    ps.add_argument("--cost", type=float)
+
+    psp = sub.add_parser("spend")
+    psp.add_argument("--beam", required=True)
+    psp.add_argument("--id", required=True)
+    psp.add_argument("--tokens", type=int, default=0)
+    psp.add_argument("--minutes", type=int, default=0)
+
+    pu = sub.add_parser("usage")
+    pu.add_argument("--beam", required=True)
+    pu.add_argument("--id", required=True)
+    pu.add_argument("--tokens-in", type=int)
+    pu.add_argument("--tokens-out", type=int)
+    pu.add_argument("--tokens-cached", type=int)
+    pu.add_argument("--cost", type=float)
+
+    pg = sub.add_parser("gate")
+    pg.add_argument("--beam", required=True)
+    pg.add_argument("--key", required=True)
+    pg.add_argument("--status", required=True)
+    pg.add_argument("--evidence")
+
+    pp = sub.add_parser("pause")
+    pp.add_argument("--beam", required=True)
+    pp.add_argument("--reason")
+    sub.add_parser("resume").add_argument("--beam", required=True)
+
+    pb = sub.add_parser("board")
+    pb.add_argument("--beam", required=True)
+    pb.add_argument("--md")
+    pb.add_argument("--html")
+
+    pc = sub.add_parser("check")
+    pc.add_argument("--beam", required=True)
+
+    pe = sub.add_parser("eta")
+    pe.add_argument("--beam", required=True)
+
+    phb = sub.add_parser("heartbeat")
+    phb.add_argument("--beam", required=True)
+    phb.add_argument("--id", required=True)
+    phb.add_argument("--agent", help="Shuttle agent id. Must match the claim when one is set.")
+
+    pw = sub.add_parser("watchdog")
+    pw.add_argument("--beam", required=True)
+
+    import usage
+
+    args = p.parse_args(usage.normalize_argv(None))
+    if args.cmd == "ingest":
+        cfg = default_config()
+        if args.config:
+            cfg.update(load_json(Path(args.config)))
+        if args.max_agents:
+            cfg["maxAgents"] = args.max_agents
+        if args.model:
+            cfg["model"] = args.model
+        out = Path(args.out)
+        sizes = resolve_auto_merge_sizes(cfg, config_yaml_path(out))
+        cfg["autoMergeSizes"] = sizes
+        beam = ingest(Path(args.schedule), Path(args.plan) if args.plan else None, out, cfg)
+        print(f"wrote {args.out} tickets={len(beam['tickets'])} gates={len(beam['gates'])}")
+    elif args.cmd == "ready":
+        beam = load_json(Path(args.beam))
+        rows = ready(beam, args.limit)
+        for t in rows:
+            print(f"{t['id']}\t{t['size']}\t{t['complexity']}\t{'AUTO' if t['autoMerge'] else 'REVIEW'}\t{t['summary']}")
+        if not rows:
+            print("(none)")
+    elif args.cmd == "set":
+        cmd_set(Path(args.beam), args)
+    elif args.cmd == "spend":
+        cmd_spend(Path(args.beam), args)
+    elif args.cmd == "usage":
+        cmd_usage(Path(args.beam), args)
+    elif args.cmd == "gate":
+        cmd_gate(Path(args.beam), args)
+    elif args.cmd == "pause":
+        cmd_pause(Path(args.beam), True, args.reason)
+    elif args.cmd == "resume":
+        cmd_pause(Path(args.beam), False, None)
+    elif args.cmd == "board":
+        beam = load_json(Path(args.beam))
+        beam["metrics"] = metrics(beam)
+        md = render_board(beam)
+        html = render_html(beam)
+        md_path = Path(args.md) if args.md else Path(args.beam).parent / "BOARD.md"
+        html_path = Path(args.html) if args.html else Path(args.beam).parent / "board.html"
+        atomic_write(md_path, md)
+        atomic_write(html_path, html)
+        print(f"wrote {md_path} and {html_path}")
+    elif args.cmd == "check":
+        sys.exit(cmd_check(load_json(Path(args.beam))))
+    elif args.cmd == "eta":
+        beam = load_json(Path(args.beam))
+        print(json.dumps(metrics(beam), indent=2))
+    elif args.cmd == "heartbeat":
+        cmd_heartbeat(Path(args.beam), args)
+    elif args.cmd == "watchdog":
+        for line in watchdog(Path(args.beam)):
+            print(line)
+
+
+if __name__ == "__main__":
+    main()

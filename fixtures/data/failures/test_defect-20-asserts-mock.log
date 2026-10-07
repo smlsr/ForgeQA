@@ -1,0 +1,4 @@
+FAIL test_total_matches_fixture
+    assert total == FIXTURE_TOTAL
+the test compares the function with its own fixture copy, so it cannot observe the AC
+assertion density 0.2 below threshold

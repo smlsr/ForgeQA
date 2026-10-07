@@ -1,0 +1,16 @@
+configSync: repo_file
+writeScope:
+  allow:
+    - "tests/**"
+  deny:
+    - "app/**"
+skills:
+  basePack:
+    - pytest-unit
+    - python-api-pytest
+    - manual
+  costCeiling: low
+pipeline:
+  planApproval: false
+clarification:
+  mode: assume_and_flag

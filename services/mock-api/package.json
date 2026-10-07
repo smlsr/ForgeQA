@@ -1,0 +1,32 @@
+{
+  "name": "@forge-qa/mock-api",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Local FORGE-QA API on :8787 for console development and Playwright: the @forge-qa/testing MSW handlers served over HTTP.",
+  "scripts": {
+    "dev": "tsx watch src/server.ts",
+    "start": "tsx src/server.ts",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@forge-qa/contracts": "workspace:*",
+    "@forge-qa/platform": "workspace:*",
+    "@forge-qa/testing": "workspace:*",
+    "@hono/node-server": "catalog:",
+    "hono": "catalog:",
+    "msw": "catalog:",
+    "tsx": "catalog:"
+  },
+  "devDependencies": {
+    "@forge-qa/eslint-config": "workspace:*",
+    "@forge-qa/tsconfig": "workspace:*",
+    "@types/node": "catalog:",
+    "eslint": "catalog:",
+    "typescript": "catalog:",
+    "typescript-eslint": "catalog:",
+    "vitest": "catalog:"
+  }
+}
