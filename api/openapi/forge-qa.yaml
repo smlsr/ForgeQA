@@ -283,19 +283,53 @@ components:
       in: header
       required: false
       schema: { type: string }
+    IdempotencyKey:
+      name: Idempotency-Key
+      in: header
+      required: false
+      description: >-
+        Creating POSTs inside a project. The same key with the same method, path and body, within 24 hours,
+        returns the stored first 2xx response with the header Idempotent-Replayed true; the same key with a
+        different request is 409 idempotency_conflict.
+      schema: { type: string, maxLength: 255 }
+    Limit:
+      name: limit
+      in: query
+      required: false
+      description: Page size of a list, default 50. A value above 500 is lowered to 500.
+      schema: { type: integer, minimum: 1, default: 50 }
+    Cursor:
+      name: cursor
+      in: query
+      required: false
+      description: Opaque cursor from nextCursor of the previous page.
+      schema: { type: string, maxLength: 1024 }
   responses:
+    BadRequest:
+      description: 400 bad_request, for example a malformed body, a bad limit, or a path and X-Forge-Project that name different projects
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+    TooManyRequests:
+      description: 429 rate_limited; Retry-After carries the seconds to wait
+      headers:
+        Retry-After:
+          schema: { type: integer }
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
     Unauthorized:
-      description: 401
+      description: 401 unauthorized, for a missing or malformed Authorization header, an expired token, or a token without a tenant
       content:
         application/json:
           schema: { $ref: "#/components/schemas/Error" }
     Forbidden:
-      description: 403
+      description: 403 forbidden, when the token holds no role of the route or does not grant the project
       content:
         application/json:
           schema: { $ref: "#/components/schemas/Error" }
     NotFound:
-      description: 404
+      description: 404 not_found; also the answer for a project that belongs to another tenant, with no name in the body
       content:
         application/json:
           schema: { $ref: "#/components/schemas/Error" }

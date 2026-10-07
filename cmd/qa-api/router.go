@@ -33,6 +33,10 @@ const (
 	defaultSeedFile = "fixtures/data/seed-projects.json"
 )
 
+// seedFile is the project list of a dev run without a database; tests point it
+// at the fixture.
+var seedFile = defaultSeedFile
+
 // routerOptions is everything newAPIRouter needs from the process.
 type routerOptions struct {
 	// Env is QA_ENV.
@@ -165,7 +169,7 @@ func loadRouterOptions(ctx context.Context, getenv func(string) string, reg *Reg
 			logger.Warn().Str("service", serviceName).Str("module", "auth").Msg("auth_database_missing")
 			return opts, closeFn, nil
 		}
-		dir, err := auth.NewMemoryDirectoryFromSeed(defaultSeedFile)
+		dir, err := auth.NewMemoryDirectoryFromSeed(seedFile)
 		if err != nil {
 			return opts, closeFn, err
 		}

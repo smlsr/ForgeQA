@@ -45,6 +45,7 @@ hold: masters carry `tenant_id`; child tables carry `project_id` / parent FK onl
 | qa_voice_routes | twoway route catalog | dest, features[], languages[], vendors[], required_secrets[], enabled_in[], cost_class, greeting_lead_in_ms |
 | qa_voice_artifact_sources | extensible twoway artifact registry | source, object_suffix, required, field_map, well_known_paths[], sample_key |
 | qa_api_keys | machine keys for CLI/CI | tenant_id, project_id, name, hash, roles[], expires_at |
+| qa_idempotency_keys | replayable first responses of creating POSTs (006, TTL 24 h) | project_id, key, body_sha, status, response, created_at |
 
 ## JSON Schemas (`schemas/`)
 ticket.json · project-config.json · skill.json · strategy.json · test-step-set.json · code-brief.json ·
@@ -67,3 +68,7 @@ validates on write. Ticket Q-P-003 ships the schemas.
 - New project-scoped tables need their own policy in the migration that creates them; `TestRLS_AC5_EveryTenantTableHasAForcedPolicy` in `pkg/lib/db` fails otherwise.
 
 Go side: `pkg/lib/db` (`WithTenant`, `WithSystem`), `pkg/lib/db/models` (one model per table, `tenant_id` only on the masters). How it works: `docs/technical/platform/gorm-models-all-qa-tables.md`.
+
+## Idempotency keys (006)
+
+`db/migrations/006_idempotency.sql` adds `qa_idempotency_keys (project_id, key, body_sha, status, response JSONB, created_at)` with primary key `(project_id, key)` and an index on `created_at` for the sweep `DELETE FROM qa_idempotency_keys WHERE created_at < now() - interval '24 hours'`. `pkg/lib/auth.Idempotency` stores the first 2xx response of a POST that carried an `Idempotency-Key`; `body_sha` is the SHA-256 of method, path and body. `response` is `{"headers":{"Content-Type":..,"Location":..},"body":"<base64>"}`. The table carries no `tenant_id`; the 005 pattern (the project belongs to the session tenant) is applied to it in the same migration, and `forgeqa_app` is granted the table.
