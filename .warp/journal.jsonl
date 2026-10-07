@@ -1615,3 +1615,17 @@
 {"agent": "shuttle-A-019-r1", "from": "review", "id": "A-019", "to": "fix", "ts": "2026-10-07T15:18:15Z", "type": "set"}
 {"actions": ["bugbot", "bugbot", "ci", "ci"], "id": "A-019", "ts": "2026-10-07T15:18:15Z", "type": "jira-intent"}
 {"commentId": "10463", "event": "pr-opened", "id": "W-008", "ts": "2026-10-07T15:20:24Z", "type": "jira-comment", "where": "jira"}
+{"id": "P-011", "reason": "github create_pull_request is not allowed (mcp_allow: ask) and gh is read-only; branch pushed to origin", "ts": "2026-10-07T15:24:06Z", "type": "local-only"}
+{"ts": "2026-10-07T15:24:06Z", "type": "subagent-stop"}
+{"agent": "shuttle-A-005-r1", "from": "fix", "id": "A-005", "to": "review", "ts": "2026-10-07T15:24:14Z", "type": "set"}
+{"actions": ["bugbot", "ci", "ci"], "id": "A-005", "ts": "2026-10-07T15:24:15Z", "type": "jira-intent"}
+{"agent": "shuttle-W-021-r1", "from": "fix", "id": "W-021", "to": "review", "ts": "2026-10-07T15:24:15Z", "type": "set"}
+{"actions": ["bugbot", "ci", "ci"], "id": "W-021", "ts": "2026-10-07T15:24:15Z", "type": "jira-intent"}
+{"agent": "shuttle-W-020-r1", "from": "fix", "id": "W-020", "to": "review", "ts": "2026-10-07T15:24:15Z", "type": "set"}
+{"actions": ["bugbot", "ci", "ci"], "id": "W-020", "ts": "2026-10-07T15:24:15Z", "type": "jira-intent"}
+{"id": "A-011", "reason": "GitHub create_pull_request is not allowlisted (mcp_allow: ask); branch warp/A-011-FQA-292 pushed to origin", "ts": "2026-10-07T15:24:36Z", "type": "local-only"}
+{"ts": "2026-10-07T15:24:37Z", "type": "subagent-stop"}
+{"agent": "shuttle-C-004-r1", "from": "review", "id": "C-004", "to": "merged", "ts": "2026-10-07T15:25:45Z", "type": "set"}
+{"actions": ["done", "merged"], "id": "C-004", "ts": "2026-10-07T15:25:45Z", "type": "jira-intent"}
+{"detail": null, "event": "done", "from": "In Progress", "id": "C-004", "result": "moved", "to": "Done", "ts": "2026-10-07T15:25:58Z", "type": "jira"}
+{"commentId": "10468", "event": "merged", "id": "C-004", "ts": "2026-10-07T15:25:58Z", "type": "jira-comment", "where": "jira"}
