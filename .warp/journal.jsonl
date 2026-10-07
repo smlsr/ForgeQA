@@ -1849,3 +1849,6 @@
 {"ts": "2026-10-07T18:00:39Z", "type": "subagent-stop"}
 {"commentId": "10509", "event": "pr-opened", "id": "W-016", "ts": "2026-10-07T18:01:11Z", "type": "jira-comment", "where": "jira"}
 {"commentId": "6043777480", "event": "pr-opened", "id": "W-016", "ts": "2026-10-07T18:01:11Z", "type": "jira-comment", "where": "pr"}
+{"ts": "2026-10-07T18:02:11Z", "type": "subagent-stop"}
+{"commentId": "10510", "event": "pr-opened", "id": "W-005", "ts": "2026-10-07T18:02:44Z", "type": "jira-comment", "where": "jira"}
+{"commentId": "6043807554", "event": "pr-opened", "id": "W-005", "ts": "2026-10-07T18:02:44Z", "type": "jira-comment", "where": "pr"}
