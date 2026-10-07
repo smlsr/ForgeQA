@@ -1,0 +1,279 @@
+---
+version: 2
+interactions:
+    - id: 0
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: bitbucket.fixture.test
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://bitbucket.fixture.test/stash/rest/api/1.0/projects/HOS/repos/app/pull-requests/12
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: -1
+        uncompressed: false
+        body: |
+            {"author":{"user":{"displayName":"Ann Author"}},"createdDate":1790856000001,"description":"Adds the import.","fromRef":{"displayId":"feature/HOS-7-fmt","latestCommit":"3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b1c2d"},"id":12,"links":{"self":[{"href":"https://bitbucket.fixture.test/stash/projects/HOS/repos/app/pull-requests/12"}]},"state":"OPEN","title":"HOS-7 Add fmt import","toRef":{"displayId":"main"},"updatedDate":1790859600000}
+        headers:
+            Content-Type:
+                - application/json
+        status: 200 OK
+        code: 200
+        duration: 147.25µs
+    - id: 1
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: bitbucket.fixture.test
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://bitbucket.fixture.test/stash/rest/api/1.0/projects/HOS/repos/app/pull-requests/12/changes?limit=500&start=0
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: -1
+        uncompressed: false
+        body: |
+            {"isLastPage":true,"size":2,"start":0,"values":[{"path":{"toString":"src/main.go"},"type":"MODIFY"},{"path":{"toString":"docs/guide.md"},"type":"ADD"}]}
+        headers:
+            Content-Type:
+                - application/json
+        status: 200 OK
+        code: 200
+        duration: 54.727µs
+    - id: 2
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: bitbucket.fixture.test
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://bitbucket.fixture.test/stash/rest/api/1.0/projects/HOS/repos/app/pull-requests/12/activities?limit=500&start=0
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: -1
+        uncompressed: false
+        body: |
+            {"isLastPage":true,"size":3,"start":0,"values":[{"action":"OPENED"},{"action":"COMMENTED","comment":{"author":{"displayName":"FORGE-QA Bot"},"id":301,"text":"Old verdict\n\n\u003c!-- forge-qa-marker: qa:verdict --\u003e","version":0}},{"action":"COMMENTED","comment":{"author":{"displayName":"Bob Builder"},"id":302,"text":"LGTM","version":0}}]}
+        headers:
+            Content-Type:
+                - application/json
+        status: 200 OK
+        code: 200
+        duration: 17.385µs
+    - id: 3
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: bitbucket.fixture.test
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://bitbucket.fixture.test/stash/rest/api/1.0/projects/HOS/repos/app/pull-requests/12
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: -1
+        uncompressed: false
+        body: |
+            {"author":{"user":{"displayName":"Ann Author"}},"createdDate":1790856000001,"description":"Adds the import.","fromRef":{"displayId":"feature/HOS-7-fmt","latestCommit":"3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b1c2d"},"id":12,"links":{"self":[{"href":"https://bitbucket.fixture.test/stash/projects/HOS/repos/app/pull-requests/12"}]},"state":"OPEN","title":"HOS-7 Add fmt import","toRef":{"displayId":"main"},"updatedDate":1790859600000}
+        headers:
+            Content-Type:
+                - application/json
+        status: 200 OK
+        code: 200
+        duration: 13.484µs
+    - id: 4
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: bitbucket.fixture.test
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://bitbucket.fixture.test/stash/rest/api/1.0/projects/HOS/repos/app/pull-requests/12/activities?limit=500&start=0
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: -1
+        uncompressed: false
+        body: |
+            {"isLastPage":true,"size":3,"start":0,"values":[{"action":"OPENED"},{"action":"COMMENTED","comment":{"author":{"displayName":"FORGE-QA Bot"},"id":301,"text":"Old verdict\n\n\u003c!-- forge-qa-marker: qa:verdict --\u003e","version":0}},{"action":"COMMENTED","comment":{"author":{"displayName":"Bob Builder"},"id":302,"text":"LGTM","version":0}}]}
+        headers:
+            Content-Type:
+                - application/json
+        status: 200 OK
+        code: 200
+        duration: 11.169µs
+    - id: 5
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 86
+        transfer_encoding: []
+        trailer: {}
+        host: bitbucket.fixture.test
+        remote_addr: ""
+        request_uri: ""
+        body: '{"text":"Verdict: PASS\n\n\u003c!-- forge-qa-marker: qa:verdict --\u003e","version":0}'
+        form: {}
+        headers:
+            Accept:
+                - application/json
+            Content-Type:
+                - application/json
+        url: https://bitbucket.fixture.test/stash/rest/api/1.0/projects/HOS/repos/app/pull-requests/12/comments/301
+        method: PUT
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: -1
+        uncompressed: false
+        body: |
+            {"id":301,"version":1}
+        headers:
+            Content-Type:
+                - application/json
+        status: 200 OK
+        code: 200
+        duration: 44.343µs
+    - id: 6
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: bitbucket.fixture.test
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://bitbucket.fixture.test/stash/rest/api/1.0/projects/HOS/repos/app/pull-requests/12/activities?limit=500&start=0
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: -1
+        uncompressed: false
+        body: |
+            {"isLastPage":true,"size":3,"start":0,"values":[{"action":"OPENED"},{"action":"COMMENTED","comment":{"author":{"displayName":"FORGE-QA Bot"},"id":301,"text":"Verdict: PASS\n\n\u003c!-- forge-qa-marker: qa:verdict --\u003e","version":1}},{"action":"COMMENTED","comment":{"author":{"displayName":"Bob Builder"},"id":302,"text":"LGTM","version":0}}]}
+        headers:
+            Content-Type:
+                - application/json
+        status: 200 OK
+        code: 200
+        duration: 15.259µs
+    - id: 7
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 71
+        transfer_encoding: []
+        trailer: {}
+        host: bitbucket.fixture.test
+        remote_addr: ""
+        request_uri: ""
+        body: '{"text":"Another body\n\n\u003c!-- forge-qa-marker: qa:other --\u003e"}'
+        form: {}
+        headers:
+            Accept:
+                - application/json
+            Content-Type:
+                - application/json
+        url: https://bitbucket.fixture.test/stash/rest/api/1.0/projects/HOS/repos/app/pull-requests/12/comments
+        method: POST
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: -1
+        uncompressed: false
+        body: |
+            {"id":400,"version":0}
+        headers:
+            Content-Type:
+                - application/json
+        status: 201 Created
+        code: 201
+        duration: 8.556µs

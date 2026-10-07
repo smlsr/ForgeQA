@@ -1,0 +1,102 @@
+---
+version: 2
+interactions:
+    - id: 0
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 127
+        transfer_encoding: []
+        trailer: {}
+        host: bitbucket.fixture.test
+        remote_addr: ""
+        request_uri: ""
+        body: '{"state":"SUCCESSFUL","key":"forge-qa","name":"forge-qa","url":"https://qa.example.test/runs/r-1","description":"verdict pass"}'
+        form: {}
+        headers:
+            Accept:
+                - application/json
+            Content-Type:
+                - application/json
+        url: https://bitbucket.fixture.test/stash/rest/build-status/1.0/commits/3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b1c2d
+        method: POST
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: -1
+        uncompressed: false
+        body: ""
+        headers: {}
+        status: 204 No Content
+        code: 204
+        duration: 9.943µs
+    - id: 1
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 123
+        transfer_encoding: []
+        trailer: {}
+        host: bitbucket.fixture.test
+        remote_addr: ""
+        request_uri: ""
+        body: '{"state":"FAILED","key":"forge-qa","name":"forge-qa","url":"https://qa.example.test/runs/r-1","description":"verdict fail"}'
+        form: {}
+        headers:
+            Accept:
+                - application/json
+            Content-Type:
+                - application/json
+        url: https://bitbucket.fixture.test/stash/rest/build-status/1.0/commits/3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b1c2d
+        method: POST
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: -1
+        uncompressed: false
+        body: ""
+        headers: {}
+        status: 204 No Content
+        code: 204
+        duration: 6.088µs
+    - id: 2
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 129
+        transfer_encoding: []
+        trailer: {}
+        host: bitbucket.fixture.test
+        remote_addr: ""
+        request_uri: ""
+        body: '{"state":"FAILED","key":"forge-qa","name":"forge-qa","url":"https://qa.example.test/runs/r-1","description":"risk: verdict risk"}'
+        form: {}
+        headers:
+            Accept:
+                - application/json
+            Content-Type:
+                - application/json
+        url: https://bitbucket.fixture.test/stash/rest/build-status/1.0/commits/3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b1c2d
+        method: POST
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: -1
+        uncompressed: false
+        body: ""
+        headers: {}
+        status: 204 No Content
+        code: 204
+        duration: 5.242µs

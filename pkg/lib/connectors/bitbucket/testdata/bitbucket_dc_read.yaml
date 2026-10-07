@@ -1,0 +1,177 @@
+---
+version: 2
+interactions:
+    - id: 0
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: bitbucket.fixture.test
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://bitbucket.fixture.test/stash/rest/api/1.0/projects/HOS/repos/app/browse?at=main&limit=500&start=0
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: -1
+        uncompressed: false
+        body: |
+            {"children":{"isLastPage":true,"size":3,"start":0,"values":[{"path":{"name":"README.md","toString":"README.md"},"size":10,"type":"FILE"},{"path":{"name":"docs","toString":"docs"},"type":"DIRECTORY"},{"path":{"name":"src","toString":"src"},"type":"DIRECTORY"}]}}
+        headers:
+            Content-Type:
+                - application/json
+        status: 200 OK
+        code: 200
+        duration: 29.826µs
+    - id: 1
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: bitbucket.fixture.test
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://bitbucket.fixture.test/stash/rest/api/1.0/projects/HOS/repos/app/browse/src?at=main&limit=500&start=0
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: -1
+        uncompressed: false
+        body: |
+            {"children":{"isLastPage":true,"size":1,"start":0,"values":[{"path":{"name":"main.go","toString":"main.go"},"size":59,"type":"FILE"}]}}
+        headers:
+            Content-Type:
+                - application/json
+        status: 200 OK
+        code: 200
+        duration: 8.736µs
+    - id: 2
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: bitbucket.fixture.test
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - '*/*'
+        url: https://bitbucket.fixture.test/stash/rest/api/1.0/projects/HOS/repos/app/raw/src/main.go?at=main
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: -1
+        uncompressed: false
+        body: |
+            package main
+
+            import "fmt"
+
+            func main() { fmt.Println(1) }
+        headers:
+            Content-Type:
+                - text/plain
+        status: 200 OK
+        code: 200
+        duration: 4.215µs
+    - id: 3
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: bitbucket.fixture.test
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - application/json
+        url: https://bitbucket.fixture.test/stash/rest/api/1.0/projects/HOS/repos/app/browse/src/main.go?at=main&blame=true&limit=5000&noContent=true&start=0
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: -1
+        uncompressed: false
+        body: |
+            {"blame":[{"author":{"displayName":"Ann Author","name":"ann"},"commitHash":"1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b","lineNumber":1,"spannedLines":2},{"author":{"displayName":"Bob Builder","name":"bob"},"commitHash":"2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b1c","lineNumber":3,"spannedLines":2},{"author":{"displayName":"Carol Coder","name":"carol"},"commitHash":"3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b1c2d","lineNumber":5,"spannedLines":1}],"isLastPage":true,"size":59,"start":0}
+        headers:
+            Content-Type:
+                - application/json
+        status: 200 OK
+        code: 200
+        duration: 13.461µs
+    - id: 4
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: bitbucket.fixture.test
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers:
+            Accept:
+                - '*/*'
+        url: https://bitbucket.fixture.test/stash/rest/api/1.0/projects/HOS/repos/app/raw/no/such.go?at=main
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: -1
+        uncompressed: false
+        body: |
+            {"errors":[{"message":"does not exist"}]}
+        headers:
+            Content-Type:
+                - application/json
+        status: 404 Not Found
+        code: 404
+        duration: 5.518µs

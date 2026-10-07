@@ -1,0 +1,111 @@
+---
+version: 2
+interactions:
+    - id: 0
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 127
+        transfer_encoding: []
+        trailer: {}
+        host: api.bitbucket.org
+        remote_addr: ""
+        request_uri: ""
+        body: '{"key":"forge-qa","state":"SUCCESSFUL","name":"forge-qa","url":"https://qa.example.test/runs/r-1","description":"verdict pass"}'
+        form: {}
+        headers:
+            Accept:
+                - application/json
+            Content-Type:
+                - application/json
+        url: https://api.bitbucket.org/2.0/repositories/acme/app/commit/3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b1c2d/statuses/build
+        method: POST
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: -1
+        uncompressed: false
+        body: |
+            {"description":"verdict pass","key":"forge-qa","name":"forge-qa","sha":"3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b1c2d","state":"SUCCESSFUL","url":"https://qa.example.test/runs/r-1"}
+        headers:
+            Content-Type:
+                - application/json
+        status: 201 Created
+        code: 201
+        duration: 14.323µs
+    - id: 1
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 123
+        transfer_encoding: []
+        trailer: {}
+        host: api.bitbucket.org
+        remote_addr: ""
+        request_uri: ""
+        body: '{"key":"forge-qa","state":"FAILED","name":"forge-qa","url":"https://qa.example.test/runs/r-1","description":"verdict fail"}'
+        form: {}
+        headers:
+            Accept:
+                - application/json
+            Content-Type:
+                - application/json
+        url: https://api.bitbucket.org/2.0/repositories/acme/app/commit/3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b1c2d/statuses/build
+        method: POST
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: -1
+        uncompressed: false
+        body: |
+            {"description":"verdict fail","key":"forge-qa","name":"forge-qa","sha":"3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b1c2d","state":"FAILED","url":"https://qa.example.test/runs/r-1"}
+        headers:
+            Content-Type:
+                - application/json
+        status: 201 Created
+        code: 201
+        duration: 22.719µs
+    - id: 2
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 124
+        transfer_encoding: []
+        trailer: {}
+        host: api.bitbucket.org
+        remote_addr: ""
+        request_uri: ""
+        body: '{"key":"forge-qa","state":"STOPPED","name":"forge-qa","url":"https://qa.example.test/runs/r-1","description":"verdict risk"}'
+        form: {}
+        headers:
+            Accept:
+                - application/json
+            Content-Type:
+                - application/json
+        url: https://api.bitbucket.org/2.0/repositories/acme/app/commit/3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b1c2d/statuses/build
+        method: POST
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding: []
+        trailer: {}
+        content_length: -1
+        uncompressed: false
+        body: |
+            {"description":"verdict risk","key":"forge-qa","name":"forge-qa","sha":"3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b1c2d","state":"STOPPED","url":"https://qa.example.test/runs/r-1"}
+        headers:
+            Content-Type:
+                - application/json
+        status: 201 Created
+        code: 201
+        duration: 8µs
