@@ -1,0 +1,30 @@
+{
+  "object_kind": "merge_request",
+  "event_type": "merge_request",
+  "user": {
+    "id": 7,
+    "username": "jdoe",
+    "name": "jdoe"
+  },
+  "project": {
+    "id": 42,
+    "name": "app",
+    "path_with_namespace": "acme/app",
+    "web_url": "https://gitlab.com/acme/app"
+  },
+  "object_attributes": {
+    "id": 905,
+    "iid": 5,
+    "title": "Add login",
+    "description": "Closes FQA-12",
+    "source_branch": "feature/login",
+    "target_branch": "main",
+    "state": "merged",
+    "action": "merge",
+    "last_commit": {
+      "id": "2222222222222222222222222222222222222222",
+      "message": "wip"
+    },
+    "url": "https://gitlab.com/acme/app/-/merge_requests/5"
+  }
+}

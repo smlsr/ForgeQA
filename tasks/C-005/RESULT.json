@@ -1,0 +1,84 @@
+{
+  "tempId": "C-005",
+  "summary": "Adds pkg/lib/connectors/gitlab: a ports.Scm connector for gitlab.com and self-managed GitLab over REST API v4 (PRIVATE-TOKEN auth). Browse (tree, raw file, blame, compare), merge requests (list, get, GetMergeRequest with changes and notes, open idempotently), UpsertPRComment by <!-- marker --> (update in place), commit statuses named forge-qa (success/failed/canceled with target_url), branches, search (blob search or ripgrep in a local clone), X-Gitlab-Token webhooks (constant-time compare; merge_request, push, /forge-qa notes) with ticket-key extraction, a polling fallback, a Registration for the connector registry, a tightened config schema, and the include-able deploy/ci/gitlab/gitlab-ci-template.yml job forge-qa.",
+  "acs": [
+    {
+      "id": "AC-1",
+      "status": "pass",
+      "test": "TestGitlab_AC1_GetPRAndUpsertCommentFromCassette",
+      "evidence": "go test ./pkg/lib/connectors/gitlab/ -run AC1: cassette ac1_mr5 returns iid 5, source branch, head sha, 4 changes (modified/added/renamed/deleted) and 3 notes; the marker note 9003 is updated with PUT, no second note; a new marker POSTs 9101; unknown MR is ErrNotFound"
+    },
+    {
+      "id": "AC-2",
+      "status": "pass",
+      "test": "TestGitlab_AC2_SetStatusMapsVerdictToGitlabStates",
+      "evidence": "go test ./pkg/lib/connectors/gitlab/ -run AC2: success/failure/error and pass/fail/risk are sent as success/failed/canceled with name forge-qa and target_url set to the console link; repeated pending is not an error"
+    },
+    {
+      "id": "AC-3",
+      "status": "pass",
+      "test": "TestGitlab_AC3_WebhookVerifyRejectsBadTokenAndDecodesMergeRequest, TestGitlab_AC3_WebhookEventKinds, TestGitlab_AC3_NoConfiguredTokenRejectsEverything, TestGitlab_AC3_TicketKeyExtraction",
+      "evidence": "go test ./pkg/lib/connectors/gitlab/ -run AC3: wrong/missing/case-changed token is ErrBadSignature; a merge_request update gives pr_updated with prId 5, head sha, branch and ticketKey FQA-12 (gitlab.Event; the port ScmEvent carries kind, prId, sha=head, ref=branch)"
+    },
+    {
+      "id": "AC-4",
+      "status": "pass",
+      "test": "TestGitlab_AC4_SelfManagedPathPrefixURLsMatchGolden, TestGitlab_AC4_DefaultsToGitlabComAndRejectsBadBaseURL",
+      "evidence": "go test ./pkg/lib/connectors/gitlab/ -run AC4: all 14 operations against https://git.corp.test/gitlab/ build /gitlab/api/v4/projects/group%2Fsub%2Fapp/... matching testdata/urls.golden"
+    },
+    {
+      "id": "AC-5",
+      "status": "pass",
+      "test": "TestGitlab_AC5_* (browse, MR flow, search, poller, probe, errors, registry, schema, ScmSuite conformance, CI template lint, template script run)",
+      "evidence": "go test -race -cover ./pkg/lib/connectors/gitlab/...: ok, 89.2% statements; golangci-lint run ./pkg/lib/connectors/gitlab/...: clean"
+    }
+  ],
+  "filesChanged": [
+    "pkg/lib/connectors/gitlab/schema.json (tightened: projectPath pattern, advancedSearch, cloneDir, webhookSecretRef)"
+  ],
+  "filesAdded": [
+    "pkg/lib/connectors/gitlab/gitlab.go",
+    "pkg/lib/connectors/gitlab/scm.go",
+    "pkg/lib/connectors/gitlab/webhook.go",
+    "pkg/lib/connectors/gitlab/poll.go",
+    "pkg/lib/connectors/gitlab/gitlab_test.go",
+    "pkg/lib/connectors/gitlab/helpers_test.go",
+    "pkg/lib/connectors/gitlab/fake_test.go",
+    "pkg/lib/connectors/gitlab/ci_template_test.go",
+    "pkg/lib/connectors/gitlab/testdata/ (7 cassettes, urls.golden, webhooks/*.json)",
+    "deploy/ci/gitlab/gitlab-ci-template.yml",
+    "docs/technical/connectors/gitlab-scm-connector.md",
+    "docs/user/integrations/gitlab-scm-connector.md",
+    "tasks/C-005/PLAN.md",
+    "tasks/C-005/RESULT.json"
+  ],
+  "docs": [
+    "docs/technical/connectors/gitlab-scm-connector.md",
+    "docs/user/integrations/gitlab-scm-connector.md"
+  ],
+  "migrations": [],
+  "openapiChanged": false,
+  "busEventsChanged": false,
+  "configKeysAdded": [],
+  "assumptions": [
+    "ports.Scm and common.ScmEvent are frozen and cannot carry branch, head sha or ticket key: WebhookVerify returns the port event (Ref = source branch, SHA = head commit); ParseWebhook returns gitlab.Event with HeadSHA, Branch, TicketKey, Action, Command. ErrBadSignature lives in the gitlab package and wraps ports.ErrInvalid.",
+    "AC-1 'changes and existing notes' are not fields of common.PullRequest: GetPR returns the port type, GetMergeRequest returns IID, Changes and Notes.",
+    "Port states map pending\u2192pending, success\u2192success, failure\u2192failed, error\u2192canceled; verdict words pass/fail/risk map to success/failed/canceled (RISK = canceled).",
+    "The CI template is deploy/ci/gitlab/gitlab-ci-template.yml (inside the lock deploy/ci/gitlab) rather than deploy/ci/gitlab-ci-template.yml.",
+    "The webhook token is a second secret (config webhookSecretRef) resolved by Registration(secrets); an unresolved one never drops the connector, webhooks are then rejected.",
+    "No live GitLab is reachable: cassettes were recorded with the go-vcr harness (QA_VCR_RECORD=1) against an in-test GitLab fake; re-record against a test project when one exists.",
+    "The CI job calls `forge-qa run <ticket> --ref $CI_COMMIT_SHA --wait --output json` per the cmd/qa-cli spec (ticket I-006 owns the CLI and CI mode); the CLI is not in this repository yet."
+  ],
+  "openQuestions": [],
+  "blockers": [
+    "cmd/*/wire.go does not register gitlab.Registration yet (outside the lock units); a follow-up adds the one-line Register call where the connector Registry is built."
+  ],
+  "lessons": [],
+  "commands": [
+    "go test -race -count=1 -cover ./pkg/lib/connectors/gitlab/...",
+    "QA_VCR_RECORD=1 UPDATE_GOLDEN=1 go test ./pkg/lib/connectors/gitlab/",
+    "golangci-lint run ./pkg/lib/connectors/gitlab/...",
+    "make fmt-check vet forbidden docs-check",
+    "go build ./... && go test ./pkg/lib/connectors/... ./pkg/lib/ports/..."
+  ]
+}
