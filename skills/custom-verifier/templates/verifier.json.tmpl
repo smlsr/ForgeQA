@@ -1,0 +1,17 @@
+{
+  "name": "{{ .Name }}",
+  "version": "0.1.0",
+  "description": "{{ .Description }}",
+  "language": "python",
+  "entry": "check.py",
+  "inputs": [
+    { "name": "observed", "kind": "file", "required": true }
+  ],
+  "outputs": [
+    { "name": "junit", "kind": "junit", "path": "out/results.xml" },
+    { "name": "report", "kind": "json", "path": "out/report.json" }
+  ],
+  "assertions": ["{{ .Assertion }}"],
+  "timeoutSeconds": 60,
+  "needs": { "tools": ["python3"], "network": [] }
+}
