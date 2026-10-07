@@ -6170,26 +6170,28 @@
       "acs": null,
       "plannedStart": null,
       "plannedMerge": null,
-      "status": "recovering",
+      "status": "review",
       "agent": "shuttle-C-004-r1",
       "branch": "warp/C-004-FQA-258",
       "attempts": 0,
       "minutes": 0,
       "alarm": null,
       "pr": {
-        "url": null,
+        "url": "https://github.com/smlsr/ForgeQA/pull/71",
         "id": null,
-        "openedAt": null,
+        "openedAt": "2026-10-07T14:09:47Z",
         "reviewedAt": null,
         "bugbot": null,
         "bugbotEvidence": null,
         "ci": null,
         "approvedAt": null,
-        "mergedAt": null
+        "mergedAt": null,
+        "agentFinished": true,
+        "opened": true
       },
       "jira": {
         "status": "In Progress",
-        "lastCommentAt": "2026-10-07T13:54:07Z",
+        "lastCommentAt": "2026-10-07T14:09:54Z",
         "externalId": "C-004",
         "id": "10289",
         "cloudId": "0a6a166e-8729-44fb-8ee6-7fcf65dd9ebe",
@@ -6214,6 +6216,10 @@
           "claim": {
             "at": "2026-10-07T13:54:07Z",
             "id": "10414"
+          },
+          "pr-opened": {
+            "at": "2026-10-07T14:09:54Z",
+            "id": "10426"
           }
         }
       },
@@ -6273,7 +6279,10 @@
       },
       "result": {
         "body": "tasks/C-004/RESULT.json"
-      }
+      },
+      "subagentResult": "result: C-004 ok hostname=cursor branch=warp/C-004-FQA-258 cwd=/workspace/.warp/worktrees/C-004 memory=2",
+      "reportedHostname": "cursor",
+      "parentHostname": "cursor"
     },
     "C-011": {
       "id": "C-011",
@@ -7197,7 +7206,15 @@
       "recoveredAt": "2026-10-07T13:44:49Z",
       "worktree": ".warp/worktrees/C-005",
       "isolation": "worktree",
-      "lastSeenAt": "2026-10-07T13:51:14Z"
+      "lastSeenAt": "2026-10-07T13:51:14Z",
+      "plan": {
+        "body": "tasks/C-005/PLAN.md",
+        "blockers": [],
+        "decisions": []
+      },
+      "result": {
+        "body": "tasks/C-005/RESULT.json"
+      }
     },
     "W-025": {
       "id": "W-025",
@@ -10756,7 +10773,15 @@
       "recoveredAt": "2026-10-07T13:44:49Z",
       "worktree": ".warp/worktrees/W-021",
       "isolation": "worktree",
-      "lastSeenAt": "2026-10-07T13:51:14Z"
+      "lastSeenAt": "2026-10-07T13:51:14Z",
+      "plan": {
+        "body": "tasks/W-021/PLAN.md",
+        "blockers": [],
+        "decisions": []
+      },
+      "result": {
+        "body": "tasks/W-021/RESULT.json"
+      }
     },
     "W-022": {
       "id": "W-022",
@@ -11010,7 +11035,15 @@
       "recoveredAt": "2026-10-07T13:44:49Z",
       "worktree": ".warp/worktrees/A-005",
       "isolation": "worktree",
-      "lastSeenAt": "2026-10-07T13:51:14Z"
+      "lastSeenAt": "2026-10-07T13:51:14Z",
+      "plan": {
+        "body": "tasks/A-005/PLAN.md",
+        "blockers": [],
+        "decisions": []
+      },
+      "result": {
+        "body": "tasks/A-005/RESULT.json"
+      }
     },
     "A-015": {
       "id": "A-015",
@@ -11035,7 +11068,12 @@
       "locks": [
         "cmd/qa-api/handlers/memory",
         "tasks/A-015",
-        "docs/technical/api/memory-scout-api.md"
+        "docs/technical/api/memory-scout-api.md",
+        "cmd/qa-api/routes.go",
+        "cmd/qa-api/routes_memory_test.go",
+        "pkg/lib/auth/routes.go",
+        "pkg/lib/bus/types.go",
+        "docs/technical/contracts/BUS_EVENTS.md"
       ],
       "critical": false,
       "rankDays": 4.555555555555555,
@@ -11044,26 +11082,28 @@
       "acs": null,
       "plannedStart": null,
       "plannedMerge": null,
-      "status": "recovering",
+      "status": "review",
       "agent": "shuttle-A-015-r1",
       "branch": "warp/A-015-FQA-316",
       "attempts": 0,
       "minutes": 0,
       "alarm": null,
       "pr": {
-        "url": null,
+        "url": "https://github.com/smlsr/ForgeQA/pull/72",
         "id": null,
-        "openedAt": null,
+        "openedAt": "2026-10-07T14:09:48Z",
         "reviewedAt": null,
         "bugbot": null,
         "bugbotEvidence": null,
         "ci": null,
         "approvedAt": null,
-        "mergedAt": null
+        "mergedAt": null,
+        "agentFinished": true,
+        "opened": true
       },
       "jira": {
         "status": "In Progress",
-        "lastCommentAt": "2026-10-07T13:54:08Z",
+        "lastCommentAt": "2026-10-07T14:09:54Z",
         "externalId": "A-015",
         "id": "10347",
         "cloudId": "0a6a166e-8729-44fb-8ee6-7fcf65dd9ebe",
@@ -11086,6 +11126,10 @@
           "claim": {
             "at": "2026-10-07T13:54:08Z",
             "id": "10409"
+          },
+          "pr-opened": {
+            "at": "2026-10-07T14:09:54Z",
+            "id": "10427"
           }
         }
       },
@@ -11145,7 +11189,17 @@
       },
       "result": {
         "body": "tasks/A-015/RESULT.json"
-      }
+      },
+      "subagentResult": "result: A-015 ok hostname=cursor branch=warp/A-015-FQA-316 cwd=/workspace/.warp/worktrees/A-015 memory=3",
+      "reportedHostname": "cursor",
+      "parentHostname": "cursor",
+      "assumptions": [
+        "routes.go, auth/routes.go, bus/types.go and BUS_EVENTS.md are the append-only shared files this repo allows for a new route and bus event."
+      ],
+      "blockers": [
+        "No database-backed memory.Store, ScoutStore or Applier is on main; routes mount when routeDeps.Memory.Entries and ScoutStore are set.",
+        "The qa-worker consumer of com.forgeqa.scout.requested is a later ticket; this change only publishes the event."
+      ]
     },
     "A-016": {
       "id": "A-016",
@@ -11947,7 +12001,15 @@
       "recoveredAt": "2026-10-07T13:44:49Z",
       "worktree": ".warp/worktrees/A-018",
       "isolation": "worktree",
-      "lastSeenAt": "2026-10-07T13:51:14Z"
+      "lastSeenAt": "2026-10-07T13:51:14Z",
+      "plan": {
+        "body": "tasks/A-018/PLAN.md",
+        "blockers": [],
+        "decisions": []
+      },
+      "result": {
+        "body": "tasks/A-018/RESULT.json"
+      }
     },
     "A-022": {
       "id": "A-022",
@@ -15410,8 +15472,8 @@
     "total": 145,
     "byStatus": {
       "merged": 42,
-      "recovering": 14,
-      "review": 4,
+      "recovering": 12,
+      "review": 6,
       "queued": 85,
       "done": 0
     },
@@ -15430,7 +15492,7 @@
     "byModule": {
       "null": 145
     },
-    "computedAt": "2026-10-07T14:07:08Z"
+    "computedAt": "2026-10-07T14:09:48Z"
   },
   "runComplete": false,
   "stoppedAt": null,

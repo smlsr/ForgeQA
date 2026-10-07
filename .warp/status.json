@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-10-07T14:07:15Z",
+  "updatedAt": "2026-10-07T14:09:54Z",
   "runState": "running",
   "paused": false,
   "done": [
@@ -759,11 +759,11 @@
     },
     {
       "id": "A-015",
-      "status": "recovering",
+      "status": "review",
       "summary": "Memory and Scout API: entries, confirm/reject, render, import, scout run/apply",
       "size": "M",
       "autoMerge": true,
-      "pr": null,
+      "pr": "https://github.com/smlsr/ForgeQA/pull/72",
       "bugbot": null,
       "ci": null,
       "bugbotFixed": 0,
@@ -839,11 +839,11 @@
     },
     {
       "id": "C-004",
-      "status": "recovering",
+      "status": "review",
       "summary": "GitHub SCM connector: App/PAT auth, check runs, comments, webhooks, Action",
       "size": "M",
       "autoMerge": true,
-      "pr": null,
+      "pr": "https://github.com/smlsr/ForgeQA/pull/71",
       "bugbot": null,
       "ci": null,
       "bugbotFixed": 0,
@@ -2337,8 +2337,8 @@
     "total": 145,
     "byStatus": {
       "merged": 42,
-      "recovering": 14,
-      "review": 4,
+      "recovering": 12,
+      "review": 6,
       "queued": 85,
       "done": 0
     },
@@ -2357,6 +2357,6 @@
     "byModule": {
       "null": 145
     },
-    "computedAt": "2026-10-07T14:07:15Z"
+    "computedAt": "2026-10-07T14:09:54Z"
   }
 }
