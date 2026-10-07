@@ -1,0 +1,46 @@
+key: observability-logs-metrics
+version: 1.0.0
+maturity: experimental
+title: Observability assertions on logs, metrics, statistics and traces
+summary: Run the test action, then assert a log line, metric delta, statistic or span through pkg/lib/observe and keep the matched excerpt as evidence.
+proves: [observability]
+languages: [go, python, typescript]
+applicability:
+  signals:
+    - ac.mentions: [log, logs, logged, metric, counter, p95, latency, statistic, stats, span, trace, alert]
+    - service.kind: [logger, collector, pipeline]
+  vetoSignals:
+    - memory.do_not: [observability-logs-metrics]
+  costClass: low
+requires:
+  env: []
+  tools: []
+  secrets: []
+  network: []
+outputPaths:
+  go: ["tests/observability/**"]
+  python: ["tests/observability/**"]
+  typescript: ["tests/observability/**"]
+execution:
+  runner: custom
+  image: ghcr.io/forge-qa/skill-go:1
+  timeoutMinutes: 10
+  parallelism: 1
+evidenceRules:
+  required: [observations]
+  optional: [logs, traces, junit]
+assertionVocabulary:
+  - "log line containing <text> with field <k>=<v> appears between <mark> and <mark>"
+  - "counter <name> increases by at least <n> between <mark> and <mark>"
+  - "p<95> of <metric> stays under <v> between <mark> and <mark>"
+  - "span <name> with status ok is recorded"
+  - "no log line containing <text> appears"
+  - "twoway statistic STATS:<path> is under <v>"
+memorySections: [observe, environments, build_run]
+selfTest:
+  fixture: fixtures/qa/go-service
+  command: "go test -tags integration ./pkg/lib/observe/..."
+  expect: pass
+learning:
+  promoteAfterGreenRuns: 5
+  demoteOnFlakeRate: 0.25
