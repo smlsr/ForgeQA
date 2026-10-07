@@ -70,7 +70,7 @@ Secrets are never values here: a key marked **secret** holds a `secret_ref` name
 `skills.costCeiling low|medium|high` · `memory.injectTokens 6000` · `memory.sync` · `scout.nightly` ·
 `library.autoApproveAfterPasses 2` · `library.retireAfterFails 3` · `learning.*` · `brief.maxTokens 60000` ·
 `brief.maxMinutes 10` · `budget.perRunUsd 25` · `budget.perDayUsd` · `evidence.ttlDays 90` ·
-`recording.enabled` · `recording.chapters` · `datasets.defaultRows 200` · `notifications[]`.
+`recording.enabled` · `recording.chapters` · `datasets.defaultRows 200` · `datasets.maxRows 100000` · `notifications[]`.
 
 ## thresholds.yaml (⇄ `qa_config_revisions kind=thresholds`)
 `coverageChangedPct 80` · `mutationScore 60` · `assertionDensityLines 12` · `retries 2` ·
