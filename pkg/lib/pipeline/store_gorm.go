@@ -29,7 +29,9 @@ const ownedByProject = "EXISTS (SELECT 1 FROM qa_runs r WHERE r.id = qa_stage_re
 // LoadRun implements Store.
 func (s *GormStore) LoadRun(ctx context.Context, projectID, runID string) (common.Run, error) {
 	var row models.Run
-	err := s.db.WithSystem(ctx, projectID, func(tx *gorm.DB) error { return tx.Where("project_id = ? AND id = ?", projectID, runID).Take(&row).Error })
+	err := s.db.WithSystem(ctx, projectID, func(tx *gorm.DB) error {
+		return tx.Where("project_id = ? AND id = ?", projectID, runID).Take(&row).Error
+	})
 	if errors.Is(err, gorm.ErrRecordNotFound) {
 		return common.Run{}, fmt.Errorf("%w: %s", ErrRunNotFound, runID)
 	}
