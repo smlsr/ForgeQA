@@ -1,0 +1,8 @@
+areas:
+  - slug: orders-api
+    title: Orders API
+    rules:
+      - path: "src/app.js"
+      - path: "openapi.yaml"
+    includeInFull: true
+    nightly: false

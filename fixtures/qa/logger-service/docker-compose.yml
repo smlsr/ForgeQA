@@ -1,0 +1,15 @@
+# Fixture logger-service. `make e2e-fixtures-up` runs docker compose up -d --build --wait here.
+name: qa-fixture-logger-service
+services:
+  logger-service:
+    build: .
+    stdin_open: false
+    environment:
+      HEARTBEAT_MS: "1000"
+      HEARTBEAT_FILE: /tmp/heartbeat
+    # No port: healthy while the heartbeat file is fresher than a minute (the same tick prints the stdout heartbeat).
+    healthcheck:
+      test: ['CMD-SHELL', 'test -n "$$(find /tmp/heartbeat -mmin -1 2>/dev/null)"']
+      interval: 3s
+      timeout: 3s
+      retries: 20

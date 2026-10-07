@@ -1,0 +1,19 @@
+configSync: repo_file
+writeScope:
+  allow:
+    - "**/*_test.go"
+  deny:
+    - "*.go"
+skills:
+  basePack:
+    - gotest-unit
+    - redis-inject
+    - db-seed-and-query
+    - observability-logs-metrics
+    - k6-perf
+    - manual
+  costCeiling: low
+pipeline:
+  planApproval: false
+clarification:
+  mode: assume_and_flag

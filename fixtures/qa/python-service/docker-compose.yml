@@ -1,0 +1,11 @@
+# Fixture python-service. `make e2e-fixtures-up` runs docker compose up -d --build --wait here.
+name: qa-fixture-python-service
+services:
+  python-service:
+    build: .
+    ports: ["8000:8000"]
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8000/docs >/dev/null"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
