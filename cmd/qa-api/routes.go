@@ -9,6 +9,7 @@ import (
 	libraryapi "bitbucket.org/ttec-digital-ip/hos-forgeqa/cmd/qa-api/handlers/library"
 	modelsapi "bitbucket.org/ttec-digital-ip/hos-forgeqa/cmd/qa-api/handlers/models"
 	"bitbucket.org/ttec-digital-ip/hos-forgeqa/cmd/qa-api/handlers/repo"
+	"bitbucket.org/ttec-digital-ip/hos-forgeqa/cmd/qa-api/handlers/skills"
 	"bitbucket.org/ttec-digital-ip/hos-forgeqa/cmd/qa-api/handlers/voice"
 	"bitbucket.org/ttec-digital-ip/hos-forgeqa/pkg/common"
 	"bitbucket.org/ttec-digital-ip/hos-forgeqa/pkg/lib/auth"
@@ -25,6 +26,9 @@ type routeDeps struct {
 	// Claims reads the caller's claims from the request context, where the
 	// UnpackToken middleware put them.
 	Claims func(ctx context.Context) (common.Claims, bool)
+	// Skills serves the skills API. Nil leaves its routes unmounted until the
+	// process builds the service from the K-001 store.
+	Skills *skills.Service
 	// Voice configures the /v1/voice routes. Nil leaves them unmounted.
 	Voice *voice.Config
 	// Library is the store and engine behind /v1/library. Without both, the
@@ -46,6 +50,7 @@ type routeDeps struct {
 // line here and never edits another ticket's line.
 func registerRoutes(r chi.Router, d routeDeps) {
 	debug.Mount(r, debug.Config{Env: d.Env, Publisher: d.Publisher, Claims: d.Claims})
+	skills.Mount(r, d.Skills)
 	if d.Voice != nil {
 		voice.Mount(r, *d.Voice)
 	}

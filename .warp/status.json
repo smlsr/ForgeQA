@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-10-07T15:25:45Z",
+  "updatedAt": "2026-10-07T15:36:43Z",
   "runState": "running",
   "paused": false,
   "done": [
@@ -63,7 +63,7 @@
       "bugbotFixed": 0,
       "sha": "c37819096bc9eb7f0cfa680149b7ec34fbc12a35",
       "via": "local",
-      "jiraDone": false,
+      "jiraDone": true,
       "agent": "shuttle-C-004-r1",
       "minutes": 0
     },
@@ -839,11 +839,11 @@
     },
     {
       "id": "A-011",
-      "status": "claimed",
+      "status": "review",
       "summary": "Plan API and approvals inbox: approve/rework plan, generic approval kinds",
       "size": "L",
       "autoMerge": true,
-      "pr": null,
+      "pr": "https://github.com/smlsr/ForgeQA/pull/87",
       "bugbot": null,
       "ci": null,
       "bugbotFixed": 0,
@@ -871,14 +871,14 @@
     },
     {
       "id": "A-019",
-      "status": "fix",
+      "status": "review",
       "summary": "Repository API: tree, file, blame, PRs, search, propose test-path patch",
       "size": "S",
       "autoMerge": true,
       "pr": "https://github.com/smlsr/ForgeQA/pull/68",
-      "bugbot": "fail",
-      "ci": "green",
-      "bugbotFixed": 0,
+      "bugbot": "pass",
+      "ci": "pending",
+      "bugbotFixed": 1,
       "sha": null,
       "via": null,
       "jiraDone": false,
@@ -935,11 +935,11 @@
     },
     {
       "id": "P-011",
-      "status": "claimed",
+      "status": "review",
       "summary": "Secret vault: AES-GCM store, secret_ref resolver, write-only API",
       "size": "M",
       "autoMerge": true,
-      "pr": null,
+      "pr": "https://github.com/smlsr/ForgeQA/pull/86",
       "bugbot": null,
       "ci": null,
       "bugbotFixed": 0,
@@ -983,11 +983,11 @@
     },
     {
       "id": "W-017",
-      "status": "claimed",
+      "status": "review",
       "summary": "S08 authoring worker: harness adapter, skill injection, RESULT.json, commit, PR",
       "size": "L",
       "autoMerge": true,
-      "pr": null,
+      "pr": "https://github.com/smlsr/ForgeQA/pull/88",
       "bugbot": null,
       "ci": null,
       "bugbotFixed": 0,
@@ -2337,10 +2337,10 @@
     "total": 145,
     "byStatus": {
       "merged": 48,
-      "review": 11,
+      "review": 15,
       "queued": 80,
-      "claimed": 4,
-      "fix": 2,
+      "fix": 1,
+      "claimed": 1,
       "done": 0
     },
     "done": 48,
@@ -2358,6 +2358,6 @@
     "byModule": {
       "null": 145
     },
-    "computedAt": "2026-10-07T15:25:45Z"
+    "computedAt": "2026-10-07T15:36:43Z"
   }
 }

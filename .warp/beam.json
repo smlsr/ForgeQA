@@ -9997,7 +9997,16 @@
         "cmd/qa-api/handlers/secrets",
         "db/migrations/007_secrets.sql",
         "tasks/P-011",
-        "docs/technical/platform/secret-vault.md"
+        "docs/technical/platform/secret-vault.md",
+        "cmd/qa-api/routes.go",
+        "pkg/lib/auth/routes.go",
+        "db/migrations/README.md",
+        "docs/technical/contracts/CONFIG-KEYS.md",
+        "docs/technical/contracts/SCHEMA-ADDENDUM-2.md",
+        "pkg/lib/db/models/all.go",
+        "pkg/lib/db/models/models_test.go",
+        "pkg/lib/db/models/secrets.go",
+        "pkg/lib/db/schema_test.go"
       ],
       "critical": false,
       "rankDays": 5.833333333333333,
@@ -10006,22 +10015,30 @@
       "acs": null,
       "plannedStart": null,
       "plannedMerge": null,
-      "status": "claimed",
+      "status": "review",
       "agent": "shuttle-P-011",
       "branch": "warp/P-011-FQA-295",
       "attempts": 0,
       "minutes": 0,
       "alarm": null,
       "pr": {
-        "url": null,
+        "url": "https://github.com/smlsr/ForgeQA/pull/86",
         "id": null,
-        "openedAt": null,
+        "openedAt": "2026-10-07T15:29:56Z",
         "reviewedAt": null,
         "bugbot": null,
         "bugbotEvidence": null,
         "ci": null,
         "approvedAt": null,
-        "mergedAt": null
+        "mergedAt": null,
+        "agentFinished": true,
+        "opened": true,
+        "comments": {
+          "pr-opened": {
+            "at": "2026-10-07T15:33:45Z",
+            "id": "6041193328"
+          }
+        }
       },
       "jira": {
         "status": "In Progress",
@@ -10050,6 +10067,10 @@
           "claim": {
             "at": "2026-10-07T15:08:16Z",
             "id": "10450"
+          },
+          "pr-opened": {
+            "at": "2026-10-07T15:33:33Z",
+            "id": "10469"
           }
         }
       },
@@ -10068,7 +10089,18 @@
       "recoveries": 0,
       "worktree": ".warp/worktrees/P-011",
       "checkout": "worktree",
-      "isolation": "worktree"
+      "isolation": "worktree",
+      "subagentResult": "result: P-011 ok hostname=cursor branch=warp/P-011-FQA-295 cwd=/workspace/.warp/worktrees/P-011",
+      "reportedHostname": "cursor",
+      "parentHostname": "cursor",
+      "plan": {
+        "body": "tasks/P-011/PLAN.md",
+        "blockers": [],
+        "decisions": []
+      },
+      "result": {
+        "body": "AES-256-GCM vault, store/env/gcpsm/vault refs, 5 min cache, write-only /v1/secrets, 007_secrets.sql. Routes unmounted until routeDeps.Secrets. QA_VAULT_KEY_VERSION."
+      }
     },
     "A-011": {
       "id": "A-011",
@@ -10094,7 +10126,9 @@
         "cmd/qa-api/handlers/approvals",
         "pkg/lib/approvals",
         "tasks/A-011",
-        "docs/technical/api/plan-api-approvals-inbox.md"
+        "docs/technical/api/plan-api-approvals-inbox.md",
+        "cmd/qa-api/routes.go",
+        "pkg/lib/auth/routes.go"
       ],
       "critical": false,
       "rankDays": 5.222222222222222,
@@ -10103,22 +10137,30 @@
       "acs": null,
       "plannedStart": null,
       "plannedMerge": null,
-      "status": "claimed",
+      "status": "review",
       "agent": "shuttle-A-011",
       "branch": "warp/A-011-FQA-292",
       "attempts": 0,
       "minutes": 0,
       "alarm": null,
       "pr": {
-        "url": null,
+        "url": "https://github.com/smlsr/ForgeQA/pull/87",
         "id": null,
-        "openedAt": null,
+        "openedAt": "2026-10-07T15:29:56Z",
         "reviewedAt": null,
         "bugbot": null,
         "bugbotEvidence": null,
         "ci": null,
         "approvedAt": null,
-        "mergedAt": null
+        "mergedAt": null,
+        "agentFinished": true,
+        "opened": true,
+        "comments": {
+          "pr-opened": {
+            "at": "2026-10-07T15:33:46Z",
+            "id": "6041193336"
+          }
+        }
       },
       "jira": {
         "status": "In Progress",
@@ -10147,6 +10189,10 @@
           "claim": {
             "at": "2026-10-07T15:08:16Z",
             "id": "10449"
+          },
+          "pr-opened": {
+            "at": "2026-10-07T15:33:33Z",
+            "id": "10470"
           }
         }
       },
@@ -10165,7 +10211,18 @@
       "recoveries": 0,
       "worktree": ".warp/worktrees/A-011",
       "checkout": "worktree",
-      "isolation": "worktree"
+      "isolation": "worktree",
+      "subagentResult": "result: A-011 ok hostname=cursor branch=warp/A-011-FQA-292 cwd=/workspace/.warp/worktrees/A-011",
+      "reportedHostname": "cursor",
+      "parentHostname": "cursor",
+      "plan": {
+        "body": "tasks/A-011/PLAN.md",
+        "blockers": [],
+        "decisions": []
+      },
+      "result": {
+        "body": "Plan API and approvals inbox. No DB store. routeDeps.Approvals unwired. SettingsFunc defaults ttl 72h and reworkMode steps_rework."
+      }
     },
     "W-008": {
       "id": "W-008",
@@ -10304,7 +10361,8 @@
         "pkg/lib/harness",
         "images/qa-worker/harness",
         "tasks/W-017",
-        "docs/technical/worker/s08-authoring-worker.md"
+        "docs/technical/worker/s08-authoring-worker.md",
+        "tasks/lessons/worker--W-017--sandbox-refuses-key-like-env-vars.md"
       ],
       "critical": false,
       "rankDays": 4.944444444444445,
@@ -10313,26 +10371,34 @@
       "acs": null,
       "plannedStart": null,
       "plannedMerge": null,
-      "status": "claimed",
+      "status": "review",
       "agent": "shuttle-W-017",
       "branch": "warp/W-017-FQA-299",
       "attempts": 0,
       "minutes": 0,
       "alarm": null,
       "pr": {
-        "url": null,
+        "url": "https://github.com/smlsr/ForgeQA/pull/88",
         "id": null,
-        "openedAt": null,
+        "openedAt": "2026-10-07T15:36:25Z",
         "reviewedAt": null,
         "bugbot": null,
         "bugbotEvidence": null,
         "ci": null,
         "approvedAt": null,
-        "mergedAt": null
+        "mergedAt": null,
+        "agentFinished": true,
+        "opened": true,
+        "comments": {
+          "pr-opened": {
+            "at": "2026-10-07T15:36:42Z",
+            "id": "6041251727"
+          }
+        }
       },
       "jira": {
         "status": "In Progress",
-        "lastCommentAt": "2026-10-07T15:08:16Z",
+        "lastCommentAt": "2026-10-07T15:36:37Z",
         "externalId": "W-017",
         "id": "10330",
         "cloudId": "0a6a166e-8729-44fb-8ee6-7fcf65dd9ebe",
@@ -10357,6 +10423,10 @@
           "claim": {
             "at": "2026-10-07T15:08:16Z",
             "id": "10448"
+          },
+          "pr-opened": {
+            "at": "2026-10-07T15:36:37Z",
+            "id": "10473"
           }
         }
       },
@@ -10375,7 +10445,18 @@
       "recoveries": 0,
       "worktree": ".warp/worktrees/W-017",
       "checkout": "worktree",
-      "isolation": "worktree"
+      "isolation": "worktree",
+      "plan": {
+        "body": "/workspace/.warp/worktrees/W-017/tasks/W-017/PLAN.md",
+        "blockers": [],
+        "decisions": []
+      },
+      "result": {
+        "body": "/workspace/.warp/worktrees/W-017/tasks/W-017/RESULT.json"
+      },
+      "subagentResult": "result: W-017 ok hostname=cursor branch=warp/W-017-FQA-299 cwd=/workspace/.warp/worktrees/W-017 memory=7GiB",
+      "reportedHostname": "cursor",
+      "parentHostname": "cursor"
     },
     "C-002": {
       "id": "C-002",
@@ -13038,7 +13119,7 @@
       "acs": null,
       "plannedStart": null,
       "plannedMerge": null,
-      "status": "fix",
+      "status": "review",
       "agent": "shuttle-A-019-r1",
       "branch": "warp/A-019-FQA-327",
       "attempts": 1,
@@ -13049,15 +13130,26 @@
         "id": null,
         "openedAt": "2026-10-07T14:03:00Z",
         "reviewedAt": null,
-        "bugbot": "fail",
-        "bugbotEvidence": "runSearch requests MaxSearchHits+1 but only sets truncated when the item cap stops the loop. Masked hits at the end can report truncated false. cmd/qa-api/handlers/repo/read.go:300-316.",
-        "ci": "green",
+        "bugbot": "pass",
+        "bugbotEvidence": "Re-review of the truncation fix found no bugs. Route files merged with main (voice, library, models, and repo) in 5a0bd6d. CI not green on that sha yet.",
+        "ci": "pending",
         "approvedAt": null,
         "mergedAt": null,
         "agentFinished": true,
         "opened": true,
-        "rollup": "green",
-        "bugbotFindings": 1
+        "rollup": "pending",
+        "bugbotFindings": 1,
+        "comments": {
+          "bugbot": {
+            "at": "2026-10-07T15:33:46Z",
+            "id": "6041193350"
+          },
+          "ci": {
+            "at": "2026-10-07T15:33:46Z",
+            "id": "6041193350"
+          }
+        },
+        "bugbotFixed": 1
       },
       "jira": {
         "status": "In Progress",
@@ -13088,6 +13180,14 @@
           "pr-opened": {
             "at": "2026-10-07T14:03:06Z",
             "id": "10423"
+          },
+          "bugbot": {
+            "at": "2026-10-07T15:33:33Z",
+            "id": "10471"
+          },
+          "ci": {
+            "at": "2026-10-07T15:33:33Z",
+            "id": "10472"
           }
         }
       },
@@ -13143,9 +13243,25 @@
           "at": "2026-10-07T15:18:15Z",
           "type": "ci",
           "value": "green"
+        },
+        {
+          "at": "2026-10-07T15:34:27Z",
+          "type": "status",
+          "from": "fix",
+          "to": "review"
+        },
+        {
+          "at": "2026-10-07T15:34:27Z",
+          "type": "bugbot",
+          "value": "pass"
+        },
+        {
+          "at": "2026-10-07T15:34:27Z",
+          "type": "ci",
+          "value": "pending"
         }
       ],
-      "updatedAt": "2026-10-07T15:18:15Z",
+      "updatedAt": "2026-10-07T15:34:27Z",
       "jiraMapping": "mapped",
       "recoveries": 1,
       "claimedAt": "2026-10-07T12:27:06Z",
