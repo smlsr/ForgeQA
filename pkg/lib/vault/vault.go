@@ -93,8 +93,11 @@ type Vault struct {
 	canary  []byte
 	cnonce  []byte
 
+	// cmu guards cache and epoch. epoch grows on every Invalidate and flush, so
+	// a Resolve that read a value before one of them cannot cache it afterwards.
 	cmu   sync.Mutex
 	cache map[string]cacheEntry
+	epoch uint64
 }
 
 var _ ports.SecretResolver = (*Vault)(nil)
@@ -203,7 +206,8 @@ func (v *Vault) Resolve(ctx context.Context, ref string) (string, error) {
 		}
 		cacheKey = project + "|" + ref
 	}
-	if val, ok := v.cached(cacheKey); ok {
+	val, epoch, ok := v.cached(cacheKey)
+	if ok {
 		v.log().Debug().Str("event", "vault_resolve").Str("scheme", scheme).Bool("cached", true).Msg("vault_resolve")
 		return val, nil
 	}
@@ -213,7 +217,7 @@ func (v *Vault) Resolve(ctx context.Context, ref string) (string, error) {
 		return "", err
 	}
 	registerSecret(val)
-	v.remember(cacheKey, val)
+	v.remember(cacheKey, val, epoch)
 	v.log().Debug().Str("event", "vault_resolve").Str("scheme", scheme).Bool("cached", false).Msg("vault_resolve")
 	return val, nil
 }
@@ -272,26 +276,33 @@ func (v *Vault) readStore(ctx context.Context, project, name string) (string, er
 	return string(plain), nil
 }
 
-func (v *Vault) cached(key string) (string, bool) {
+// cached returns the live cache entry for key. It also returns the cache epoch
+// read under the same lock, to be handed to remember after a fetch.
+func (v *Vault) cached(key string) (val string, epoch uint64, ok bool) {
 	v.cmu.Lock()
 	defer v.cmu.Unlock()
-	e, ok := v.cache[key]
-	if !ok {
-		return "", false
+	e, found := v.cache[key]
+	if !found {
+		return "", v.epoch, false
 	}
 	if !v.cfg.Clock.Now().Before(e.expires) {
 		delete(v.cache, key)
-		return "", false
+		return "", v.epoch, false
 	}
-	return e.value, true
+	return e.value, v.epoch, true
 }
 
-func (v *Vault) remember(key, val string) {
+// remember caches val unless the cache was invalidated since epoch was read:
+// the value may then be the one Store or Delete just replaced.
+func (v *Vault) remember(key, val string, epoch uint64) {
 	if v.cfg.CacheTTL < 0 {
 		return
 	}
 	v.cmu.Lock()
 	defer v.cmu.Unlock()
+	if v.epoch != epoch {
+		return
+	}
 	v.cache[key] = cacheEntry{value: val, expires: v.cfg.Clock.Now().Add(v.cfg.CacheTTL)}
 }
 
@@ -299,12 +310,14 @@ func (v *Vault) remember(key, val string) {
 func (v *Vault) Invalidate(project, name string) {
 	v.cmu.Lock()
 	defer v.cmu.Unlock()
+	v.epoch++
 	delete(v.cache, project+"|store:"+name)
 }
 
 func (v *Vault) flush() {
 	v.cmu.Lock()
 	defer v.cmu.Unlock()
+	v.epoch++
 	v.cache = map[string]cacheEntry{}
 }
 

@@ -6,6 +6,7 @@ import (
 	"encoding/base64"
 	"errors"
 	"strings"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -563,5 +564,79 @@ func TestVault_AC5_KeyHelpers(t *testing.T) {
 	}
 	if _, err := vault.New(vault.Config{Key: []byte("short")}); err == nil {
 		t.Fatal("New accepted a short key")
+	}
+}
+
+// gateStore pauses Get after it has read the row, so a test can run Store or
+// Delete while a Resolve already holds the old sealed value.
+type gateStore struct {
+	*vault.MemoryStore
+	gated   atomic.Bool
+	read    chan struct{}
+	release chan struct{}
+}
+
+func (g *gateStore) Get(ctx context.Context, project, name string) (vault.Row, error) {
+	row, err := g.MemoryStore.Get(ctx, project, name)
+	if g.gated.CompareAndSwap(true, false) {
+		g.read <- struct{}{}
+		<-g.release
+	}
+	return row, err
+}
+
+// resolveInFlight starts Resolve and returns once it holds the row Get read.
+func resolveInFlight(r *rig, g *gateStore) <-chan error {
+	g.gated.Store(true)
+	done := make(chan error, 1)
+	go func() {
+		_, err := r.v.Resolve(r.ctx, "store:jira")
+		done <- err
+	}()
+	<-g.read
+	return done
+}
+
+func TestVault_AC5_InFlightResolveDoesNotRepopulateTheCacheAfterOverwrite(t *testing.T) {
+	var g *gateStore
+	r := newRig(t, func(c *vault.Config) {
+		g = &gateStore{MemoryStore: c.Store.(*vault.MemoryStore), read: make(chan struct{}), release: make(chan struct{})}
+		c.Store = g
+	})
+	if _, err := r.v.Store(r.ctx, projectID, "jira", "old-value-before-overwrite"); err != nil {
+		t.Fatal(err)
+	}
+	done := resolveInFlight(r, g)
+	if _, err := r.v.Store(r.ctx, projectID, "jira", "new-value-after-overwrite"); err != nil {
+		t.Fatal(err)
+	}
+	g.release <- struct{}{}
+	if err := <-done; err != nil {
+		t.Fatal(err)
+	}
+	if got, err := r.v.Resolve(r.ctx, "store:jira"); err != nil || got != "new-value-after-overwrite" {
+		t.Fatalf("Resolve after overwrite = %q, %v; an in-flight resolve cached the old value", got, err)
+	}
+}
+
+func TestVault_AC5_InFlightResolveDoesNotRepopulateTheCacheAfterDelete(t *testing.T) {
+	var g *gateStore
+	r := newRig(t, func(c *vault.Config) {
+		g = &gateStore{MemoryStore: c.Store.(*vault.MemoryStore), read: make(chan struct{}), release: make(chan struct{})}
+		c.Store = g
+	})
+	if _, err := r.v.Store(r.ctx, projectID, "jira", "value-that-gets-deleted"); err != nil {
+		t.Fatal(err)
+	}
+	done := resolveInFlight(r, g)
+	if err := r.v.Delete(r.ctx, projectID, "jira"); err != nil {
+		t.Fatal(err)
+	}
+	g.release <- struct{}{}
+	if err := <-done; err != nil {
+		t.Fatal(err)
+	}
+	if got, err := r.v.Resolve(r.ctx, "store:jira"); !errors.Is(err, ports.ErrNotFound) {
+		t.Fatalf("Resolve after delete = %q, %v; an in-flight resolve cached the deleted value", got, err)
 	}
 }
