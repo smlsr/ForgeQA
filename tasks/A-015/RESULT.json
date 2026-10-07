@@ -103,6 +103,6 @@
     "make fmt-check vet forbidden : ok",
     "go run ./cmd/docs-check : ok",
     "cd packages/contracts && pnpm gen; pnpm turbo run lint typecheck test (Node 22.22.2): all green except @forge-qa/ui Playwright tests that need a browser binary missing from this runner",
-    "gitleaks: not run on the diff beyond the tool being present"
+    "gitleaks detect --log-opts origin/main..HEAD: no leaks found (the 48 findings in older history are not from this branch)"
   ]
 }
