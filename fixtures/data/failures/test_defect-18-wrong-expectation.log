@@ -1,0 +1,4 @@
+=== RUN   TestRetry_AC1_DefaultIsThirty
+    retry_test.go:14: Have: 3 Expected: 30
+--- FAIL: TestRetry_AC1_DefaultIsThirty (0.00s)
+acceptance criterion AC-1 states the default is 3 retries; the test asserts 30

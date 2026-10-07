@@ -1,0 +1,97 @@
+{
+  "name": "AssemblyAI ASR English to Spanish 20 seconds",
+  "description": "Validates AssemblyAI Universal streaming ASR via STATS asr_chunks >= 1; Deepgram Test 5/6 unchanged",
+  "audioFilename": "test01_20s.wav",
+  "audioLength": 20,
+  "audioPackets": 1200,
+  "tests": [
+    {
+      "name": "RTP_RXCheck",
+      "source": "STATS",
+      "location": "sessions[{APP.ClientCID}].telephony.rtp_rx",
+      "valueType": "int",
+      "operation": ">=",
+      "expected": "1000"
+    },
+    {
+      "name": "LegsCheck",
+      "source": "STATS",
+      "location": "legs",
+      "valueType": "int",
+      "operation": "=",
+      "expected": "2"
+    },
+    {
+      "name": "Caller_Hangup_RX",
+      "source": "STATS",
+      "location": "sessions[{APP.ClientCID}].telephony.bye_rx",
+      "valueType": "bool",
+      "operation": "=",
+      "expected": "true"
+    },
+    {
+      "name": "Agent_Hangup_TX",
+      "source": "STATS",
+      "location": "sessions[{APP.ServerCID}].telephony.bye_tx",
+      "valueType": "bool",
+      "operation": "=",
+      "expected": "true"
+    },
+    {
+      "name": "Agent_IsAgent_Verify",
+      "source": "STATS",
+      "location": "sessions[{APP.ServerCID}].telephony.is_agent",
+      "valueType": "bool",
+      "operation": "=",
+      "expected": "true"
+    },
+    {
+      "name": "Agent_DTMF_Count",
+      "source": "STATS",
+      "location": "sessions[{APP.ServerCID}].telephony.dtmf_count",
+      "valueType": "int",
+      "operation": ">=",
+      "expected": "4"
+    },
+    {
+      "name": "Caller_DTMF_Count",
+      "source": "STATS",
+      "location": "sessions[{APP.ClientCID}].telephony.dtmf_count",
+      "valueType": "int",
+      "operation": ">=",
+      "expected": "4"
+    },
+    {
+      "name": "Validate_Spanish_Translation",
+      "source": "TRANSCRIPT",
+      "location": "elements[].translated",
+      "valueType": "string",
+      "operation": "Contains",
+      "expected": "Qui\u00e9n ser\u00e9 hoy"
+    },
+    {
+      "name": "QA_Check",
+      "source": "QA",
+      "location": "intent_secondary",
+      "valueType": "string",
+      "operation": "=",
+      "expected": "N/A"
+    },
+    {
+      "name": "Caller_ASR_Chunks",
+      "source": "STATS",
+      "location": "sessions[{APP.ClientCID}].asr_chunks",
+      "valueType": "int",
+      "operation": ">=",
+      "expected": "1"
+    },
+    {
+      "name": "Caller_ASR_Errors",
+      "source": "STATS",
+      "location": "sessions[{APP.ClientCID}].asr_errors",
+      "valueType": "int",
+      "operation": "=",
+      "expected": "0"
+    }
+  ]
+}

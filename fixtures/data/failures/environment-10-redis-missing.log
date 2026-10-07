@@ -1,0 +1,3 @@
+redis: dial tcp redis:6379: i/o timeout
+capability redis not provided by environment local-compose
+suite skipped by probe, 0 tests executed

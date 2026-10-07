@@ -1,0 +1,11 @@
+{
+  "name": "Deliberately failing template",
+  "description": "PQ score must be at most 10; the mock reports 75",
+  "audioFilename": "silence.wav",
+  "audioLength": 1,
+  "audioPackets": 50,
+  "tests": [
+    { "name": "Legs", "source": "STATS", "location": "legs", "valueType": "int", "operation": "=", "expected": "2" },
+    { "name": "PQ_AtMostTen", "source": "SCORE", "location": "analysis.ttec_pq_score.score", "valueType": "int", "operation": "Range", "expected": "1,10" }
+  ]
+}

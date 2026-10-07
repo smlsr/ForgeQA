@@ -1,0 +1,4 @@
+expected latency < 800ms, got 812ms
+second attempt: 640ms
+third attempt: 702ms
+non-deterministic across 3 attempts

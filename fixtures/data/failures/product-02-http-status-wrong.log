@@ -1,0 +1,7 @@
+Running 1 test using 1 worker
+  1) api/orders.spec.ts:12:5 > POST /orders returns 201
+    Error: expect(received).toBe(expected)
+    Expected: 201
+    Received: 500
+    at orders.spec.ts:19
+  1 failed

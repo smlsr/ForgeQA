@@ -1,0 +1,3 @@
+Error: locator('#legacy-save') resolved to 0 elements
+the element was renamed in the ticket diff; the test targets the removed id
+AC text does not mention #legacy-save

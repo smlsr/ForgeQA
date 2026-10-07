@@ -1,0 +1,155 @@
+{
+  "name": "Glossary Translation Test - English to Spanish IT Terms",
+  "description": "Validates that glossary terms are translated using configured glossary definitions instead of default engine translations. Tests IT/technical support terminology in an English caller to Spanish agent scenario.",
+  "audioFilename": "glossary.wav",
+  "audioLength": 45,
+  "audioPackets": 2700,
+  "glossary_info": {
+    "glossary_set_id": "e2e-test-glossary-set",
+    "source_language": "EN",
+    "target_language": "ES",
+    "source_dialect": "EN-US",
+    "target_dialect": "ES-ES",
+    "deepl_glossary_id_en_es": "5519642e-93ff-4c7f-9851-6a828e09cdbf",
+    "deepl_glossary_id_es_en": "f6090c17-3838-4a4f-a9f9-dd39535fe130",
+    "note": "This test validates that the 10 glossary terms are translated using the configured glossary instead of default translation engine behavior"
+  },
+  "tests": [
+    {
+      "name": "RTP_RXCheck",
+      "source": "STATS",
+      "location": "sessions[{APP.ClientCID}].telephony.rtp_rx",
+      "valueType": "int",
+      "operation": ">=",
+      "expected": "1200"
+    },
+    {
+      "name": "LegsCheck",
+      "source": "STATS",
+      "location": "legs",
+      "valueType": "int",
+      "operation": "=",
+      "expected": "2"
+    },
+    {
+      "name": "Caller_Hangup_RX",
+      "source": "STATS",
+      "location": "sessions[{APP.ClientCID}].telephony.bye_rx",
+      "valueType": "bool",
+      "operation": "=",
+      "expected": "true"
+    },
+    {
+      "name": "Agent_Hangup_TX",
+      "source": "STATS",
+      "location": "sessions[{APP.ServerCID}].telephony.bye_tx",
+      "valueType": "bool",
+      "operation": "=",
+      "expected": "true"
+    },
+    {
+      "name": "Glossary_Term_DeviceManager_InSource",
+      "source": "TRANSCRIPT",
+      "location": "elements[].text",
+      "valueType": "string",
+      "operation": "ContainsI",
+      "expected": "device manager"
+    },
+    {
+      "name": "Glossary_Term_DeviceManager_Translation",
+      "source": "TRANSCRIPT",
+      "location": "elements[].translated",
+      "valueType": "string",
+      "operation": "ContainsI",
+      "expected": "Administrador de Dispositivos"
+    },
+    {
+      "name": "Glossary_Term_BluetoothDevice_Translation",
+      "source": "TRANSCRIPT",
+      "location": "elements[].translated",
+      "valueType": "string",
+      "operation": "ContainsI",
+      "expected": "dispositivo Bluetooth"
+    },
+    {
+      "name": "Glossary_Term_DefaultApps_Translation",
+      "source": "TRANSCRIPT",
+      "location": "elements[].translated",
+      "valueType": "string",
+      "operation": "ContainsI",
+      "expected": "Aplicaciones Predeterminadas"
+    },
+    {
+      "name": "Glossary_Term_DiskManagement_Translation",
+      "source": "TRANSCRIPT",
+      "location": "elements[].translated",
+      "valueType": "string",
+      "operation": "ContainsI",
+      "expected": "Administración de Discos"
+    },
+    {
+      "name": "Glossary_Term_DisplayAdapter_Translation",
+      "source": "TRANSCRIPT",
+      "location": "elements[].translated",
+      "valueType": "string",
+      "operation": "ContainsI",
+      "expected": "Adaptador de Pantalla"
+    },
+    {
+      "name": "Glossary_Term_DisplaySettings_Translation",
+      "source": "TRANSCRIPT",
+      "location": "elements[].translated",
+      "valueType": "string",
+      "operation": "ContainsI",
+      "expected": "configuración de Pantalla"
+    },
+    {
+      "name": "Glossary_Term_EthernetPort_Translation",
+      "source": "TRANSCRIPT",
+      "location": "elements[].translated",
+      "valueType": "string",
+      "operation": "ContainsI",
+      "expected": "Puerto Ethernet"
+    },
+    {
+      "name": "NonGlossary_Term_Hello_Translation",
+      "source": "TRANSCRIPT",
+      "location": "elements[].translated",
+      "valueType": "string",
+      "operation": "ContainsAnyI",
+      "expected": "Hola|Buenos dias|Buenos días"
+    },
+    {
+      "name": "Negative_NoDefaultTranslation_DeviceManager",
+      "source": "TRANSCRIPT",
+      "location": "elements[].translated",
+      "valueType": "string",
+      "operation": "NotContainsI",
+      "expected": "gestor de dispositivos"
+    },
+    {
+      "name": "Negative_NoDefaultTranslation_DefaultApps",
+      "source": "TRANSCRIPT",
+      "location": "elements[].translated",
+      "valueType": "string",
+      "operation": "NotContainsI",
+      "expected": "aplicaciones por defecto"
+    },
+    {
+      "name": "Negative_NoDefaultTranslation_DisplaySettings",
+      "source": "TRANSCRIPT",
+      "location": "elements[].translated",
+      "valueType": "string",
+      "operation": "NotContainsI",
+      "expected": "ajustes de pantalla"
+    },
+    {
+      "name": "Negative_NoDefaultTranslation_DiskManagement",
+      "source": "TRANSCRIPT",
+      "location": "elements[].translated",
+      "valueType": "string",
+      "operation": "NotContainsI",
+      "expected": "gestión de discos"
+    }
+  ]
+}

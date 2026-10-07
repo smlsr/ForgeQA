@@ -1,0 +1,15 @@
+areas:
+  - slug: orders-service
+    title: Orders service
+    rules:
+      - path: "service.go"
+      - path: "http.go"
+      - path: "store.go"
+    includeInFull: true
+    nightly: false
+  - slug: orders-stream
+    title: Orders stream consumer
+    rules:
+      - path: "consumer.go"
+    includeInFull: true
+    nightly: false

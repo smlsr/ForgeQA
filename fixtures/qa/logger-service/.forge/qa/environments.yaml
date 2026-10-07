@@ -1,0 +1,7 @@
+environments:
+  - name: local-compose
+    baseUrl: ""
+    capabilities: [docker]
+    healthcheck: "docker compose logs logger-service"
+    seedCommand: "make build"
+    allowLoad: false

@@ -1,0 +1,9 @@
+areas:
+  - slug: voice-twoway
+    title: twoway stand-in
+    rules:
+      - path: "main.go"
+      - path: "eval.go"
+      - path: "artifacts.go"
+    includeInFull: true
+    nightly: false

@@ -1,0 +1,13 @@
+{
+  "id": "run-1",
+  "projectId": "p-hos",
+  "ticketRef": "HOS-1",
+  "pass": 1,
+  "status": "pass",
+  "mode": "fresh",
+  "overall": "pass",
+  "cases": [
+    { "acId": "AC-1", "skillKey": "gotest-unit", "status": "pass" },
+    { "acId": "AC-3", "skillKey": "gotest-unit", "status": "pass" }
+  ]
+}

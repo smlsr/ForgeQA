@@ -1,0 +1,7 @@
+environments:
+  - name: local-compose
+    baseUrl: http://localhost:8085
+    capabilities: [docker, redis, db]
+    healthcheck: "http://localhost:8085/healthz"
+    seedCommand: "make build"
+    allowLoad: false

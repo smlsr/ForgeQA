@@ -1,0 +1,7 @@
+# Fixture voice-mock. `make e2e-fixtures-up` runs docker compose up -d --build --wait here.
+name: qa-fixture-voice-mock
+services:
+  voice-mock:
+    build: .
+    command: ["-version"]
+    restart: "no"

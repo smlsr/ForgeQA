@@ -1,0 +1,4 @@
+=== RUN   TestOrders_AC2_Persist
+    db_test.go:21: dial tcp 127.0.0.1:5432: connect: connection refused
+--- FAIL: TestOrders_AC2_Persist (0.00s)
+env probe: healthcheck http://localhost:8085/healthz failed before the suite

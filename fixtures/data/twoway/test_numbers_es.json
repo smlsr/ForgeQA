@@ -1,0 +1,129 @@
+{
+  "name": "Numbers Translation Test for English to Spanish",
+  "description": "Validates that spoken numeric expressions (time, date, currency, thousands, percent, phone) are transcribed intact - not split at internal punctuation by the Deepgram TextEmitter - and translated EN->ES. Number assertions target caller elements via iterate-any Contains: because the internal punctuation is part of the search string, a match proves the value appeared contiguously in one element and was not chunked.",
+  "audioFilename": "test_numbers.wav",
+  "audioLength": 44,
+  "audioPackets": 2200,
+  "tests": [
+    {
+      "name": "RTP_RXCheck",
+      "source": "STATS",
+      "location": "sessions[{APP.ClientCID}].telephony.rtp_rx",
+      "valueType": "int",
+      "operation": ">=",
+      "expected": "1000"
+    },
+    {
+      "name": "LegsCheck",
+      "source": "STATS",
+      "location": "legs",
+      "valueType": "int",
+      "operation": "=",
+      "expected": "2"
+    },
+    {
+      "name": "Caller_Hangup_RX",
+      "source": "STATS",
+      "location": "sessions[{APP.ClientCID}].telephony.bye_rx",
+      "valueType": "bool",
+      "operation": "=",
+      "expected": "true"
+    },
+    {
+      "name": "Agent_Hangup_TX",
+      "source": "STATS",
+      "location": "sessions[{APP.ServerCID}].telephony.bye_tx",
+      "valueType": "bool",
+      "operation": "=",
+      "expected": "true"
+    },
+    {
+      "name": "Agent_IsAgent_Verify",
+      "source": "STATS",
+      "location": "sessions[{APP.ServerCID}].telephony.is_agent",
+      "valueType": "bool",
+      "operation": "=",
+      "expected": "true"
+    },
+    {
+      "name": "Number_Time_Colon_NotSplit",
+      "source": "TRANSCRIPT",
+      "location": "elements[].text",
+      "valueType": "string",
+      "operation": "Contains",
+      "expected": "12:20"
+    },
+    {
+      "name": "Number_Date_Slashes_NotSplit",
+      "source": "TRANSCRIPT",
+      "location": "elements[].text",
+      "valueType": "string",
+      "operation": "Contains",
+      "expected": "07/17/2026"
+    },
+    {
+      "name": "Number_Currency_CommaDecimal_NotSplit",
+      "source": "TRANSCRIPT",
+      "location": "elements[].text",
+      "valueType": "string",
+      "operation": "Contains",
+      "expected": "1,234.67"
+    },
+    {
+      "name": "Number_Thousands_Comma_NotSplit",
+      "source": "TRANSCRIPT",
+      "location": "elements[].text",
+      "valueType": "string",
+      "operation": "Contains",
+      "expected": "12,000"
+    },
+    {
+      "name": "Number_Percent_Decimal_NotSplit",
+      "source": "TRANSCRIPT",
+      "location": "elements[].text",
+      "valueType": "string",
+      "operation": "Contains",
+      "expected": "3.5%"
+    },
+    {
+      "name": "Number_Phone_Hyphen_NotSplit",
+      "source": "TRANSCRIPT",
+      "location": "elements[].text",
+      "valueType": "string",
+      "operation": "Contains",
+      "expected": "555-0199"
+    },
+    {
+      "name": "Number_Account_Present",
+      "source": "TRANSCRIPT",
+      "location": "elements[].text",
+      "valueType": "string",
+      "operation": "Contains",
+      "expected": "4821"
+    },
+    {
+      "name": "Translated_Phone_Intact",
+      "source": "TRANSCRIPT",
+      "location": "elements[].translated",
+      "valueType": "string",
+      "operation": "Contains",
+      "expected": "555-0199"
+    },
+    {
+      "name": "Translated_Currency_Intact",
+      "source": "TRANSCRIPT",
+      "location": "elements[].translated",
+      "valueType": "string",
+      "operation": "Contains",
+      "expected": "1.234,67"
+    },
+    {
+      "name": "QA_Check",
+      "source": "QA",
+      "location": "intent_secondary",
+      "valueType": "string",
+      "operation": "=",
+      "expected": "N/A"
+    }
+  ]
+}

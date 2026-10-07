@@ -1,0 +1,11 @@
+# Fixture api-service. `make e2e-fixtures-up` runs docker compose up -d --build --wait here.
+name: qa-fixture-api-service
+services:
+  api-service:
+    build: .
+    ports: ["3001:3001"]
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:3001/openapi.json >/dev/null"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
