@@ -644,16 +644,11 @@ func (r *run) publish(ctx context.Context, files []common.ChangedFile) (Result, 
 			}
 		}
 	default:
-		var pr common.PullRequest
-		var found bool
-		if in.Continue {
-			var err error
-			if pr, found, err = r.openPR(ctx, branch); err != nil {
-				return stop(ReasonPRFailed, err)
-			}
+		pr, found, err := r.openPR(ctx, branch)
+		if err != nil {
+			return stop(ReasonPRFailed, err)
 		}
 		if !found {
-			var err error
 			pr, err = d.Scm.OpenPR(ctx, branch, in.Repo.BaseBranch, fmt.Sprintf("QA: %s pass %d", in.Run.TicketRef, in.Run.Pass), body)
 			if err != nil {
 				return stop(ReasonPRFailed, err)
@@ -667,8 +662,9 @@ func (r *run) publish(ctx context.Context, files []common.ChangedFile) (Result, 
 	return r.res, true
 }
 
-// openPR finds the open pull request an earlier ticket of the run opened for
-// the pass branch, so a continuing ticket updates it instead of opening another.
+// openPR finds the open pull request already opened for the pass branch, by a
+// continuing ticket or by an earlier attempt of this one, so publish updates it
+// instead of opening another.
 func (r *run) openPR(ctx context.Context, branch string) (common.PullRequest, bool, error) {
 	prs, err := r.w.deps.Scm.ListPRs(ctx)
 	if err != nil {

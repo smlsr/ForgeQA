@@ -176,6 +176,29 @@ func TestS08_AC6_aSecondTicketOfTheRunAddsToTheSamePassBranch(t *testing.T) {
 	}
 }
 
+func TestS08_AC6_aRetryAfterACommentFailureReusesTheOpenPR(t *testing.T) {
+	r := newRig(t, rigOptions{harness: harness.NewFake(harness.Script{Files: map[string]string{"tests/redis/a_ac1_test.go": testSource("redis", "TestRedis_AC1_a", okBody)}})})
+	r.scm.FailWith("UpsertPRComment", errors.New("scm down"))
+	first := author(t, r, r.input("HOS-77", 1))
+	if first.Status != common.StageStatusFail || first.Output.Reason != ReasonPRFailed {
+		t.Fatalf("first: status %s reason %q", first.Status, first.Output.Reason)
+	}
+	r.scm.FailWith("UpsertPRComment", nil)
+	r.worker.deps.Harness = harness.NewFake(harness.Script{Files: map[string]string{"tests/redis/b_ac2_test.go": testSource("redis", "TestRedis_AC2_b", okBody)}})
+	in := r.input("HOS-77", 1)
+	in.Continue = true
+	second := author(t, r, in)
+	if second.Status != common.StageStatusOk {
+		t.Fatalf("second: status %s reason %q detail %q", second.Status, second.Output.Reason, second.Output.Detail)
+	}
+	if n := len(r.scm.CallsTo("OpenPR")); n != 1 {
+		t.Errorf("OpenPR calls = %d: a retry must reuse the open pull request", n)
+	}
+	if prs, _ := r.scm.ListPRs(context.Background()); len(prs) != 1 {
+		t.Errorf("pull requests = %d, want 1", len(prs))
+	}
+}
+
 func TestS08_AC6_pushFailureFailsWithTheCommitRecorded(t *testing.T) {
 	r := newRig(t, rigOptions{harness: harness.NewFake(harness.Script{Files: map[string]string{"tests/redis/a_ac1_test.go": testSource("redis", "TestRedis_AC1_a", okBody)}})})
 	r.git.failPush = errors.New("remote rejected")
