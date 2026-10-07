@@ -49,7 +49,7 @@ func Compute(in Input) (Result, error) {
 	v.AcceptedRisks = acceptedRisks(v.PerAC, in.Approvals)
 	v.Reports = in.Reports
 	v.EvidenceKeys = evidenceKeys(in)
-	v.Overall = overall(v, in)
+	v.Overall = overall(v, in, unmapped(in.Tests, evals))
 	v.Notes = summary(v, evals, in.Artifacts)
 
 	if in.Previous != nil {
@@ -61,12 +61,12 @@ func Compute(in Input) (Result, error) {
 	return res, nil
 }
 
-func overall(v common.Verdict, in Input) common.Overall {
+func overall(v common.Verdict, in Input, unmappedFailure bool) common.Overall {
 	accepted := map[string]bool{}
 	for _, a := range v.AcceptedRisks {
 		accepted[a.ACID] = true
 	}
-	risk := in.BudgetStopped || len(in.Assumptions) > 0
+	risk := in.BudgetStopped || len(in.Assumptions) > 0 || unmappedFailure
 	for _, ac := range v.PerAC {
 		switch {
 		case ac.Status == common.AcStatusFail:
@@ -94,6 +94,23 @@ func overall(v common.Verdict, in Input) common.Overall {
 		return common.OverallRisk
 	}
 	return common.OverallPass
+}
+
+// unmapped reports whether a test failed or flipped without proving any
+// criterion. It cannot fail an AC, but a verdict must not hide it.
+func unmapped(tests []Test, evals []acEval) bool {
+	mapped := map[string]bool{}
+	for _, ev := range evals {
+		for _, t := range ev.tests {
+			mapped[t.ID] = true
+		}
+	}
+	for _, t := range tests {
+		if t.NeedsClass() && !mapped[t.ID] {
+			return true
+		}
+	}
+	return false
 }
 
 // acceptedRisks lists the RISK criteria a person accepted with an approved

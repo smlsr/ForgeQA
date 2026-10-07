@@ -2,8 +2,8 @@
 ticket: W-020
 prompt: Implement W-020
 branch: warp/W-020-FQA-305
-status: building            # planning | building | verifying | pr-open | partial (see Blockers)
-updated: 2026-10-07T14:00
+status: pr-open             # planning | building | verifying | pr-open | partial (see Blockers)
+updated: 2026-10-07T14:20
 ---
 # W-020 — S10 analyze: classification, per-AC verdict, gates, pass diff, analyst notes
 
@@ -13,13 +13,13 @@ updated: 2026-10-07T14:00
 ## Acceptance criteria → tests
 | AC | Test names | Command | Status |
 |---|---|---|---|
-| AC-1 | `TestS10Analyze_AC1_twentyFailureFixturesMatchGolden`, `TestS10Analyze_AC1_deterministicRulesNeverCallTheModel` | `go test ./pkg/lib/stages/s10analyze/... -run AC1` | pending |
-| AC-2 | `TestVerdict_AC2_flakyOnlyFailureIsRiskAndProductIsFail` (+ stage-level `TestS10Analyze_AC2_*`) | `go test ./pkg/lib/verdict/... -run AC2` | pending |
-| AC-3 | `TestVerdict_AC3_coverageGateBlocksEvenWhenEveryAcPasses` | `go test ./pkg/lib/verdict/... -run AC3` | pending |
-| AC-4 | `TestVerdict_AC4_passDiffNewlyFailingAndPassing` | `go test ./pkg/lib/verdict/... -run AC4` | pending |
-| AC-5 | `TestVerdict_AC5_acceptedRiskStaysRiskButOverallIsAccepted` | `go test ./pkg/lib/verdict/... -run AC5` | pending |
-| AC-6 | `TestVerdict_AC6_noExecutedTestsIsRisk` | `go test ./pkg/lib/verdict/... -run AC6` | pending |
-| AC-7 | all of the above plus every gate, note validation, schema persistence | `go test ./pkg/lib/verdict/... ./pkg/lib/stages/s10analyze/...` | pending |
+| AC-1 | `TestS10Analyze_AC1_twentyFailureFixturesMatchGolden`, `TestS10Analyze_AC1_deterministicRulesNeverCallTheModel` | `go test ./pkg/lib/stages/s10analyze/... -run AC1` | pass |
+| AC-2 | `TestVerdict_AC2_flakyOnlyFailureIsRiskAndProductIsFail` (+ stage-level `TestS10Analyze_AC2_*`) | `go test ./pkg/lib/verdict/... -run AC2` | pass |
+| AC-3 | `TestVerdict_AC3_coverageGateBlocksEvenWhenEveryAcPasses` | `go test ./pkg/lib/verdict/... -run AC3` | pass |
+| AC-4 | `TestVerdict_AC4_passDiffNewlyFailingAndPassing` | `go test ./pkg/lib/verdict/... -run AC4` | pass |
+| AC-5 | `TestVerdict_AC5_acceptedRiskStaysRiskButOverallIsAccepted` | `go test ./pkg/lib/verdict/... -run AC5` | pass |
+| AC-6 | `TestVerdict_AC6_noExecutedTestsIsRisk` | `go test ./pkg/lib/verdict/... -run AC6` | pass |
+| AC-7 | all of the above plus every gate, note validation, schema persistence | `go test ./pkg/lib/verdict/... ./pkg/lib/stages/s10analyze/...` | pass |
 
 ## Files (all inside my lock units)
 - `pkg/lib/verdict/` — `Compute` (per-AC, gates, overall, accepted risks, diff, notes), `Store` (`MemStore`, `GormStore`).
@@ -29,12 +29,12 @@ updated: 2026-10-07T14:00
 
 ## Steps
 - [x] 1. Read ticket, PIPELINE.md, schemas, ports, W-001 stage contract
-- [ ] 2. `pkg/lib/verdict` compute + tests (AC-2..AC-6)
-- [ ] 3. `verdict.Store` mem + gorm, integration test
-- [ ] 4. Classifier rules, analyst, 20 fixtures (AC-1)
-- [ ] 5. Stage wiring, pipelinetest run, metrics
-- [ ] 6. Technical page
-- [ ] 7. `make check`, self-review, RESULT.json, PR
+- [x] 2. `pkg/lib/verdict` compute + tests (AC-2..AC-6)
+- [x] 3. `verdict.Store` mem + gorm, integration test
+- [x] 4. Classifier rules, analyst, 20 fixtures (AC-1)
+- [x] 5. Stage wiring, pipelinetest run, metrics
+- [x] 6. Technical page
+- [x] 7. `make check`, self-review, RESULT.json, PR
 
 ## Decisions
 - The prompt lives at `skills/roles/qa/s10/S10-analyze.md` (not `skills/roles/qa/S10-analyze.md` as the ticket text says): the lock unit is `skills/roles/qa/s10`.
@@ -49,7 +49,12 @@ updated: 2026-10-07T14:00
 - Risk approvals come from an injected `ApprovedRisks` func: `ports.Approvals` has no list call. An approval counts when `kind=risk`, `state=approved` and `subject` is the AC id (or ends with `:<AC id>`).
 
 ## Verification
-(filled in at the end)
+- `go test -race -count=1 ./pkg/lib/verdict/... ./pkg/lib/stages/...`: ok.
+- `DATABASE_URL=postgres://forgeqa:forgeqa@localhost:5432/forgeqa?sslmode=disable go test -tags integration ./pkg/lib/verdict/...`: ok (qa_verdicts replace, qa_run_cases update and create, schema rejection, previous pass).
+- `make fmt-check vet lint forbidden`: clean. `go run ./cmd/docs-check`: ok. gitleaks on the new trees: no leaks.
+- `make check` was not run in full: the frontend gate needs the pnpm workspace, and this ticket touches no TypeScript.
 
 ## Review
-(filled in at the end)
+- Inside lock units: pkg/lib/stages/s10analyze, pkg/lib/verdict, skills/roles/qa/s10, tasks/W-020, docs/technical/worker/s10-analyze.md. No shared append-only file touched.
+- Fail closed: unclassified failure is an error, unreadable measurements fail the stage, analyst trouble is RISK, never PASS.
+- Blocker: registering the stage in cmd/qa-worker is outside the locks (RESULT.json blockers).

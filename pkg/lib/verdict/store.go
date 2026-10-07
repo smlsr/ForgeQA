@@ -31,14 +31,13 @@ type MemStore struct {
 	verdicts map[string]common.Verdict
 	rows     map[string][]RunCaseRow
 	prev     map[string]*Previous
-	runs     map[string]string
 }
 
 // NewMemStore returns an empty store that holds every run of every project.
 func NewMemStore() *MemStore {
 	return &MemStore{
 		verdicts: map[string]common.Verdict{}, rows: map[string][]RunCaseRow{},
-		prev: map[string]*Previous{}, runs: map[string]string{},
+		prev: map[string]*Previous{},
 	}
 }
 

@@ -449,3 +449,15 @@ func TestVerdict_AC7_storePersistsTheVerdictAndRunCases(t *testing.T) {
 		t.Error("a verdict of another project was saved")
 	}
 }
+
+func TestVerdict_AC7_aFailureThatProvesNoCriterionIsAtLeastRisk(t *testing.T) {
+	stray := failing("AC-9", common.ClassProduct)
+	stray.CaseID = "c-nobody"
+	res := compute(t, input([]string{"AC-1"}, passing("AC-1"), stray))
+	if got := perAC(t, res.Verdict, "AC-1").Status; got != common.AcStatusPass {
+		t.Errorf("AC-1 = %s, want pass", got)
+	}
+	if res.Verdict.Overall != common.OverallRisk || res.Verdict.Classification["product"] != 1 {
+		t.Errorf("overall = %s classification = %v", res.Verdict.Overall, res.Verdict.Classification)
+	}
+}
