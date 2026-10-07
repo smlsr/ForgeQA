@@ -1,0 +1,13 @@
+openapi: 3.0.3
+info:
+  title: Orders
+  version: "1.0"
+tags:
+  - name: orders
+paths:
+  /v1/orders:
+    get:
+      tags: [orders]
+      responses:
+        "200":
+          description: ok
