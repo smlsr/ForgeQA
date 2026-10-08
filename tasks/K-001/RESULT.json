@@ -1,0 +1,107 @@
+{
+  "tempId": "K-001",
+  "summary": "pkg/lib/skills: Registry (Load/validate/duplicate keys/digest, qa_skills sync, ForProject with 30 s cache and skill.changed invalidation, CloneBasePack, Enable, Deprecate, InstallImported zip|git, InstallExperimental) and Runtime (Author with templates and helpers, Execute with the Q8 guard, digest tamper check, command substitution, parallelism, evidence rules and JUnit, SelfTest), MemStore and DBStore, ports.Skills adapter, skills/README.md and the technical page.",
+  "acs": [
+    {
+      "id": "AC-1",
+      "status": "pass",
+      "test": "TestSkills_AC1_loadValidatesBuiltInsAndRedisInjectAndSyncsTheCatalog; TestSkills_AC1_duplicateKeyFailsNamingBothPaths; TestSkillsDB_AC1_bootSyncsKeysVersionsAndDigestsToQaSkills",
+      "evidence": "go test -tags integration ./pkg/lib/skills/... ok: every skills/*/skill.yaml and FORGEQA/spec/skills/redis-inject validate; qa_skills (Postgres) holds each key, version and digest; a scratch duplicate fails naming both folders"
+    },
+    {
+      "id": "AC-2",
+      "status": "pass",
+      "test": "TestSkills_AC2_unknownRunnerFailsWithTheJSONPointer; TestSkills_AC2_missingAntiPatternsSectionFailsNamingTheSection",
+      "evidence": "runner 'magic' fails with /execution/runner; a guide without Anti-patterns fails naming that section; neither skill is registered"
+    },
+    {
+      "id": "AC-3",
+      "status": "pass",
+      "test": "TestSkills_AC3_authorRendersTheRedisTemplateWithTheACName",
+      "evidence": "redis_inject_test.go.tmpl renders func TestRedis_AC1_EntriesOlderThan7Days; outputPaths are the manifest's go globs; skillMd equals SKILL.md"
+    },
+    {
+      "id": "AC-4",
+      "status": "pass",
+      "test": "TestSkills_AC4_q8RefusesUIAndVoiceSkillsBeforeAnySandboxStarts",
+      "evidence": "kinds {unit, integration, observability}: playwright-ui and twoway-voice-e2e return ErrNotApplicable; fake sandbox recorded 0 Start calls and 0 sessions; an integrity note is logged"
+    },
+    {
+      "id": "AC-5",
+      "status": "pass",
+      "test": "TestSkills_AC5_noJunitIsErrEvidenceMissingNamingTheRule; TestSkills_AC5_junitPresentAndOptionalCoverageMissingSucceedsWithAWarning",
+      "evidence": "no junit.xml: ErrEvidenceMissing naming junit; junit present and coverage missing: pass with one warning"
+    },
+    {
+      "id": "AC-6",
+      "status": "pass",
+      "test": "TestSkills_AC6_* ; TestSkillsDB_AC6_* ; TestSkillsHost_AC6_selfTestOfRedisInjectPassesAgainstTheGoServiceFixture",
+      "evidence": "go test -tags integration ./pkg/lib/skills/... -race ok (89.5% coverage): load, validate, sync, ForProject, clone, author, execute, selftest, install, deprecate and Q8 pass; redis-inject self-test passes in the host sandbox against fixtures/qa/go-service (with make selftest-pass until the fixture gains selftest-redis)"
+    }
+  ],
+  "filesChanged": [
+    "docs/technical/contracts/CONFIG-KEYS.md"
+  ],
+  "filesAdded": [
+    "pkg/lib/skills/doc.go",
+    "pkg/lib/skills/errors.go",
+    "pkg/lib/skills/skill.go",
+    "pkg/lib/skills/manifest.go",
+    "pkg/lib/skills/store.go",
+    "pkg/lib/skills/dbstore.go",
+    "pkg/lib/skills/registry.go",
+    "pkg/lib/skills/install.go",
+    "pkg/lib/skills/funcs.go",
+    "pkg/lib/skills/author.go",
+    "pkg/lib/skills/runtime.go",
+    "pkg/lib/skills/execute.go",
+    "pkg/lib/skills/evidence.go",
+    "pkg/lib/skills/selftest.go",
+    "pkg/lib/skills/port.go",
+    "pkg/lib/skills/helpers_test.go",
+    "pkg/lib/skills/load_test.go",
+    "pkg/lib/skills/author_test.go",
+    "pkg/lib/skills/execute_test.go",
+    "pkg/lib/skills/registry_test.go",
+    "pkg/lib/skills/install_test.go",
+    "pkg/lib/skills/selftest_test.go",
+    "pkg/lib/skills/integration_test.go",
+    "skills/README.md",
+    "docs/technical/skills/skill-registry-runtime.md",
+    "tasks/K-001/PLAN.md",
+    "tasks/K-001/RESULT.json"
+  ],
+  "docs": [
+    "docs/technical/skills/skill-registry-runtime.md",
+    "skills/README.md"
+  ],
+  "migrations": [],
+  "openapiChanged": false,
+  "busEventsChanged": false,
+  "configKeysAdded": [
+    "QA_SKILLS_DIR",
+    "QA_SKILLS_IMPORTED_DIR"
+  ],
+  "assumptions": [
+    "SKILL.md sections are matched by heading or the documented equivalents (Author, Assert, an intro that says Use when, an examples/ folder) because the built-in guides and FORGEQA/spec/skills/redis-inject do not use the six names literally; Anti-patterns has no alias.",
+    "Manifests decode with unknown fields refused.",
+    "A project-scoped skill cannot reuse a platform key or another project's key (qa_skills.skill_key is unique).",
+    "Execute fails closed: no project or no applicable kinds is ErrNotApplicable; the scope comes from WithScope, sandbox.WithRun or the projectId/kinds params.",
+    "ArtifactRef.Key is the workspace path of the evidence file; bytes are in Report.Files for the uploader.",
+    "A pin at a version other than the catalog's is left out of ForProject; deprecated skills are never returned.",
+    "Test case names are <first word of the skill key>_<AC>_<slug>."
+  ],
+  "openQuestions": [],
+  "blockers": [
+    "fixtures/qa/go-service/Makefile has no selftest-redis target (redis-inject selfTest.command); outside K-001's locks. The host test falls back to the existing selftest-pass target until it is added.",
+    "K-002..K-012 built-in skills are not on main; AC-1 covers every skills/*/skill.yaml present.",
+    "ports.KindSkills is not registered in cmd/*/wire.go: a registry constructor receives only getenv; the wiring ticket calls skills.NewPort(reg, rt)."
+  ],
+  "lessons": [],
+  "commands": [
+    "go test -tags integration ./pkg/lib/skills/... -race -coverprofile=/tmp/k001.cover -> ok, 89.5%",
+    "make test -> ok",
+    "make vet lint forbidden -> clean",
+    "go run ./cmd/docs-check -> ok"
+  ]
+}
