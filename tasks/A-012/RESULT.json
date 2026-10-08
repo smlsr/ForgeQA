@@ -1,0 +1,97 @@
+{
+  "tempId": "A-012",
+  "summary": "cmd/qa-api/handlers/steps serves /v1/steps: list and get (diff against the previous revision via ports.Steps, comments, resolvedByRevision), PUT as a human revision N+1 (schema and engine validation, previous revision superseded, steps.revised), per-step and whole-set comments, rework as a steps_rework run from S06 with instruction, scope and previousStepSetId (409 locked, Idempotency-Key), accept (accepted, earlier revisions superseded, steps.accepted, phase C unlock unless planApproval, would-write bundle entry when ticketless) and reject with a stored reason. Accepted revisions are 409 immutable. MemStore and a GORM DBStore (integration tested against Postgres) implement the Store.",
+  "acs": [
+    {
+      "id": "AC-1",
+      "status": "pass",
+      "test": "TestSteps_AC1_humanEditIsRevision2WithOneModifiedStep, TestSteps_AC1_listShowsEveryRevisionWithStatusSourceAuthor, TestSteps_AC1_stepIdsStayAndNewStepsGetOne, TestSteps_AC1_invalidBodiesAreRefused, TestSteps_AC1_aSupersededRevisionCannotBeEdited",
+      "evidence": "go test ./cmd/qa-api/... -run Steps: ok. PUT with one changed expected text is 201 revision 2 source human; the diff lists only that step (change 'changed', see assumptions) and revision 1 is superseded"
+    },
+    {
+      "id": "AC-2",
+      "status": "pass",
+      "test": "TestSteps_AC2_anAcceptedRevisionIsImmutable",
+      "evidence": "go test ./cmd/qa-api/... -run Steps: ok. PUT, rework and reject of an accepted revision are 409 {code:immutable}; the message says to start a replan"
+    },
+    {
+      "id": "AC-3",
+      "status": "pass",
+      "test": "TestSteps_AC3_reworkStartsAStepsReworkRunFromS06, TestSteps_AC3_theStarterReceivesTheInstructionScopeAndPreviousSet, TestSteps_AC3_reworkIsRefusedWhenARunHoldsTheTicketOrTheBodyIsBad, TestSteps_AC3_reworkHonoursTheIdempotencyKey, TestSteps_AC3_reworkWithoutARunEngineIs501",
+      "evidence": "go test ./cmd/qa-api/... -run Steps: ok. 202 with runId; the run is mode steps_rework from S06; options echo instruction, scope and previousStepSetId and reach the ReworkStarter"
+    },
+    {
+      "id": "AC-4",
+      "status": "pass",
+      "test": "TestSteps_AC4_approverAcceptsPublishesAndUnlocksPhaseC, TestSteps_AC4_onlyAnApproverMayAcceptOrReject, TestSteps_AC4_acceptSupersedesEarlierRevisionsAndIsIdempotent, TestSteps_AC4_aPlanApprovalProjectDoesNotUnlockPhaseCOnAccept, TestSteps_AC4_aStepSetThatFailsValidationCannotBeAccepted, TestSteps_AC4_aTicketlessAcceptWritesAWouldWriteEntryInsteadOfJira, TestSteps_AC4_aLostAcceptEventIsPublishedAgainByARepeatedAccept",
+      "evidence": "go test ./cmd/qa-api/... -run Steps: ok. tok-t1-approver accept gives status accepted, FakeBus holds com.forgeqa.steps.accepted {stepSetId, runId, ticketRef, revision, actor}, and the phase C request goes from 409 to 202 (stand-in route, see blockers)"
+    },
+    {
+      "id": "AC-5",
+      "status": "pass",
+      "test": "TestSteps_AC5_wholeSetAndStepCommentsAreResolvedByTheNextAIRevision, TestSteps_AC5_aHumanRevisionResolvesNothingAndOpenCommentsCarryForward, TestSteps_AC5_theRevisedHandlerSkipsEventsItCannotUse",
+      "evidence": "go test ./cmd/qa-api/... -run Steps: ok. A whole-set comment has stepId null and a step comment has the step id; after steps.revised from the AI for revision 2, both show resolvedByRevision 2"
+    },
+    {
+      "id": "AC-6",
+      "status": "pass",
+      "test": "TestSteps_AC6_rejectStoresTheReasonAndShowsItOnTheWorkbench, TestSteps_AC6_aStepSetOfAnotherProjectOrTenantIsNotFound, TestSteps_AC6_aConfigThatIsNotReadyMountsNothing, TestSteps_AC6_everyRouteHasARoleRule, TestSteps_DBStore_revisionsCommentsAcceptAndIsolation, TestSteps_DBStore_aNewAcceptSupersedesTheOlderAcceptedAndRejectKeepsItsReason",
+      "evidence": "go test ./cmd/qa-api/... -run Steps: ok (list, get, diff, put, immutable, comments, rework, accept, reject, ticketless with fakes.Steps); go test -race -cover: ok; go test -tags integration -run DBStore: ok against Postgres"
+    }
+  ],
+  "filesChanged": [
+    "cmd/qa-api/routes.go (routeDeps.Steps and one mount line)",
+    "pkg/lib/auth/routes.go (8 /v1/steps role rules)",
+    "api/openapi/forge-qa.yaml (/v1/steps paths and five schemas)"
+  ],
+  "filesAdded": [
+    "cmd/qa-api/handlers/steps/steps.go",
+    "cmd/qa-api/handlers/steps/edit.go",
+    "cmd/qa-api/handlers/steps/types.go",
+    "cmd/qa-api/handlers/steps/store.go",
+    "cmd/qa-api/handlers/steps/dbstore.go",
+    "cmd/qa-api/handlers/steps/helpers_test.go",
+    "cmd/qa-api/handlers/steps/steps_test.go",
+    "cmd/qa-api/handlers/steps/dbstore_integration_test.go",
+    "docs/technical/api/test-steps-api.md",
+    "tasks/A-012/PLAN.md",
+    "tasks/A-012/RESULT.json"
+  ],
+  "docs": [
+    "docs/technical/api/test-steps-api.md"
+  ],
+  "migrations": [],
+  "openapiChanged": true,
+  "busEventsChanged": false,
+  "configKeysAdded": [],
+  "assumptions": [
+    "pkg/lib/steps (W-014) is not on main: the API stores revisions itself and calls only ports.Steps.Diff and Validate. ports.Steps.Accept and AcceptedFor are not used because the accept must be one transaction with the supersede of the other revisions.",
+    "The diff change values are the ones ports.Steps.Diff returns: added, removed, changed. The AC text says 'modified'; the port documents 'changed' and the API does not rename it.",
+    "common.RunOptions has no instruction, scope or previousStepSetId. The handler passes them to a ReworkStarter beside the RunRequest and echoes them in the 202 body; StartWithRuns(ports.Runs) is the default adapter and the run wiring stores them with the run.",
+    "POST /v1/phases/run is another ticket. The API opens phase C through a PhaseGate port (nil unlocks nothing); the AC-4 test stands in for the route and shows 409 before and 202 after the accept.",
+    "With pipeline.planApproval on, accepting steps does not unlock phase C; the plan approval does (the ticket says 'when planApproval is false this also unlocks phase C').",
+    "A ticket is ticketless when TicketLookup says so; a nil lookup treats every ticket as Jira-linked. The would-write entry is a bundle event of type would_write on the run's events.jsonl, with the steps target from jira.stepsTarget (default description_section).",
+    "The table has no author column: a revision's author is stored as an 'author' key in the body JSON next to the schema's own fields, which the schema allows. An AI revision shows author 'ai'.",
+    "steps.revised and steps.accepted carry projectId (and ticketless on accepted) beyond the catalog's required keys, which the bus allows. The qa-api handler needs projectId because it has no claims; an event without it is skipped. bus/types.go and BUS_EVENTS.md are not edited because they hold other tickets' lines.",
+    "Comments of older revisions that are still open show on later revisions (with their stepSetId), and the AI revision resolves them all; a human revision resolves none.",
+    "A repeated accept of an accepted revision whose jira_written_at is empty (and that is not ticketless) publishes steps.accepted again, so a lost publish can be repaired; consumers dedupe by event id.",
+    "Reject stores the reason as a whole-set comment prefixed 'Rejected: ' because the table has no reason column; the detail shows it as rejectionReason.",
+    "Comments are allowed on a revision in any status; roles follow the ticket: qa edits, comments and reworks, approver accepts and rejects (so an approver cannot comment or edit)."
+  ],
+  "openQuestions": [
+    "Ticket says diff change 'modified' in AC-1 while ports.Steps.Diff documents 'changed'; the port value is used."
+  ],
+  "blockers": [
+    "pkg/lib/steps (W-014) not on main: tests use fakes.Steps.",
+    "The composition root and router.go are outside the lock: routeDeps.Steps must be filled by the process (DBStore, the engine, the qa-api publisher, the run starter, a phase gate), and API.HandleStepsRevised subscribed to com.forgeqa.steps.revised.",
+    "POST /v1/phases/run is not on main."
+  ],
+  "lessons": [],
+  "commands": [
+    "go test ./cmd/qa-api/... -run Steps",
+    "go test -race -cover -count=1 ./cmd/qa-api/handlers/steps/",
+    "DATABASE_URL=postgres://forgeqa:forgeqa@localhost:5433/steps_a012 go test -tags integration -run DBStore ./cmd/qa-api/handlers/steps/",
+    "go test ./cmd/qa-api/... ./pkg/lib/auth/...",
+    "gofmt -l, go vet, scripts/forbidden.sh, go run ./cmd/docs-check"
+  ]
+}
