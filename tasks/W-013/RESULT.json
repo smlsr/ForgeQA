@@ -1,0 +1,75 @@
+{
+  "tempId": "W-013",
+  "summary": "S06 plan generator (plan half): pkg/lib/stages/s06plan assembles the planner input from S03/S03b/S05, calls qa-planner, validates the plan (applicability, RTM, environments, synthetic data), regenerates once with the gap named, selects every case's skill, copies the S05 decisions, writes the plan to Jira (attachment qa-test-plan-pass{N}.md, description section or comment, label qa:plan-ready, QA Status Plan Ready) idempotently, records qa_run_cases and 06-plan.json, and parks the run for plan approval without planning again on resume.",
+  "acs": [
+    {
+      "id": "AC-1",
+      "status": "pass",
+      "test": "TestS06Plan_AC1_loggerTicketPlanHasFiveCasesFullRTMAndNoPerfSkill, TestS06Plan_AC1_assemblyPutsEveryInputBlockInTheRequest, TestS06Plan_AC1_s05DecisionsAreCopiedAndStageCostIsTheModelSpend, TestS06Plan_AC1_runCasesRecordSkillsAndDecisions, TestS06Plan_AC1_selectionGapIsARiskNoteNotASilentCase, TestS06Plan_AC1_parseThresholds, TestS06Plan_AC1_applyCoveragePrecedence",
+      "evidence": "go test ./pkg/lib/stages/s06plan/... -run AC1: ok; hos-77 plan has 5 cases, rtm covers AC-1..AC-3 and NFR-1, notApplicable holds 'perf: not applicable — no measurable load target', the NFR case is observability and no case has k6-perf"
+    },
+    {
+      "id": "AC-2",
+      "status": "pass",
+      "test": "TestS06Plan_AC2_missingCaseRegeneratesOnceWithTheGapNamed, TestS06Plan_AC2_stillMissingIsRTMIncompleteAndARiskNeverASilentPass, TestS06Plan_AC2_unrepairableProblemsFailTheStage, TestS06Plan_AC2_validationRejectsUnknownCriteriaEnvironmentsAndProductionData",
+      "evidence": "go test ./pkg/lib/stages/s06plan/... -run AC2: ok; second request carries problemsToFix 'AC-2 has no case', exactly 2 model calls, rtmIncomplete=[AC-2] and a RISK note when still missing"
+    },
+    {
+      "id": "AC-3",
+      "status": "pass",
+      "test": "TestS06Plan_AC3_attachmentIsIdempotentByNameAndLabelIsSetOnce, TestS06Plan_AC3_descriptionSectionIsReplacedInPlace, TestS06Plan_AC3_commentTargetUpsertsOneComment, TestS06Plan_AC3_qaStatusIsPlanReadyThroughTheConfiguredField, TestS06Plan_AC3_attachmentHoldsTheRenderedPlan, TestS06Plan_AC3_ticketWithoutAKeyWritesNothingToTheTracker",
+      "evidence": "go test ./pkg/lib/stages/s06plan/... -run AC3: ok; two completions leave one attachment qa-test-plan-pass1.md and one SetLabels call"
+    },
+    {
+      "id": "AC-4",
+      "status": "pass",
+      "test": "TestS06Plan_AC4_approvalParksTheRunAndResumeDoesNotPlanAgain, TestS06Plan_AC4_stillPendingParksAgainWithoutANewRequest, TestS06Plan_AC4_rejectedPlanFailsTheStageWithReason, TestS06Plan_AC4_noApprovalWhenTheProjectDoesNotAskForOne",
+      "evidence": "go test ./pkg/lib/stages/s06plan/... -run AC4: ok; S06 awaiting with one approval of kind plan, S07 not run; after Decide(approve) and resume S07 runs ok with 1 model call in total"
+    },
+    {
+      "id": "AC-5",
+      "status": "pass",
+      "test": "every TestS06Plan_* (assembly, schema validation through pipelinetest, RTM completeness, selection integration, Jira idempotency, approval parking)",
+      "evidence": "go test -race -count=1 ./pkg/lib/stages/...: ok; go test -tags integration ./pkg/lib/stages/s06plan/...: ok against the compose Postgres"
+    }
+  ],
+  "filesChanged": [],
+  "filesAdded": [
+    "pkg/lib/stages/s06plan/ (doc.go, types.go, input.go, nfr.go, planner.go, validate.go, finish.go, steps.go, render.go, jira.go, store.go, stage.go)",
+    "pkg/lib/stages/s06plan/ (helpers_test.go, plan_test.go, internal_test.go, integration_test.go)",
+    "skills/roles/qa/s06-plan/S06-plan.md, skills/roles/qa/s06-plan/embed.go",
+    "docs/technical/worker/s06-plan-generator.md",
+    "tasks/W-013/PLAN.md",
+    "tasks/W-013/RESULT.json"
+  ],
+  "docs": {
+    "technical": ["docs/technical/worker/s06-plan-generator.md"],
+    "user": [],
+    "screenshots": []
+  },
+  "migrations": [],
+  "openapiChanged": false,
+  "busEventsChanged": false,
+  "configKeysAdded": [],
+  "assumptions": [
+    "The prompt file is skills/roles/qa/s06-plan/S06-plan.md because the lock unit is skills/roles/qa/s06-plan.",
+    "Not-applicable lines are an extra top-level notApplicable list of the S06 output: TestPlan has no field for them.",
+    "NFR ids may appear in case acIds and in the RTM; qa_run_cases only gets rows for real criteria.",
+    "qa_run_cases has no case id column; case ids stay in the S06 output and 06-plan.json.",
+    "The parked stage's plan is kept by the stage (PlanStore) because the runner stores no output for an awaiting stage.",
+    "Provisional revision 1 steps are derived from the cases until W-014 supplies Options.Steps, because stage-S06.json requires steps."
+  ],
+  "openQuestions": [],
+  "blockers": [
+    "Registering the stage in cmd/qa-worker is outside this ticket's lock units; the composition root must call s06plan.New with ObjectPlanStore, GormCaseStore, a thresholds, environments and history source.",
+    "RunOptions.PlanApproval is not visible to a stage (common.Run has no options); only pipeline.planApproval is honoured."
+  ],
+  "lessons": [],
+  "commands": [
+    "go test -race -count=1 ./pkg/lib/stages/...",
+    "go test -count=1 -run Plan ./pkg/lib/stages/s06plan/...",
+    "go test -tags integration -count=1 ./pkg/lib/stages/s06plan/",
+    "make fmt-check vet forbidden",
+    "go run ./cmd/docs-check"
+  ]
+}
