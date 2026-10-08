@@ -1,0 +1,53 @@
+{
+  "tempId": "W-015",
+  "summary": "pkg/lib/clarify: Ask (MEMORY dedupe at 0.85 similarity, open request with ttl, tracker/notifier/bus delivery, ErrAwaiting), assume_and_flag mode with RISK notes, Answer (qa_answers memory at 1.0, resume once), Expire sweep (expired, tracker comment, run kicked back), ports.Clarify adapter, MemStore and comment template.",
+  "acs": [
+    {"id": "AC-1", "status": "pass", "test": "TestClarify_AC1_requestDeliversAndParks", "evidence": "go test ./pkg/lib/clarify/... -run AC1 -> ok"},
+    {"id": "AC-2", "status": "pass", "test": "TestClarify_AC2_answersWriteMemoryAndResumeOnce", "evidence": "go test ./pkg/lib/clarify/... -run AC2 -> ok"},
+    {"id": "AC-3", "status": "pass", "test": "TestClarify_AC3_memoryAnswerReplacesTheQuestion", "evidence": "go test ./pkg/lib/clarify/... -run AC3 -> ok"},
+    {"id": "AC-4", "status": "pass", "test": "TestClarify_AC4_assumeModeRecordsAndDoesNotPark", "evidence": "go test ./pkg/lib/clarify/... -run AC4 -> ok"},
+    {"id": "AC-5", "status": "pass", "test": "TestClarify_AC5_expireKicksBackWithUnansweredQuestions", "evidence": "go test ./pkg/lib/clarify/... -run AC5 -> ok"},
+    {"id": "AC-6", "status": "pass", "test": "TestClarify_AC6_portPassesTheClarifyConformanceSuite", "evidence": "go test -race -cover ./pkg/lib/clarify/... -> ok, 91.1% coverage"}
+  ],
+  "filesChanged": [],
+  "filesAdded": [
+    "pkg/lib/clarify/doc.go",
+    "pkg/lib/clarify/types.go",
+    "pkg/lib/clarify/store_mem.go",
+    "pkg/lib/clarify/engine.go",
+    "pkg/lib/clarify/dedupe.go",
+    "pkg/lib/clarify/assume.go",
+    "pkg/lib/clarify/comment.go",
+    "pkg/lib/clarify/port.go",
+    "pkg/lib/clarify/helpers_test.go",
+    "pkg/lib/clarify/clarify_test.go",
+    "templates/comments/clarification/clarification.md",
+    "templates/comments/clarification/embed.go",
+    "docs/technical/worker/clarification-engine.md",
+    "tasks/W-015/PLAN.md",
+    "tasks/W-015/RESULT.json"
+  ],
+  "docs": {"technical": ["docs/technical/worker/clarification-engine.md"], "user": [], "screenshots": []},
+  "migrations": [],
+  "openapiChanged": false,
+  "busEventsChanged": false,
+  "configKeysAdded": [],
+  "assumptions": [
+    "The comment template is templates/comments/clarification/clarification.md with an embed.go beside it, inside the lock directory.",
+    "Every question of a request is blocking; the request resumes the run when all are answered.",
+    "Assumptions live in the answers column with actor assumed in a database store; MemStore keeps them on the Record.",
+    "Runs.Resume publishes run.resumed (qa-api); the engine does not publish it a second time."
+  ],
+  "openQuestions": [],
+  "blockers": [
+    "No database Store over qa_clarifications and no runner-side RunKicker in this ticket; MemStore and test doubles cover the engine.",
+    "ports.Memory.AnswerFromClarification has no run id, so the qa_answers entry has source kind clarification without runId."
+  ],
+  "lessons": [],
+  "commands": [
+    "go test -race -count=1 -cover ./pkg/lib/clarify/...",
+    "go vet ./pkg/lib/clarify/ ./templates/...",
+    "scripts/forbidden.sh",
+    "go run ./cmd/docs-check"
+  ]
+}
