@@ -91,7 +91,9 @@ test.describe("nav gating", () => {
     await page.goto("/qa");
     await shellReady(page);
     await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Voice" }).click();
-    await expect(page.getByText("Coming soon · /qa/voice")).toBeVisible();
+    await expect(page).toHaveURL(/\/qa\/voice$/);
+    await expect(page.getByRole("heading", { name: "Voice Scenario Studio" })).toBeVisible();
+    await expect(page.getByText("Coming soon · /qa/voice")).toHaveCount(0);
     await expect(page.getByRole("navigation", { name: "Main" })).toBeVisible();
   });
 });

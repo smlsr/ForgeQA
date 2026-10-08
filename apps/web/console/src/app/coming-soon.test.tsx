@@ -9,7 +9,7 @@ const { server, state } = setupMsw();
 beforeEach(() => stubDashboard(server));
 
 describe("routes without a page yet", () => {
-  it("AC-4 clicking Voice shows 'Coming soon · /qa/voice' inside the shell", async () => {
+  it("AC-4 clicking Voice opens the studio page inside the shell, not 'Coming soon · /qa/voice'", async () => {
     const voice = state.store.skills.find((skill) => skill.projectId === "p-hos" && skill.skillKey === VOICE_SKILL_KEY);
     if (voice === undefined) throw new Error("the seed has no voice skill row");
     voice.enabled = true;
@@ -18,11 +18,11 @@ describe("routes without a page yet", () => {
     const nav = await screen.findByRole("navigation", { name: "Main" });
     await view.user.click(await within(nav).findByRole("link", { name: "Voice" }));
 
-    const message = await screen.findByText("Coming soon · /qa/voice");
-    expect(message.closest("[data-state='coming-soon']")).not.toBeNull();
+    const heading = await screen.findByRole("heading", { name: "Voice Scenario Studio" });
+    expect(screen.queryByText("Coming soon · /qa/voice")).toBeNull();
     expect(view.router.state.location.pathname).toBe("/qa/voice");
     expect(screen.getByRole("navigation", { name: "Main" })).toBeInTheDocument();
-    expect(screen.getByRole("main")).toContainElement(message);
+    expect(screen.getByRole("main")).toContainElement(heading);
     expect(screen.getByRole("button", { name: /Project\s+HOS/ })).toBeInTheDocument();
   });
 
