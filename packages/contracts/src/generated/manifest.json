@@ -274,6 +274,43 @@
     ]
   },
   {
+    "operationId": "getArtifact",
+    "method": "GET",
+    "path": "/v1/artifacts/{id}",
+    "resource": "artifacts",
+    "successStatus": "200",
+    "nonJson": true,
+    "exports": [
+      "getArtifactHeader",
+      "getArtifactParams"
+    ]
+  },
+  {
+    "operationId": "listRunArtifacts",
+    "method": "GET",
+    "path": "/v1/runs/{id}/artifacts",
+    "resource": "runs",
+    "successStatus": "200",
+    "nonJson": false,
+    "exports": [
+      "listRunArtifactsHeader",
+      "listRunArtifactsParams",
+      "listRunArtifactsQueryParams",
+      "listRunArtifactsResponse"
+    ]
+  },
+  {
+    "operationId": "getSignedObject",
+    "method": "GET",
+    "path": "/v1/objects/{token}",
+    "resource": "objects",
+    "successStatus": "200",
+    "nonJson": true,
+    "exports": [
+      "getSignedObjectParams"
+    ]
+  },
+  {
     "operationId": "getQueueWork",
     "method": "GET",
     "path": "/v1/queue/work",
@@ -2117,40 +2154,6 @@
     "exports": [
       "postIntakeCommandBody",
       "postIntakeCommandResponse"
-    ]
-  },
-  {
-    "operationId": "getArtifactsById",
-    "method": "GET",
-    "path": "/v1/artifacts/{id}",
-    "resource": "artifacts",
-    "successStatus": "200",
-    "nonJson": true,
-    "exports": [
-      "getArtifactsByIdParams"
-    ]
-  },
-  {
-    "operationId": "getRunsByIdArtifacts",
-    "method": "GET",
-    "path": "/v1/runs/{id}/artifacts",
-    "resource": "runs",
-    "successStatus": "200",
-    "nonJson": false,
-    "exports": [
-      "getRunsByIdArtifactsParams",
-      "getRunsByIdArtifactsResponse"
-    ]
-  },
-  {
-    "operationId": "getObjectsByToken",
-    "method": "GET",
-    "path": "/v1/objects/{token}",
-    "resource": "objects",
-    "successStatus": "200",
-    "nonJson": true,
-    "exports": [
-      "getObjectsByTokenParams"
     ]
   },
   {

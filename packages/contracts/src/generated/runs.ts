@@ -67,6 +67,42 @@ export const getRunsByIdEventsParams = zod.object({
   "id": zod.string()
 })
 
+/**
+ * @summary Evidence artifacts of one run, in id order
+ */
+export const listRunArtifactsParams = zod.object({
+  "id": zod.string()
+})
+
+export const listRunArtifactsQueryLimitDefault = 50;export const listRunArtifactsQueryCursorMax = 1024;
+
+export const listRunArtifactsQueryParams = zod.object({
+  "kind": zod.string().optional(),
+  "limit": zod.number().min(1).default(listRunArtifactsQueryLimitDefault).describe('Page size of a list, default 50. A value above 500 is lowered to 500.'),
+  "cursor": zod.string().max(listRunArtifactsQueryCursorMax).optional().describe('Opaque cursor from nextCursor of the previous page.')
+})
+
+export const listRunArtifactsHeader = zod.object({
+  "X-Forge-Project": zod.string().optional()
+})
+
+export const listRunArtifactsResponseItemsItemSha256RegExp = new RegExp('^[0-9a-f]{64}$');
+export const listRunArtifactsResponseItemsItemBytesMin = 0;
+
+export const listRunArtifactsResponse = zod.object({
+  "items": zod.array(zod.object({
+  "id": zod.string(),
+  "runId": zod.string(),
+  "kind": zod.string().describe('junit, coverage, log, trace, video, har, report, manual and so on'),
+  "key": zod.string().describe('qa/{tenant}/{project}/{ticket}/pass{N}/{name}'),
+  "sha256": zod.string().regex(listRunArtifactsResponseItemsItemSha256RegExp).optional(),
+  "bytes": zod.number().min(listRunArtifactsResponseItemsItemBytesMin),
+  "contentType": zod.string(),
+  "createdAt": zod.string().datetime({})
+})),
+  "nextCursor": zod.string().nullable()
+})
+
 export const getRunsByIdPlanParams = zod.object({
   "id": zod.string()
 })
@@ -207,13 +243,4 @@ export const getRunsByIdObservationsParams = zod.object({
 })
 
 export const getRunsByIdObservationsResponse = zod.any()
-
-/**
- * @summary Artifact index rows for a run
- */
-export const getRunsByIdArtifactsParams = zod.object({
-  "id": zod.string()
-})
-
-export const getRunsByIdArtifactsResponse = zod.any()
 

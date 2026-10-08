@@ -9,9 +9,14 @@ import zod from 'zod';
 
 
 /**
- * @summary Evidence artifact by id → 302 signed URL (s3/gcs) or stream (fs); cross-project 404
+ * 302 to a signed URL valid for 15 minutes, or 200 with the bytes when the object store is the fs kind. An artifact of a project the caller may not use is 404, and no URL is signed for it.
+ * @summary Download one evidence artifact
  */
-export const getArtifactsByIdParams = zod.object({
+export const getArtifactParams = zod.object({
   "id": zod.string()
+})
+
+export const getArtifactHeader = zod.object({
+  "X-Forge-Project": zod.string().optional()
 })
 

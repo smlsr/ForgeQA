@@ -77,3 +77,7 @@ Go side: `pkg/lib/db` (`WithTenant`, `WithSystem`), `pkg/lib/db/models` (one mod
 ## Skill self-tests (009)
 
 `db/migrations/009_skills.sql` adds `qa_skill_selftests (id, project_id, skill_key, version, status, output JSONB, created_at)` with an index on `(project_id, skill_key, created_at DESC)` for the newest-run lookup. `status` is `running` until the runtime answers, then `ok`, `failed` or `error`. `output` is the `SuiteResult` JSON, or `{"error": "<reason>"}` when the run could not complete. The table carries no `tenant_id`; the 005 pattern (the project belongs to the session tenant) is applied in the same migration, and `forgeqa_app` is granted the table.
+
+## Evidence index (010)
+
+`db/migrations/010_artifacts.sql` adds `qa_artifacts.created_at` (TIMESTAMPTZ, default `now()`), the age the evidence TTL sweeper compares with `evidence.ttlDays`; the index `qa_artifacts_run_kind (run_id, kind)` for `GET /v1/runs/{id}/artifacts?kind=`; and the unique index `qa_artifacts_run_key (run_id, object_key)`, so saving the same name twice for one run updates its row. The table keeps its 005 policy (the run's project belongs to the session tenant) and its `forgeqa_app` grant. The sweeper keeps an artifact whose `object_key` equals `qa_test_assets.object_key` of an approved, not retired asset, or `qa_manual_evidence.object_key` of a review whose `qa_manual_queue.state` is `accepted`.

@@ -9,9 +9,10 @@ import zod from 'zod';
 
 
 /**
- * @summary fs object-store mode only — HMAC-token download
+ * Mounted only when QA_OBJSTORE_KIND is fs. A malformed, forged or expired token is 404.
+ * @summary Bytes behind a signed URL of the fs object store; the token is the credential
  */
-export const getObjectsByTokenParams = zod.object({
+export const getSignedObjectParams = zod.object({
   "token": zod.string()
 })
 

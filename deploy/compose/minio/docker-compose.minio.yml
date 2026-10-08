@@ -1,0 +1,24 @@
+# Bucket bootstrap for the local MinIO. docker-compose.yml includes this file,
+# so `make compose-up` creates the evidence bucket (QA_EVIDENCE_BUCKET, default
+# forge-qa-evidence) once MinIO is healthy, then the init container exits 0.
+# qa-api does not wait for it: pkg/lib/objstore's readiness check (objstore)
+# fails until the bucket exists, which keeps /readyz honest.
+#
+# The MinIO image ships the `mc` client, so no extra image is pinned.
+
+services:
+  minio-init:
+    image: ${MINIO_IMAGE:?run scripts/versions-env.sh > deploy/compose/.env}
+    entrypoint: ["/bin/sh", "/init/init.sh"]
+    environment:
+      MINIO_ENDPOINT: http://minio:9000
+      MINIO_ROOT_USER: forgeqa
+      MINIO_ROOT_PASSWORD: forgeqa-local-only
+      QA_EVIDENCE_BUCKET: ${QA_EVIDENCE_BUCKET:-forge-qa-evidence}
+    volumes:
+      - ./init.sh:/init/init.sh:ro
+    networks: [forge-qa]
+    depends_on:
+      minio:
+        condition: service_healthy
+    restart: "no"
