@@ -1,0 +1,367 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="{{.MetaCSP}}">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Voice replay — {{.Doc.Scenario.Name}}</title>
+<style nonce="{{.Nonce}}">
+:root{--ink:#1b1f24;--muted:#57606a;--line:#d0d7de;--bg:#f6f8fa;--card:#fff;--pass:#116329;--pass-bg:#dafbe1;--fail:#82071e;--fail-bg:#ffebe9;--risk:#7d4e00;--risk-bg:#fff8c5;--caller:#0969da;--agent:#8250df;--dtmf:#bf3989;--overlap:#fb8500}
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--bg)}
+header,main{max-width:1280px;margin:0 auto;padding:16px}
+h1{font-size:20px;margin:0 0 4px}
+h2{font-size:15px;margin:0 0 8px}
+section{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:12px 14px;margin:0 0 14px}
+.muted{color:var(--muted)}
+.mono,code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px}
+.ids{display:flex;flex-wrap:wrap;gap:4px 16px;margin:4px 0}
+.banner{padding:8px 12px;border-radius:6px;border:1px solid var(--line);margin:8px 0;font-weight:600}
+.banner.pass{background:var(--pass-bg);color:var(--pass)}
+.banner.fail{background:var(--fail-bg);color:var(--fail)}
+.banner.risk{background:var(--risk-bg);color:var(--risk)}
+.banner span{font-weight:400}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 0;padding:0;list-style:none}
+.chip{display:inline-block;white-space:nowrap;padding:1px 8px;border-radius:10px;border:1px solid var(--line);font-size:12px;background:var(--bg)}
+.st-pass{color:var(--pass);background:var(--pass-bg)}
+.st-fail,.st-error{color:var(--fail);background:var(--fail-bg)}
+.st-risk,.st-skipped{color:var(--risk);background:var(--risk-bg)}
+.players{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:12px}
+.players audio{width:100%}
+.channels button{font:inherit;padding:2px 10px;border:1px solid var(--line);border-radius:4px;background:var(--bg);cursor:pointer}
+.channels button[aria-pressed="true"]{background:var(--ink);color:#fff}
+.timeline svg{width:100%;height:auto;display:block;background:var(--bg);border:1px solid var(--line);border-radius:4px}
+.timeline .bar{cursor:pointer;opacity:.85}
+.timeline .bar.caller{fill:var(--caller)}
+.timeline .bar.agent{fill:var(--agent)}
+.timeline .bar.active{opacity:1;stroke:var(--ink);stroke-width:2}
+.timeline .overlap{fill:var(--overlap);fill-opacity:.25;stroke:var(--overlap);stroke-dasharray:4 2}
+.timeline .dtmf{fill:var(--dtmf);stroke:var(--dtmf)}
+.timeline .tick{stroke:var(--line)}
+.timeline text{font-size:11px;fill:var(--muted)}
+.timeline .lane{font-weight:600}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:6px;font-size:12px;color:var(--muted)}
+.layout{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:14px;align-items:start}
+@media (max-width:980px){.layout{grid-template-columns:minmax(0,1fr)}}
+table{width:100%;border-collapse:collapse}
+th,td{border-top:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+th{font-size:12px;color:var(--muted);font-weight:600;border-top:0}
+.scroll{overflow-x:auto}
+#native td{word-break:break-word}
+.transcript td.col{width:50%}
+.transcript tr.turn{cursor:pointer}
+.transcript tr.turn.active td.filled{background:#ddf4ff}
+.cell .meta{font-size:12px;color:var(--muted);margin-bottom:2px}
+.cell .label{display:inline-block;min-width:68px;font-size:12px;color:var(--muted)}
+.cell p{margin:2px 0}
+.cell.caller{border-left:3px solid var(--caller);padding-left:8px}
+.cell.agent{border-left:3px solid var(--agent);padding-left:8px}
+.dtmf-chip{background:#ffeff7;color:var(--dtmf);border-color:var(--dtmf)}
+.panel-empty{padding:8px 10px;background:var(--risk-bg);color:var(--risk);border-radius:4px}
+.layout3{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+.links{display:flex;flex-wrap:wrap;gap:6px 16px;margin:0;padding:0;list-style:none}
+a{color:#0550ae}
+</style>
+</head>
+<body>
+<header>
+<h1>Voice replay — {{.Doc.Scenario.Name}}</h1>
+<div class="ids muted">
+<span>Route <code>{{.Doc.Scenario.Route}}</code></span>
+<span>Transaction <code>{{.Doc.IDs.TransactionID}}</code></span>
+{{- with .Doc.IDs.ServerCID}}
+<span>Server CID <code>{{.}}</code></span>
+{{- end}}
+{{- with .Doc.IDs.ClientCID}}
+<span>Client CID <code>{{.}}</code></span>
+{{- end}}
+{{- with .Doc.IDs.RunID}}
+<span>Run <code>{{.}}</code></span>
+{{- end}}
+{{- with .Doc.Scenario.ID}}
+<span>Scenario <code>{{.}}</code></span>
+{{- end}}
+</div>
+<div class="banner {{.Doc.Overall}}" role="status" id="classification" data-class="{{.Doc.Classification.Class}}">
+Overall: {{.Doc.Overall}} · Classification: {{.Doc.Classification.Class}}
+{{- with .Doc.Classification.Reason}} <span>— {{.}}</span>{{end}}
+</div>
+<ul class="chips" aria-label="Verdict per acceptance criterion">
+{{- range .Doc.Verdicts}}
+<li class="chip st-{{.Status}}">{{.ACID}}: {{.Status}} ({{.Tests}} {{if eq .Tests 1}}test{{else}}tests{{end}}{{if .Failed}}, {{.Failed}} failed{{end}})</li>
+{{- else}}
+<li class="chip">No acceptance criteria named</li>
+{{- end}}
+</ul>
+</header>
+<main>
+<section aria-labelledby="audio-h">
+<h2 id="audio-h">Audio</h2>
+<div class="players">
+{{- range .Players}}
+<div class="player" id="player-{{.Role}}">
+<h3>{{.Label}}</h3>
+{{- if .URL}}
+<audio id="{{.ID}}" data-role="{{.Role}}" controls preload="metadata" crossorigin="anonymous" src="{{.URL}}"></audio>
+<div class="channels" role="group" aria-label="Channel for {{.Label}}" data-for="{{.ID}}">
+{{- range .Buttons}}
+<button type="button" data-mode="{{.Mode}}" aria-pressed="{{.Pressed}}">{{.Label}}</button>
+{{- end}}
+</div>
+{{- else}}
+<div class="panel-empty">Audio not produced for this run.</div>
+{{- end}}
+</div>
+{{- end}}
+</div>
+</section>
+
+<section class="timeline" aria-labelledby="timeline-h">
+<h2 id="timeline-h">Timeline <span class="muted">({{ms .Doc.Timeline.DurationMs}})</span></h2>
+<svg viewBox="0 0 {{.Axis}} {{.SVGHeight}}" role="img" aria-label="Call timeline: caller on the top lane, agent on the bottom lane">
+{{- range .Ticks}}
+<line class="tick" x1="{{.X}}" y1="0" x2="{{.X}}" y2="{{$.SVGHeight}}"></line>
+<text x="{{.X}}" y="{{$.SVGHeight}}" dx="2" dy="-2">{{.Label}}</text>
+{{- end}}
+{{- range .Overlaps}}
+<rect class="overlap" data-start="{{.Start}}" data-end="{{.End}}" x="{{.X}}" y="6" width="{{.W}}" height="{{$.OverlapH}}"><title>{{.Title}}</title></rect>
+{{- end}}
+{{- range .Bars}}
+<rect class="bar {{.Party}}" data-turn="{{.Index}}" data-start="{{.Start}}" data-end="{{.End}}" x="{{.X}}" y="{{.Y}}" width="{{.W}}" height="{{.H}}"><title>{{.Title}}</title></rect>
+{{- end}}
+{{- range .Marks}}
+<g class="dtmf" data-start="{{.AtMs}}" data-end="{{.AtMs}}"><title>{{.Title}}</title><line x1="{{.X}}" y1="{{.Y}}" x2="{{.X}}" y2="{{.Y2}}"></line><polygon points="{{.Points}}"></polygon></g>
+{{- end}}
+<line id="playhead" x1="0" y1="0" x2="0" y2="{{.SVGHeight}}" stroke="#1b1f24" stroke-width="2" data-duration="{{.Doc.Timeline.DurationMs}}" data-axis="{{.Axis}}"></line>
+</svg>
+<div class="legend">
+<span><strong>Top lane</strong> caller</span>
+<span><strong>Bottom lane</strong> agent</span>
+<span>{{len .Doc.Timeline.Overlaps}} overlap {{if eq (len .Doc.Timeline.Overlaps) 1}}region{{else}}regions{{end}} (dashed)</span>
+<span>{{len .Doc.Timeline.DTMF}} DTMF {{if eq (len .Doc.Timeline.DTMF) 1}}marker{{else}}markers{{end}}</span>
+</div>
+{{- if .Doc.Timeline.DTMF}}
+<ul class="chips" aria-label="DTMF markers">
+{{- range .Doc.Timeline.DTMF}}
+<li class="chip dtmf-chip">DTMF {{.Digits}} at {{ms .AtMs}} ({{.Party}}, turn {{.Turn}})</li>
+{{- end}}
+</ul>
+{{- end}}
+{{- if .Doc.Timeline.Overlaps}}
+<ul class="chips" aria-label="Overlap regions">
+{{- range .Doc.Timeline.Overlaps}}
+<li class="chip st-risk">Overlap {{ms .StartMs}} to {{ms .EndMs}} (turns {{index .Turns 0}} and {{index .Turns 1}})</li>
+{{- end}}
+</ul>
+{{- end}}
+</section>
+
+<div class="layout">
+<section aria-labelledby="transcript-h">
+<h2 id="transcript-h">Transcript</h2>
+<div class="scroll">
+<table class="transcript">
+<thead><tr><th scope="col">Caller ({{.Caller}})</th><th scope="col">Agent ({{.Agent}})</th></tr></thead>
+<tbody>
+{{- range .Turns}}
+<tr class="turn" id="turn-{{.Index}}" data-start="{{.StartMs}}" data-end="{{.EndMs}}">
+{{- if .Caller}}
+<td class="col filled">{{template "cell" .}}</td><td class="col"></td>
+{{- else}}
+<td class="col"></td><td class="col filled">{{template "cell" .}}</td>
+{{- end}}
+</tr>
+{{- else}}
+<tr><td colspan="2" class="muted">No turns were observed.</td></tr>
+{{- end}}
+</tbody>
+</table>
+</div>
+</section>
+
+<aside>
+<section aria-labelledby="native-h" id="native">
+<h2 id="native-h">twoway native</h2>
+{{- if .Doc.Native}}
+<div class="scroll">
+<table>
+<thead><tr><th scope="col">Test</th><th scope="col">Expected</th><th scope="col">Have</th><th scope="col">Status</th></tr></thead>
+<tbody>
+{{- range .Doc.Native}}
+<tr>
+<td>{{.Name}}<div class="muted mono">{{.Source}} {{.Location}}</div>{{with .ACID}}<div class="muted">{{.}}</div>{{end}}</td>
+<td class="mono"><span class="muted">{{.Op}}</span> {{.Expected}}</td>
+<td class="mono">{{if .Have}}{{.Have}}{{else}}—{{end}}</td>
+<td><span class="chip st-{{.Status}}">{{.Status}}</span></td>
+</tr>
+{{- end}}
+</tbody>
+</table>
+</div>
+{{- else}}
+<p class="muted">twoway reported no native results.</p>
+{{- end}}
+</section>
+</aside>
+</div>
+
+<section aria-labelledby="agent-h" id="agent">
+<h2 id="agent-h">Agent assertions</h2>
+{{- if .Doc.Agent}}
+<div class="scroll">
+<table>
+<thead><tr><th scope="col">Kind</th><th scope="col">Target</th><th scope="col">Threshold</th><th scope="col">Measured</th><th scope="col">AC</th><th scope="col">Status</th><th scope="col">Rationale</th></tr></thead>
+<tbody>
+{{- range .Doc.Agent}}
+<tr>
+<td>{{.Kind}}</td>
+<td>{{.Target}}</td>
+<td class="mono">{{.Threshold}}</td>
+<td class="mono">{{.Measured}}</td>
+<td>{{.ACID}}</td>
+<td><span class="chip st-{{.Status}}">{{.Status}}</span></td>
+<td>{{.Rationale}}</td>
+</tr>
+{{- end}}
+</tbody>
+</table>
+</div>
+{{- else}}
+<p class="muted">No agent-side assertions were evaluated.</p>
+{{- end}}
+</section>
+
+<div class="layout3">
+{{- range .Panels}}
+<section aria-labelledby="{{.ID}}-h" id="{{.ID}}">
+<h2 id="{{.ID}}-h">{{.Title}}</h2>
+{{- if .Panel.Produced}}
+{{- if .Panel.Rows}}
+<table>
+<tbody>
+{{- range .Panel.Rows}}
+<tr><th scope="row">{{.Label}}</th><td class="mono">{{.Value}}{{with .Note}}<div class="muted">{{.}}</div>{{end}}</td></tr>
+{{- end}}
+</tbody>
+</table>
+{{- else}}
+<p class="muted">The artifact has no values this page summarises.</p>
+{{- end}}
+{{- else}}
+<div class="panel-empty">{{.Panel.Message}}</div>
+{{- end}}
+</section>
+{{- end}}
+</div>
+
+<section aria-labelledby="raw-h" id="raw">
+<h2 id="raw-h">Raw artifacts</h2>
+<ul class="links">
+{{- range .Doc.Artifacts}}
+<li>{{.Source}}: {{if .URL}}<a href="{{.URL}}" rel="noreferrer noopener">download</a>{{else}}<span class="muted">{{if .Produced}}stored with the run{{else}}not produced{{end}}</span>{{end}}</li>
+{{- end}}
+</ul>
+</section>
+</main>
+<script nonce="{{.Nonce}}">
+(function () {
+  var rows = [].slice.call(document.querySelectorAll('[data-start]'));
+  var audios = [].slice.call(document.querySelectorAll('audio'));
+  var head = document.getElementById('playhead');
+  var total = Number(head.getAttribute('data-duration')) || 1;
+  var axis = Number(head.getAttribute('data-axis')) || 1000;
+  var graphs = {};
+
+  function show(ms) {
+    var x = Math.round(ms * axis / total);
+    head.setAttribute('x1', x);
+    head.setAttribute('x2', x);
+    rows.forEach(function (el) {
+      var on = ms >= Number(el.getAttribute('data-start')) && ms <= Number(el.getAttribute('data-end'));
+      if (on) { el.classList.add('active'); } else { el.classList.remove('active'); }
+    });
+  }
+
+  audios.forEach(function (a) {
+    a.addEventListener('timeupdate', function () { show(a.currentTime * 1000); });
+    a.addEventListener('seeked', function () { show(a.currentTime * 1000); });
+  });
+
+  rows.forEach(function (el) {
+    el.addEventListener('click', function () {
+      var t = Number(el.getAttribute('data-start')) / 1000;
+      audios.forEach(function (a) { try { a.currentTime = t; } catch (e) { } });
+      show(t * 1000);
+    });
+  });
+
+  function graph(a) {
+    if (graphs[a.id]) { return graphs[a.id]; }
+    var Ctx = window.AudioContext || window.webkitAudioContext;
+    if (!Ctx) { return null; }
+    var ctx = new Ctx();
+    var src = ctx.createMediaElementSource(a);
+    var g = { ctx: ctx, split: ctx.createChannelSplitter(2), merge: ctx.createChannelMerger(2) };
+    src.connect(g.split);
+    graphs[a.id] = g;
+    return g;
+  }
+
+  function route(g, mode) {
+    g.split.disconnect();
+    g.merge.disconnect();
+    if (mode === 'L') {
+      g.split.connect(g.merge, 0, 0);
+      g.split.connect(g.merge, 0, 1);
+    } else if (mode === 'R') {
+      g.split.connect(g.merge, 1, 0);
+      g.split.connect(g.merge, 1, 1);
+    } else {
+      g.split.connect(g.merge, 0, 0);
+      g.split.connect(g.merge, 1, 1);
+    }
+    g.merge.connect(g.ctx.destination);
+  }
+
+  [].slice.call(document.querySelectorAll('.channels')).forEach(function (group) {
+    var audio = document.getElementById(group.getAttribute('data-for'));
+    var buttons = [].slice.call(group.querySelectorAll('button'));
+    buttons.forEach(function (b) {
+      b.addEventListener('click', function () {
+        buttons.forEach(function (o) { o.setAttribute('aria-pressed', o === b ? 'true' : 'false'); });
+        var g = graph(audio);
+        if (g) { route(g, b.getAttribute('data-mode')); g.ctx.resume(); }
+      });
+    });
+  });
+}());
+</script>
+</body>
+</html>
+
+{{define "cell"}}<div class="cell {{.Party}}">
+<div class="meta">Turn {{.Index}}{{if .Lang}} · {{.Lang}}{{end}} · {{ms .StartMs}} to {{ms .EndMs}}</div>
+{{- if .DTMF}}
+<span class="chip dtmf-chip">DTMF {{.DTMF}} at {{ms .StartMs}}</span>
+{{- end}}
+{{- if .Scripted}}
+<p><span class="label">Scripted</span>{{.Scripted}}</p>
+{{- end}}
+{{- if or .ASR .Scripted}}
+<p><span class="label">ASR</span>{{if .ASR}}{{.ASR}}{{else}}<span class="muted">—</span>{{end}}</p>
+{{- end}}
+{{- if .Translated}}
+<p><span class="label">Translated</span>{{.Translated}}</p>
+{{- end}}
+{{- if or .WER .ASR .Scripted}}
+<p><span class="label">WER</span>{{wer .WER}}</p>
+{{- end}}
+{{- if .QualityFlags}}
+<ul class="chips" aria-label="Quality flags">
+{{- range .QualityFlags}}
+<li class="chip st-risk">{{.}}</li>
+{{- end}}
+</ul>
+{{- end}}
+</div>{{end}}

@@ -1,0 +1,2280 @@
+[
+  {
+    "operationId": "getHealthz",
+    "method": "GET",
+    "path": "/healthz",
+    "resource": "health",
+    "successStatus": "200",
+    "nonJson": false,
+    "exports": [
+      "getHealthzResponse"
+    ]
+  },
+  {
+    "operationId": "getReadyz",
+    "method": "GET",
+    "path": "/readyz",
+    "resource": "health",
+    "successStatus": "200",
+    "nonJson": false,
+    "exports": [
+      "getReadyzResponse"
+    ]
+  },
+  {
+    "operationId": "listProjects",
+    "method": "GET",
+    "path": "/v1/projects",
+    "resource": "projects",
+    "successStatus": "200",
+    "nonJson": false,
+    "exports": [
+      "listProjectsHeader",
+      "listProjectsResponse"
+    ]
+  },
+  {
+    "operationId": "createProject",
+    "method": "POST",
+    "path": "/v1/projects",
+    "resource": "projects",
+    "successStatus": "201",
+    "nonJson": false,
+    "exports": [
+      "createProjectBody",
+      "createProjectResponse"
+    ]
+  },
+  {
+    "operationId": "getProjectsById",
+    "method": "GET",
+    "path": "/v1/projects/{id}",
+    "resource": "projects",
+    "successStatus": "200",
+    "nonJson": false,
+    "exports": [
+      "getProjectsByIdParams",
+      "getProjectsByIdResponse"
+    ]
+  },
+  {
+    "operationId": "getRuns",
+    "method": "GET",
+    "path": "/v1/runs",
+    "resource": "runs",
+    "successStatus": "200",
+    "nonJson": false,
+    "exports": [
+      "getRunsHeader",
+      "getRunsResponse"
+    ]
+  },
+  {
+    "operationId": "startRun",
+    "method": "POST",
+    "path": "/v1/runs",
+    "resource": "runs",
+    "successStatus": "202",
+    "nonJson": false,
+    "exports": [
+      "startRunHeader",
+      "startRunBody",
+      "startRunResponse"
+    ]
+  },
+  {
+    "operationId": "getRunsById",
+    "method": "GET",
+    "path": "/v1/runs/{id}",
+    "resource": "runs",
+    "successStatus": "200",
+    "nonJson": false,
+    "exports": [
+      "getRunsByIdParams",
+      "getRunsByIdResponse"
+    ]
+  },
+  {
+    "operationId": "getRunsByIdEvents",
+    "method": "GET",
+    "path": "/v1/runs/{id}/events",
+    "resource": "runs",
+    "successStatus": "200",
+    "nonJson": true,
+    "exports": [
+      "getRunsByIdEventsParams"
+    ]
+  },
+  {
+    "operationId": "getQueueManual",
+    "method": "GET",
+    "path": "/v1/queue/manual",
+    "resource": "manual",
+    "successStatus": "200",
+    "nonJson": false,
+    "exports": [
+      "getQueueManualHeader",
+      "getQueueManualResponse"
+    ]
+  },
+  {
+    "operationId": "postQueueManualByIdAccept",
+    "method": "POST",
+    "path": "/v1/queue/manual/{id}/accept",
+    "resource": "manual",
+    "successStatus": "200",
+    "nonJson": false,
+    "exports": [
+      "postQueueManualByIdAcceptParams",
+      "postQueueManualByIdAcceptBody",
+      "postQueueManualByIdAcceptResponse"
+    ]
+  },
+  {
+    "operationId": "postQueueManualByIdReject",
+    "method": "POST",
+    "path": "/v1/queue/manual/{id}/reject",
+    "resource": "manual",
+    "successStatus": "200",
+    "nonJson": false,
+    "exports": [
+      "postQueueManualByIdRejectParams",
+      "postQueueManualByIdRejectBody",
+      "postQueueManualByIdRejectResponse"
+    ]
+  },
+  {
+    "operationId": "getLibrary",
+    "method": "GET",
+    "path": "/v1/library",
+    "resource": "library",
+    "successStatus": "200",
+    "nonJson": false,
+    "exports": [
+      "getLibraryHeader",
+      "getLibraryQueryParams",
+      "getLibraryResponse"
+    ]
+  },
+  {
+    "operationId": "getSkillsCatalog",
+    "method": "GET",
+    "path": "/v1/skills/catalog",
+    "resource": "skills",
+    "successStatus": "200",
+    "nonJson": false,
+    "exports": [
+      "getSkillsCatalogHeader",
+      "getSkillsCatalogQueryParams",
+      "getSkillsCatalogResponse"
+    ]
+  },
+  {
+    "operationId": "getSkills",
+    "method": "GET",
+    "path": "/v1/skills",
+    "resource": "skills",
+    "successStatus": "200",
+    "nonJson": false,
+    "exports": [
+      "getSkillsHeader",
+      "getSkillsQueryParams",
+      "getSkillsResponse"
+    ]
+  },
+  {
+    "operationId": "postSkillsImport",
+    "method": "POST",
+    "path": "/v1/skills/import",
+    "resource": "skills",
+    "successStatus": "201",
+    "nonJson": false,
+    "exports": [
+      "postSkillsImportHeader",
+      "postSkillsImportBody",
+      "postSkillsImportResponse"
+    ]
+  },
+  {
+    "operationId": "deleteSkillsBySkillKey",
+    "method": "DELETE",
+    "path": "/v1/skills/{skillKey}",
+    "resource": "skills",
+    "successStatus": null,
+    "nonJson": false,
+    "exports": [
+      "deleteSkillsBySkillKeyHeader",
+      "deleteSkillsBySkillKeyParams"
+    ]
+  },
+  {
+    "operationId": "patchSkillsBySkillKey",
+    "method": "PATCH",
+    "path": "/v1/skills/{skillKey}",
+    "resource": "skills",
+    "successStatus": "200",
+    "nonJson": false,
+    "exports": [
+      "patchSkillsBySkillKeyHeader",
+      "patchSkillsBySkillKeyParams",
+      "patchSkillsBySkillKeyBody",
+      "patchSkillsBySkillKeyResponse"
+    ]
+  },
+  {
+    "operationId": "getSkillsBySkillKeySelftest",
+    "method": "GET",
+    "path": "/v1/skills/{skillKey}/selftest",
+    "resource": "skills",
+    "successStatus": "200",
+    "nonJson": false,
+    "exports": [
+      "getSkillsBySkillKeySelftestHeader",
+      "getSkillsBySkillKeySelftestParams",
+      "getSkillsBySkillKeySelftestResponse"
+    ]
+  },
+  {
+    "operationId": "postSkillsBySkillKeySelftest",
+    "method": "POST",
+    "path": "/v1/skills/{skillKey}/selftest",
+    "resource": "skills",
+    "successStatus": "202",
+    "nonJson": false,
+    "exports": [
+      "postSkillsBySkillKeySelftestHeader",
+      "postSkillsBySkillKeySelftestParams",
+      "postSkillsBySkillKeySelftestResponse"
+    ]
+  },
+  {
+    "operationId": "getSkillsBySkillKeySelftestEvents",
+    "method": "GET",
+    "path": "/v1/skills/{skillKey}/selftest/events",
+    "resource": "skills",
+    "successStatus": "200",
+    "nonJson": true,
+    "exports": [
+      "getSkillsBySkillKeySelftestEventsHeader",
+      "getSkillsBySkillKeySelftestEventsParams"
+    ]
+  },
+  {
+    "operationId": "getSkillsBySkillKeyManifest",
+    "method": "GET",
+    "path": "/v1/skills/{skillKey}/manifest",
+    "resource": "skills",
+    "successStatus": "200",
+    "nonJson": false,
+    "exports": [
+      "getSkillsBySkillKeyManifestHeader",
+      "getSkillsBySkillKeyManifestParams",
+      "getSkillsBySkillKeyManifestQueryParams",
+      "getSkillsBySkillKeyManifestResponse"
+    ]
+  },
+  {
+    "operationId": "getQueueWork",
+    "method": "GET",
+    "path": "/v1/queue/work",
+    "resource": "queue",
+    "successStatus": "200",
+    "nonJson": false,
+    "exports": [
+      "getQueueWorkHeader",
+      "getQueueWorkResponse"
+    ]
+  },
+  {
+    "operationId": "getTicketsByRef",
+    "method": "GET",
+    "path": "/v1/tickets/{ref}",
+    "resource": "tickets",
+    "successStatus": "200",
+    "nonJson": false,
+    "exports": [
+      "getTicketsByRefHeader",
+      "getTicketsByRefParams",
+      "getTicketsByRefResponse"
+    ]
+  },
+  {
+    "operationId": "putTicketsByRef",
+    "method": "PUT",
+    "path": "/v1/tickets/{ref}",
+    "resource": "tickets",
+    "successStatus": "200",
+    "nonJson": false,
+    "exports": [
+      "putTicketsByRefHeader",
+      "putTicketsByRefParams",
+      "putTicketsByRefBody",
+      "putTicketsByRefResponse"
+    ]
+  },
+  {
+    "operationId": "getRunsByIdPlan",
+    "method": "GET",
+    "path": "/v1/runs/{id}/plan",
+    "resource": "runs",
+    "successStatus": "200",
+    "nonJson": false,
+    "exports": [
+      "getRunsByIdPlanParams",
+      "getRunsByIdPlanResponse"
+    ]
+  },
+  {
+    "operationId": "postRunsByIdPlan",
+    "method": "POST",
+    "path": "/v1/runs/{id}/plan",
+    "resource": "runs",
+    "successStatus": "200",
+    "nonJson": false,
+    "exports": [
+      "postRunsByIdPlanParams",
+      "postRunsByIdPlanBody",
+      "postRunsByIdPlanResponse"
+    ]
+  },
+  {
+    "operationId": "getInventory",
+    "method": "GET",
+    "path": "/v1/inventory",
+    "resource": "inventory",
+    "successStatus": "200",
+    "nonJson": false,
+    "exports": [
+      "getInventoryHeader",
+      "getInventoryResponse"
+    ]
+  },
+  {
+    "operationId": "getStrategies",
+    "method": "GET",
+    "path": "/v1/strategies",
+    "resource": "strategies",
+    "successStatus": "200",
+    "nonJson": false,
+    "exports": [
+      "getStrategiesHeader",
+      "getStrategiesResponse"
+    ]
+  },
+  {
+    "operationId": "postStrategies",
+    "method": "POST",
+    "path": "/v1/strategies",
+    "resource": "strategies",
+    "successStatus": "201",
+    "nonJson": false,
+    "exports": [
+      "postStrategiesResponse"
+    ]
+  },
+  {
+    "operationId": "getMemory",
+    "method": "GET",
+    "path": "/v1/memory",
+    "resource": "memory",
+    "successStatus": "200",
+    "nonJson": false,
+    "exports": [
+      "getMemoryHeader",
+      "getMemoryResponse"
+    ]
+  },
+  {
+    "operationId": "postMemory",
+    "method": "POST",
+    "path": "/v1/memory",
+    "resource": "memory",
+    "successStatus": "200",
+    "nonJson": false,
+    "exports": [
+      "postMemoryResponse"
+    ]
+  },
+  {
+    "operationId": "postScout",
+    "method": "POST",
+    "path": "/v1/scout",
+    "resource": "scout",
+    "successStatus": "202",
+    "nonJson": false,
+    "exports": [
+      "postScoutHeader",
+      "postScoutResponse"
+    ]
+  },
+  {
+    "operationId": "getAreas",
+    "method": "GET",
+    "path": "/v1/areas",
+    "resource": "areas",
+    "successStatus": "200",
+    "nonJson": false,
+    "exports": [
+      "getAreasHeader",
+      "getAreasResponse"
+    ]
+  },
+  {
+    "operationId": "postAreas",
+    "method": "POST",
+    "path": "/v1/areas",
+    "resource": "areas",
+    "successStatus": "201",
+    "nonJson": false,
+    "exports": [
+      "postAreasResponse"
+    ]
+  },
+  {
+    "operationId": "getRegressionPlans",
+    "method": "GET",
+    "path": "/v1/regression/plans",
+    "resource": "regression",
+    "successStatus": "200",
+    "nonJson": false,
+    "exports": [
+      "getRegressionPlansHeader",
+      "getRegressionPlansResponse"
+    ]
+  },
+  {
+    "operationId": "postRegressionPlans",
+    "method": "POST",
+    "path": "/v1/regression/plans",
+    "resource": "regression",
+    "successStatus": "201",
+    "nonJson": false,
+    "exports": [
+      "postRegressionPlansResponse"
+    ]
+  },
+  {
+    "operationId": "postRegressionPlansByIdRun",
+    "method": "POST",
+    "path": "/v1/regression/plans/{id}/run",
+    "resource": "regression",
+    "successStatus": "202",
+    "nonJson": false,
+    "exports": [
+      "postRegressionPlansByIdRunParams",
+      "postRegressionPlansByIdRunResponse"
+    ]
+  },
+  {
+    "operationId": "getVoiceScenarios",
+    "method": "GET",
+    "path": "/v1/voice/scenarios",
+    "resource": "voice",
+    "successStatus": "200",
+    "nonJson": false,
+    "exports": [
+      "getVoiceScenariosHeader",
+      "getVoiceScenariosResponse"
+    ]
+  },
+  {
+    "operationId": "postVoiceScenarios",
+    "method": "POST",
+    "path": "/v1/voice/scenarios",
+    "resource": "voice",
+    "successStatus": "201",
+    "nonJson": false,
+    "exports": [
+      "postVoiceScenariosBody",
+      "postVoiceScenariosResponse"
+    ]
+  },
+  {
+    "operationId": "postVoiceScenariosByIdRun",
+    "method": "POST",
+    "path": "/v1/voice/scenarios/{id}/run",
+    "resource": "voice",
+    "successStatus": "202",
+    "nonJson": false,
+    "exports": [
+      "postVoiceScenariosByIdRunParams",
+      "postVoiceScenariosByIdRunResponse"
+    ]
+  },
+  {
+    "operationId": "getRepoTree",
+    "method": "GET",
+    "path": "/v1/repo/tree",
+    "resource": "repo",
+    "successStatus": "200",
+    "nonJson": false,
+    "exports": [
+      "getRepoTreeHeader",
+      "getRepoTreeResponse"
+    ]
+  },
+  {
+    "operationId": "postRepoPropose",
+    "method": "POST",
+    "path": "/v1/repo/propose",
+    "resource": "repo",
+    "successStatus": "201",
+    "nonJson": false,
+    "exports": [
+      "postRepoProposeBody",
+      "postRepoProposeResponse"
+    ]
+  },
+  {
+    "operationId": "getReportsLedger",
+    "method": "GET",
+    "path": "/v1/reports/ledger",
+    "resource": "reports",
+    "successStatus": "200",
+    "nonJson": false,
+    "exports": [
+      "getReportsLedgerHeader",
+      "getReportsLedgerResponse"
+    ]
+  },
+  {
+    "operationId": "getReportsMonthly",
+    "method": "GET",
+    "path": "/v1/reports/monthly",
+    "resource": "reports",
+    "successStatus": "200",
+    "nonJson": false,
+    "exports": [
+      "getReportsMonthlyHeader",
+      "getReportsMonthlyQueryParams",
+      "getReportsMonthlyResponse"
+    ]
+  },
+  {
+    "operationId": "postSetupScan",
+    "method": "POST",
+    "path": "/v1/setup/scan",
+    "resource": "setup",
+    "successStatus": "200",
+    "nonJson": false,
+    "exports": [
+      "postSetupScanResponse"
+    ]
+  },
+  {
+    "operationId": "getConfigRevisions",
+    "method": "GET",
+    "path": "/v1/config/revisions",
+    "resource": "config",
+    "successStatus": "200",
+    "nonJson": false,
+    "exports": [
+      "getConfigRevisionsHeader",
+      "getConfigRevisionsResponse"
+    ]
+  },
+  {
+    "operationId": "getOutputsByRunIdByKind",
+    "method": "GET",
+    "path": "/v1/outputs/{runId}/{kind}",
+    "resource": "outputs",
+    "successStatus": "200",
+    "nonJson": false,
+    "exports": [
+      "getOutputsByRunIdByKindParams",
+      "getOutputsByRunIdByKindResponse"
+    ]
+  },
+  {
+    "operationId": "postQueueManualStart",
+    "method": "POST",
+    "path": "/v1/queue/manual/start",
+    "resource": "manual",
+    "successStatus": "201",
+    "nonJson": false,
+    "exports": [
+      "postQueueManualStartHeader",
+      "postQueueManualStartBody",
+      "postQueueManualStartResponse"
+    ]
+  },
+  {
+    "operationId": "getQueueManualById",
+    "method": "GET",
+    "path": "/v1/queue/manual/{id}",
+    "resource": "manual",
+    "successStatus": "200",
+    "nonJson": false,
+    "exports": [
+      "getQueueManualByIdParams",
+      "getQueueManualByIdResponse"
+    ]
+  },
+  {
+    "operationId": "putQueueManualByIdAcs",
+    "method": "PUT",
+    "path": "/v1/queue/manual/{id}/acs",
+    "resource": "manual",
+    "successStatus": "200",
+    "nonJson": false,
+    "exports": [
+      "putQueueManualByIdAcsParams",
+      "putQueueManualByIdAcsBody",
+      "putQueueManualByIdAcsResponse"
+    ]
+  },
+  {
+    "operationId": "getQueueManualByIdEvidence",
+    "method": "GET",
+    "path": "/v1/queue/manual/{id}/evidence",
+    "resource": "manual",
+    "successStatus": "200",
+    "nonJson": false,
+    "exports": [
+      "getQueueManualByIdEvidenceParams",
+      "getQueueManualByIdEvidenceResponse"
+    ]
+  },
+  {
+    "operationId": "postQueueManualByIdEvidence",
+    "method": "POST",
+    "path": "/v1/queue/manual/{id}/evidence",
+    "resource": "manual",
+    "successStatus": "201",
+    "nonJson": false,
+    "exports": [
+      "postQueueManualByIdEvidenceParams",
+      "postQueueManualByIdEvidenceBody",
+      "postQueueManualByIdEvidenceResponse"
+    ]
+  },
+  {
+    "operationId": "getQueueManualByIdEvidenceByEvidenceId",
+    "method": "GET",
+    "path": "/v1/queue/manual/{id}/evidence/{evidenceId}",
+    "resource": "manual",
+    "successStatus": "200",
+    "nonJson": false,
+    "exports": [
+      "getQueueManualByIdEvidenceByEvidenceIdParams",
+      "getQueueManualByIdEvidenceByEvidenceIdResponse"
+    ]
+  },
+  {
+    "operationId": "deleteQueueManualByIdEvidenceByEvidenceId",
+    "method": "DELETE",
+    "path": "/v1/queue/manual/{id}/evidence/{evidenceId}",
+    "resource": "manual",
+    "successStatus": null,
+    "nonJson": false,
+    "exports": [
+      "deleteQueueManualByIdEvidenceByEvidenceIdParams"
+    ]
+  },
+  {
+    "operationId": "postQueueManualByIdSubmit",
+    "method": "POST",
+    "path": "/v1/queue/manual/{id}/submit",
+    "resource": "manual",
+    "successStatus": "200",
+    "nonJson": false,
+    "exports": [
+      "postQueueManualByIdSubmitParams",
+      "postQueueManualByIdSubmitBody",
+      "postQueueManualByIdSubmitResponse"
+    ]
+  },
+  {
+    "operationId": "getTickets",
+    "method": "GET",
+    "path": "/v1/tickets",
+    "resource": "tickets",
+    "successStatus": "200",
+    "nonJson": false,
+    "exports": [
+      "getTicketsResponse"
+    ]
+  },
+  {
+    "operationId": "postTickets",
+    "method": "POST",
+    "path": "/v1/tickets",
+    "resource": "tickets",
+    "successStatus": "201",
+    "nonJson": false,
+    "exports": [
+      "postTicketsBody",
+      "postTicketsResponse"
+    ]
+  },
+  {
+    "operationId": "postTicketsByRefLinkJira",
+    "method": "POST",
+    "path": "/v1/tickets/{ref}/link-jira",
+    "resource": "tickets",
+    "successStatus": "200",
+    "nonJson": false,
+    "exports": [
+      "postTicketsByRefLinkJiraParams",
+      "postTicketsByRefLinkJiraBody",
+      "postTicketsByRefLinkJiraResponse"
+    ]
+  },
+  {
+    "operationId": "getTicketsByRefGate",
+    "method": "GET",
+    "path": "/v1/tickets/{ref}/gate",
+    "resource": "tickets",
+    "successStatus": "200",
+    "nonJson": false,
+    "exports": [
+      "getTicketsByRefGateParams",
+      "getTicketsByRefGateResponse"
+    ]
+  },
+  {
+    "operationId": "postPhasesRun",
+    "method": "POST",
+    "path": "/v1/phases/run",
+    "resource": "phases",
+    "successStatus": "202",
+    "nonJson": false,
+    "exports": [
+      "postPhasesRunBody",
+      "postPhasesRunResponse"
+    ]
+  },
+  {
+    "operationId": "postRunsByIdResume",
+    "method": "POST",
+    "path": "/v1/runs/{id}/resume",
+    "resource": "runs",
+    "successStatus": "202",
+    "nonJson": false,
+    "exports": [
+      "postRunsByIdResumeParams",
+      "postRunsByIdResumeBody",
+      "postRunsByIdResumeResponse"
+    ]
+  },
+  {
+    "operationId": "postRunsByIdCancel",
+    "method": "POST",
+    "path": "/v1/runs/{id}/cancel",
+    "resource": "runs",
+    "successStatus": "200",
+    "nonJson": false,
+    "exports": [
+      "postRunsByIdCancelParams",
+      "postRunsByIdCancelResponse"
+    ]
+  },
+  {
+    "operationId": "getRunsByIdBundle",
+    "method": "GET",
+    "path": "/v1/runs/{id}/bundle",
+    "resource": "runs",
+    "successStatus": "200",
+    "nonJson": false,
+    "exports": [
+      "getRunsByIdBundleParams",
+      "getRunsByIdBundleResponse"
+    ]
+  },
+  {
+    "operationId": "getRunsByIdBundleByFile",
+    "method": "GET",
+    "path": "/v1/runs/{id}/bundle/{file}",
+    "resource": "runs",
+    "successStatus": "200",
+    "nonJson": true,
+    "exports": [
+      "getRunsByIdBundleByFileParams"
+    ]
+  },
+  {
+    "operationId": "getRunsByIdExport",
+    "method": "GET",
+    "path": "/v1/runs/{id}/export",
+    "resource": "runs",
+    "successStatus": "200",
+    "nonJson": true,
+    "exports": [
+      "getRunsByIdExportParams"
+    ]
+  },
+  {
+    "operationId": "getRunsByIdStages",
+    "method": "GET",
+    "path": "/v1/runs/{id}/stages",
+    "resource": "runs",
+    "successStatus": "200",
+    "nonJson": false,
+    "exports": [
+      "getRunsByIdStagesParams",
+      "getRunsByIdStagesResponse"
+    ]
+  },
+  {
+    "operationId": "getRunsByIdVerdict",
+    "method": "GET",
+    "path": "/v1/runs/{id}/verdict",
+    "resource": "runs",
+    "successStatus": "200",
+    "nonJson": false,
+    "exports": [
+      "getRunsByIdVerdictParams",
+      "getRunsByIdVerdictResponse"
+    ]
+  },
+  {
+    "operationId": "getRunsByIdDiff",
+    "method": "GET",
+    "path": "/v1/runs/{id}/diff",
+    "resource": "runs",
+    "successStatus": "200",
+    "nonJson": false,
+    "exports": [
+      "getRunsByIdDiffParams",
+      "getRunsByIdDiffResponse"
+    ]
+  },
+  {
+    "operationId": "getRunsByIdApplicability",
+    "method": "GET",
+    "path": "/v1/runs/{id}/applicability",
+    "resource": "runs",
+    "successStatus": "200",
+    "nonJson": false,
+    "exports": [
+      "getRunsByIdApplicabilityParams",
+      "getRunsByIdApplicabilityResponse"
+    ]
+  },
+  {
+    "operationId": "putRunsByIdApplicability",
+    "method": "PUT",
+    "path": "/v1/runs/{id}/applicability",
+    "resource": "runs",
+    "successStatus": "200",
+    "nonJson": false,
+    "exports": [
+      "putRunsByIdApplicabilityParams",
+      "putRunsByIdApplicabilityBody",
+      "putRunsByIdApplicabilityResponse"
+    ]
+  },
+  {
+    "operationId": "getRunsByIdBrief",
+    "method": "GET",
+    "path": "/v1/runs/{id}/brief",
+    "resource": "runs",
+    "successStatus": "200",
+    "nonJson": false,
+    "exports": [
+      "getRunsByIdBriefParams",
+      "getRunsByIdBriefResponse"
+    ]
+  },
+  {
+    "operationId": "getRunsByIdLedger",
+    "method": "GET",
+    "path": "/v1/runs/{id}/ledger",
+    "resource": "runs",
+    "successStatus": "200",
+    "nonJson": false,
+    "exports": [
+      "getRunsByIdLedgerParams",
+      "getRunsByIdLedgerResponse"
+    ]
+  },
+  {
+    "operationId": "getSteps",
+    "method": "GET",
+    "path": "/v1/steps",
+    "resource": "steps",
+    "successStatus": "200",
+    "nonJson": false,
+    "exports": [
+      "getStepsResponse"
+    ]
+  },
+  {
+    "operationId": "getStepsById",
+    "method": "GET",
+    "path": "/v1/steps/{id}",
+    "resource": "steps",
+    "successStatus": "200",
+    "nonJson": false,
+    "exports": [
+      "getStepsByIdParams",
+      "getStepsByIdResponse"
+    ]
+  },
+  {
+    "operationId": "putStepsById",
+    "method": "PUT",
+    "path": "/v1/steps/{id}",
+    "resource": "steps",
+    "successStatus": "201",
+    "nonJson": false,
+    "exports": [
+      "putStepsByIdParams",
+      "putStepsByIdBody",
+      "putStepsByIdResponse"
+    ]
+  },
+  {
+    "operationId": "getStepsByIdComments",
+    "method": "GET",
+    "path": "/v1/steps/{id}/comments",
+    "resource": "steps",
+    "successStatus": "200",
+    "nonJson": false,
+    "exports": [
+      "getStepsByIdCommentsParams",
+      "getStepsByIdCommentsResponse"
+    ]
+  },
+  {
+    "operationId": "postStepsByIdComments",
+    "method": "POST",
+    "path": "/v1/steps/{id}/comments",
+    "resource": "steps",
+    "successStatus": "201",
+    "nonJson": false,
+    "exports": [
+      "postStepsByIdCommentsParams",
+      "postStepsByIdCommentsBody",
+      "postStepsByIdCommentsResponse"
+    ]
+  },
+  {
+    "operationId": "postStepsByIdRework",
+    "method": "POST",
+    "path": "/v1/steps/{id}/rework",
+    "resource": "steps",
+    "successStatus": "202",
+    "nonJson": false,
+    "exports": [
+      "postStepsByIdReworkParams",
+      "postStepsByIdReworkBody",
+      "postStepsByIdReworkResponse"
+    ]
+  },
+  {
+    "operationId": "postStepsByIdAccept",
+    "method": "POST",
+    "path": "/v1/steps/{id}/accept",
+    "resource": "steps",
+    "successStatus": "200",
+    "nonJson": false,
+    "exports": [
+      "postStepsByIdAcceptParams",
+      "postStepsByIdAcceptResponse"
+    ]
+  },
+  {
+    "operationId": "postStepsByIdReject",
+    "method": "POST",
+    "path": "/v1/steps/{id}/reject",
+    "resource": "steps",
+    "successStatus": "200",
+    "nonJson": false,
+    "exports": [
+      "postStepsByIdRejectParams",
+      "postStepsByIdRejectBody",
+      "postStepsByIdRejectResponse"
+    ]
+  },
+  {
+    "operationId": "getClarifications",
+    "method": "GET",
+    "path": "/v1/clarifications",
+    "resource": "clarifications",
+    "successStatus": "200",
+    "nonJson": false,
+    "exports": [
+      "getClarificationsResponse"
+    ]
+  },
+  {
+    "operationId": "postClarificationsByIdAnswers",
+    "method": "POST",
+    "path": "/v1/clarifications/{id}/answers",
+    "resource": "clarifications",
+    "successStatus": "200",
+    "nonJson": false,
+    "exports": [
+      "postClarificationsByIdAnswersParams",
+      "postClarificationsByIdAnswersBody",
+      "postClarificationsByIdAnswersResponse"
+    ]
+  },
+  {
+    "operationId": "getApprovals",
+    "method": "GET",
+    "path": "/v1/approvals",
+    "resource": "approvals",
+    "successStatus": "200",
+    "nonJson": false,
+    "exports": [
+      "getApprovalsResponse"
+    ]
+  },
+  {
+    "operationId": "postApprovalsById",
+    "method": "POST",
+    "path": "/v1/approvals/{id}",
+    "resource": "approvals",
+    "successStatus": "200",
+    "nonJson": false,
+    "exports": [
+      "postApprovalsByIdParams",
+      "postApprovalsByIdBody",
+      "postApprovalsByIdResponse"
+    ]
+  },
+  {
+    "operationId": "getMemoryEntries",
+    "method": "GET",
+    "path": "/v1/memory/entries",
+    "resource": "memory",
+    "successStatus": "200",
+    "nonJson": false,
+    "exports": [
+      "getMemoryEntriesResponse"
+    ]
+  },
+  {
+    "operationId": "postMemoryEntries",
+    "method": "POST",
+    "path": "/v1/memory/entries",
+    "resource": "memory",
+    "successStatus": "201",
+    "nonJson": false,
+    "exports": [
+      "postMemoryEntriesResponse"
+    ]
+  },
+  {
+    "operationId": "putMemoryEntriesById",
+    "method": "PUT",
+    "path": "/v1/memory/entries/{id}",
+    "resource": "memory",
+    "successStatus": "200",
+    "nonJson": false,
+    "exports": [
+      "putMemoryEntriesByIdParams",
+      "putMemoryEntriesByIdResponse"
+    ]
+  },
+  {
+    "operationId": "deleteMemoryEntriesById",
+    "method": "DELETE",
+    "path": "/v1/memory/entries/{id}",
+    "resource": "memory",
+    "successStatus": null,
+    "nonJson": false,
+    "exports": [
+      "deleteMemoryEntriesByIdParams"
+    ]
+  },
+  {
+    "operationId": "postMemoryEntriesByIdConfirm",
+    "method": "POST",
+    "path": "/v1/memory/entries/{id}/confirm",
+    "resource": "memory",
+    "successStatus": "200",
+    "nonJson": false,
+    "exports": [
+      "postMemoryEntriesByIdConfirmParams",
+      "postMemoryEntriesByIdConfirmBody",
+      "postMemoryEntriesByIdConfirmResponse"
+    ]
+  },
+  {
+    "operationId": "getMemoryRender",
+    "method": "GET",
+    "path": "/v1/memory/render",
+    "resource": "memory",
+    "successStatus": "200",
+    "nonJson": false,
+    "exports": [
+      "getMemoryRenderResponse"
+    ]
+  },
+  {
+    "operationId": "postMemoryImport",
+    "method": "POST",
+    "path": "/v1/memory/import",
+    "resource": "memory",
+    "successStatus": "202",
+    "nonJson": false,
+    "exports": [
+      "postMemoryImportResponse"
+    ]
+  },
+  {
+    "operationId": "getScoutById",
+    "method": "GET",
+    "path": "/v1/scout/{id}",
+    "resource": "scout",
+    "successStatus": "200",
+    "nonJson": false,
+    "exports": [
+      "getScoutByIdParams",
+      "getScoutByIdResponse"
+    ]
+  },
+  {
+    "operationId": "postScoutByIdApply",
+    "method": "POST",
+    "path": "/v1/scout/{id}/apply",
+    "resource": "scout",
+    "successStatus": "200",
+    "nonJson": false,
+    "exports": [
+      "postScoutByIdApplyParams",
+      "postScoutByIdApplyBody",
+      "postScoutByIdApplyResponse"
+    ]
+  },
+  {
+    "operationId": "getStrategiesByKey",
+    "method": "GET",
+    "path": "/v1/strategies/{key}",
+    "resource": "strategies",
+    "successStatus": "200",
+    "nonJson": false,
+    "exports": [
+      "getStrategiesByKeyParams",
+      "getStrategiesByKeyResponse"
+    ]
+  },
+  {
+    "operationId": "putStrategiesByKey",
+    "method": "PUT",
+    "path": "/v1/strategies/{key}",
+    "resource": "strategies",
+    "successStatus": "200",
+    "nonJson": false,
+    "exports": [
+      "putStrategiesByKeyParams",
+      "putStrategiesByKeyBody",
+      "putStrategiesByKeyResponse"
+    ]
+  },
+  {
+    "operationId": "deleteStrategiesByKey",
+    "method": "DELETE",
+    "path": "/v1/strategies/{key}",
+    "resource": "strategies",
+    "successStatus": null,
+    "nonJson": false,
+    "exports": [
+      "deleteStrategiesByKeyParams"
+    ]
+  },
+  {
+    "operationId": "getStrategiesByKeyVersions",
+    "method": "GET",
+    "path": "/v1/strategies/{key}/versions",
+    "resource": "strategies",
+    "successStatus": "200",
+    "nonJson": false,
+    "exports": [
+      "getStrategiesByKeyVersionsParams",
+      "getStrategiesByKeyVersionsResponse"
+    ]
+  },
+  {
+    "operationId": "getStrategiesProposals",
+    "method": "GET",
+    "path": "/v1/strategies/proposals",
+    "resource": "strategies",
+    "successStatus": "200",
+    "nonJson": false,
+    "exports": [
+      "getStrategiesProposalsResponse"
+    ]
+  },
+  {
+    "operationId": "postStrategiesProposals",
+    "method": "POST",
+    "path": "/v1/strategies/proposals",
+    "resource": "strategies",
+    "successStatus": "201",
+    "nonJson": false,
+    "exports": [
+      "postStrategiesProposalsBody",
+      "postStrategiesProposalsResponse"
+    ]
+  },
+  {
+    "operationId": "getStrategiesProposalsById",
+    "method": "GET",
+    "path": "/v1/strategies/proposals/{id}",
+    "resource": "strategies",
+    "successStatus": "200",
+    "nonJson": false,
+    "exports": [
+      "getStrategiesProposalsByIdParams",
+      "getStrategiesProposalsByIdResponse"
+    ]
+  },
+  {
+    "operationId": "postStrategiesProposalsById",
+    "method": "POST",
+    "path": "/v1/strategies/proposals/{id}",
+    "resource": "strategies",
+    "successStatus": "200",
+    "nonJson": false,
+    "exports": [
+      "postStrategiesProposalsByIdParams",
+      "postStrategiesProposalsByIdBody",
+      "postStrategiesProposalsByIdResponse"
+    ]
+  },
+  {
+    "operationId": "getStrategiesSelections",
+    "method": "GET",
+    "path": "/v1/strategies/selections",
+    "resource": "strategies",
+    "successStatus": "200",
+    "nonJson": false,
+    "exports": [
+      "getStrategiesSelectionsResponse"
+    ]
+  },
+  {
+    "operationId": "getLibraryById",
+    "method": "GET",
+    "path": "/v1/library/{id}",
+    "resource": "library",
+    "successStatus": "200",
+    "nonJson": false,
+    "exports": [
+      "getLibraryByIdParams",
+      "getLibraryByIdResponse"
+    ]
+  },
+  {
+    "operationId": "postLibraryByIdApprove",
+    "method": "POST",
+    "path": "/v1/library/{id}/approve",
+    "resource": "library",
+    "successStatus": "200",
+    "nonJson": false,
+    "exports": [
+      "postLibraryByIdApproveParams",
+      "postLibraryByIdApproveBody",
+      "postLibraryByIdApproveResponse"
+    ]
+  },
+  {
+    "operationId": "getLibraryByIdVersions",
+    "method": "GET",
+    "path": "/v1/library/{id}/versions",
+    "resource": "library",
+    "successStatus": "200",
+    "nonJson": false,
+    "exports": [
+      "getLibraryByIdVersionsParams",
+      "getLibraryByIdVersionsResponse"
+    ]
+  },
+  {
+    "operationId": "postLibrarySearch",
+    "method": "POST",
+    "path": "/v1/library/search",
+    "resource": "library",
+    "successStatus": "200",
+    "nonJson": false,
+    "exports": [
+      "postLibrarySearchBody",
+      "postLibrarySearchResponse"
+    ]
+  },
+  {
+    "operationId": "postInventoryRebuild",
+    "method": "POST",
+    "path": "/v1/inventory/rebuild",
+    "resource": "inventory",
+    "successStatus": "202",
+    "nonJson": false,
+    "exports": [
+      "postInventoryRebuildResponse"
+    ]
+  },
+  {
+    "operationId": "putInventoryByFileIdAcmap",
+    "method": "PUT",
+    "path": "/v1/inventory/{fileId}/acmap",
+    "resource": "inventory",
+    "successStatus": "200",
+    "nonJson": false,
+    "exports": [
+      "putInventoryByFileIdAcmapParams",
+      "putInventoryByFileIdAcmapBody",
+      "putInventoryByFileIdAcmapResponse"
+    ]
+  },
+  {
+    "operationId": "putAreasBySlug",
+    "method": "PUT",
+    "path": "/v1/areas/{slug}",
+    "resource": "areas",
+    "successStatus": "200",
+    "nonJson": false,
+    "exports": [
+      "putAreasBySlugParams",
+      "putAreasBySlugResponse"
+    ]
+  },
+  {
+    "operationId": "deleteAreasBySlug",
+    "method": "DELETE",
+    "path": "/v1/areas/{slug}",
+    "resource": "areas",
+    "successStatus": null,
+    "nonJson": false,
+    "exports": [
+      "deleteAreasBySlugParams"
+    ]
+  },
+  {
+    "operationId": "getRegressionPlansById",
+    "method": "GET",
+    "path": "/v1/regression/plans/{id}",
+    "resource": "regression",
+    "successStatus": "200",
+    "nonJson": false,
+    "exports": [
+      "getRegressionPlansByIdParams",
+      "getRegressionPlansByIdResponse"
+    ]
+  },
+  {
+    "operationId": "putRegressionPlansById",
+    "method": "PUT",
+    "path": "/v1/regression/plans/{id}",
+    "resource": "regression",
+    "successStatus": "200",
+    "nonJson": false,
+    "exports": [
+      "putRegressionPlansByIdParams",
+      "putRegressionPlansByIdResponse"
+    ]
+  },
+  {
+    "operationId": "deleteRegressionPlansById",
+    "method": "DELETE",
+    "path": "/v1/regression/plans/{id}",
+    "resource": "regression",
+    "successStatus": null,
+    "nonJson": false,
+    "exports": [
+      "deleteRegressionPlansByIdParams"
+    ]
+  },
+  {
+    "operationId": "getSchedules",
+    "method": "GET",
+    "path": "/v1/schedules",
+    "resource": "schedules",
+    "successStatus": "200",
+    "nonJson": false,
+    "exports": [
+      "getSchedulesResponse"
+    ]
+  },
+  {
+    "operationId": "postSchedules",
+    "method": "POST",
+    "path": "/v1/schedules",
+    "resource": "schedules",
+    "successStatus": "201",
+    "nonJson": false,
+    "exports": [
+      "postSchedulesBody",
+      "postSchedulesResponse"
+    ]
+  },
+  {
+    "operationId": "putSchedulesById",
+    "method": "PUT",
+    "path": "/v1/schedules/{id}",
+    "resource": "schedules",
+    "successStatus": "200",
+    "nonJson": false,
+    "exports": [
+      "putSchedulesByIdParams",
+      "putSchedulesByIdResponse"
+    ]
+  },
+  {
+    "operationId": "deleteSchedulesById",
+    "method": "DELETE",
+    "path": "/v1/schedules/{id}",
+    "resource": "schedules",
+    "successStatus": null,
+    "nonJson": false,
+    "exports": [
+      "deleteSchedulesByIdParams"
+    ]
+  },
+  {
+    "operationId": "getVoiceScenariosById",
+    "method": "GET",
+    "path": "/v1/voice/scenarios/{id}",
+    "resource": "voice",
+    "successStatus": "200",
+    "nonJson": false,
+    "exports": [
+      "getVoiceScenariosByIdParams",
+      "getVoiceScenariosByIdResponse"
+    ]
+  },
+  {
+    "operationId": "putVoiceScenariosById",
+    "method": "PUT",
+    "path": "/v1/voice/scenarios/{id}",
+    "resource": "voice",
+    "successStatus": "200",
+    "nonJson": false,
+    "exports": [
+      "putVoiceScenariosByIdParams",
+      "putVoiceScenariosByIdResponse"
+    ]
+  },
+  {
+    "operationId": "deleteVoiceScenariosById",
+    "method": "DELETE",
+    "path": "/v1/voice/scenarios/{id}",
+    "resource": "voice",
+    "successStatus": null,
+    "nonJson": false,
+    "exports": [
+      "deleteVoiceScenariosByIdParams"
+    ]
+  },
+  {
+    "operationId": "postVoiceScenariosByIdCompile",
+    "method": "POST",
+    "path": "/v1/voice/scenarios/{id}/compile",
+    "resource": "voice",
+    "successStatus": "200",
+    "nonJson": false,
+    "exports": [
+      "postVoiceScenariosByIdCompileParams",
+      "postVoiceScenariosByIdCompileResponse"
+    ]
+  },
+  {
+    "operationId": "getVoiceScenariosByIdReplay",
+    "method": "GET",
+    "path": "/v1/voice/scenarios/{id}/replay",
+    "resource": "voice",
+    "successStatus": "200",
+    "nonJson": false,
+    "exports": [
+      "getVoiceScenariosByIdReplayParams",
+      "getVoiceScenariosByIdReplayResponse"
+    ]
+  },
+  {
+    "operationId": "postVoiceScenariosByIdPromote",
+    "method": "POST",
+    "path": "/v1/voice/scenarios/{id}/promote",
+    "resource": "voice",
+    "successStatus": "201",
+    "nonJson": false,
+    "exports": [
+      "postVoiceScenariosByIdPromoteParams",
+      "postVoiceScenariosByIdPromoteResponse"
+    ]
+  },
+  {
+    "operationId": "getVoiceRoutes",
+    "method": "GET",
+    "path": "/v1/voice/routes",
+    "resource": "voice",
+    "successStatus": "200",
+    "nonJson": false,
+    "exports": [
+      "getVoiceRoutesResponse"
+    ]
+  },
+  {
+    "operationId": "postVoiceRoutes",
+    "method": "POST",
+    "path": "/v1/voice/routes",
+    "resource": "voice",
+    "successStatus": "201",
+    "nonJson": false,
+    "exports": [
+      "postVoiceRoutesResponse"
+    ]
+  },
+  {
+    "operationId": "putVoiceRoutesByDest",
+    "method": "PUT",
+    "path": "/v1/voice/routes/{dest}",
+    "resource": "voice",
+    "successStatus": "200",
+    "nonJson": false,
+    "exports": [
+      "putVoiceRoutesByDestParams",
+      "putVoiceRoutesByDestResponse"
+    ]
+  },
+  {
+    "operationId": "getVoiceArtifactSources",
+    "method": "GET",
+    "path": "/v1/voice/artifact-sources",
+    "resource": "voice",
+    "successStatus": "200",
+    "nonJson": false,
+    "exports": [
+      "getVoiceArtifactSourcesResponse"
+    ]
+  },
+  {
+    "operationId": "postVoiceArtifactSources",
+    "method": "POST",
+    "path": "/v1/voice/artifact-sources",
+    "resource": "voice",
+    "successStatus": "201",
+    "nonJson": false,
+    "exports": [
+      "postVoiceArtifactSourcesResponse"
+    ]
+  },
+  {
+    "operationId": "postVoiceRouteRequests",
+    "method": "POST",
+    "path": "/v1/voice/route-requests",
+    "resource": "voice",
+    "successStatus": "201",
+    "nonJson": false,
+    "exports": [
+      "postVoiceRouteRequestsResponse"
+    ]
+  },
+  {
+    "operationId": "getDatasets",
+    "method": "GET",
+    "path": "/v1/datasets",
+    "resource": "datasets",
+    "successStatus": "200",
+    "nonJson": false,
+    "exports": [
+      "getDatasetsResponse"
+    ]
+  },
+  {
+    "operationId": "postDatasets",
+    "method": "POST",
+    "path": "/v1/datasets",
+    "resource": "datasets",
+    "successStatus": "201",
+    "nonJson": false,
+    "exports": [
+      "postDatasetsResponse"
+    ]
+  },
+  {
+    "operationId": "getDatasetsById",
+    "method": "GET",
+    "path": "/v1/datasets/{id}",
+    "resource": "datasets",
+    "successStatus": "200",
+    "nonJson": false,
+    "exports": [
+      "getDatasetsByIdParams",
+      "getDatasetsByIdResponse"
+    ]
+  },
+  {
+    "operationId": "getDatasetsByIdDownload",
+    "method": "GET",
+    "path": "/v1/datasets/{id}/download",
+    "resource": "datasets",
+    "successStatus": null,
+    "nonJson": false,
+    "exports": [
+      "getDatasetsByIdDownloadParams"
+    ]
+  },
+  {
+    "operationId": "getRunsByIdRecordings",
+    "method": "GET",
+    "path": "/v1/runs/{id}/recordings",
+    "resource": "runs",
+    "successStatus": "200",
+    "nonJson": false,
+    "exports": [
+      "getRunsByIdRecordingsParams",
+      "getRunsByIdRecordingsResponse"
+    ]
+  },
+  {
+    "operationId": "getRunsByIdObservations",
+    "method": "GET",
+    "path": "/v1/runs/{id}/observations",
+    "resource": "runs",
+    "successStatus": "200",
+    "nonJson": false,
+    "exports": [
+      "getRunsByIdObservationsParams",
+      "getRunsByIdObservationsResponse"
+    ]
+  },
+  {
+    "operationId": "getVerifiers",
+    "method": "GET",
+    "path": "/v1/verifiers",
+    "resource": "verifiers",
+    "successStatus": "200",
+    "nonJson": false,
+    "exports": [
+      "getVerifiersResponse"
+    ]
+  },
+  {
+    "operationId": "postVerifiers",
+    "method": "POST",
+    "path": "/v1/verifiers",
+    "resource": "verifiers",
+    "successStatus": "201",
+    "nonJson": false,
+    "exports": [
+      "postVerifiersResponse"
+    ]
+  },
+  {
+    "operationId": "postVerifiersByIdApprove",
+    "method": "POST",
+    "path": "/v1/verifiers/{id}/approve",
+    "resource": "verifiers",
+    "successStatus": "200",
+    "nonJson": false,
+    "exports": [
+      "postVerifiersByIdApproveParams",
+      "postVerifiersByIdApproveResponse"
+    ]
+  },
+  {
+    "operationId": "getConnectors",
+    "method": "GET",
+    "path": "/v1/connectors",
+    "resource": "connectors",
+    "successStatus": "200",
+    "nonJson": false,
+    "exports": [
+      "getConnectorsResponse"
+    ]
+  },
+  {
+    "operationId": "postConnectors",
+    "method": "POST",
+    "path": "/v1/connectors",
+    "resource": "connectors",
+    "successStatus": "201",
+    "nonJson": false,
+    "exports": [
+      "postConnectorsResponse"
+    ]
+  },
+  {
+    "operationId": "putConnectorsById",
+    "method": "PUT",
+    "path": "/v1/connectors/{id}",
+    "resource": "connectors",
+    "successStatus": "200",
+    "nonJson": false,
+    "exports": [
+      "putConnectorsByIdParams",
+      "putConnectorsByIdResponse"
+    ]
+  },
+  {
+    "operationId": "deleteConnectorsById",
+    "method": "DELETE",
+    "path": "/v1/connectors/{id}",
+    "resource": "connectors",
+    "successStatus": null,
+    "nonJson": false,
+    "exports": [
+      "deleteConnectorsByIdParams"
+    ]
+  },
+  {
+    "operationId": "postConnectorsByIdProbe",
+    "method": "POST",
+    "path": "/v1/connectors/{id}/probe",
+    "resource": "connectors",
+    "successStatus": "200",
+    "nonJson": false,
+    "exports": [
+      "postConnectorsByIdProbeParams",
+      "postConnectorsByIdProbeResponse"
+    ]
+  },
+  {
+    "operationId": "getSecrets",
+    "method": "GET",
+    "path": "/v1/secrets",
+    "resource": "secrets",
+    "successStatus": "200",
+    "nonJson": false,
+    "exports": [
+      "getSecretsResponse"
+    ]
+  },
+  {
+    "operationId": "postSecrets",
+    "method": "POST",
+    "path": "/v1/secrets",
+    "resource": "secrets",
+    "successStatus": "201",
+    "nonJson": false,
+    "exports": [
+      "postSecretsBody",
+      "postSecretsResponse"
+    ]
+  },
+  {
+    "operationId": "deleteSecretsByName",
+    "method": "DELETE",
+    "path": "/v1/secrets/{name}",
+    "resource": "secrets",
+    "successStatus": null,
+    "nonJson": false,
+    "exports": [
+      "deleteSecretsByNameParams"
+    ]
+  },
+  {
+    "operationId": "getConfig",
+    "method": "GET",
+    "path": "/v1/config",
+    "resource": "config",
+    "successStatus": "200",
+    "nonJson": false,
+    "exports": [
+      "getConfigResponse"
+    ]
+  },
+  {
+    "operationId": "getConfigByKind",
+    "method": "GET",
+    "path": "/v1/config/{kind}",
+    "resource": "config",
+    "successStatus": "200",
+    "nonJson": false,
+    "exports": [
+      "getConfigByKindParams",
+      "getConfigByKindResponse"
+    ]
+  },
+  {
+    "operationId": "putConfigByKind",
+    "method": "PUT",
+    "path": "/v1/config/{kind}",
+    "resource": "config",
+    "successStatus": "200",
+    "nonJson": false,
+    "exports": [
+      "putConfigByKindParams",
+      "putConfigByKindResponse"
+    ]
+  },
+  {
+    "operationId": "postConfigRevisionsByIdRollback",
+    "method": "POST",
+    "path": "/v1/config/revisions/{id}/rollback",
+    "resource": "config",
+    "successStatus": "200",
+    "nonJson": false,
+    "exports": [
+      "postConfigRevisionsByIdRollbackParams",
+      "postConfigRevisionsByIdRollbackResponse"
+    ]
+  },
+  {
+    "operationId": "postConfigSync",
+    "method": "POST",
+    "path": "/v1/config/sync",
+    "resource": "config",
+    "successStatus": "202",
+    "nonJson": false,
+    "exports": [
+      "postConfigSyncBody",
+      "postConfigSyncResponse"
+    ]
+  },
+  {
+    "operationId": "getEnvironments",
+    "method": "GET",
+    "path": "/v1/environments",
+    "resource": "environments",
+    "successStatus": "200",
+    "nonJson": false,
+    "exports": [
+      "getEnvironmentsResponse"
+    ]
+  },
+  {
+    "operationId": "postEnvironments",
+    "method": "POST",
+    "path": "/v1/environments",
+    "resource": "environments",
+    "successStatus": "201",
+    "nonJson": false,
+    "exports": [
+      "postEnvironmentsResponse"
+    ]
+  },
+  {
+    "operationId": "postEnvironmentsByNameProbe",
+    "method": "POST",
+    "path": "/v1/environments/{name}/probe",
+    "resource": "environments",
+    "successStatus": "200",
+    "nonJson": false,
+    "exports": [
+      "postEnvironmentsByNameProbeParams",
+      "postEnvironmentsByNameProbeResponse"
+    ]
+  },
+  {
+    "operationId": "getSetupState",
+    "method": "GET",
+    "path": "/v1/setup/state",
+    "resource": "setup",
+    "successStatus": "200",
+    "nonJson": false,
+    "exports": [
+      "getSetupStateResponse"
+    ]
+  },
+  {
+    "operationId": "postSetupVerify",
+    "method": "POST",
+    "path": "/v1/setup/verify",
+    "resource": "setup",
+    "successStatus": "200",
+    "nonJson": false,
+    "exports": [
+      "postSetupVerifyResponse"
+    ]
+  },
+  {
+    "operationId": "getModelsRoutes",
+    "method": "GET",
+    "path": "/v1/models/routes",
+    "resource": "models",
+    "successStatus": "200",
+    "nonJson": false,
+    "exports": [
+      "getModelsRoutesResponse"
+    ]
+  },
+  {
+    "operationId": "putModelsRoutes",
+    "method": "PUT",
+    "path": "/v1/models/routes",
+    "resource": "models",
+    "successStatus": "200",
+    "nonJson": false,
+    "exports": [
+      "putModelsRoutesResponse"
+    ]
+  },
+  {
+    "operationId": "postModelsProbe",
+    "method": "POST",
+    "path": "/v1/models/probe",
+    "resource": "models",
+    "successStatus": "200",
+    "nonJson": false,
+    "exports": [
+      "postModelsProbeResponse"
+    ]
+  },
+  {
+    "operationId": "getProjectsByIdMembers",
+    "method": "GET",
+    "path": "/v1/projects/{id}/members",
+    "resource": "projects",
+    "successStatus": "200",
+    "nonJson": false,
+    "exports": [
+      "getProjectsByIdMembersParams",
+      "getProjectsByIdMembersResponse"
+    ]
+  },
+  {
+    "operationId": "postProjectsByIdMembers",
+    "method": "POST",
+    "path": "/v1/projects/{id}/members",
+    "resource": "projects",
+    "successStatus": "201",
+    "nonJson": false,
+    "exports": [
+      "postProjectsByIdMembersParams",
+      "postProjectsByIdMembersBody",
+      "postProjectsByIdMembersResponse"
+    ]
+  },
+  {
+    "operationId": "deleteProjectsByIdMembersBySubject",
+    "method": "DELETE",
+    "path": "/v1/projects/{id}/members/{subject}",
+    "resource": "projects",
+    "successStatus": null,
+    "nonJson": false,
+    "exports": [
+      "deleteProjectsByIdMembersBySubjectParams"
+    ]
+  },
+  {
+    "operationId": "postProjectsByIdArchive",
+    "method": "POST",
+    "path": "/v1/projects/{id}/archive",
+    "resource": "projects",
+    "successStatus": "200",
+    "nonJson": false,
+    "exports": [
+      "postProjectsByIdArchiveParams",
+      "postProjectsByIdArchiveResponse"
+    ]
+  },
+  {
+    "operationId": "getApiKeys",
+    "method": "GET",
+    "path": "/v1/api-keys",
+    "resource": "api-keys",
+    "successStatus": "200",
+    "nonJson": false,
+    "exports": [
+      "getApiKeysResponse"
+    ]
+  },
+  {
+    "operationId": "postApiKeys",
+    "method": "POST",
+    "path": "/v1/api-keys",
+    "resource": "api-keys",
+    "successStatus": "201",
+    "nonJson": false,
+    "exports": [
+      "postApiKeysResponse"
+    ]
+  },
+  {
+    "operationId": "deleteApiKeysById",
+    "method": "DELETE",
+    "path": "/v1/api-keys/{id}",
+    "resource": "api-keys",
+    "successStatus": null,
+    "nonJson": false,
+    "exports": [
+      "deleteApiKeysByIdParams"
+    ]
+  },
+  {
+    "operationId": "getAudit",
+    "method": "GET",
+    "path": "/v1/audit",
+    "resource": "audit",
+    "successStatus": "200",
+    "nonJson": false,
+    "exports": [
+      "getAuditResponse"
+    ]
+  },
+  {
+    "operationId": "getTenants",
+    "method": "GET",
+    "path": "/v1/tenants",
+    "resource": "tenants",
+    "successStatus": "200",
+    "nonJson": false,
+    "exports": [
+      "getTenantsResponse"
+    ]
+  },
+  {
+    "operationId": "postTenants",
+    "method": "POST",
+    "path": "/v1/tenants",
+    "resource": "tenants",
+    "successStatus": "201",
+    "nonJson": false,
+    "exports": [
+      "postTenantsResponse"
+    ]
+  },
+  {
+    "operationId": "getReportsChangelog",
+    "method": "GET",
+    "path": "/v1/reports/changelog",
+    "resource": "reports",
+    "successStatus": "200",
+    "nonJson": false,
+    "exports": [
+      "getReportsChangelogQueryParams",
+      "getReportsChangelogResponse"
+    ]
+  },
+  {
+    "operationId": "getReportsExport",
+    "method": "GET",
+    "path": "/v1/reports/export",
+    "resource": "reports",
+    "successStatus": "200",
+    "nonJson": true,
+    "exports": [
+      "getReportsExportQueryParams"
+    ]
+  },
+  {
+    "operationId": "getDashboard",
+    "method": "GET",
+    "path": "/v1/dashboard",
+    "resource": "dashboard",
+    "successStatus": "200",
+    "nonJson": false,
+    "exports": [
+      "getDashboardResponse"
+    ]
+  },
+  {
+    "operationId": "postIntakeJira",
+    "method": "POST",
+    "path": "/intake/jira",
+    "resource": "intake",
+    "successStatus": "200",
+    "nonJson": false,
+    "exports": [
+      "postIntakeJiraResponse"
+    ]
+  },
+  {
+    "operationId": "postIntakeBitbucket",
+    "method": "POST",
+    "path": "/intake/bitbucket",
+    "resource": "intake",
+    "successStatus": "200",
+    "nonJson": false,
+    "exports": [
+      "postIntakeBitbucketResponse"
+    ]
+  },
+  {
+    "operationId": "postIntakeGithub",
+    "method": "POST",
+    "path": "/intake/github",
+    "resource": "intake",
+    "successStatus": "200",
+    "nonJson": false,
+    "exports": [
+      "postIntakeGithubResponse"
+    ]
+  },
+  {
+    "operationId": "postIntakeGitlab",
+    "method": "POST",
+    "path": "/intake/gitlab",
+    "resource": "intake",
+    "successStatus": "200",
+    "nonJson": false,
+    "exports": [
+      "postIntakeGitlabResponse"
+    ]
+  },
+  {
+    "operationId": "getIntakeDeliveries",
+    "method": "GET",
+    "path": "/v1/intake/deliveries",
+    "resource": "intake",
+    "successStatus": "200",
+    "nonJson": false,
+    "exports": [
+      "getIntakeDeliveriesResponse"
+    ]
+  },
+  {
+    "operationId": "postIntakeCommand",
+    "method": "POST",
+    "path": "/v1/intake/command",
+    "resource": "intake",
+    "successStatus": "202",
+    "nonJson": false,
+    "exports": [
+      "postIntakeCommandBody",
+      "postIntakeCommandResponse"
+    ]
+  },
+  {
+    "operationId": "getArtifactsById",
+    "method": "GET",
+    "path": "/v1/artifacts/{id}",
+    "resource": "artifacts",
+    "successStatus": "200",
+    "nonJson": true,
+    "exports": [
+      "getArtifactsByIdParams"
+    ]
+  },
+  {
+    "operationId": "getRunsByIdArtifacts",
+    "method": "GET",
+    "path": "/v1/runs/{id}/artifacts",
+    "resource": "runs",
+    "successStatus": "200",
+    "nonJson": false,
+    "exports": [
+      "getRunsByIdArtifactsParams",
+      "getRunsByIdArtifactsResponse"
+    ]
+  },
+  {
+    "operationId": "getObjectsByToken",
+    "method": "GET",
+    "path": "/v1/objects/{token}",
+    "resource": "objects",
+    "successStatus": "200",
+    "nonJson": true,
+    "exports": [
+      "getObjectsByTokenParams"
+    ]
+  },
+  {
+    "operationId": "getConfigApplicability",
+    "method": "GET",
+    "path": "/v1/config/applicability",
+    "resource": "config",
+    "successStatus": "200",
+    "nonJson": false,
+    "exports": [
+      "getConfigApplicabilityResponse"
+    ]
+  },
+  {
+    "operationId": "putConfigApplicability",
+    "method": "PUT",
+    "path": "/v1/config/applicability",
+    "resource": "config",
+    "successStatus": "200",
+    "nonJson": false,
+    "exports": [
+      "putConfigApplicabilityResponse"
+    ]
+  },
+  {
+    "operationId": "postMemorySync",
+    "method": "POST",
+    "path": "/v1/memory/sync",
+    "resource": "memory",
+    "successStatus": "202",
+    "nonJson": false,
+    "exports": [
+      "postMemorySyncBody",
+      "postMemorySyncResponse"
+    ]
+  },
+  {
+    "operationId": "getNotifications",
+    "method": "GET",
+    "path": "/v1/notifications",
+    "resource": "notifications",
+    "successStatus": "200",
+    "nonJson": false,
+    "exports": [
+      "getNotificationsResponse"
+    ]
+  },
+  {
+    "operationId": "postNotifications",
+    "method": "POST",
+    "path": "/v1/notifications",
+    "resource": "notifications",
+    "successStatus": "201",
+    "nonJson": false,
+    "exports": [
+      "postNotificationsResponse"
+    ]
+  },
+  {
+    "operationId": "putNotificationsById",
+    "method": "PUT",
+    "path": "/v1/notifications/{id}",
+    "resource": "notifications",
+    "successStatus": "200",
+    "nonJson": false,
+    "exports": [
+      "putNotificationsByIdParams",
+      "putNotificationsByIdResponse"
+    ]
+  },
+  {
+    "operationId": "deleteNotificationsById",
+    "method": "DELETE",
+    "path": "/v1/notifications/{id}",
+    "resource": "notifications",
+    "successStatus": null,
+    "nonJson": false,
+    "exports": [
+      "deleteNotificationsByIdParams"
+    ]
+  },
+  {
+    "operationId": "postNotificationsByIdTest",
+    "method": "POST",
+    "path": "/v1/notifications/{id}/test",
+    "resource": "notifications",
+    "successStatus": "200",
+    "nonJson": false,
+    "exports": [
+      "postNotificationsByIdTestParams",
+      "postNotificationsByIdTestResponse"
+    ]
+  },
+  {
+    "operationId": "getVersion",
+    "method": "GET",
+    "path": "/v1/version",
+    "resource": "version",
+    "successStatus": "200",
+    "nonJson": false,
+    "exports": [
+      "getVersionResponse"
+    ]
+  },
+  {
+    "operationId": "postDebugPublish",
+    "method": "POST",
+    "path": "/v1/_debug/publish",
+    "resource": "debug",
+    "successStatus": "202",
+    "nonJson": false,
+    "exports": [
+      "postDebugPublishResponse"
+    ]
+  },
+  {
+    "operationId": "getOpenapiJson",
+    "method": "GET",
+    "path": "/openapi.json",
+    "resource": "health",
+    "successStatus": "200",
+    "nonJson": false,
+    "exports": [
+      "getOpenapiJsonResponse"
+    ]
+  }
+]

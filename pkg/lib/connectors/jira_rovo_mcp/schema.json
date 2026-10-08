@@ -1,0 +1,10 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "jira_rovo_mcp connector config",
+  "type": "object",
+  "required": ["baseUrl"],
+  "properties": {
+    "baseUrl": {"type": "string", "format": "uri", "pattern": "^https?://", "description": "Rovo MCP server URL."},
+    "cloudId": {"type": "string", "description": "Atlassian cloud id of the site."}
+  }
+}

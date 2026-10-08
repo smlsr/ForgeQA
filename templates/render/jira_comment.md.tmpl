@@ -1,0 +1,54 @@
+{{ .Marker }}
+## FORGE-QA · {{ .Ticket }} · pass {{ .Pass }} · {{ .OverallUpper }}
+
+{{ .Header }}
+Label: `{{ .Label }}`
+{{ if .WouldWrite }}
+> **Would write.** This run has no tracker ticket, so nothing was written to the tracker. This is the comment FORGE-QA would have written.
+{{ end }}
+### Acceptance criteria
+
+| AC | Status | Steps rev | Skills | Evidence |
+|---|---|---|---|---|
+{{ range .ACs }}| {{ .ID }} | {{ .Status }} | {{ .StepsRev }} | {{ .Skills }} | {{ .Evidence }} |
+{{ else }}| _none_ | | | | |
+{{ end }}
+### Gates
+
+| Gate | Value | Threshold | Passed |
+|---|---|---|---|
+{{ range .Gates }}| {{ .Name }} | {{ .Value }} | {{ .Threshold }} | {{ .Passed }} |
+{{ else }}| _none_ | | | |
+{{ end }}{{ if .Scores }}
+### Scores
+
+| Score | Value |
+|---|---|
+{{ range .Scores }}| {{ .Name }} | {{ .Value }} |
+{{ end }}{{ end }}{{ if .Classification }}
+### Classification
+
+{{ .Classification }}
+{{ end }}{{ if or .Deltas .AcceptedRisks .IntegrityFailures }}
+### Notes
+{{ range .Deltas }}
+- {{ . }}{{ end }}{{ range .AcceptedRisks }}
+- Accepted risk {{ . }}{{ end }}{{ range .IntegrityFailures }}
+- Integrity check failed: {{ . }}{{ end }}
+{{ end }}
+### Pass history
+
+| Pass | Overall | ACs passing | Cost |
+|---|---|---|---|
+{{ range .History }}| {{ .Pass }}{{ if .Current }} (this run){{ end }} | {{ .Overall }} | {{ .Passing }} | {{ .Cost }} |
+{{ end }}{{ if .Clarifications }}
+### Clarifications open
+{{ range .Clarifications }}
+{{ .N }}. {{ .Text }}{{ end }}
+
+Answer with `/forge-qa answer <n> "<text>"`.
+{{ end }}{{ if .ReplayURL }}
+[Replay]({{ .ReplayURL }}) · [Run in console]({{ .RunURL }})
+{{ else if .RunURL }}
+[Run in console]({{ .RunURL }})
+{{ end }}

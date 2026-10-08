@@ -1,0 +1,14 @@
+{
+  "event": "run.kicked_back",
+  "title": "QA run kicked back",
+  "project": "p-hos",
+  "link": "https://console.example.test/qa/runs/01RUN",
+  "data": {
+    "ticketRef": "FQA-12",
+    "reason": "missing acceptance criteria",
+    "missing": [
+      "AC list",
+      "owner"
+    ]
+  }
+}

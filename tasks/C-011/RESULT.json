@@ -1,0 +1,52 @@
+{
+  "tempId": "C-011",
+  "summary": "pkg/lib/reports: Ledger aggregations (pr, ticket, run, stage, model, skill, day) in micros with USD formatting; Monthly model, self-contained print HTML (templates/reports/monthly.html.tmpl) and PDF through a PDFRenderer (ChromiumPDF, images/qa-worker/pdf) cached in qa_output_renders by project and month; Changelog by ISO week and audience with silent filtering, qa_changelog_entries upsert, markdown and HTML grouped by area and a Missing release notes list; streaming CSV for runs, ledger, queue, library, inventory and audit. Postgres implements Source, Store and RowSource.",
+  "acs": [
+    {"id": "AC-1", "status": "pass", "test": "TestReports_AC1_MonthlyTotalsMatchTheSumsToTheMicro, TestReports_AC1_MonthlyHTMLMatchesTheGolden, TestReports_AC1_PDFRendersOnceAndIsCached, TestReports_AC1_PostgresMonthlyFromStoredRowsAndCachedRender", "evidence": "go test -tags integration ./pkg/lib/reports/... -run AC1: ok; totals $9.784577 equal the ledger sum to the micro, golden matches, PDF renderer called once across two calls"},
+    {"id": "AC-2", "status": "pass", "test": "TestReports_AC2_ChangelogForCustomersDropsTheSilentTicket, TestReports_AC2_PostgresChangelogSelectsPersistsAndUpserts", "evidence": "go test -tags integration ./pkg/lib/reports/... -run AC2: ok; two entries saved for W39 customer, the silent one excluded, markdown grouped by area with at most 3 impacts"},
+    {"id": "AC-3", "status": "pass", "test": "TestReports_AC3_MissingReleaseNotesAreListedNotDropped, TestReports_AC3_MissingNotesFallBackToTheTicketRef", "evidence": "go test ./pkg/lib/reports/... -run AC3: ok; FQA-9 listed under Missing release notes in markdown and HTML"},
+    {"id": "AC-4", "status": "pass", "test": "TestReports_AC4_CSVStreamsTenThousandRowsWithBoundedMemory, TestReports_AC4_CSVHeaderMatchesTheAPIListFields, TestReports_AC4_PostgresCSVPagesThroughEveryTable", "evidence": "go test -tags integration ./pkg/lib/reports/... -run AC4: ok; 10000 rows, first write before 2000 rows were pulled, largest write <= 64 KiB, header equals Run, ManualItem and TestAsset fields"},
+    {"id": "AC-5", "status": "pass", "test": "TestReports_AC5_* and every test above", "evidence": "go test ./pkg/lib/reports/... -count=1: ok; go test -tags integration ./pkg/lib/reports/... -count=1 -race: ok"}
+  ],
+  "filesChanged": [],
+  "filesAdded": [
+    "pkg/lib/reports/ (engine, ledger, monthly, changelog, csv, pdf, postgres, rows, templates, tests, testdata golden)",
+    "templates/reports/ (embed.go, monthly.html.tmpl, changelog.md.tmpl, changelog.html.tmpl)",
+    "images/qa-worker/pdf/ (Dockerfile, Dockerfile.dockerignore, install-chromium.sh, forge-qa-pdf)",
+    "docs/technical/connectors/reports-engine.md",
+    "tasks/C-011/PLAN.md",
+    "tasks/C-011/RESULT.json",
+    "tasks/lessons/general--C-011--root-gitignore-hides-a-reports-package.md"
+  ],
+  "docs": {"technical": ["docs/technical/connectors/reports-engine.md"], "user": [], "screenshots": []},
+  "migrations": [],
+  "openapiChanged": false,
+  "busEventsChanged": false,
+  "configKeysAdded": [],
+  "assumptions": [
+    "qa_ledger_daily does not exist in db/migrations; ledger aggregation reads qa_work_ledger only.",
+    "qa_output_renders has no project column and a NOT NULL run FK, so cache rows hang from the project's latest run with id <kind>:<projectId>:<key>; a project without runs skips caching. PDF is stored base64 under kind monthly_report_pdf.",
+    "Only closed months are cached.",
+    "Merge time comes from an injected MergeLookup (tracker/SCM), because no table stores it.",
+    "silent release notes are excluded for every audience.",
+    "Library CSV supports the skill filter only; area and ac have no column path from qa_test_assets.",
+    "Ledger, inventory and audit CSV column names follow the camelCase rule because their list endpoints do not exist yet."
+  ],
+  "openQuestions": [],
+  "blockers": [
+    "A-020 must wire a MergeLookup into reports.NewPostgres; until then the Postgres changelog is empty.",
+    "The root .gitignore pattern reports/ hides pkg/lib/reports and templates/reports; files were force-added (outside the lock units to change).",
+    "No pull request could be opened by this agent; the branch is pushed."
+  ],
+  "lessons": ["tasks/lessons/general--C-011--root-gitignore-hides-a-reports-package.md"],
+  "commands": [
+    "go test ./pkg/lib/reports/... -count=1",
+    "go test -tags integration ./pkg/lib/reports/... -count=1",
+    "go test -tags integration ./pkg/lib/reports/... -race -count=1",
+    "go test ./... -count=1",
+    "make fmt-check vet lint forbidden",
+    "go run ./cmd/docs-check",
+    "gitleaks git --no-banner --redact --log-opts=origin/main..HEAD .",
+    "docker build -f images/qa-worker/pdf/Dockerfile . && docker run forge-qa-pdf on the golden HTML"
+  ]
+}

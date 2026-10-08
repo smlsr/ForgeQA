@@ -1,0 +1,51 @@
+{
+  "text": "Manual QA decision recorded",
+  "blocks": [
+    {
+      "type": "header",
+      "text": {
+        "type": "plain_text",
+        "text": "Manual QA decision recorded"
+      }
+    },
+    {
+      "type": "section",
+      "fields": [
+        {
+          "type": "mrkdwn",
+          "text": "*Decision*\naccepted"
+        },
+        {
+          "type": "mrkdwn",
+          "text": "*Result*\nRISK"
+        },
+        {
+          "type": "mrkdwn",
+          "text": "*Decided by*\nuser-7"
+        }
+      ]
+    },
+    {
+      "type": "context",
+      "elements": [
+        {
+          "type": "mrkdwn",
+          "text": "Project p-hos"
+        }
+      ]
+    },
+    {
+      "type": "actions",
+      "elements": [
+        {
+          "type": "button",
+          "text": {
+            "type": "plain_text",
+            "text": "Open in console"
+          },
+          "url": "https://console.example.test/qa/queue/manual"
+        }
+      ]
+    }
+  ]
+}

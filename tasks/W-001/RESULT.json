@@ -1,0 +1,119 @@
+{
+  "tempId": "W-001",
+  "summary": "Replaces the qa-worker stub with the real process and adds pkg/lib/pipeline and pkg/lib/workqueue. The worker subscribes to run.started and run.resumed on the qa-bus (Dapr programmatic subscription on QA_HEALTH_ADDR, with /healthz and /readyz checking db and the sidecar), runs a stage graph honouring phase ranges, options.stages and fromStage, writes one qa_stage_results row per stage after checking the output against schemas/stage-<id>.json, publishes stage.completed, parks and resumes on ErrAwaiting, stops on cancellation, budget, failure and kick-back, publishes run.finished once, releases the ticket lock, limits concurrency per project fairly and finishes the current stage on shutdown. 13 stub stages are registered (S01 skipped). pipeline.KickBack and pipelinetest.Run are provided for the stage tickets.",
+  "acs": [
+    {
+      "id": "AC-1",
+      "status": "pass",
+      "test": "TestPipeline_AC1_StubRunWritesThirteenRowsAndFinishesOnce; TestPipeline_AC1_RedeliveryOfAFinishedRunDoesNothing; TestPipelineIntegration_AC1_StubRunPersistsThirteenRowsInPostgres; TestWorkqueue_AC1_*",
+      "evidence": "go test ./pkg/lib/pipeline/... -run AC1: 13 rows S00..S11 in order (S01 skipped), 13 stage.completed, exactly one run.finished, work item done; same against real Postgres with -tags integration"
+    },
+    {
+      "id": "AC-2",
+      "status": "pass",
+      "test": "TestPipeline_AC2_FromStageWritesOnlyLaterRowsAndLeavesPassOneAlone; TestPipeline_AC2_LaterStagesReadThePreviousPassOutput",
+      "evidence": "go test ./pkg/lib/pipeline/... -run AC2: pass 2 from S09 writes S09-S11 only; pass 1 rows byte-identical"
+    },
+    {
+      "id": "AC-3",
+      "status": "pass",
+      "test": "TestPipeline_AC3_AwaitingParksTheRunAndResumeWritesTheRowOnce; TestPipeline_AC3_ReasonsMapToAwaitingStates; TestPipeline_AC3_ResumeNeedsAProjectItCanFind; TestPipeline_AC3_ResumeKnowsTheProjectOfARunItHandled; TestPipeline_AC3_ReentryModeRerunsTheResumeStage",
+      "evidence": "go test ./pkg/lib/pipeline/... -run AC3: run awaiting, work item awaiting_plan_approval, run.awaiting once, no later stage; run.resumed continues and S06 has one row"
+    },
+    {
+      "id": "AC-4",
+      "status": "pass",
+      "test": "TestPipeline_AC4_CancelledRunStopsBetweenStages; TestPipeline_AC4_RunCancelledBeforeItStartsIsFinishedWithoutRows",
+      "evidence": "go test ./pkg/lib/pipeline/... -run AC4: cancel after S03 stops before S03b, no further rows, lock released, run.finished overall=cancelled"
+    },
+    {
+      "id": "AC-5",
+      "status": "pass",
+      "test": "TestWorker_AC5_RunQueuedWhileTheWorkerWasDownRunsWhenItStarts; TestWorker_AC5_WorkerSubscribesToRunStartedAndRunResumed; TestWorkerIntegration_AC5_BufferedRunStartedIsProcessedWhenTheWorkerStarts",
+      "evidence": "go test ./cmd/qa-worker -run AC5; go test -tags workerintegration -run WorkerIntegration ./cmd/qa-worker against real daprd 1.14.4 and Redis Streams: run.started published with no worker, run stayed queued, worker plus sidecar started, 13 rows and one run.finished. The POST /v1/runs handler (A-002) is not on main; its publish of run.started is what the tests do."
+    },
+    {
+      "id": "AC-6",
+      "status": "pass",
+      "test": "TestPipeline_AC6_SchemaViolationFailsTheStageAndStopsTheRun; TestPipelineIntegration_AC6_FailedRowsAreStoredWithTheirReasonAndReplaceOnRewrite",
+      "evidence": "go test ./pkg/lib/pipeline/... -run AC6: S04 row fail, reason schema_invalid with violation pointers, rows stop at S04, run failed, run.finished overall fail"
+    },
+    {
+      "id": "AC-7",
+      "status": "pass",
+      "test": "TestPipeline_AC7_*; TestWorker_AC7_*; TestWorkqueue_AC1_*",
+      "evidence": "go test -race ./pkg/lib/pipeline/... ./pkg/lib/workqueue/... ./cmd/qa-worker/...: ordering, phase ranges, fromStage, awaiting/resume, cancel, budget stop, schema failure, concurrency limit and fairness, graceful shutdown (stage finished, delivery answered RETRY), health, config, flags all pass"
+    }
+  ],
+  "filesChanged": [
+    "cmd/qa-worker/main.go"
+  ],
+  "filesAdded": [
+    "cmd/qa-worker/ready.go",
+    "cmd/qa-worker/server.go",
+    "cmd/qa-worker/worker.go",
+    "cmd/qa-worker/worker_test.go",
+    "cmd/qa-worker/integration_test.go",
+    "pkg/lib/workqueue/workqueue.go",
+    "pkg/lib/workqueue/mem.go",
+    "pkg/lib/workqueue/gorm.go",
+    "pkg/lib/workqueue/workqueue_test.go",
+    "pkg/lib/workqueue/gorm_integration_test.go",
+    "pkg/lib/pipeline/doc.go",
+    "pkg/lib/pipeline/stage.go",
+    "pkg/lib/pipeline/plan.go",
+    "pkg/lib/pipeline/registry.go",
+    "pkg/lib/pipeline/stubs.go",
+    "pkg/lib/pipeline/store.go",
+    "pkg/lib/pipeline/store_mem.go",
+    "pkg/lib/pipeline/store_gorm.go",
+    "pkg/lib/pipeline/limiter.go",
+    "pkg/lib/pipeline/events.go",
+    "pkg/lib/pipeline/kickback.go",
+    "pkg/lib/pipeline/runner.go",
+    "pkg/lib/pipeline/pipeline_test.go",
+    "pkg/lib/pipeline/store_gorm_integration_test.go",
+    "pkg/lib/pipeline/pipelinetest/pipelinetest.go",
+    "docs/technical/worker/worker-skeleton.md",
+    "tasks/W-001/PLAN.md",
+    "tasks/W-001/RESULT.json",
+    "tasks/lessons/worker--W-001--cancel-the-request-context-for-bus-retry.md"
+  ],
+  "docs": [
+    "docs/technical/worker/worker-skeleton.md"
+  ],
+  "migrations": [],
+  "openapiChanged": false,
+  "busEventsChanged": false,
+  "configKeysAdded": [],
+  "assumptions": [
+    "run.started carries no options.stages and qa_runs has no options column, so the optional data key stages (list of stage ids) is read from the event when present. BUS_EVENTS.md and the catalog do not list it; adding it needs the bus ticket.",
+    "run.resumed lists runId, fromStage and actor only, but qa_* queries need the project for row level security. The worker reads an extra projectId key and falls back to the project of a run it handled earlier. The publisher (qa-api) has to add projectId.",
+    "A phase value that is not A, B or C (empty, all, or the probe's intake) means the whole pipeline.",
+    "Stage output validation applies to ok rows. Rows of other statuses hold a {reason} document and skip the StageResult schema hook (GORM SkipHooks) because they are not stage outputs.",
+    "Stub outputs are {stub:true} plus the keys schemas/stage-<id>.json requires, because the stage schemas reject a bare {stub:true} (S00, S02-S07 and S10 have required keys). S01 is skipped with a reason document.",
+    "A stage-level fail ends the run as failed with overall fail; budget stop and no-verdict completion end as risk; a cancelled run publishes overall cancelled (a string; common.Overall has no such value).",
+    "The runner publishes run.finished for every terminal outcome (also kicked_back, fail, cancelled), not only after S11.",
+    "pipeline.stageTimeouts: common.PipelineConfig has no such field, so timeouts come from pipeline.Config.StageTimeouts (defaults 20 min, S08 and S09 60 min).",
+    "The kick-back comment uses the marker forge:qa:<ticketRef>:kickback so it does not overwrite the living comment S11 owns."
+  ],
+  "openQuestions": [
+    "Ticket text says the API 'still returns 202' while the worker is down (A-002). A-002 is not on main; AC-5 is proven with the event it would publish."
+  ],
+  "blockers": [
+    "deploy/compose still runs the bus probe as qa-worker (deploy/compose/dapr/docker-compose.dapr.yml, Dockerfile.probe). Replacing it with this process needs a worker Dockerfile and a compose edit, both outside the W-001 locks. The process is proven against real daprd in cmd/qa-worker (workerintegration tag).",
+    "A worker killed with SIGKILL leaves the bus dedupe claim; the redelivery is acknowledged without running and the run stays running. A stale-run sweeper or a claim lease belongs to the bus or recovery tickets.",
+    "make check on a runner with Node below 22.22.2 stops at the frontend gate; this run used Node 22.22.2 and make check passed."
+  ],
+  "lessons": [
+    "tasks/lessons/worker--W-001--cancel-the-request-context-for-bus-retry.md"
+  ],
+  "commands": [
+    "go test -race ./pkg/lib/pipeline/... ./pkg/lib/workqueue/... ./cmd/qa-worker/...",
+    "DATABASE_URL=... go test -tags integration ./pkg/lib/pipeline/... ./pkg/lib/workqueue/...",
+    "go test -tags workerintegration -run WorkerIntegration ./cmd/qa-worker",
+    "golangci-lint run ./pkg/lib/pipeline/... ./pkg/lib/workqueue/... ./cmd/qa-worker/...",
+    "make check (Node v22.22.2): exit 0",
+    "go run ./cmd/docs-check: ok"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "github connector config",
+  "type": "object",
+  "required": ["owner", "repo"],
+  "properties": {
+    "baseUrl": {"type": "string", "format": "uri", "pattern": "^https?://", "description": "API base URL; defaults to https://api.github.com. GitHub Enterprise Server: https://HOST/api/v3."},
+    "owner": {"type": "string", "minLength": 1, "description": "User or organisation."},
+    "repo": {"type": "string", "minLength": 1, "description": "Repository name."},
+    "appId": {"type": "string", "minLength": 1, "description": "GitHub App id. With installationId it selects App authentication and secret_ref holds the App private key (PEM); without it secret_ref holds a personal access token."},
+    "installationId": {"type": "string", "minLength": 1, "description": "Installation id of the GitHub App on the repository."},
+    "webhookSecretRef": {"type": "string", "minLength": 1, "description": "Secret reference of the webhook signing secret; resolved when a delivery arrives."}
+  }
+}

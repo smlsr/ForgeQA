@@ -1,0 +1,34 @@
+{
+  "source": "github",
+  "event": "pull_request_opened",
+  "signatureValid": true,
+  "signingSecret": "webhook-test-secret",
+  "signedBody": "compact JSON of payload with sorted keys (separators , and :)",
+  "headers": {
+    "X-Hub-Signature-256": "sha256=5e44f4545325bceb79edf728c92f3cbe71825e0072f8496a0cb29d7ace0b1103",
+    "Content-Type": "application/json"
+  },
+  "payload": {
+    "action": "opened",
+    "number": 42,
+    "pull_request": {
+      "title": "HOS-1 retry settings",
+      "head": {
+        "ref": "feature/HOS-1-retry",
+        "sha": "2222222222222222222222222222222222222222"
+      },
+      "base": {
+        "ref": "main"
+      },
+      "user": {
+        "login": "dev-eloper"
+      }
+    },
+    "repository": {
+      "full_name": "acme/hos-voice"
+    },
+    "sender": {
+      "login": "dev-eloper"
+    }
+  }
+}

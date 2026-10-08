@@ -39,6 +39,106 @@ images:
     image: gcr.io/distroless/static-debian12
     tag: "nonroot"
     digest: ""
+  # Skill sandbox images (K-013). `tools` lists every binary the smoke test runs:
+  # `command` runs inside the image and its output must contain `version`.
+  # `arg` is the Dockerfile ARG that carries the version; a test keeps both in step.
+  # `digest` is filled by scripts/pin-digests.sh after `make images-push`.
+  - name: skill-go
+    image: ghcr.io/forge-qa/skill-go
+    tag: "1"
+    digest: ""
+    tools:
+      - {name: go, version: "1.23.2", arg: GO_VERSION, command: 'go version'}
+      - {name: gotestsum, version: "v1.12.0", arg: GOTESTSUM_VERSION, command: 'gotestsum --version'}
+      - {name: gremlins, version: "v0.5.0", arg: GREMLINS_VERSION, command: 'gremlins --version'}
+      - {name: oasdiff, version: "v1.10.25", arg: OASDIFF_VERSION, command: 'oasdiff --version'}
+      - {name: ripgrep, version: "13.0.0", command: 'rg --version'}
+      - {name: git, version: "2.39", command: 'git --version'}
+  - name: skill-node
+    image: ghcr.io/forge-qa/skill-node
+    tag: "1"
+    digest: ""
+    tools:
+      - {name: node, version: "20.18.1", arg: NODE_VERSION, command: 'node --version'}
+      - {name: pnpm, version: "9.15.9", arg: PNPM_VERSION, command: 'pnpm --version'}
+      - {name: vitest, version: "2.1.9", arg: VITEST_VERSION, command: 'vitest --version'}
+      - {name: promptfoo, version: "0.99.1", arg: PROMPTFOO_VERSION, command: 'promptfoo --version'}
+      - {name: stryker, version: "8.7.1", arg: STRYKER_VERSION, command: 'stryker --version'}
+      - {name: spectral, version: "6.15.0", arg: SPECTRAL_VERSION, command: 'spectral --version'}
+      - {name: ajv-cli, version: "5.0.0", arg: AJV_CLI_VERSION, command: 'node -p ''require("/opt/tools/lib/node_modules/ajv-cli/package.json").version'''}
+  - name: skill-ui
+    image: ghcr.io/forge-qa/skill-ui
+    tag: "1"
+    digest: ""
+    tools:
+      - {name: playwright, version: "1.56.1", arg: PLAYWRIGHT_VERSION, command: 'playwright --version'}
+      - {name: chromium, version: "chromium-1194", command: 'ls /ms-playwright'}
+      - {name: firefox, version: "firefox-1495", command: 'ls /ms-playwright'}
+      - {name: webkit, version: "webkit-2215", command: 'ls /ms-playwright'}
+      - {name: axe-core, version: "4.10.2", arg: AXE_CORE_VERSION, command: 'node -p ''require("axe-core").version'''}
+      - {name: lost-pixel, version: "3.22.0", arg: LOST_PIXEL_VERSION, command: 'lost-pixel --version'}
+      - {name: playwright-mcp, version: "0.0.40", arg: PLAYWRIGHT_MCP_VERSION, command: 'mcp-server-playwright --version'}
+      - {name: ffmpeg, version: "4.4", command: 'ffmpeg -version'}
+      - {name: xvfb, version: "21.1", command: 'dpkg -s xvfb | grep ^Version'}
+  - name: skill-python
+    image: ghcr.io/forge-qa/skill-python
+    tag: "1"
+    digest: ""
+    tools:
+      - {name: python, version: "3.12.7", arg: PYTHON_VERSION, command: 'python --version'}
+      - {name: pytest, version: "8.3.3", arg: PYTEST_VERSION, command: 'pytest --version'}
+      - {name: httpx, version: "0.27.2", arg: HTTPX_VERSION, command: 'python -c "import httpx; print(httpx.__version__)"'}
+      - {name: mutmut, version: "2.5.1", arg: MUTMUT_VERSION, command: 'mutmut version'}
+      - {name: schemathesis, version: "3.39.7", arg: SCHEMATHESIS_VERSION, command: 'schemathesis --version'}
+  - name: skill-java
+    image: ghcr.io/forge-qa/skill-java
+    tag: "1"
+    digest: ""
+    tools:
+      - {name: temurin, version: "21.0.5", arg: TEMURIN_VERSION, command: 'java -version 2>&1'}
+      - {name: gradle, version: "8.10.2", arg: GRADLE_VERSION, command: 'gradle --version'}
+      - {name: maven, version: "3.9.9", arg: MAVEN_VERSION, command: 'mvn --version'}
+  - name: skill-k6
+    image: ghcr.io/forge-qa/skill-k6
+    tag: "1"
+    digest: ""
+    tools:
+      - {name: k6, version: "v0.54.0", arg: K6_VERSION, command: 'k6 version'}
+  - name: skill-zap
+    image: ghcr.io/forge-qa/skill-zap
+    tag: "1"
+    digest: ""
+    tools:
+      - {name: zap, version: "2.17.0", arg: ZAP_VERSION, command: 'zap.sh -version'}
+  - name: skill-sast
+    image: ghcr.io/forge-qa/skill-sast
+    tag: "1"
+    digest: ""
+    tools:
+      - {name: semgrep, version: "1.97.0", arg: SEMGREP_VERSION, command: 'semgrep --version'}
+      - {name: gitleaks, version: "8.21.2", arg: GITLEAKS_VERSION, command: 'gitleaks version'}
+      - {name: trivy, version: "0.57.1", arg: TRIVY_VERSION, command: 'trivy --version'}
+  - name: skill-voice
+    image: ghcr.io/forge-qa/skill-voice
+    tag: "1"
+    digest: ""
+    tools:
+      - {name: twoway, version: "0.1.0-voice-mock", arg: TWOWAY_VERSION, command: 'twoway --version'}
+      - {name: sox, version: "14.4", command: 'sox --version'}
+      - {name: ffmpeg, version: "5.1", command: 'ffmpeg -version'}
+      - {name: gotestsum, version: "v1.12.0", arg: GOTESTSUM_VERSION, command: 'gotestsum --version'}
+  - name: qa-worker
+    image: ghcr.io/forge-qa/qa-worker
+    tag: "1"
+    digest: ""
+    tools:
+      - {name: oasdiff, version: "v1.10.25", arg: OASDIFF_VERSION, command: 'oasdiff --version'}
+      - {name: ripgrep, version: "13.0.0", command: 'rg --version'}
+      - {name: tree-sitter-go, version: "v0.23.1", arg: TS_GO_VERSION, command: 'cat /opt/tree-sitter/GRAMMARS'}
+      - {name: tree-sitter-python, version: "v0.23.2", arg: TS_PYTHON_VERSION, command: 'cat /opt/tree-sitter/GRAMMARS'}
+      - {name: tree-sitter-javascript, version: "v0.23.0", arg: TS_JAVASCRIPT_VERSION, command: 'cat /opt/tree-sitter/GRAMMARS'}
+      - {name: tree-sitter-typescript, version: "v0.23.0", arg: TS_TYPESCRIPT_VERSION, command: 'cat /opt/tree-sitter/GRAMMARS'}
+      - {name: tree-sitter-java, version: "v0.23.2", arg: TS_JAVA_VERSION, command: 'cat /opt/tree-sitter/GRAMMARS'}
 tools:
   - name: go
     version: "1.23.0"

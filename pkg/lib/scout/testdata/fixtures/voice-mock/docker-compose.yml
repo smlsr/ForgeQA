@@ -1,0 +1,5 @@
+services:
+  pbx:
+    image: andrius/asterisk:20
+    ports:
+      - "5060:5060"

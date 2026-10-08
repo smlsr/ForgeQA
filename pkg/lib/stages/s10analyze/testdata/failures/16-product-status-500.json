@@ -1,0 +1,28 @@
+{
+  "test": {
+    "id": "t16",
+    "caseId": "c-1",
+    "name": "TestOrders_AC1_place",
+    "status": "fail",
+    "attempts": [
+      {
+        "n": 1,
+        "status": "fail",
+        "error": "expected status 201, got 500 on POST /orders"
+      }
+    ]
+  },
+  "acs": [
+    {
+      "id": "AC-1",
+      "text": "Given a cart with items, when the customer places the order, then the API answers 201 and stores the order."
+    }
+  ],
+  "skillKey": "gotest-unit",
+  "analyst": {
+    "class": "product",
+    "reasoning": "AC-1 requires 201 on a valid order; the assertion on the status code failed with 500 from the product.",
+    "assertion": "expected status 201, got 500 on POST /orders",
+    "note": "AC-1 fails on the status assertion; junit.xml has the request."
+  }
+}

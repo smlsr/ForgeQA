@@ -1,0 +1,142 @@
+# CI = make ci. Mirrors bitbucket-pipelines.yml for GitHub-hosted forks and mirrors:
+# the same two commands, the same service containers, the same caches.
+name: ci
+
+on:
+  push:
+    branches: [main, Main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  make-ci:
+    name: make ci
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: forgeqa
+          POSTGRES_USER: forgeqa
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports:
+          - 5432:5432
+      redis:
+        image: redis:7
+        ports:
+          - 6379:6379
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache-dependency-path: go.sum
+      - run: corepack enable
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: pnpm-lock.yaml
+      - uses: actions/cache@v4
+        with:
+          path: .turbo
+          key: turbo-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
+          restore-keys: turbo-${{ runner.os }}-
+      - run: bash ci/setup-image.sh
+      - run: make ci
+      - name: Publish reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ci-reports
+          path: |
+            reports/
+            coverage/
+          if-no-files-found: ignore
+
+  skill-images:
+    name: skill image (${{ matrix.image }})
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        image: [skill-go, skill-node, skill-ui, skill-python, skill-java, skill-k6, skill-zap, skill-sast, skill-voice, qa-worker]
+    env:
+      IMAGE: ${{ matrix.image }}
+      BASE_REF: ${{ github.base_ref }}
+      TRIVY_IMAGE: aquasec/trivy:0.57.1@sha256:5c59e08f980b5d4d503329773480fcea2c9bdad7e381d846fbf9f2ecb8050f6b
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Free runner disk
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL || true
+          df -h
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache-dependency-path: go.sum
+      - uses: docker/setup-buildx-action@v3
+      - name: Is this image changed
+        id: changed
+        run: |
+          changed="$(make -s images-changed IMAGES_BASE="origin/${BASE_REF}")"
+          if printf '%s\n' $changed | grep -qx "$IMAGE"; then echo "build=true" >> "$GITHUB_OUTPUT"; fi
+      - name: Install trivy from the pinned image
+        if: steps.changed.outputs.build == 'true'
+        run: |
+          id="$(docker create "$TRIVY_IMAGE")"
+          mkdir -p "$HOME/bin"
+          docker cp "$id:/usr/local/bin/trivy" "$HOME/bin/trivy"
+          docker rm "$id"
+          echo "$HOME/bin" >> "$GITHUB_PATH"
+      - name: Build
+        if: steps.changed.outputs.build == 'true'
+        run: make images IMAGES="$IMAGE"
+      - name: Drop the build cache before the scan
+        if: steps.changed.outputs.build == 'true'
+        run: |
+          docker rmi "$TRIVY_IMAGE" || true
+          docker builder prune -af
+          df -h
+      - name: Trivy scan (fails on a Critical CVE)
+        if: steps.changed.outputs.build == 'true'
+        run: make images-scan IMAGES="$IMAGE"
+      - name: Smoke test
+        if: steps.changed.outputs.build == 'true'
+        run: make images-smoke IMAGES="$IMAGE"
+
+  skill-images-scan-gate:
+    name: trivy rejects a known-vulnerable image
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      TRIVY_IMAGE: aquasec/trivy:0.57.1@sha256:5c59e08f980b5d4d503329773480fcea2c9bdad7e381d846fbf9f2ecb8050f6b
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache-dependency-path: go.sum
+      - name: Install trivy from the pinned image
+        run: |
+          id="$(docker create "$TRIVY_IMAGE")"
+          mkdir -p "$HOME/bin"
+          docker cp "$id:/usr/local/bin/trivy" "$HOME/bin/trivy"
+          docker rm "$id"
+          echo "$HOME/bin" >> "$GITHUB_PATH"
+      - name: make images-scan fails on alpine:3.7 and names the CVE
+        run: QA_IMAGES_DOCKER=1 go test ./images/ -run 'AC4' -count=1 -v

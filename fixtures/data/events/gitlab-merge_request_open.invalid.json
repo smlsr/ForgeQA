@@ -1,0 +1,31 @@
+{
+  "source": "gitlab",
+  "event": "merge_request_open",
+  "signatureValid": false,
+  "signingSecret": "webhook-test-secret",
+  "signedBody": "token compare, no body signature",
+  "headers": {
+    "X-Gitlab-Token": "wrong-token",
+    "Content-Type": "application/json"
+  },
+  "payload": {
+    "object_kind": "merge_request",
+    "event_type": "merge_request",
+    "user": {
+      "username": "dev-eloper"
+    },
+    "project": {
+      "path_with_namespace": "acme/hos-voice"
+    },
+    "object_attributes": {
+      "iid": 42,
+      "title": "HOS-1 retry settings",
+      "source_branch": "feature/HOS-1-retry",
+      "target_branch": "main",
+      "action": "open",
+      "last_commit": {
+        "id": "3333333333333333333333333333333333333333"
+      }
+    }
+  }
+}

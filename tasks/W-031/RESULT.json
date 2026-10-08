@@ -1,0 +1,78 @@
+{
+  "tempId": "W-031",
+  "summary": "pkg/lib/verifiers loads tests/tools/<name>/verifier.json, runs the tool in the sandbox with declared inputs and a network policy, converts junit and json-assert outputs to TestResults and evidence, registers it unapproved (results RISK until approved), emits a learner signal and adapts to ports.Verifiers; skills/custom-verifier carries the authoring skill and the sip-header-diff example.",
+  "acs": [
+    {
+      "id": "AC-1",
+      "status": "pass",
+      "test": "TestVerifiers_AC1_sipHeaderDiffRunsInSandbox",
+      "evidence": "go test ./pkg/lib/verifiers/... -run AC1: ok; 7 junit tests pass, the json diff is in Result.Evidence and Suite.Artifacts; a changed X-Route-Queue fails naming both values"
+    },
+    {
+      "id": "AC-2",
+      "status": "pass",
+      "test": "TestVerifiers_AC2_networkOutsideAllowListIsError",
+      "evidence": "go test ./pkg/lib/verifiers/... -run AC2: ok; outcome error, reason network_denied, the tool's out/ran marker is absent; url inputs and the egress proxy refusal map to the same reason"
+    },
+    {
+      "id": "AC-3",
+      "status": "pass",
+      "test": "TestVerifiers_AC3_unapprovedIsRiskUntilApproved, TestVerifiers_AC3_approvalDoesNotSurviveAnEdit, TestVerifiers_AC3_requireApprovalCanBeSwitchedOff",
+      "evidence": "go test ./pkg/lib/verifiers/... -run AC3: ok; risk / unapproved_verifier with suite status pass, then pass after Registry.Approve; an edit removes the approval"
+    },
+    {
+      "id": "AC-4",
+      "status": "pass",
+      "test": "TestVerifiers_AC4_jsonAssertFailureShowsExpectedAndGot",
+      "evidence": "go test ./pkg/lib/verifiers/... -run AC4: ok; {mismatches:2} gives status fail with message `expected 0 got 2`"
+    },
+    {
+      "id": "AC-5",
+      "status": "pass",
+      "test": "TestVerifiers_AC5_* (manifest validation, junit and json conversion, run failures, learner signal, port conformance, skill manifest) and TestVerifiers_AC5_endToEnd (integration tag)",
+      "evidence": "go test -race -tags integration ./pkg/lib/verifiers/...: ok"
+    }
+  ],
+  "filesChanged": [],
+  "filesAdded": [
+    "pkg/lib/verifiers/ (manifest.go, convert.go, run.go, registry.go, learn.go, port.go)",
+    "pkg/lib/verifiers/*_test.go, integration_test.go, helpers_test.go",
+    "pkg/lib/verifiers/testdata/traces/ (expected.sip, observed-ok.sip, observed-bad.sip)",
+    "skills/custom-verifier/ (skill.yaml, SKILL.md, CHANGELOG.md, templates/, examples/sip-header-diff/)",
+    "docs/technical/worker/custom-verifier-tools.md",
+    "tasks/W-031/PLAN.md",
+    "tasks/W-031/RESULT.json"
+  ],
+  "docs": {
+    "technical": [
+      "docs/technical/worker/custom-verifier-tools.md"
+    ],
+    "user": [],
+    "screenshots": []
+  },
+  "migrations": [],
+  "openapiChanged": false,
+  "busEventsChanged": false,
+  "configKeysAdded": [],
+  "assumptions": [
+    "The fixture lives in skills/custom-verifier/examples/sip-header-diff because examples/ is not on main and is outside the lock units; the ticket path examples/tests/tools/sip-header-diff can be a copy of it.",
+    "verifiers.Manifest is the authoring format; common.VerifierManifest (pkg/common, outside the locks) is the registered form produced by Manifest.Common() and validated against schemas/verifier-manifest.json.",
+    "RISK is reported through Result.Outcome because common.TestStatus has no risk value; the ports.Verifiers adapter reports an unapproved verifier as status error so it can never read as a pass.",
+    "Network is enforced by asking a ports.Policy (or sandbox.ScopePolicy over EgressAllow) about needs.network and url inputs before the tool starts, because ports.Session does not expose the egress list; docker's egress proxy still blocks the connection itself.",
+    "Exit code 0 and 1 are verdicts (1 = differences found); any other code is tool_failed.",
+    "The assert block sits on a json output rather than at the manifest top level, since its paths apply to that output.",
+    "Registry is an interface with an in-memory implementation; the qa_custom_verifiers implementation and the approval endpoint belong to A-022. Learner is an interface that W-026 implements."
+  ],
+  "openQuestions": [
+    "Should the registry store implement qa_custom_verifiers here or in A-022? This PR stops at the interface and MemRegistry."
+  ],
+  "blockers": [],
+  "lessons": [],
+  "commands": [
+    "go test ./pkg/lib/verifiers/... -run AC1 (and AC2, AC3, AC4)",
+    "go test -race -tags integration ./pkg/lib/verifiers/...",
+    "go test ./pkg/... ./cmd/...",
+    "make check",
+    "go run ./cmd/docs-check"
+  ]
+}

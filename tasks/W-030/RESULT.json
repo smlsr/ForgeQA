@@ -1,0 +1,81 @@
+{
+  "tempId": "W-030",
+  "summary": "pkg/lib/observe verifies behaviour visible only in logs, metrics, statistics and traces: ObservationAdapters for loki, datadog, prometheus, stdout (Capture), file, otlp-capture (OTLP/HTTP JSON receiver) and twoway; validated ObservabilityAssertions with window marks, run-marker correlation, 30 s polling, count/value/percentile/fields expectations; redacted capped excerpts stored through ports.Evidence; qa_observations rows (DBStore); junit-style TestResults with classification hints for S10; ports.Observe bridge; the observability-logs-metrics skill folder and the technical page.",
+  "acs": [
+    {
+      "id": "AC-1",
+      "status": "pass",
+      "test": "TestObserve_AC1_stdoutLogMatchesFieldsAndStoresExcerpt, TestObserve_AC1_processStdoutAndQaObservationsRow (integration, real process + Postgres row)",
+      "evidence": "go test -tags integration ./pkg/lib/observe/...: ok; matched=true, excerpt holds the retention line and not the stale or foreign-marker lines, MemoryStore and qa_observations hold the row"
+    },
+    {
+      "id": "AC-2",
+      "status": "pass",
+      "test": "TestObserve_AC2_prometheusCounterDelta (increase of 1 matches; no movement is unmatched with observed 0, hint expectation_unmet), TestObserve_AC5_prometheusInstantQueriesStartAndEnd",
+      "evidence": "go test -tags integration ./pkg/lib/observe/...: ok"
+    },
+    {
+      "id": "AC-3",
+      "status": "pass",
+      "test": "TestObserve_AC3_lokiConnectionRefusedIsEnvironment",
+      "evidence": "closed port gives matched=false, hint environment_unreachable, one attempt (no polling), classification environment, TestResult status error"
+    },
+    {
+      "id": "AC-4",
+      "status": "pass",
+      "test": "TestObserve_AC4_otlpSpanMatchesAndForbiddenAttributeRejected, TestObserve_AC5_validateRejectsMalformedAssertions",
+      "evidence": "span ingest.envelope with status ok matches through the OTLP receiver; an authorization field is rejected by Validate (ErrForbiddenAttribute) and by Verify (hint assertion_invalid, no source queried); the excerpt redacts authorization"
+    },
+    {
+      "id": "AC-5",
+      "status": "pass",
+      "test": "go test -tags integration ./pkg/lib/observe/... (TestObserve_AC5_* : every adapter with a fake, metric/log/trace/stat kinds, windows and marks, polling, excerpt caps and redaction, hints and classification, port bridge, JSON round trip, skill example)",
+      "evidence": "ok pkg/lib/observe; 89.8% statement coverage with -race; make check exit 0"
+    }
+  ],
+  "filesChanged": [],
+  "filesAdded": [
+    "pkg/lib/observe/ (doc, types, validate, eval, marks, logparse, verifier, result, store, http, loki, datadog, prometheus, local (Capture, Stdout), file, twoway, otlp and tests)",
+    "skills/observability-logs-metrics/ (skill.yaml, SKILL.md, CHANGELOG.md, examples/retention.assertions.json)",
+    "docs/technical/worker/observability-verifiers.md",
+    "tasks/W-030/PLAN.md",
+    "tasks/W-030/RESULT.json",
+    "tasks/lessons/quality--W-030--redact-masks-long-digit-runs.md"
+  ],
+  "docs": {
+    "technical": [
+      "docs/technical/worker/observability-verifiers.md"
+    ],
+    "user": [],
+    "screenshots": []
+  },
+  "migrations": [],
+  "openapiChanged": false,
+  "busEventsChanged": false,
+  "configKeysAdded": [],
+  "assumptions": [
+    "No Go modules were added: HTTP adapters and the OTLP receiver use the standard library, so go.mod and go.sum are untouched. The OTLP receiver accepts OTLP/HTTP JSON only (protobuf gets 415).",
+    "common.Observation.Source (pkg/common, outside the locks) does not list otlp-capture in its enum tag; the value is stored as is and the qa_observations column is free text.",
+    "A mark name is an instant recorded with Verifier.Mark or an RFC 3339 time. An empty fromMark uses Options.Since; an empty toMark ends now.",
+    "Correlation: log lines and spans must contain the marker (default the run id; header X-Forge-QA-Run or env FORGE_QA_RUN carries it). Metrics and statistics are isolated by the window only.",
+    "Metric count means the counter delta over the window; a counter that first appears with one sample in the window has delta 0 (Prometheus Instant mode covers it).",
+    "An unreachable source is never polled; absent is evaluated once.",
+    "The excerpt of an unmatched assertion holds the candidate lines so the failure can be read; no excerpt is written when nothing was observed.",
+    "skill.yaml has no execution.command: S09 runs the project's test commands, then calls observe.Verify with the authored assertion files. The S09 wiring is not part of this ticket.",
+    "The aggregate observations.json named in PIPELINE.md is not written here; per-assertion excerpts and qa_observations rows carry the same data."
+  ],
+  "openQuestions": [
+    "The ticket text lists otlp-capture as a source but common.Observation's enum tag omits it; pkg/common would need the value added by its owner."
+  ],
+  "blockers": [],
+  "lessons": [
+    "tasks/lessons/quality--W-030--redact-masks-long-digit-runs.md"
+  ],
+  "commands": [
+    "go test -tags integration -race -count=1 ./pkg/lib/observe/...  -> ok",
+    "go test -race -cover ./pkg/lib/observe/  -> ok, 89.8%",
+    "golangci-lint run ./pkg/lib/observe/... -> clean; scripts/forbidden.sh -> clean",
+    "make check (node 22.22.2) -> exit 0",
+    "make ci-gitleaks -> no leaks found"
+  ]
+}

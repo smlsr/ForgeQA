@@ -1,0 +1,55 @@
+<!-- forge:qa:FQA-7 -->
+## FORGE-QA · FQA-7 · pass 3 · PASS
+
+pass 3 · commit `0123456` · PASS · 7m5s · $1.23
+Label: `qa:pass`
+
+### Acceptance criteria
+
+| AC | Status | Steps rev | Skills | Evidence |
+|---|---|---|---|---|
+| AC-1 | pass | 2 | gotest-unit, redis-inject | [c1.xml](https://objects.example.test/c1.xml?sig=abc) |
+| AC-2 | pass | 2 | – | – |
+| AC-10 | pass | 2 | gotest-unit | [a\|b.log](https://console.example.test/runs/run-3?evidence=qa%2Ft1%2Fp-hos%2FFQA-7%2Fpass3%2Flogs%2Fa%7Cb.log) |
+
+### Gates
+
+| Gate | Value | Threshold | Passed |
+|---|---|---|---|
+| coverageChangedPct | 87.5 | 80 | true |
+| flakeRate | 0.06 | 0.05 | false |
+
+### Scores
+
+| Score | Value |
+|---|---|
+| Task complexity | 40 |
+| Testing complexity | 55 |
+| Blast radius | 20 |
+
+### Classification
+
+environment 2 · product_bug 1
+
+### Notes
+
+- Newly failing: TestA
+- Changed-line coverage -1.5 points
+- Accepted risk AC-10 by u-approver: accepted for now
+- Integrity check failed: assertion-density 2 empty tests
+
+### Pass history
+
+| Pass | Overall | ACs passing | Cost |
+|---|---|---|---|
+| 1 | risk | 0/1 | $0.80 |
+| 2 | fail | 0/1 | $0.90 |
+| 3 (this run) | pass | 3/3 | $1.23 |
+
+### Clarifications open
+
+1. Which region?
+
+Answer with `/forge-qa answer <n> "<text>"`.
+
+[Run in console](https://console.example.test/runs/run-3)

@@ -1,0 +1,6 @@
+{
+  "name": "api-service",
+  "scripts": { "start": "node dist/index.js", "test": "vitest run" },
+  "dependencies": { "hono": "^4.6.0" },
+  "devDependencies": { "typescript": "^5.6.0", "vitest": "^2.1.0" }
+}

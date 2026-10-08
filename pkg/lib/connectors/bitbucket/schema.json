@@ -1,0 +1,11 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "bitbucket connector config",
+  "type": "object",
+  "required": ["workspace", "repo"],
+  "properties": {
+    "baseUrl": {"type": "string", "format": "uri", "pattern": "^https?://", "description": "API base URL; defaults to Bitbucket Cloud."},
+    "workspace": {"type": "string", "minLength": 1, "description": "Bitbucket workspace slug."},
+    "repo": {"type": "string", "minLength": 1, "description": "Repository slug."}
+  }
+}

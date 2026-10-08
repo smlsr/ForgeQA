@@ -1,0 +1,6 @@
+setup-image
+check
+ci-mod-verify
+ci-test
+ci-gitleaks
+ci-frontend

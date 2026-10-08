@@ -1,0 +1,77 @@
+{
+  "tempId": "V-007",
+  "summary": "pkg/lib/voice/replay renders a voice call as a self-contained, nonce-and-CSP-guarded HTML page (audio players with channel toggles, SVG timeline with overlaps and DTMF markers synced to the players, two-column transcript with scripted/ASR/translated text, per-turn WER and quality flags, twoway native results with Have/Expected, agent assertions, STATS/QA/SCORE panels, raw artifact links), a replay.json for the console viewer and a markdown summary for the Jira comment. Missing artifacts render as 'not produced \u2014 enable qa_scoring on route <dest>' and classify the run environment.",
+  "acs": [
+    {
+      "id": "AC-1",
+      "status": "pass",
+      "test": "TestReplay_AC1_twoColumnTranscriptNativeAndAgentTables, TestReplay_AC1_validHTMLAndNonceOnEveryScript, TestReplay_AC1_audioElementsUseSignedURLs",
+      "evidence": "go test ./pkg/lib/voice/replay/... -run AC1: ok"
+    },
+    {
+      "id": "AC-2",
+      "status": "pass",
+      "test": "TestReplay_AC2_overlapAndDTMFGoldenJSON",
+      "evidence": "go test ./pkg/lib/voice/replay/... -run AC2: ok; overlap 3000..3200 ms between turns 1 and 2, DTMF 1234# at 7000 ms; testdata/replay.golden.json"
+    },
+    {
+      "id": "AC-3",
+      "status": "pass",
+      "test": "TestReplay_AC3_missingScoreSaysEnableQAScoringAndClassifiesEnvironment, TestReplay_AC3_absentArtifactAloneImpliesEnvironmentOnlyWhenATestReadsIt",
+      "evidence": "go test ./pkg/lib/voice/replay/... -run AC3: ok"
+    },
+    {
+      "id": "AC-4",
+      "status": "pass",
+      "test": "TestReplay_AC4_summaryGoldenPassing, TestReplay_AC4_summaryGoldenFailingListsACIDs",
+      "evidence": "go test ./pkg/lib/voice/replay/... -run AC4: ok; testdata/summary.pass.golden.md, summary.fail.golden.md"
+    },
+    {
+      "id": "AC-5",
+      "status": "pass",
+      "test": "TestReplay_AC5_htmlGolden, TestReplay_AC5_replayJSONGolden, TestReplay_AC5_cspHeader, TestReplay_AC5_missingArtifactRendering, TestReplay_AC5_markdownSummary",
+      "evidence": "go test ./pkg/lib/voice/replay/...: ok (race, 93.9% statements)"
+    }
+  ],
+  "filesChanged": [],
+  "filesAdded": [
+    "pkg/lib/voice/replay/ (types, document, build, panels, timeline, wer, render, tests, testdata goldens)",
+    "templates/voice/replay.html.tmpl",
+    "templates/voice/summary.md.tmpl",
+    "templates/voice/embed.go",
+    "docs/technical/voice/voice-replay.md",
+    "docs/user/voice/voice-replay.md",
+    "tasks/V-007/PLAN.md",
+    "tasks/V-007/RESULT.json"
+  ],
+  "docs": {
+    "technical": [
+      "docs/technical/voice/voice-replay.md"
+    ],
+    "user": [
+      "docs/user/voice/voice-replay.md"
+    ],
+    "screenshots": []
+  },
+  "migrations": [],
+  "openapiChanged": false,
+  "busEventsChanged": false,
+  "configKeysAdded": [],
+  "assumptions": [
+    "VoiceRunResult is not in pkg/common on main; it is defined in pkg/lib/voice/replay and shaped from VOICE-TWOWAY.md.",
+    "templates/voice/embed.go (one go:embed file, like schemas/embed.go) loads the two locked templates from the binary.",
+    "Any missing or unreadable source that is named in VoiceRunResult.Missing, or absent while a native test reads it, classifies the run environment; QA, SCORE and STATS panels use the qa_scoring hint.",
+    "A native test whose source was never produced cannot fail an acceptance criterion; it counts as a risk.",
+    "Audio uses crossorigin=anonymous so the channel buttons can use Web Audio; the artifact bucket needs CORS for them."
+  ],
+  "openQuestions": [],
+  "blockers": [],
+  "lessons": [],
+  "commands": [
+    "go test ./pkg/lib/voice/replay/... -run AC1 (and AC2..AC5)",
+    "go test ./pkg/lib/voice/replay/... -race -count=1 -cover",
+    "make fmt-check vet lint forbidden test",
+    "go run ./cmd/docs-check",
+    "headless Chromium against the three rendered pages: zero console errors"
+  ]
+}

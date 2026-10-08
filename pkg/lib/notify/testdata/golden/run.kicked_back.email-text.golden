@@ -1,0 +1,8 @@
+QA run kicked back
+
+Ticket: FQA-12
+Reason: missing acceptance criteria
+Missing: AC list, owner
+Project: p-hos
+
+Open in console: https://console.example.test/qa/runs/01RUN

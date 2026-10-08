@@ -1,0 +1,35 @@
+# Fixture go-service. `make e2e-fixtures-up` runs docker compose up -d --build --wait here.
+name: qa-fixture-go-service
+services:
+  redis:
+    image: redis:7.4.1
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+  postgres:
+    image: postgres:16.4
+    environment:
+      POSTGRES_USER: fixture
+      POSTGRES_PASSWORD: fixture
+      POSTGRES_DB: orders
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U fixture -d orders"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+  go-service:
+    build: .
+    ports: ["8085:8085"]
+    environment:
+      REDIS_ADDR: redis:6379
+      DATABASE_URL: postgres://fixture:fixture@postgres:5432/orders?sslmode=disable
+    depends_on:
+      redis: {condition: service_healthy}
+      postgres: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8085/healthz >/dev/null"]
+      interval: 3s
+      timeout: 3s
+      retries: 20

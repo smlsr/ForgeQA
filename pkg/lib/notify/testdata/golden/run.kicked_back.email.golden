@@ -1,0 +1,11 @@
+<!doctype html>
+<html><body style="font-family:sans-serif">
+<h2>QA run kicked back</h2>
+<table cellpadding="4">
+<tr><th align="left">Ticket</th><td>FQA-12</td></tr>
+<tr><th align="left">Reason</th><td>missing acceptance criteria</td></tr>
+<tr><th align="left">Missing</th><td>AC list, owner</td></tr>
+<tr><th align="left">Project</th><td>p-hos</td></tr>
+</table>
+<p><a href="https://console.example.test/qa/runs/01RUN">Open in console</a></p>
+</body></html>

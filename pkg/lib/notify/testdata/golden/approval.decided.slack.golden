@@ -1,0 +1,51 @@
+{
+  "text": "Approval decided",
+  "blocks": [
+    {
+      "type": "header",
+      "text": {
+        "type": "plain_text",
+        "text": "Approval decided"
+      }
+    },
+    {
+      "type": "section",
+      "fields": [
+        {
+          "type": "mrkdwn",
+          "text": "*Kind*\nplan"
+        },
+        {
+          "type": "mrkdwn",
+          "text": "*Decision*\naccepted"
+        },
+        {
+          "type": "mrkdwn",
+          "text": "*Decided by*\nuser-7"
+        }
+      ]
+    },
+    {
+      "type": "context",
+      "elements": [
+        {
+          "type": "mrkdwn",
+          "text": "Project p-hos"
+        }
+      ]
+    },
+    {
+      "type": "actions",
+      "elements": [
+        {
+          "type": "button",
+          "text": {
+            "type": "plain_text",
+            "text": "Open in console"
+          },
+          "url": "https://console.example.test/qa/approvals"
+        }
+      ]
+    }
+  ]
+}

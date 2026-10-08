@@ -1,0 +1,10 @@
+{
+  "event": "approval.requested",
+  "title": "Approval requested",
+  "project": "p-hos",
+  "link": "https://console.example.test/qa/approvals",
+  "data": {
+    "kind": "plan",
+    "subject": "Plan for FQA-12"
+  }
+}

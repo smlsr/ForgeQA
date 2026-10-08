@@ -1,0 +1,4 @@
+{
+  "request": { "method": "GET", "path": "/v1/runs/run-1", "authorization": "Bearer tok-t1-loom" },
+  "expect": { "status": 404, "body": { "code": "not_found", "message": "run not found" }, "mustNotContain": ["HOS-1", "hos.logs.raw"] }
+}

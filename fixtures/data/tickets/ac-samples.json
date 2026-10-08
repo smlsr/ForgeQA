@@ -1,0 +1,214 @@
+{
+  "samples": [
+    {
+      "id": "ACS-G01",
+      "ac": "Given a cart with two items priced 10.00 and 5.50, when the user opens checkout, then the total shown is 15.50 USD.",
+      "verdict": "good",
+      "reasons": []
+    },
+    {
+      "id": "ACS-G02",
+      "ac": "Given an expired session token, when GET /v1/runs is called, then the API returns 401 with code unauthorized within 200 ms.",
+      "verdict": "good",
+      "reasons": []
+    },
+    {
+      "id": "ACS-G03",
+      "ac": "Given the settings page, when the admin saves retry-count 0, then the API answers 422 and the stored value stays 30.",
+      "verdict": "good",
+      "reasons": []
+    },
+    {
+      "id": "ACS-G04",
+      "ac": "Given 50 concurrent calls for 10 minutes, when translation runs, then p95 latency is below 800 ms.",
+      "verdict": "good",
+      "reasons": []
+    },
+    {
+      "id": "ACS-G05",
+      "ac": "Given a CSV export of 1000 orders, when the user clicks Export, then the downloaded file has 1001 lines including the header.",
+      "verdict": "good",
+      "reasons": []
+    },
+    {
+      "id": "ACS-G06",
+      "ac": "Given a run on project p-hos, when a user of project p-loom requests it, then the API returns 404 not_found and the body has no HOS fields.",
+      "verdict": "good",
+      "reasons": []
+    },
+    {
+      "id": "ACS-G07",
+      "ac": "Given the redis stream orders has 3 pending messages, when the consumer starts, then 3 rows are inserted in table orders within 5 s.",
+      "verdict": "good",
+      "reasons": []
+    },
+    {
+      "id": "ACS-G08",
+      "ac": "Given a Spanish caller speaking 12 words, when the agent replies in English, then the translated text contains at least 10 of the 12 expected words.",
+      "verdict": "good",
+      "reasons": []
+    },
+    {
+      "id": "ACS-G09",
+      "ac": "Given a password of 7 characters, when the user submits the sign-up form, then the field shows the message Password must be at least 8 characters.",
+      "verdict": "good",
+      "reasons": []
+    },
+    {
+      "id": "ACS-G10",
+      "ac": "Given FIXTURE_BUG is unset, when GET /openapi.json is called, then the Order schema lists total as a number.",
+      "verdict": "good",
+      "reasons": []
+    },
+    {
+      "id": "ACS-G11",
+      "ac": "Given a viewer token, when POST /v1/runs is called, then the API returns 403 forbidden and no run row is created.",
+      "verdict": "good",
+      "reasons": []
+    },
+    {
+      "id": "ACS-G12",
+      "ac": "Given two identical POST /v1/runs with the same Idempotency-Key, when both complete, then both return the same run id and one row exists.",
+      "verdict": "good",
+      "reasons": []
+    },
+    {
+      "id": "ACS-G13",
+      "ac": "Given the logger-service receives a JSON line with level error, when it is processed, then one JSON line with the same message is written to stdout within 1 s.",
+      "verdict": "good",
+      "reasons": []
+    },
+    {
+      "id": "ACS-G14",
+      "ac": "Given the page /orders with 120 rows, when it renders, then exactly 50 rows show and the pager reads Page 1 of 3.",
+      "verdict": "good",
+      "reasons": []
+    },
+    {
+      "id": "ACS-G15",
+      "ac": "Given a failed run with overall fail, when the worker finishes, then GET /v1/queue/manual does not list it.",
+      "verdict": "good",
+      "reasons": []
+    },
+    {
+      "id": "ACS-B01",
+      "ac": "The system should work well.",
+      "verdict": "bad",
+      "reasons": [
+        "not observable, not bounded"
+      ]
+    },
+    {
+      "id": "ACS-B02",
+      "ac": "Given the user logs in, then it is fast.",
+      "verdict": "bad",
+      "reasons": [
+        "no when, no number"
+      ]
+    },
+    {
+      "id": "ACS-B03",
+      "ac": "Make the checkout nicer.",
+      "verdict": "bad",
+      "reasons": [
+        "not Given/When/Then, subjective"
+      ]
+    },
+    {
+      "id": "ACS-B04",
+      "ac": "Given an order, when it is placed, then everything is correct.",
+      "verdict": "bad",
+      "reasons": [
+        "unmeasurable assertion"
+      ]
+    },
+    {
+      "id": "ACS-B05",
+      "ac": "Given a user, when they search, then results appear quickly.",
+      "verdict": "bad",
+      "reasons": [
+        "no bound for quickly"
+      ]
+    },
+    {
+      "id": "ACS-B06",
+      "ac": "Given the API, when called, then it works.",
+      "verdict": "bad",
+      "reasons": [
+        "no concrete data or status"
+      ]
+    },
+    {
+      "id": "ACS-B07",
+      "ac": "The settings page is user friendly.",
+      "verdict": "bad",
+      "reasons": [
+        "subjective, no steps"
+      ]
+    },
+    {
+      "id": "ACS-B08",
+      "ac": "Given a call, when it ends, then the system behaves properly.",
+      "verdict": "bad",
+      "reasons": [
+        "unspecified behaviour"
+      ]
+    },
+    {
+      "id": "ACS-B09",
+      "ac": "Given invalid input, when submitted, then an error is handled.",
+      "verdict": "bad",
+      "reasons": [
+        "no concrete input or message"
+      ]
+    },
+    {
+      "id": "ACS-B10",
+      "ac": "Given load, when the system runs, then performance is acceptable.",
+      "verdict": "bad",
+      "reasons": [
+        "no number, unit or percentile"
+      ]
+    },
+    {
+      "id": "ACS-B11",
+      "ac": "Given an admin, when they change settings, then it is saved and shown and logged and emailed and audited.",
+      "verdict": "bad",
+      "reasons": [
+        "several assertions in one AC"
+      ]
+    },
+    {
+      "id": "ACS-B12",
+      "ac": "Export works.",
+      "verdict": "bad",
+      "reasons": [
+        "not Given/When/Then"
+      ]
+    },
+    {
+      "id": "ACS-B13",
+      "ac": "Given a ticket, when parsed, then output is good.",
+      "verdict": "bad",
+      "reasons": [
+        "unobservable outcome"
+      ]
+    },
+    {
+      "id": "ACS-B14",
+      "ac": "Given the console, when opened, then the design matches the mock.",
+      "verdict": "bad",
+      "reasons": [
+        "no measurable comparison"
+      ]
+    },
+    {
+      "id": "ACS-B15",
+      "ac": "Given something happens, when something else occurs, then the right thing is done.",
+      "verdict": "bad",
+      "reasons": [
+        "placeholder-like, no data"
+      ]
+    }
+  ]
+}

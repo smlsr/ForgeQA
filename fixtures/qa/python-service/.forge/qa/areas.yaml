@@ -1,0 +1,13 @@
+areas:
+  - slug: pricing
+    title: Pricing
+    rules:
+      - path: "app/pricing.py"
+    includeInFull: true
+    nightly: false
+  - slug: pricing-api
+    title: Pricing API
+    rules:
+      - path: "app/main.py"
+    includeInFull: true
+    nightly: false

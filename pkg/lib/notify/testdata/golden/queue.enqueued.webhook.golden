@@ -1,0 +1,10 @@
+{
+  "event": "queue.enqueued",
+  "title": "Item added to the manual QA queue",
+  "project": "p-hos",
+  "link": "https://console.example.test/qa/queue/manual",
+  "data": {
+    "overall": "RISK",
+    "slaDueAt": "2026-03-02T09:00:00Z"
+  }
+}

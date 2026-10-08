@@ -1,0 +1,10 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "jira_dc connector config",
+  "type": "object",
+  "required": ["baseUrl"],
+  "properties": {
+    "baseUrl": {"type": "string", "format": "uri", "pattern": "^https?://", "description": "Data Center base URL."},
+    "projectKey": {"type": "string", "description": "Default Jira project key for created issues."}
+  }
+}

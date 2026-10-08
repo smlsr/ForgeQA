@@ -1,0 +1,75 @@
+{
+  "tempId": "P-013",
+  "summary": "pkg/lib/models: Router.Complete/Embed behind ports.Models with logical-name routing (project row, platform row, env default), bifrost/openai/anthropic/vertex/azure/ollama/mock adapters, JSON mode with one validated retry (ErrInvalidJSON), pricing from route rows, one qa_work_ledger row and com.forgeqa.ledger.appended per provider call, per-run budget gate (ErrBudgetExceeded + forgeqa_budget_stops_total), 429/5xx retry honouring Retry-After (ErrRateLimited), no prompt text in logs, spans or bus events, routes API (GET/PUT /v1/models/routes, POST /v1/models/probe) and a degradable models readiness check.",
+  "acs": [
+    {"id": "AC-1", "status": "pass", "test": "TestModels_AC1_RouteToMockValidatesJSONAndLedgersThePricedCall, TestModels_AC1_Postgres_RouteToMockWritesALedgerRowWithPricedCost", "evidence": "go test ./pkg/lib/models -run AC1; go test -tags integration ./pkg/lib/models -run AC1_Postgres: resp.JSON populated, qa_work_ledger row kind model_call tokens 1200/300 cost 1800000 micros"},
+    {"id": "AC-2", "status": "pass", "test": "TestModels_AC2_InvalidJSONTwiceRetriesOnceWithTheErrorThenFailsAndLedgersBoth, TestModels_AC2_ARetryThatAnswersValidJSONSucceeds", "evidence": "go test ./pkg/lib/models -run AC2: exactly 2 provider calls, retry message carries /verdict violation, 2 ledger rows, ErrInvalidJSON"},
+    {"id": "AC-3", "status": "pass", "test": "TestModels_AC3_BudgetStopsTheCallBeforeAnyProviderRequest, TestModels_AC3_AFullRunIsStoppedByPlainCheckAndByTheProjectLimit, TestModels_AC3_Postgres_BudgetReadsTheRunTotalFromTheLedger", "evidence": "go test ./pkg/lib/models -run AC3: 24.99 spent + 0.02 call -> ErrBudgetExceeded, 0 provider requests, forgeqa_budget_stops_total{project_id=p-hos} == 1"},
+    {"id": "AC-4", "status": "pass", "test": "TestModels_AC4_RateLimitWaitsForRetryAfterThenRetries, TestModels_AC4_ThreeConsecutiveRateLimitsFailWithErrRateLimited, TestModels_AC4_RouterRetriesA429FromARealAdapterHonouringRetryAfter", "evidence": "go test ./pkg/lib/models -run AC4: fake clock sleeps [2s] then success; three 429s -> sleeps [2s 2s] and ErrRateLimited"},
+    {"id": "AC-5", "status": "pass", "test": "TestModels_AC5_PromptTextNeverReachesLogsSpansOrBusEvents", "evidence": "go test ./pkg/lib/models -run AC5: sentinel PROMPT-SECRET-XYZ absent from logs, spans and 3 ledger events, including the failing-call path"},
+    {"id": "AC-6", "status": "pass", "test": "TestModels_AC6_* , TestModelsAPI_AC6_*, TestModels_AC6_ADegradableCheckReportsDegradedWithoutMakingReadyzUnavailable", "evidence": "go test -race ./pkg/lib/models/... ./cmd/qa-api/... ok; go test -tags integration ./pkg/lib/models ok"}
+  ],
+  "filesChanged": [
+    "cmd/qa-api/routes.go",
+    "cmd/qa-api/ready.go",
+    "pkg/lib/auth/routes.go",
+    "docs/technical/contracts/CONFIG-KEYS.md"
+  ],
+  "filesAdded": [
+    "pkg/lib/models/doc.go",
+    "pkg/lib/models/errors.go",
+    "pkg/lib/models/scope.go",
+    "pkg/lib/models/route.go",
+    "pkg/lib/models/ledger.go",
+    "pkg/lib/models/budget.go",
+    "pkg/lib/models/provider.go",
+    "pkg/lib/models/openai.go",
+    "pkg/lib/models/anthropic.go",
+    "pkg/lib/models/vertex.go",
+    "pkg/lib/models/ollama.go",
+    "pkg/lib/models/mock.go",
+    "pkg/lib/models/jsonmode.go",
+    "pkg/lib/models/config.go",
+    "pkg/lib/models/router.go",
+    "pkg/lib/models/probe.go",
+    "pkg/lib/models/helpers_test.go",
+    "pkg/lib/models/router_test.go",
+    "pkg/lib/models/providers_test.go",
+    "pkg/lib/models/ledger_test.go",
+    "pkg/lib/models/integration_test.go",
+    "cmd/qa-api/handlers/models/models.go",
+    "cmd/qa-api/handlers/models/models_test.go",
+    "cmd/qa-api/ready_models_test.go",
+    "docs/technical/platform/model-router.md",
+    "tasks/P-013/PLAN.md",
+    "tasks/P-013/RESULT.json",
+    "tasks/lessons/platform--P-013--bus-forbids-token-keys-in-event-data.md"
+  ],
+  "docs": ["docs/technical/platform/model-router.md"],
+  "migrations": [],
+  "openapiChanged": false,
+  "busEventsChanged": false,
+  "configKeysAdded": ["QA_MODEL_DEBUG_DUMP"],
+  "assumptions": [
+    "Budget.CheckEstimate(ctx, runID, estimateMicros) extends ports.Budget.Check so AC-3 can price the call before it is made; the estimate is prompt chars/4 plus the full max_tokens at route prices.",
+    "Project, ticket and PR refs reach the router through models.WithScope(ctx, ...) because common.ModelRequest has no such fields and pkg/common is outside the locks.",
+    "JSONSchema is inline JSON Schema text or the name of an embedded schemas/<name>.json; inline schemas are validated through pkg/util/jsonschema with a one-file fs.FS.",
+    "The response totals tokens, cost and latency of every attempt; the ledger has one row per provider call.",
+    "The HTTP routes are mounted only when routeDeps.ModelRoutes.Store / ModelProber are set by the composition root."
+  ],
+  "openQuestions": [
+    "api/openapi/forge-qa-ext.yaml is not seeded in the live contracts, so the schemas of /v1/models/routes and /v1/models/probe are documented in docs/technical/platform/model-router.md and not yet in OpenAPI or packages/contracts."
+  ],
+  "blockers": [
+    "Composition root (cmd/qa-api/router.go loadRouterOptions, cmd/qa-worker/wire.go) is outside the lock units: it must build models.New, fill routeDeps.ModelRoutes/ModelProber and call Registry.RegisterDegradable(\"models\", router.ReadyCheck()).",
+    "seed-dev platform rows (P-014) must point the eight logical models at mock."
+  ],
+  "lessons": ["tasks/lessons/platform--P-013--bus-forbids-token-keys-in-event-data.md"],
+  "commands": [
+    "go test -race -count=1 ./pkg/lib/models/... ./cmd/qa-api/...",
+    "go test -tags integration -race -count=1 ./pkg/lib/models/",
+    "make fmt-check vet lint forbidden",
+    "go test ./...",
+    "go run ./cmd/docs-check"
+  ]
+}

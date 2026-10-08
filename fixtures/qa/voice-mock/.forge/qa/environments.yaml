@@ -1,0 +1,7 @@
+environments:
+  - name: local-compose
+    baseUrl: ""
+    capabilities: [docker]
+    healthcheck: "bin/voice-mock -version"
+    seedCommand: "make build"
+    allowLoad: false

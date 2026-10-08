@@ -1,0 +1,186 @@
+{
+  "name": "Basic Translation Test for English to Spanish 20 seconds",
+  "description": "Validates basic translation functionality",
+  "audioFilename": "test01_20s.wav",
+  "audioLength": 20,
+  "audioPackets": 1200,
+  "tests": [
+    {
+      "name": "RTP_RXCheck",
+      "source": "STATS",
+      "location": "sessions[{APP.ClientCID}].telephony.rtp_rx",
+      "valueType": "int",
+      "operation": ">=",
+      "expected": "1000"
+    },
+    {
+      "name": "LegsCheck",
+      "source": "STATS",
+      "location": "legs",
+      "valueType": "int",
+      "operation": "=",
+      "expected": "2"
+    },
+    {
+      "name": "Caller_Hangup_RX",
+      "source": "STATS",
+      "location": "sessions[{APP.ClientCID}].telephony.bye_rx",
+      "valueType": "bool",
+      "operation": "=",
+      "expected": "true"
+    },
+    {
+      "name": "Agent_Hangup_TX",
+      "source": "STATS",
+      "location": "sessions[{APP.ServerCID}].telephony.bye_tx",
+      "valueType": "bool",
+      "operation": "=",
+      "expected": "true"
+    },
+    {
+      "name": "Agent_IsAgent_Verify",
+      "source": "STATS",
+      "location": "sessions[{APP.ServerCID}].telephony.is_agent",
+      "valueType": "bool",
+      "operation": "=",
+      "expected": "true"
+    },
+    {
+      "name": "Agent_DTMF_Count",
+      "source": "STATS",
+      "location": "sessions[{APP.ServerCID}].telephony.dtmf_count",
+      "valueType": "int",
+      "operation": "=",
+      "expected": "5"
+    },
+    {
+      "name": "Caller_DTMF_Count",
+      "source": "STATS",
+      "location": "sessions[{APP.ClientCID}].telephony.dtmf_count",
+      "valueType": "int",
+      "operation": "=",
+      "expected": "5"
+    },
+    {
+      "name": "Validate_French_Translation",
+      "source": "TRANSCRIPT",
+      "location": "elements[].translated",
+      "valueType": "string",
+      "operation": "=",
+      "expected": "Qui serai-je aujourd'hui ?"
+    },
+    {
+      "name": "QA_Check",
+      "source": "QA",
+      "location": "intent_secondary",
+      "valueType": "string",
+      "operation": "=",
+      "expected": "N/A"
+    },
+    {
+      "name": "Score_CallID_Exists",
+      "source": "SCORE",
+      "location": "call_id",
+      "valueType": "string",
+      "operation": "NOTNULL",
+      "expected": ""
+    },
+    {
+      "name": "Score_PQ_Range",
+      "source": "SCORE",
+      "location": "analysis.ttec_pq_score.score",
+      "valueType": "int",
+      "operation": "Range",
+      "expected": "1,100"
+    },
+    {
+      "name": "Score_PQ_Rationale_Exists",
+      "source": "SCORE",
+      "location": "analysis.ttec_pq_score.rationale",
+      "valueType": "string",
+      "operation": "NOTNULL",
+      "expected": ""
+    },
+    {
+      "name": "Score_SentenceErrorAnalysis_TotalSentences",
+      "source": "SCORE",
+      "location": "analysis.sentence_error_analysis.total_sentences",
+      "valueType": "int",
+      "operation": ">=",
+      "expected": "0"
+    },
+    {
+      "name": "Score_SentenceErrorAnalysis_ErrorRate",
+      "source": "SCORE",
+      "location": "analysis.sentence_error_analysis.error_rate_percentage",
+      "valueType": "string",
+      "operation": "RegexMatch",
+      "expected": "^\\d+\\.\\d+%$"
+    },
+    {
+      "name": "Score_WordErrorAnalysis_TotalWords",
+      "source": "SCORE",
+      "location": "analysis.word_error_analysis.total_words",
+      "valueType": "int",
+      "operation": ">=",
+      "expected": "0"
+    },
+    {
+      "name": "Score_WordErrorAnalysis_ErrorRate",
+      "source": "SCORE",
+      "location": "analysis.word_error_analysis.error_rate_percentage",
+      "valueType": "string",
+      "operation": "RegexMatch",
+      "expected": "^\\d+\\.\\d+%$"
+    },
+    {
+      "name": "Score_CSAT_Range",
+      "source": "SCORE",
+      "location": "analysis.csat_score.score",
+      "valueType": "int",
+      "operation": "Range",
+      "expected": "1,5"
+    },
+    {
+      "name": "Score_CSAT_Rationale_Exists",
+      "source": "SCORE",
+      "location": "analysis.csat_score.rationale",
+      "valueType": "string",
+      "operation": "NOTNULL",
+      "expected": ""
+    },
+    {
+      "name": "Score_CR_Range",
+      "source": "SCORE",
+      "location": "analysis.cr_score.score",
+      "valueType": "int",
+      "operation": "Range",
+      "expected": "0,100"
+    },
+    {
+      "name": "Score_CR_Rationale_Exists",
+      "source": "SCORE",
+      "location": "analysis.cr_score.rationale",
+      "valueType": "string",
+      "operation": "NOTNULL",
+      "expected": ""
+    },
+    {
+      "name": "Score_CallerSentiment_Range",
+      "source": "SCORE",
+      "location": "analysis.sentiment_scores.caller_sentiment",
+      "valueType": "int",
+      "operation": "Range",
+      "expected": "1,100"
+    },
+    {
+      "name": "Score_Sentiment_Rationale_Exists",
+      "source": "SCORE",
+      "location": "analysis.sentiment_scores.rationale",
+      "valueType": "string",
+      "operation": "NOTNULL",
+      "expected": ""
+    }
+  ]
+}
+

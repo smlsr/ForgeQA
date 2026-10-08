@@ -1,0 +1,10 @@
+<!doctype html>
+<html><body style="font-family:sans-serif">
+<h2>Clarification requested</h2>
+<table cellpadding="4">
+<tr><th align="left">Ticket</th><td>FQA-12</td></tr>
+<tr><th align="left">Questions</th><td>3</td></tr>
+<tr><th align="left">Project</th><td>p-hos</td></tr>
+</table>
+<p><a href="https://console.example.test/qa/clarifications">Open in console</a></p>
+</body></html>

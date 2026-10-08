@@ -1,0 +1,44 @@
+{
+  "name": "@forge-qa/contracts",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Zod schemas generated from api/openapi/*.yaml with orval, hand-written refinements, parse() returning a Result, and a drift check.",
+  "sideEffects": false,
+  "exports": {
+    "./parse": "./src/parse.ts",
+    "./errors": "./src/errors.ts",
+    "./pagination": "./src/pagination.ts",
+    "./runs": "./src/runs.ts",
+    "./projects": "./src/projects.ts",
+    "./manual": "./src/manual.ts",
+    "./skills": "./src/skills.ts",
+    "./library": "./src/library.ts",
+    "./*": "./src/generated/*.ts"
+  },
+  "files": [
+    "src"
+  ],
+  "scripts": {
+    "gen": "node scripts/gen.mjs",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@forge-qa/platform": "workspace:*",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@forge-qa/eslint-config": "workspace:*",
+    "@forge-qa/tsconfig": "workspace:*",
+    "@types/node": "catalog:",
+    "eslint": "catalog:",
+    "openapi-types": "catalog:",
+    "orval": "catalog:",
+    "typescript": "catalog:",
+    "typescript-eslint": "catalog:",
+    "vitest": "catalog:",
+    "yaml": "catalog:"
+  }
+}

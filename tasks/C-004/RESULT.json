@@ -1,0 +1,81 @@
+{
+  "tempId": "C-004",
+  "summary": "Adds pkg/lib/connectors/github: a ports.Scm adapter for GitHub.com and GHES with GitHub App auth (RS256 JWT, installation token cached until 5 minutes before expiry, refreshed on 401) or PAT; ListFiles/GetFile (raw above 1 MiB), Blame (GraphQL), Diff (compare + patch), ListPRs/GetPR plus PRFiles/PRReviews/PRComments, UpsertPRComment by hidden marker, SetStatus/SetCheck as the forge-qa check run (created once, then updated by sha; neutral for RISK) with a commit-status fallback on 403 logged once as checks_permission_missing, CreateBranch/OpenPR (idempotent), Search with code-search rate-limit waits, HMAC-verified webhooks (pull_request, push, issue_comment /forge-qa commands), ticket-key extraction, a polling fallback and registry registration. Adds the deploy/ci/github-action composite action with run.sh, a shell test and a usage example, plus the technical and user pages.",
+  "acs": [
+    {
+      "id": "AC-1",
+      "status": "pass",
+      "test": "TestGithub_AC1_InstallationTokenMintedOnceAndRefreshedFiveMinutesBeforeExpiry, TestGithub_AC1_ARevokedTokenIsReplacedOnce, TestGithub_AC1_PATNeedsNoInstallationToken",
+      "evidence": "go test ./pkg/lib/connectors/github/ -run AC1: 1 mint across 4 calls, still 1 at 6 min before expiry, 2 at 4m59s before (fake clock); JWT iss and lifetime checked against the fixture public key"
+    },
+    {
+      "id": "AC-2",
+      "status": "pass",
+      "test": "TestGithub_AC2_RiskVerdictCreatesNeutralCheckRunThenUpdatesIt, TestGithub_AC2_StatesMapToConclusions",
+      "evidence": "go test -run AC2: one POST check-runs (name forge-qa, conclusion neutral, summary markdown), second call PATCHes the same id"
+    },
+    {
+      "id": "AC-3",
+      "status": "pass",
+      "test": "TestGithub_AC3_BadSignatureRejectedAndRetestCommandDecoded",
+      "evidence": "go test -run AC3: wrong, missing, malformed and other-body signatures give ErrBadSignature; issue_comment '/forge-qa retest' on a PR decodes to Event{Kind command, Command retest, PRID}"
+    },
+    {
+      "id": "AC-4",
+      "status": "pass",
+      "test": "TestGithub_AC4_MissingChecksPermissionFallsBackToCommitStatusLoggedOnce, TestGithub_AC4_PendingStateFallsBackAsPendingStatus",
+      "evidence": "go test -run AC4: 403 on check-runs gives POST statuses with context forge-qa, checks_permission_missing logged exactly once over two calls, check-runs not retried"
+    },
+    {
+      "id": "AC-5",
+      "status": "pass",
+      "test": "TestGithub_AC5_* (ScmPortConformance, ListFilesAndGetFile, BlameThroughGraphQL, GHESBaseURLDerivesTheGraphQLEndpoint, DiffPatchAndRenameAwareFiles, PullRequestsReviewsAndComments, UpsertPRCommentUpdatesInPlaceByMarker, BranchAndPullRequestAreIdempotent, SearchScopesToTheRepoAndWaitsOutTheCodeSearchLimit, ProbeNamesTheRepository, WebhookDeliveries, TicketKeyExtraction, PollingFallbackReportsWhatWebhooksWould, ConfigAndFactory, RegistryBuildsTheConnectorAndProbes, ErrorsNeverCarryTokensOrBodies, CassetteReplayOfTheAppCheckRunFlow, ActionShellTest)",
+      "evidence": "go test -race -cover ./pkg/lib/connectors/github/...: ok, 86.5% statements; bash deploy/ci/github-action/test.sh: 19 checks passed (also run by TestGithub_AC5_ActionShellTest)"
+    }
+  ],
+  "filesChanged": [
+    "pkg/lib/connectors/github/schema.json (appId, installationId, webhookSecretRef added)"
+  ],
+  "filesAdded": [
+    "pkg/lib/connectors/github/{config,auth,client,adapter,write,checks,pr,webhook,keys,poll,register}.go",
+    "pkg/lib/connectors/github/{github,stub,cassette}_test.go",
+    "pkg/lib/connectors/github/testdata/app_check_run.yaml",
+    "deploy/ci/github-action/{action.yml,run.sh,test.sh,examples/github-action-usage.yml}",
+    "docs/technical/connectors/github-scm-connector.md",
+    "docs/user/integrations/github-scm-connector.md",
+    "tasks/C-004/"
+  ],
+  "docs": [
+    "docs/technical/connectors/github-scm-connector.md",
+    "docs/user/integrations/github-scm-connector.md"
+  ],
+  "migrations": [],
+  "openapiChanged": false,
+  "busEventsChanged": false,
+  "configKeysAdded": [],
+  "assumptions": [
+    "ports.Scm.SetStatus takes pending|success|failure|error. A RISK verdict arrives as the extra state neutral (alias risk); SetCheck takes title, summary and URL. With the commit-status fallback neutral becomes success with a 'RISK:' description because the status API has no neutral.",
+    "common.ScmEvent has no command field and pkg/common is outside the lock, so Adapter.Verify returns github.Event (embeds ScmEvent, adds Command and Args) and the port method WebhookVerify returns Kind 'command' with Ref set to the command name. Further kinds beyond the port's list: pr_closed.",
+    "The webhook secret is resolved at delivery time from config.webhookSecretRef through the ports.SecretResolver passed to github.Register; the row's secret_ref is the PAT or the App private key. Without webhookSecretRef every delivery is rejected.",
+    "No new Go module: the App JWT is signed with crypto/rsa from the standard library.",
+    "examples/github-action-usage.yml is outside the lock units, so the usage example ships at deploy/ci/github-action/examples/github-action-usage.yml.",
+    "The action calls `forge-qa ci --api-url --project --pr` with the key in FORGE_QA_API_KEY; the ci subcommand and CLI installation belong to I-006 (cmd/qa-cli).",
+    "Events other than the listed ones, and comments without a /forge-qa command, return ErrEventIgnored so the receiver can answer 202. The adapter does not check author_association: who may command is the receiver's policy."
+  ],
+  "openQuestions": [
+    "common.ScmEvent should gain Command and Args fields (pkg/common, P-003) so the port can carry a command without the Ref convention."
+  ],
+  "blockers": [
+    "Cassettes recorded against a live test repository need GitHub credentials this runner does not have. testdata/app_check_run.yaml was recorded through the go-vcr harness against an in-process GitHub stub; the other tests use the stub directly. Re-record with QA_VCR_RECORD=1 and a test repository.",
+    "Registering the factory in a process (github.Register on the connector Registry) is not wired in cmd/*/wire.go: those files register ports, not connector kinds, and the connector registry has no composition root yet."
+  ],
+  "lessons": [],
+  "commands": [
+    "go test -race -count=1 -cover ./pkg/lib/connectors/github/...",
+    "bash deploy/ci/github-action/test.sh",
+    "go test -count=1 ./pkg/... ./cmd/... ./ci/...",
+    "make fmt-check vet forbidden docs-check schemas-check",
+    "golangci-lint run ./...",
+    "gitleaks git --log-opts=origin/main..HEAD"
+  ]
+}

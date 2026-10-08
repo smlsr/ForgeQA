@@ -1,0 +1,91 @@
+{
+  "tempId": "V-001",
+  "summary": "pkg/lib/voice/scenario: Validate (BCP-47, DTMF, overlap needs startMs, per-source operation vocabulary, audio, assertions, status rules), schema validation against schemas/voice-scenario.json, SelectRoute with deterministic feature detection, ASR-safe expectation hardening with amount alternates, Writer (qa-voice-writer prompt, one scenario per voice case, needs_route with routeRequest, Store persistence), golden eval suite, prompt skills/roles/qa/voice-scenario/S06-voice-scenario.md, technical and user pages.",
+  "acs": [
+    {
+      "id": "AC-1",
+      "status": "pass",
+      "test": "TestWriter_AC1_hos42TranslationScenario",
+      "evidence": "go test ./pkg/lib/voice/scenario/... -run AC1: ok; one scenario per voice case, alternating es-MX/en-US turns, TRANSCRIPT/STATS/SCORE expectations with acId AC-1, route 12345-deepl, routeReason names translation and es, valid against the schema, saved as draft"
+    },
+    {
+      "id": "AC-2",
+      "status": "pass",
+      "test": "TestValidate_AC2_overlapWithoutStartMs, TestValidate_AC2_dtmfWithX",
+      "evidence": "go test ./pkg/lib/voice/scenario/... -run AC2: ok; errors name turns[2].startMs and turns[1].dtmf"
+    },
+    {
+      "id": "AC-3",
+      "status": "pass",
+      "test": "TestWriter_AC3_needsRouteWhenNoRouteOffersFeature",
+      "evidence": "go test ./pkg/lib/voice/scenario/... -run AC3: ok; status needs_route, empty route, routeRequest features include empathy_scoring, languages en,es, CanCompile false"
+    },
+    {
+      "id": "AC-4",
+      "status": "pass",
+      "test": "TestWriter_AC4_amountUsesContainsAnyIWithAlternates, TestAmountAlternates_AC4_digitsSpokenAndComma",
+      "evidence": "go test ./pkg/lib/voice/scenario/... -run AC4: ok; TRANSCRIPT expectation is ContainsAnyI '49.99|forty-nine ninety-nine|49,99', also when the model sent ="
+    },
+    {
+      "id": "AC-5",
+      "status": "pass",
+      "test": "TestEval_AC5_voiceWriterGolden and the *_AC5_* tests (schema, validate, writer, route selection, needs_route)",
+      "evidence": "go test ./pkg/lib/voice/scenario/...: ok, 93.6% coverage, -race ok; golden eval 7/7 cases, score 1.00 >= threshold 1.00"
+    }
+  ],
+  "filesChanged": [],
+  "filesAdded": [
+    "pkg/lib/voice/scenario/scenario.go",
+    "pkg/lib/voice/scenario/validate.go",
+    "pkg/lib/voice/scenario/route.go",
+    "pkg/lib/voice/scenario/expect.go",
+    "pkg/lib/voice/scenario/writer.go",
+    "pkg/lib/voice/scenario/store.go",
+    "pkg/lib/voice/scenario/helpers_test.go",
+    "pkg/lib/voice/scenario/validate_test.go",
+    "pkg/lib/voice/scenario/route_test.go",
+    "pkg/lib/voice/scenario/expect_test.go",
+    "pkg/lib/voice/scenario/writer_test.go",
+    "pkg/lib/voice/scenario/eval_test.go",
+    "pkg/lib/voice/scenario/testdata/routes.json",
+    "pkg/lib/voice/scenario/testdata/eval/cases.json",
+    "pkg/lib/voice/scenario/testdata/eval/threshold.json",
+    "skills/roles/qa/voice-scenario/S06-voice-scenario.md",
+    "skills/roles/qa/voice-scenario/embed.go",
+    "docs/technical/voice/voice-scenario-schema-writer.md",
+    "docs/user/voice/voice-scenario-schema-writer.md",
+    "tasks/V-001/PLAN.md",
+    "tasks/V-001/RESULT.json"
+  ],
+  "docs": {
+    "technical": [
+      "docs/technical/voice/voice-scenario-schema-writer.md"
+    ],
+    "user": [
+      "docs/user/voice/voice-scenario-schema-writer.md"
+    ],
+    "screenshots": []
+  },
+  "migrations": [],
+  "openapiChanged": false,
+  "busEventsChanged": false,
+  "configKeysAdded": [],
+  "assumptions": [
+    "schemas/voice-scenario.json and common.VoiceScenario already exist on main and are outside the locks; reused, not edited. status, routeReason and routeRequest live on the package wrapper outside the timeline JSONB.",
+    "Prompt lives at skills/roles/qa/voice-scenario/S06-voice-scenario.md (lock unit) instead of skills/roles/qa/S06-voice-scenario.md named in the ticket.",
+    "Route catalog is V-005's; this package defines the Route row shape and takes []Route. No port exists for qa_voice_scenarios, so a small Store interface and MemStore are defined here.",
+    "A voice case is a group of steps proved by twoway-voice-e2e sharing the step-id prefix before the last dot.",
+    "Per-source operation vocabulary: all operations except < > <= >= Range on TRANSCRIPT and APP; numeric != is an error.",
+    "needs_route scenarios are persisted with status needs_route in qa_voice_scenarios.status (a free TEXT column)."
+  ],
+  "openQuestions": [],
+  "blockers": [
+    "Golden-eval suite W-032 (tools/qa-eval) is not on main; the writer ships its own golden cases and threshold under pkg/lib/voice/scenario/testdata/eval/."
+  ],
+  "lessons": [],
+  "commands": [
+    "go test ./pkg/lib/voice/scenario/... -run AC1|AC2|AC3|AC4 : ok",
+    "go test -race -cover ./pkg/lib/voice/scenario/... : ok, 93.6%",
+    "make check (node v22.22.2): fmt-check, vet, lint, test, forbidden, docs-check, frontend, schemagen all green"
+  ]
+}
