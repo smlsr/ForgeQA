@@ -5,7 +5,7 @@ description: "Compute the ready set and claim tickets under lock, gate, and agen
 
 # Warp dispatch
 
-`scripts/beam.py ready` is the only ready-set. Do not reimplement it in the chat.
+`scripts/beam.py ready` is the only ready-set. Do not reimplement it in the chat. It recomputes every pending gate first. A gate turns green when every member is merged or done. Post `herald: <gate> pending cleared. Members merged. Tick ran.` when that line is present. `start` lines are the same ids as the table. Claim each id once.
 
 Run `python3 <plugin>/scripts/resume_hint.py --beam .warp/beam.json` before the first claim. If the beam is paused or missing, do not claim. Run `python3 <plugin>/scripts/beam.py watchdog --beam .warp/beam.json` before `ready()`. For each `shuttle: replace <id>` line, start exactly one Shuttle for that same ticket. Status is `recovering`. Keep the branch, pull request, `jira.startedAt`, and locks. Do not queue a duplicate and do not release the lock. A second tick must not start a second Shuttle for that id. `shuttle: alive` and `shuttle: fresh` are not new work. `shuttle: alarm <id> worker-died` means `maxRecoveries` is spent: do not start another. `watchdog: skipped` means the run is paused or stopped: do not recover. When a Shuttle you spawned returns, run `python3 <plugin>/scripts/session_note.py --type subagent-stop --beam .warp/beam.json`, then reconcile that ticket from the beam before the next claim.
 
@@ -16,11 +16,21 @@ Run `python3 <plugin>/scripts/resume_hint.py --beam .warp/beam.json` before the 
 - A blocking gate that is not green blocks any non-member with that gate's member in its ancestor set. G0 members can run; tickets that depend on L-01, M-01, or D-01 cannot, until G0 is green.
 - Active lock paths must not overlap, including prefix (`internal/app` blocks `internal/app/stub`).
 - Cap is `maxAgents` minus active. There is no per-person cap.
-- Order is critical path, then `rankDays` descending, then id.
+- Order is starred (including the critical path), then priority, then lowest `rank`. When the plan has no `rank`, a higher `rankDays` starts first.
+- The cap is `maxAgents`. A project may set 18. A pull request keeps the slot until the provider check rollup is green. It keeps its locks until merge or park.
+- One checkout per ticket. Cloud is one cloud agent. Local is one git worktree. Never two agents in one working copy. Never two agents on one ticket.
+
+Before the first claim of a running cloud session, `prompt_gate.py check` must print `prompt-gate: ok`. A missing tool means do not claim. Skip that only when the beam has `promptForced` from `scan.py start --force`. A local runner does not block.
 
 ## Claim
 
-For each id `ready` prints, claim it, then start a Shuttle in this same workspace (local agent or cloud agent on this clone). The kickoff is only:
+For each id `ready` prints, claim it, then start that ticket in its own checkout. Do not implement it here.
+
+`runner: cloud`: run `checkout.py launch`. It prints a Task call (`environment: cloud`, `subagent_type: shuttle`, `cloud_base_branch`, prompt `IMPLEMENT <id>`). Launch that one cloud agent. Then `checkout.py bind --agent` with the id it returns. Do not use a local sub-agent. `checkout.py implement` must not be how the ticket gets built.
+
+`runner: local`: `checkout.py add` runs `git worktree add`. Remove it later with `checkout.py remove`.
+
+The kickoff is only:
 
 ```
 IMPLEMENT A-03
@@ -58,4 +68,4 @@ Post the Herald payload it writes. The file is gitignored and stays on this mach
 ## Do not
 
 - Borrow a lock from a running ticket.
-- Start a gate-dependent ticket because the member PR is open. Open is not merged. Merged is not green, for a gate.
+- Start a gate-dependent ticket because the member PR is open. Open is not merged. A pending gate stays pending until every member is merged or done.

@@ -177,6 +177,57 @@ class Since193DocTests(unittest.TestCase):
         self.assertIn(sentence, (ROOT / "docs/RUNBOOK.md").read_text())
         self.assertIn("jira.startedAt", (ROOT / "docs/CONNECTORS.md").read_text())
 
+    def test_lock_escape_repair_widens_the_lock(self):
+        files = (
+            "README.md",
+            "docs/COMMANDS.md",
+            "docs/CONFIG.md",
+            "docs/GUIDE.md",
+            "docs/RUNBOOK.md",
+        )
+        for rel in files:
+            text = (ROOT / rel).read_text()
+            self.assertIn("alarmRepairMinutes", text, rel)
+            self.assertIn("maxAlarmRepairs", text, rel)
+            self.assertIn("lock-escape", text, rel)
+            self.assertIn("widens", text, rel)
+        readme = (ROOT / "README.md").read_text()
+        start = readme.find("## Alarms")
+        self.assertGreaterEqual(start, 0)
+        section = readme[start:].partition("\n## ")[0]
+        self.assertIn("escaped", section)
+        self.assertIn("in-flight", section)
+        self.assertIn("alarm_repair.py", section)
+
+    def test_pending_gates_recompute_when_members_are_merged(self):
+        sentence = "G1 pending cleared. Members merged. Tick ran."
+        for rel in ("README.md", "docs/GUIDE.md", "docs/RUNBOOK.md", "docs/COMMANDS.md"):
+            text = (ROOT / rel).read_text()
+            self.assertIn(sentence, text, rel)
+            self.assertIn("every member is merged or done", text, rel)
+        guide = (ROOT / "docs/GUIDE.md").read_text()
+        self.assertNotIn("Do not mark a gate green because the member PRs merged", guide)
+
+
+class OrchestratorDocTests(unittest.TestCase):
+    FILES = (
+        "README.md",
+        "docs/COMMANDS.md",
+        "docs/CONFIG.md",
+        "docs/GUIDE.md",
+        "docs/RUNBOOK.md",
+        "docs/STATE.md",
+        "rules/warp-operating.mdc",
+    )
+
+    def test_orchestrator_is_the_only_merger_and_new_keys_are_named(self):
+        for rel in self.FILES:
+            text = (ROOT / rel).read_text()
+            self.assertIn("orchestrator is the only merger", text, rel)
+            self.assertIn("checkCommand", text, rel)
+            self.assertIn("appendOnlyPaths", text, rel)
+            self.assertIn("maxAgents", text, rel)
+
 
 class ConfigDocTests(unittest.TestCase):
     def test_every_example_key_is_in_config_doc(self):
@@ -259,6 +310,102 @@ class CloudHookDocTests(unittest.TestCase):
             self.assertIn(needle, section, needle)
 
 
+class Since140DocTests(unittest.TestCase):
+    """1.4.1 through 1.4.5 behavior, and the /warp-upgrade steps, stay in the user docs."""
+
+    USER_DOCS = (
+        "README.md",
+        "docs/COMMANDS.md",
+        "docs/CONFIG.md",
+        "docs/GUIDE.md",
+        "docs/RUNBOOK.md",
+        "docs/STATE.md",
+        "docs/CONNECTORS.md",
+        "docs/MERGE-POLICY.md",
+        "AGENTS.md",
+        "rules/warp-operating.mdc",
+    )
+
+    def test_readme_install_update_lists_upgrade_steps_in_order(self):
+        readme = (ROOT / "README.md").read_text()
+        install = readme[readme.find("## Install"):].partition("\n## ")[0]
+        self.assertIn("### Update", install)
+        self.assertIn("*slack*:slack_send_message", install)
+        update = install.split("### Update", 1)[1].split("After install, these entries", 1)[0]
+        steps = (
+            "in the repo that has Warp installed",
+            "replaces `.cursor/plugins/warp`",
+            "fetches the default branch",
+            "git checkout",
+            "does not overwrite `.warp/config.yaml`",
+            "or the beam",
+            "`Warp vX.Y.Z`",
+            "Reload Cursor",
+            "/warp-version",
+            "`fetch failed`",
+            "`keeping the installed copy`",
+            "/warp-init` does not upgrade an existing copy",
+            "This command does",
+            "`--force` is not an upgrade flag",
+            "`--root`",
+            "`--source`",
+        )
+        positions = []
+        for step in steps:
+            at = update.find(step)
+            self.assertGreaterEqual(at, 0, step)
+            positions.append(at)
+        self.assertEqual(positions, sorted(positions))
+        help_text = subprocess.run(
+            [sys.executable, "-B", str(SCRIPTS / "upgrade.py"), "?"],
+            cwd=ROOT,
+            capture_output=True,
+            text=True,
+            check=True,
+        ).stdout
+        help_flags = set(re.findall(r"--[A-Za-z0-9][A-Za-z0-9-]*", help_text))
+        self.assertEqual(help_flags, {"--root", "--source", "--help"})
+        advertised = set(re.findall(r"--[A-Za-z0-9][A-Za-z0-9-]*", update)) - {"--force"}
+        self.assertEqual(advertised, {"--root", "--source"})
+        self.assertNotIn("--force", help_flags)
+
+    def test_new_commands_and_config_keys_stay_required(self):
+        keys = (
+            "alarmRepairMinutes",
+            "maxAlarmRepairs",
+            "checkCommand",
+            "appendOnlyPaths",
+            "mergeQueue",
+            "maxAgents",
+        )
+        phrases = (
+            "/warp-upgrade",
+            "lock-escape",
+            "make ci",
+            "P-002",
+            "P-003",
+            "P-004",
+            "P-018",
+            "members merged: P-002, P-003, P-004, P-018",
+            "G1 pending cleared. Members merged. Tick ran.",
+            "`bugbot-failed`",
+            "`worker-died`",
+            "`stuck`",
+            "`ci-red`",
+            "`gate-red`",
+            "name alone",
+            "one ticket at a time",
+            "parent folder",
+            "serial",
+        )
+        for rel in self.USER_DOCS:
+            text = (ROOT / rel).read_text()
+            for key in keys:
+                self.assertIn(key, text, "%s missing %s" % (rel, key))
+            for phrase in phrases:
+                self.assertIn(phrase, text, "%s missing %s" % (rel, phrase))
+
+
 class HelpTokenTests(unittest.TestCase):
     def test_question_mark_is_always_help_and_help_can_be_a_value(self):
         self.assertEqual(usage.normalize_argv(["?"]), ["--help"])
@@ -306,6 +453,11 @@ class ScriptHelpTests(unittest.TestCase):
             "jira_sync.py": ("--write", "qa-ready", "no-transition", "--no-category"),
             "provider.py": ("merge-local", "--reason", "pushMerge"),
             "beam.py": ("--via", "maxAgents", "ingest", "heartbeat", "watchdog", "worker-died", "staleMinutes"),
+            "orchestrator.py": ("checkCommand", "appendOnlyPaths", "--facts", "send-back", "parked", "--output"),
+            "checkout.py": ("--beam", "--id", "--root", "--agent", "implement", "environment: cloud"),
+            "prompt_gate.py": ("--beam", "--force", "--cursor-home", "transitionJiraIssue", "slack_send_message"),
+            "state_commit.py": ("--root", "--beam", "--base", "config.yaml"),
+            "upgrade.py": ("--root", "--source", "Warp v", "reload Cursor"),
             "version.py": (".warp/version",),
             "bump_version.py": ("--minor", "--major", "--note"),
             "notify.py": ("outbox", "quiet"),
@@ -327,6 +479,16 @@ class ScriptHelpTests(unittest.TestCase):
             "resume_hint.py": ("--root", "--beam", "Does not dispatch"),
             "session_note.py": ("--type", "session-stop", "subagent-stop", "--beam"),
             "mcp_allow.py": ("--server", "--tool", "--root", "--cursor-home", "ask"),
+            "alarm_repair.py": (
+                "--beam",
+                "--now",
+                "--returned",
+                "--error",
+                "--path",
+                "lock-escape",
+                "alarmRepairMinutes",
+                "maxAlarmRepairs",
+            ),
             "jira_external_id.py": (
                 "--apply",
                 "--yes",
@@ -369,6 +531,12 @@ class ScriptHelpTests(unittest.TestCase):
             "resume_hint.py",
             "session_note.py",
             "mcp_allow.py",
+            "alarm_repair.py",
+            "orchestrator.py",
+            "checkout.py",
+            "prompt_gate.py",
+            "state_commit.py",
+            "upgrade.py",
         ):
             # herald_fmt requires --title, so ask for help explicitly.
             blobs.append(self.help_text(script, "?" if script != "herald_fmt.py" else "--help"))

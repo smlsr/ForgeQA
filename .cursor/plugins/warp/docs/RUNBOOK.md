@@ -1,5 +1,21 @@
 # Runbook
 
+## Orchestrator
+
+The orchestrator is the only merger. It dispatches, merges, and tracks. It writes no ticket product code. Shuttles do not merge, do not push to the base branch, and do not ask mid-ticket. Reed reviews and does not merge.
+
+Ready work is a ticket whose dependency and `after` lists are merged on the base branch, and whose full lock list does not overlap a lock an in-flight ticket holds. Overlap includes a parent folder. An open or green pull request is not merged. The dispatch loop runs at start and after every merge, failure, and freed slot. Starred and priority tickets start first, then the lowest rank, until `maxAgents` are in flight. A project may set 18. A slot stays occupied after the Shuttle opens the pull request, until the provider check rollup is green. Locks stay until that pull request is merged or the ticket is parked. Bugbot runs on the pull request after the push. `mergeQueue: true`, or a GitHub merge queue the provider reports, enqueues the pull request. A direct merge that branch protection rejects is not marked merged.
+
+The merge queue is serial and automatic for sizes in `autoMergeSizes`: rebase onto the current base, run `checkCommand` on that head, merge, delete the branch, dispatch. When `checkCommand` is empty, the check is Bugbot and CI as configured. Several green auto-merge pull requests may be stacked in rank order and checked once. A red stack falls back to one pull request at a time. Sizes not in `autoMergeSizes` wait for `/warp-proceed` or `warp:proceed` before they enter the queue.
+
+`appendOnlyPaths` is empty by default. A conflict in one of those files keeps both sides, every added line. Any other conflict is sent back to a sub-agent on the same branch. Do not hand-merge it. A red pull request, or red after rebase, goes back the same way with the failing output. It takes a slot at that ticket's rank. `orchestrator.py fail --output` records it. The third red parks the ticket: locks release, the branch and pull request stay open, and the blocker is written on the plan record. Tickets that do not depend on it keep going. Parked tickets and what they block are in `.warp/warp-complete.html`.
+
+`make ci` is kept as the full check command. The space is part of the command. A red result is stored on `pr.check` and the ticket is sent back with the log (`send-back <id> fix` and a `start` line), the same way as `orchestrator.py fail`. The third red parks. The run does not sit idle. A Shuttle already on the ticket is not sent again. The gate stays while that check is red. It still clears when every member is merged or done and no current check is red. The name alone is not a red check.
+
+A red base branch stops merging. Sub-agents keep working. Dispatch a fix ahead of every rank. Resume the queue when the base is green. On start or resume, rebuild from git (`merged`, `in-flight`, `pending`) and run the dispatch loop. Done means every ticket is merged or explicitly parked, and the base branch is green. `state_commit.py commit` commits the beam, journal, STATUS, and BOARD and strips tokens, cost, API keys, and webhook URLs. `.warp/config.yaml` stays gitignored.
+
+One sub-agent, one ticket, one branch, one checkout. `runner: cloud` is its own VM. `runner: local` is its own git worktree. Never two agents in one working copy.
+
 ## Pause overnight but keep the board
 
 `/warp-pause` with a reason. In-flight Shuttles finish the current step and checkpoint. The HTML board stays valid. `/warp-resume` reconciles, then ticks.
@@ -36,7 +52,11 @@ When nothing is queued or active, or you run `/warp-stop`, Warp writes `.warp/wa
 
 ## Gate red
 
-Fix on the member branch (G0 is L-01, M-01, D-01). Dependents stay out of `ready()` until `beam.py gate --status green --evidence "..."`. A red critical-path gate is the one case to pause the program: later agents will only pile up lock-free work that cannot ship.
+Fix on the member branch (G0 is L-01, M-01, D-01). Dependents stay out of `ready()` until `beam.py gate --status green --evidence "..."`. A red critical-path gate is the one case to pause the program: later agents will only pile up lock-free work that cannot ship. A red gate stays red when a member check is red or the evidence names a red check. A stale red, with every member merged or done and no red check, is cleared on the same pass as a pending gate.
+
+## Gate still pending
+
+Nothing in flight, nothing awaiting approval, no alarms, and an empty ready set can still mean a pending or stale red gate whose members are already merged or done and no check is actually red. The same is true when every ticket on the beam is merged and a gate is still pending. The listener's pass (`alarmRepairMinutes`, default 15) recomputes those gates. A gate turns green when every member is merged or done, or when every ticket is, the evidence is `members merged:` and those ids, and the board is rewritten. Then that pass runs the tick. G1 with members P-002, P-003, P-004, and P-018 stores `members merged: P-002, P-003, P-004, P-018`. Herald posts `G1 pending cleared. Members merged. Tick ran.` and that pass runs the dispatch tick so work blocked only by the stale gate starts. Every tick recomputes before `ready()`, so a merge does not wait for the pass. The pass is the backstop when no tick is running. A member that is not merged, a ticket that is still alarmed or parked, or a check that is actually red leaves the gate as it is. A recovered ticket that is merged counts. A second pass does not dispatch again. A green gate stays green. Pause and stop do not recompute.
 
 ## First ticket is not linked to Jira
 
@@ -109,13 +129,25 @@ Two ticks close together reserve the replacement on the first write. The second 
 
 `maxRecoveries` (default 3) caps Shuttle replacements. Past the cap the ticket is `alarm` with reason `worker-died` and no new Shuttle starts. Herald posts `<id> worker died. Recovery cap reached.` Branch, pull request, and `jira.startedAt` stay. `/warp-retry` is the way back onto the queue. `/warp-init` appends `staleMinutes` and `maxRecoveries` when `.warp/config.yaml` does not have them yet.
 
+## Lock-escape repair
+
+`lock-escape` means the diff needed a path outside the ticket's locks. The Shuttle stores each of those paths with `--escaped` when it sets the alarm. It does not widen the lock itself.
+
+The one listener, while the run is running, calls `alarm_repair.py next` about every `alarmRepairMinutes` (default 15). The repair widens that ticket's locks to the paths that escaped, records the added paths on `addedLocks`, and starts one Shuttle inside the widened lock. Herald's start line names the paths added.
+
+Do not start that repair when an in-flight ticket holds one of those paths, or holds one of the ticket's current locks. `alarm-repair: locked <id> by <holder>` means wait. When the holder finishes (it is no longer in flight), the next listener pass widens and starts. A queued ticket's overlapping lock can be widened. Nothing is stolen from work that is running.
+
+One repair at a time, one ticket at a time, in plan order. If the repair alarms `lock-escape` again, or the Shuttle errors, leave the alarm, record the attempt, and start the next lock-escape ticket in that same call. Do not retry the one that just failed in this pass. If the repair puts the ticket back on the normal path and clears the alarm, or the ticket merges, wait for that completion, then start the next. A second tick while a repair Shuttle is working does not start another.
+
+`maxAlarmRepairs` (default 3) is the cap. After that the alarm stays and later passes skip the ticket. Herald posts `<id> lock-escape repair given up.` An older alarm with no path list prints `alarm-repair: name <id>`. That Shuttle names the paths with `alarm_repair.py paths` before it edits. Pause and stop do not repair, because the listener is not running. `bugbot-failed`, `stuck`, `worker-died`, `ci-red`, and `gate-red` are not repaired this way. `/warp-init` appends `alarmRepairMinutes` and `maxAlarmRepairs` when the config does not have them yet.
+
 ## Cap change
 
 Edit `.warp/config.yaml` `maxAgents`. Next tick picks it up if the skill re-reads yaml. Also set the copy inside the beam if a tick reads only the beam: re-ingest is wrong for a live run; edit `beam.config.maxAgents` with a journal note, or set it in both places.
 
 ## Reinstall or reset
 
-`/warp-init` is idempotent. It never overwrites `.warp/config.yaml` values or existing plugin files, so it will not upgrade an installed copy. It does append config keys the file is missing, and it records the installed version in `.warp/version`. When that copy is older than the plugin you ran, it prints `plugin is vOLD, repo copy is vNEW: run /warp-uninstall then /warp-init`. To start clean, copy `.warp/` aside if you want the journal, run `/warp-stop`, then `/warp-uninstall` and confirm, reload Cursor, and run `/warp-init`. See the README upgrade section.
+`/warp-init` is idempotent. It never overwrites `.warp/config.yaml` values or existing plugin files, so it will not upgrade an installed copy. It does append config keys the file is missing, and it records the installed version in `.warp/version`. When that copy is older than the plugin you ran, it prints `plugin is vOLD, repo copy is vNEW: run /warp-upgrade`. `/warp-upgrade` replaces `.cursor/plugins/warp`. Run it in the repo that has Warp installed. When the source is a git checkout, it fetches the default branch. If the fetch fails, it prints `fetch failed` and `keeping the installed copy`. The installed copy stays. It does not overwrite `.warp/config.yaml` or the beam. It prints `Warp vX.Y.Z`. Reload Cursor, then confirm with `/warp-version`. `/warp-init` does not upgrade an existing copy. This command does. `--force` is not an upgrade flag. The flags are `--root` and `--source`. See the README Update section. On a cloud runner, `/warp-start` refuses when `transitionJiraIssue`, `addOrEditJiraIssueComment`, or `slack_send_message` is missing from the MCP allow list unless `--force`. A local runner does not block.
 
 ## agents stop and ask to Run/Allow
 
