@@ -1,0 +1,136 @@
+{
+  "agents": [
+    {
+      "id": "bc-52559960-77c5-4b43-aa6c-aa8adb2f6474",
+      "ticket": "",
+      "role": "parent",
+      "session": "2026-10-08T20:31:26Z-ae363abe",
+      "started": "2026-10-08T20:31:26Z",
+      "ended": null,
+      "state": "running"
+    },
+    {
+      "id": "subagent:P-001",
+      "ticket": "P-001",
+      "role": "shuttle",
+      "session": "2026-10-08T20:31:26Z-ae363abe",
+      "started": "2026-10-08T20:31:27Z",
+      "ended": "2026-10-08T20:37:56Z",
+      "state": "ended",
+      "lastSeenAt": "",
+      "cloudId": "bc-b419fb87-4a5a-58c4-ad01-e87c759136bd",
+      "endReason": "merged",
+      "archived": true
+    },
+    {
+      "id": "listener",
+      "ticket": "",
+      "role": "listener",
+      "polls": 1,
+      "session": "2026-10-08T20:31:26Z-ae363abe",
+      "started": "2026-10-08T20:33:22Z",
+      "ended": "2026-10-08T20:35:13Z",
+      "endReason": "polled",
+      "state": "ended"
+    },
+    {
+      "id": "subagent:P-003",
+      "ticket": "P-003",
+      "role": "shuttle",
+      "session": "2026-10-08T20:31:26Z-ae363abe",
+      "started": "2026-10-08T20:38:25Z",
+      "ended": null,
+      "state": "running",
+      "lastSeenAt": "",
+      "cloudId": "bc-4533b0b1-9534-5c58-9fa1-7295861b647f"
+    },
+    {
+      "id": "subagent:P-006",
+      "ticket": "P-006",
+      "role": "shuttle",
+      "session": "2026-10-08T20:31:26Z-ae363abe",
+      "started": "2026-10-08T20:38:25Z",
+      "ended": null,
+      "state": "running",
+      "lastSeenAt": "",
+      "cloudId": "bc-27e57525-7a94-5aa0-9a97-5c3710137e7d"
+    },
+    {
+      "id": "subagent:P-004",
+      "ticket": "P-004",
+      "role": "shuttle",
+      "session": "2026-10-08T20:31:26Z-ae363abe",
+      "started": "2026-10-08T20:38:25Z",
+      "ended": null,
+      "state": "running",
+      "lastSeenAt": "",
+      "cloudId": "bc-9556f6a0-8d9b-5f5f-9236-b20f784193ef"
+    },
+    {
+      "id": "subagent:P-002",
+      "ticket": "P-002",
+      "role": "shuttle",
+      "session": "2026-10-08T20:31:26Z-ae363abe",
+      "started": "2026-10-08T20:38:25Z",
+      "ended": null,
+      "state": "running",
+      "lastSeenAt": "",
+      "cloudId": "bc-f53af227-247a-5c06-891d-bbeb78d5e3f7"
+    },
+    {
+      "id": "subagent:P-019",
+      "ticket": "P-019",
+      "role": "shuttle",
+      "session": "2026-10-08T20:31:26Z-ae363abe",
+      "started": "2026-10-08T20:38:25Z",
+      "ended": null,
+      "state": "running",
+      "lastSeenAt": "",
+      "cloudId": "bc-dc4b7065-df05-5877-8183-b48b6925dfd2"
+    }
+  ],
+  "spawns": [
+    {
+      "at": "2026-10-08T20:31:27Z",
+      "ticket": "P-001",
+      "role": "shuttle",
+      "id": "subagent:P-001",
+      "step": "implement"
+    },
+    {
+      "at": "2026-10-08T20:38:25Z",
+      "ticket": "P-003",
+      "role": "shuttle",
+      "id": "subagent:P-003",
+      "step": "implement"
+    },
+    {
+      "at": "2026-10-08T20:38:25Z",
+      "ticket": "P-006",
+      "role": "shuttle",
+      "id": "subagent:P-006",
+      "step": "implement"
+    },
+    {
+      "at": "2026-10-08T20:38:25Z",
+      "ticket": "P-004",
+      "role": "shuttle",
+      "id": "subagent:P-004",
+      "step": "implement"
+    },
+    {
+      "at": "2026-10-08T20:38:25Z",
+      "ticket": "P-002",
+      "role": "shuttle",
+      "id": "subagent:P-002",
+      "step": "implement"
+    },
+    {
+      "at": "2026-10-08T20:38:25Z",
+      "ticket": "P-019",
+      "role": "shuttle",
+      "id": "subagent:P-019",
+      "step": "implement"
+    }
+  ]
+}
