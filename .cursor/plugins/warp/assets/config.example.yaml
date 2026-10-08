@@ -8,7 +8,25 @@ model: claude-sonnet-5-5-high
 # The slug must match the Cursor model picker. Override it here.
 
 maxAgents: 18
-# Concurrent Shuttles. No per-person cap.
+# Concurrent Shuttles. No per-person cap. A project may set 18.
+# The orchestrator reads this value. It does not assume a fixed cap.
+
+checkCommand: ""
+# Optional. The orchestrator runs this on a rebased head before it merges.
+# Empty: the required checks are Bugbot and CI as configured
+# (bugbotRequired, bugbotManual). Warp does not invent a build command.
+# `make ci` is a valid command. The space is part of the command.
+# A red result is stored on pr.check and sent back to that ticket with the log.
+
+appendOnlyPaths: []
+# Shared files a ticket may append to, besides its lock paths. Empty by default.
+# A conflict in one of these files keeps both sides, every added line.
+# Any other conflict is sent back to a sub-agent. Nothing here is a special filename.
+
+mergeQueue: false
+# true: enqueue the pull request instead of merging it from the agent.
+# false is the default. Warp also enqueues when GitHub says this repo uses a
+# merge queue. A direct merge that branch protection rejects is not marked merged.
 
 autoMergeSizes: [S, M]
 # Sizes in this list auto-merge after Bugbot and CI. Sizes not in autoMergeSizes wait.
@@ -18,9 +36,11 @@ messenger: both
 notify: verbose
 # verbose | quiet
 runner: cloud
-# cloud = Cursor cloud agent VM. local = this machine's agent.
+# cloud = one Cursor cloud agent VM per ticket. local = one git worktree per ticket.
+# auto = cloud when this session is a cloud agent, otherwise local.
 # To run on this machine, comment out the line above and uncomment the next.
 # runner: local
+# runner: auto
 
 jiraProject: ""
 # Jira project key, for example WAR. Leave this empty: /warp-init and /warp-scan
@@ -102,6 +122,15 @@ maxRecoveries: 3
 # Dead Shuttle replacements on one ticket. Past this cap the ticket is alarm
 # worker-died and no new Shuttle starts. Branch, pull request, and
 # jira.startedAt stay. Default 3.
+alarmRepairMinutes: 15
+# How often the one listener looks for lock-escape alarms and starts one
+# repair. Only while the run is running. Pause and stop do not repair.
+# A repair already in flight is checked on each listener pass. /warp-init
+# appends this key when the file does not have it yet.
+maxAlarmRepairs: 3
+# Repair attempts for one lock-escape ticket. Past this cap the alarm stays
+# and later passes skip it. The repair widens that ticket's locks to the
+# paths that escaped. Default 3.
 respectMergeWindows: false
 mergeWindows: ["08:30", "13:00", "17:00"]
 pollSeconds: 300
