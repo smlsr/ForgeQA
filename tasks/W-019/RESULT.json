@@ -1,0 +1,114 @@
+{
+  "tempId": "W-019",
+  "summary": "S09 execute and capture: pkg/lib/stages/s09execute groups the plan's cases and the regression selection by skill and environment, probes the environment around each suite, runs the skill's command in the sandbox with per-runner parameters from pkg/lib/runners, keeps the evidence the skill's evidenceRules name through ports.Evidence, turns junit into per-case TestResults, retries failing tests in isolation, measures coverage of changed lines, stops on budget and never counts a result as proof without its evidence.",
+  "acs": [
+    {
+      "id": "AC-1",
+      "status": "pass",
+      "test": "TestS09Execute_AC1_hos77PlanRunsBothSuitesWithEvidence, TestS09Execute_AC1_runnerCommandAndEnvironment, TestS09Execute_AC1_s10ReadsTheStageOutput, TestS09Integration_AC1_goServiceFixtureInTheHostSandbox (tag integration)",
+      "evidence": "go test -tags integration ./pkg/lib/stages/s09execute/...: ok; two suites passed, junit + coverage + measurements for gotest-unit, observations for observability, coverageChangedPct 66.67 on the scripted profile, ledger skill_run rows with wall_ms; the integration test runs a real go test on fixtures/qa/go-service in the host sandbox"
+    },
+    {
+      "id": "AC-2",
+      "status": "pass",
+      "test": "TestS09Execute_AC2_missingRequiredJUnitIsEvidenceMissing, TestS09Execute_AC2_aPassingTestWithoutItsOtherRequiredEvidenceIsNotProof, TestS09Execute_AC2_aBrokenBuildIsNeverAGreenRun",
+      "evidence": "go test ./pkg/lib/stages/s09execute/... -run AC2: ok; suite error reason evidence_missing: junit, no test left passed"
+    },
+    {
+      "id": "AC-3",
+      "status": "pass",
+      "test": "TestS09Execute_AC3_flakyTestPassesOnRetryAndIsMarkedRetried, TestS09Execute_AC3_aTestThatKeepsFailingStopsAtTheRetryLimit, TestS09Execute_AC3_aJUnitFileRunnerRetriesThroughItsReportFile, TestS09Execute_AC3_withoutThresholdsATestIsRetriedTwice, TestS09Execute_AC3_aRetryThatReportsNothingIsAnErrorAttempt, TestS09Integration_AC3_fixtureFlakyTestPassesOnRetry (tag integration)",
+      "evidence": "go test -tags integration ./pkg/lib/stages/s09execute/... -run AC3: ok; attempts fail,pass, status pass, retried true; the fixture's FIXTURE_FLAKY test passes on its second attempt in a real go test"
+    },
+    {
+      "id": "AC-4",
+      "status": "pass",
+      "test": "TestS09Execute_AC4_unhealthyEnvironmentIsAnErrorNotAFailure, TestS09Execute_AC4_commandHealthcheckFailureAlsoSkipsTheRun, TestS09Execute_AC4_failedSeedIsAnEnvironmentError",
+      "evidence": "go test ./pkg/lib/stages/s09execute/... -run AC4: ok; 503 gives suite error, hint environment, zero sandbox sessions, one failed before-probe and no after-probe"
+    },
+    {
+      "id": "AC-5",
+      "status": "pass",
+      "test": "TestS09Execute_AC5_perfCaseOnAnEnvironmentThatForbidsLoadIsSkippedWithARisk, TestS09Execute_AC5_perfCaseRunsWhenTheEnvironmentAllowsLoad, TestS09Execute_AC5_loadGateFollowsTheSkillNotTheName",
+      "evidence": "go test ./pkg/lib/stages/s09execute/... -run AC5: ok; suite skipped load_not_allowed, no sandbox started, risks[] note for the AC"
+    },
+    {
+      "id": "AC-6",
+      "status": "pass",
+      "test": "TestS09Execute_AC6_budgetStopSkipsTheRemainingSuites, TestS09Execute_AC6_noBudgetLimitRunsEverything",
+      "evidence": "go test ./pkg/lib/stages/s09execute/... -run AC6: ok; first suite ran, the rest skipped reason budget, stage ok, budgetStopped true"
+    },
+    {
+      "id": "AC-7",
+      "status": "pass",
+      "test": "TestS09Execute_AC7_everyRunnerInSkillsMdIsParameterized (19 runners), TestS09Execute_AC7_junitTestsMapToPlanCases, TestS09Execute_AC7_casesGroupBySkillAndEnvironment, TestS09Execute_AC7_regressionCasesUseTheSamePath, TestS09Execute_AC7_secretsGoToFilesNeverToEnvOrOutput, TestS09Execute_AC7_suitesRunConcurrentlyWithinTheirLimits, TestRunners_* in pkg/lib/runners",
+      "evidence": "go test -tags integration -race ./pkg/lib/runners/... ./pkg/lib/stages/s09execute/...: ok, 82 passing tests and subtests, 0 failures (log in the PR description)"
+    }
+  ],
+  "filesChanged": [],
+  "filesAdded": [
+    "pkg/lib/runners/doc.go",
+    "pkg/lib/runners/runners.go",
+    "pkg/lib/runners/shellwords.go",
+    "pkg/lib/runners/junit.go",
+    "pkg/lib/runners/gojson.go",
+    "pkg/lib/runners/coverage.go",
+    "pkg/lib/runners/evidence.go",
+    "pkg/lib/runners/reports.go",
+    "pkg/lib/runners/runners_test.go",
+    "pkg/lib/stages/s09execute/doc.go",
+    "pkg/lib/stages/s09execute/types.go",
+    "pkg/lib/stages/s09execute/stage.go",
+    "pkg/lib/stages/s09execute/matrix.go",
+    "pkg/lib/stages/s09execute/group.go",
+    "pkg/lib/stages/s09execute/retry.go",
+    "pkg/lib/stages/s09execute/mapping.go",
+    "pkg/lib/stages/s09execute/helpers_test.go",
+    "pkg/lib/stages/s09execute/stage_test.go",
+    "pkg/lib/stages/s09execute/extra_test.go",
+    "pkg/lib/stages/s09execute/mapping_test.go",
+    "pkg/lib/stages/s09execute/table_test.go",
+    "pkg/lib/stages/s09execute/integration_test.go",
+    "docs/technical/worker/s09-execute-capture.md",
+    "tasks/W-019/PLAN.md",
+    "tasks/W-019/RESULT.json",
+    "tasks/lessons/worker--W-019--otel-metrics-must-be-in-the-catalog.md",
+    "tasks/lessons/worker--W-019--sandbox-env-names-must-not-look-like-secrets.md",
+    "tasks/lessons/worker--W-019--create-the-out-dir-before-a-runner-writes-there.md"
+  ],
+  "docs": ["docs/technical/worker/s09-execute-capture.md"],
+  "migrations": [],
+  "openapiChanged": false,
+  "busEventsChanged": false,
+  "configKeysAdded": [],
+  "assumptions": [
+    "The S09 schema has no field for a suite reason, classification hint, retried or budgetStopped. The stage output is a superset of common.ExecutionResult (the schema allows extra properties and S10 ignores them). pkg/common is outside the lock units, so the schema type is not extended.",
+    "Evidence kinds are matched by file name, extension, parent directory or a runner glob (runners.Match); a skill that names a kind no rule recognizes must write a file named for it under QA_OUT_DIR.",
+    "The post-S08 commit is the run's ref (Run.Ref.Commit, else Branch) unless Options.Workspace supplies one: AuthoringResult carries no commit sha.",
+    "Changed-line coverage needs Options.Diff (the S03 diff) and a coverage artifact; without them no coverageChangedPct is measured and S10 makes no coverage gate.",
+    "A runner that does not report tests gets one TestResult per case from how the command ended.",
+    "A failing test is retried only when it failed; one that errored (build failure, crash) is not.",
+    "The docker sandbox image ghcr.io/forge-qa/skill-go:1 is not published, so AC-1's real run uses the host sandbox; the stage depends on ports.Sandbox only.",
+    "NFR-1 (fixture matrix under 12 minutes on CI) is not measured here; suites can run concurrently through Options.Concurrency."
+  ],
+  "openQuestions": [
+    "AC-1 says the docker sandbox; this ticket proves it with the host sandbox and the scripted port. A docker run needs the published skill image."
+  ],
+  "blockers": [
+    "Registering s09execute.New(...) in cmd/qa-worker/wire.go is outside the lock units and needs the composition root to supply Environments, Workspace and Diff from the project store, the run and the S03 output."
+  ],
+  "lessons": [
+    "worker--W-019--otel-metrics-must-be-in-the-catalog",
+    "worker--W-019--sandbox-env-names-must-not-look-like-secrets",
+    "worker--W-019--create-the-out-dir-before-a-runner-writes-there"
+  ],
+  "commands": [
+    "go test -race -count=1 ./pkg/lib/runners/... ./pkg/lib/stages/s09execute/...",
+    "go test -tags integration -race -count=1 ./pkg/lib/runners/... ./pkg/lib/stages/s09execute/...",
+    "go test ./pkg/... ./cmd/... ./ci/... -count=1",
+    "make fmt-check vet forbidden",
+    "golangci-lint run ./pkg/lib/runners/... ./pkg/lib/stages/s09execute/...",
+    "go run ./cmd/docs-check",
+    "gitleaks git --log-opts=origin/main..HEAD ."
+  ]
+}
