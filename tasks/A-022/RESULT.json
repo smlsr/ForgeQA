@@ -1,0 +1,92 @@
+{
+  "tempId": "A-022",
+  "summary": "Datasets and custom verifiers API: GET/POST /v1/datasets, GET /v1/datasets/{id}, download (302), regenerate, GET/POST /v1/verifiers, approve with audit, delete with run-case guard, over pkg/lib/datasets and pkg/lib/verifiers, with memory and Postgres stores, role rules, OpenAPI and a technical page.",
+  "acs": [
+    {
+      "id": "AC-1",
+      "status": "pass",
+      "test": "TestDatasets_AC1_PostTwiceIsIdempotentAndStoredUnderThePrefix, TestDatasets_AC1_SameSchemaAndSeedGiveTheSameFingerprintInAnotherProject",
+      "evidence": "two identical POSTs: 201 version 1, same id and fingerprint, one catalog row, object qa/t1/p-hos/datasets/orders-baseline/v1/data.json in the store"
+    },
+    {
+      "id": "AC-2",
+      "status": "pass",
+      "test": "TestDatasets_AC2_UnknownGeneratorAndTooManyRowsAre422, TestDatasets_MaxRowsIsConfigurable, TestDatasets_RejectsBadBodies",
+      "evidence": "generator unicorn: 422 invalid_schema naming orders.status; 100001 rows: 422 too_many_rows; datasets.maxRows boundary 10 accepted, 11 refused"
+    },
+    {
+      "id": "AC-3",
+      "status": "pass",
+      "test": "TestVerifiers_AC3_RegisterReadsTheFixtureAndApproveAudits, TestVerifiers_ApproveNeedsTheApproverRole, TestVerifiers_RegisteringAgainKeepsTheApprovalUntilTheFolderChanges",
+      "evidence": "sip-header-diff fixture: 201, manifest.name sip-header-diff, inputs observations,expected, outputs out/results.json, approved false; approve: approved true and one verifier.approved audit row"
+    },
+    {
+      "id": "AC-4",
+      "status": "pass",
+      "test": "TestDatasets_AC4_RegenerateWithANewSeedAddsVersion2AndKeepsVersion1",
+      "evidence": "seed 43: 201 version 2 with a different fingerprint; downloads of v1 and v2 both 302 to their object keys"
+    },
+    {
+      "id": "AC-5",
+      "status": "pass",
+      "test": "TestDatasets_AC5_EveryRouteIsMountedWithARoleRule and every Datasets and Verifiers test (generate, idempotent, 422, download, regenerate, register, approve, delete guard)",
+      "evidence": "go test ./cmd/qa-api/... -run 'Datasets|Verifiers' ok; -race ok; 27 tests in handlers/datasets; 87.1 percent coverage with the integration tag"
+    }
+  ],
+  "filesChanged": [
+    "api/openapi/forge-qa.yaml",
+    "cmd/qa-api/routes.go",
+    "docs/technical/contracts/CONFIG-KEYS.md",
+    "packages/contracts/src/generated/datasets.ts",
+    "packages/contracts/src/generated/manifest.json",
+    "packages/contracts/src/generated/verifiers.ts",
+    "pkg/lib/auth/routes.go"
+  ],
+  "filesAdded": [
+    "cmd/qa-api/handlers/datasets/catalog.go",
+    "cmd/qa-api/handlers/datasets/dataset_routes.go",
+    "cmd/qa-api/handlers/datasets/datasets.go",
+    "cmd/qa-api/handlers/datasets/verifier_manifest.go",
+    "cmd/qa-api/handlers/datasets/verifier_routes.go",
+    "cmd/qa-api/handlers/datasets/verifier_store.go",
+    "cmd/qa-api/handlers/datasets/helpers_test.go",
+    "cmd/qa-api/handlers/datasets/datasets_test.go",
+    "cmd/qa-api/handlers/datasets/verifiers_test.go",
+    "cmd/qa-api/handlers/datasets/db_integration_test.go",
+    "docs/technical/api/datasets-custom-verifiers-api.md",
+    "tasks/A-022/PLAN.md",
+    "tasks/A-022/RESULT.json"
+  ],
+  "docs": [
+    "docs/technical/api/datasets-custom-verifiers-api.md"
+  ],
+  "migrations": [],
+  "openapiChanged": true,
+  "busEventsChanged": false,
+  "configKeysAdded": [
+    "datasets.maxRows"
+  ],
+  "assumptions": [
+    "schema is the pkg/lib/datasets table schema; the entities descriptor of examples/.forge/qa/datasets/orders-baseline.json needs OpenAPI schemaRef resolution and is not read.",
+    "seed defaults to 0; regenerate without a seed uses the latest seed plus one; a repeated seed returns the stored version with 200.",
+    "datasets.maxRows (default 100000) is a Deps value because common.DatasetsConfig has no such field and pkg/common is outside the locks; it is checked per table before validation.",
+    "The example verifier.json (command list, object inputs, outputPath, timeoutMs) is not the strict pkg/lib/verifiers shape, so both shapes are read into common.VerifierManifest and validated against schemas/verifier-manifest.json.",
+    "The verifier fingerprint is verifiers.Fingerprint over the folder read through the Scm port, so it equals the runner's value; the default ref is main.",
+    "A verifier is referenced by run cases when skill_key is custom-verifier and asset_id is the verifier id or name.",
+    "Paths are added to api/openapi/forge-qa.yaml (the core file wins over the frozen ext stub in the generator); operationIds are left to the generator so the mock handlers keep their op names; response schemas require only id so the existing console and mock tests keep passing."
+  ],
+  "openQuestions": [
+    "Which ticket fills routeDeps.Datasets (object store, Scm, Postgres stores) in the qa-api process? router.go, main.go and wire.go are outside A-022's locks, so the routes stay unmounted in the running process, as the debug route does without a publisher.",
+    "A follow-up should add datasets.maxRows to common.DatasetsConfig and schemas/project-config.json and read it per project."
+  ],
+  "blockers": [],
+  "lessons": [],
+  "commands": [
+    "go test ./cmd/qa-api/... -run 'Datasets|Verifiers'",
+    "go test -count=1 -race ./cmd/qa-api/... ./pkg/lib/auth/...",
+    "go test -tags integration ./cmd/qa-api/handlers/datasets/... (scratch database forgeqa_a022 with 001-006 applied)",
+    "golangci-lint run ./cmd/qa-api/... ./pkg/lib/auth/...",
+    "go run ./cmd/docs-check",
+    "node packages/contracts/scripts/gen.mjs; vitest in packages/contracts, packages/testing, services/mock-api, apps/web/console src/api"
+  ]
+}

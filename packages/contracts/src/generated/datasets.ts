@@ -8,20 +8,124 @@ import zod from 'zod';
 
 
 
-export const getDatasetsResponse = zod.any()
+/**
+ * @summary Every stored dataset version of the project, ordered by name and version
+ */
+export const getDatasetsQueryLimitDefault = 50;export const getDatasetsQueryCursorMax = 1024;
+
+export const getDatasetsQueryParams = zod.object({
+  "limit": zod.number().min(1).default(getDatasetsQueryLimitDefault).describe('Page size of a list, default 50. A value above 500 is lowered to 500.'),
+  "cursor": zod.string().max(getDatasetsQueryCursorMax).optional().describe('Opaque cursor from nextCursor of the previous page.')
+})
+
+export const getDatasetsHeader = zod.object({
+  "X-Forge-Project": zod.string()
+})
+
+export const getDatasetsResponse = zod.object({
+  "items": zod.array(zod.object({
+  "id": zod.string(),
+  "name": zod.string().optional(),
+  "version": zod.number().min(1).optional(),
+  "seed": zod.number().optional(),
+  "rowCounts": zod.record(zod.string(), zod.number()).optional(),
+  "fingerprint": zod.string().optional().describe('SHA-256 of the data'),
+  "objectKey": zod.string().optional(),
+  "createdAt": zod.string().datetime({}).optional(),
+  "schema": zod.record(zod.string(), zod.any()).optional().describe('Generator schema; on the detail and write responses only')
+})),
+  "nextCursor": zod.string().nullish()
+})
 
 /**
- * @summary Generate a synthetic dataset from a schema + seed
+ * The same name, schema and seed return the stored version with the same fingerprint. Files go under qa/{tenant}/{project}/datasets/{name}/v{N}/. 422 invalid_schema names the fields of a schema the generator refuses; 422 too_many_rows when a table asks for more than datasets.maxRows.
+ * @summary Generate a synthetic dataset from a schema and a seed
  */
-export const postDatasetsResponse = zod.any()
+export const postDatasetsHeaderIdempotencyKeyMax = 255;
+
+export const postDatasetsHeader = zod.object({
+  "X-Forge-Project": zod.string(),
+  "Idempotency-Key": zod.string().max(postDatasetsHeaderIdempotencyKeyMax).optional().describe('Creating POSTs inside a project. The same key with the same method, path and body, within 24 hours, returns the stored first 2xx response with the header Idempotent-Replayed true; the same key with a different request is 409 idempotency_conflict.')
+})
+
+export const postDatasetsBody = zod.object({
+  "name": zod.string().optional().describe('Dataset name; defaults to the name inside the schema'),
+  "schema": zod.record(zod.string(), zod.any()).describe('Tables, columns and relations (pkg/lib/datasets Schema)'),
+  "seed": zod.number().optional().describe('Defaults to 0'),
+  "rows": zod.record(zod.string(), zod.number().min(1)).optional().describe('Row count per table, overriding the schema')
+})
+
+export const postDatasetsResponse = zod.object({
+  "id": zod.string(),
+  "name": zod.string().optional(),
+  "version": zod.number().min(1).optional(),
+  "seed": zod.number().optional(),
+  "rowCounts": zod.record(zod.string(), zod.number()).optional(),
+  "fingerprint": zod.string().optional().describe('SHA-256 of the data'),
+  "objectKey": zod.string().optional(),
+  "createdAt": zod.string().datetime({}).optional(),
+  "schema": zod.record(zod.string(), zod.any()).optional().describe('Generator schema; on the detail and write responses only')
+})
 
 export const getDatasetsByIdParams = zod.object({
   "id": zod.string()
 })
 
-export const getDatasetsByIdResponse = zod.any()
+export const getDatasetsByIdHeader = zod.object({
+  "X-Forge-Project": zod.string()
+})
 
+export const getDatasetsByIdResponse = zod.object({
+  "id": zod.string(),
+  "name": zod.string().optional(),
+  "version": zod.number().min(1).optional(),
+  "seed": zod.number().optional(),
+  "rowCounts": zod.record(zod.string(), zod.number()).optional(),
+  "fingerprint": zod.string().optional().describe('SHA-256 of the data'),
+  "objectKey": zod.string().optional(),
+  "createdAt": zod.string().datetime({}).optional(),
+  "schema": zod.record(zod.string(), zod.any()).optional().describe('Generator schema; on the detail and write responses only')
+})
+
+/**
+ * @summary Redirect to a signed link of the data file of that version
+ */
 export const getDatasetsByIdDownloadParams = zod.object({
   "id": zod.string()
+})
+
+export const getDatasetsByIdDownloadHeader = zod.object({
+  "X-Forge-Project": zod.string()
+})
+
+/**
+ * Uses the schema of the latest version. Without a seed the next seed after the latest version's is used. 201 for a new version; 200 when that seed was generated before and its version is returned again.
+ * @summary Store the next version of the dataset with a new seed
+ */
+export const postDatasetsByIdRegenerateParams = zod.object({
+  "id": zod.string()
+})
+
+export const postDatasetsByIdRegenerateHeaderIdempotencyKeyMax = 255;
+
+export const postDatasetsByIdRegenerateHeader = zod.object({
+  "X-Forge-Project": zod.string(),
+  "Idempotency-Key": zod.string().max(postDatasetsByIdRegenerateHeaderIdempotencyKeyMax).optional().describe('Creating POSTs inside a project. The same key with the same method, path and body, within 24 hours, returns the stored first 2xx response with the header Idempotent-Replayed true; the same key with a different request is 409 idempotency_conflict.')
+})
+
+export const postDatasetsByIdRegenerateBody = zod.object({
+  "seed": zod.number().optional()
+})
+
+export const postDatasetsByIdRegenerateResponse = zod.object({
+  "id": zod.string(),
+  "name": zod.string().optional(),
+  "version": zod.number().min(1).optional(),
+  "seed": zod.number().optional(),
+  "rowCounts": zod.record(zod.string(), zod.number()).optional(),
+  "fingerprint": zod.string().optional().describe('SHA-256 of the data'),
+  "objectKey": zod.string().optional(),
+  "createdAt": zod.string().datetime({}).optional(),
+  "schema": zod.record(zod.string(), zod.any()).optional().describe('Generator schema; on the detail and write responses only')
 })
 

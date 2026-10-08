@@ -79,3 +79,8 @@ Secrets are never values here: a key marked **secret** holds a `secret_ref` name
 `a11ySerious 0` · `spectralErrors 0` · `apiBreaking block|risk` · `zapHigh 0` · `securityHigh 0` ·
 `k6` (from NFRs) · `voice.werMax 0.15` · `voice.judgeMin 4` · `acSufficiency.min 3 / mean 3.8` ·
 `flakeScoreRisk 0.2` · `apiFuzzMinutes 10` · `mutationMinutesCap 10`.
+
+## Datasets API (A-022)
+| Key | Default | Scope | Secret |
+|---|---|---|---|
+| `datasets.maxRows` | 100000 | qa-api (POST /v1/datasets: most rows of one table) | no |

@@ -5,6 +5,7 @@ import (
 
 	"github.com/go-chi/chi/v5"
 
+	datasetsapi "bitbucket.org/ttec-digital-ip/hos-forgeqa/cmd/qa-api/handlers/datasets"
 	"bitbucket.org/ttec-digital-ip/hos-forgeqa/cmd/qa-api/handlers/debug"
 	libraryapi "bitbucket.org/ttec-digital-ip/hos-forgeqa/cmd/qa-api/handlers/library"
 	modelsapi "bitbucket.org/ttec-digital-ip/hos-forgeqa/cmd/qa-api/handlers/models"
@@ -26,6 +27,9 @@ type routeDeps struct {
 	// Claims reads the caller's claims from the request context, where the
 	// UnpackToken middleware put them.
 	Claims func(ctx context.Context) (common.Claims, bool)
+	// Datasets holds what the datasets and verifiers routes (A-022) need; a
+	// route group without its dependencies is not mounted.
+	Datasets datasetsapi.Deps
 	// Skills serves the skills API. Nil leaves its routes unmounted until the
 	// process builds the service from the K-001 store.
 	Skills *skills.Service
@@ -50,6 +54,7 @@ type routeDeps struct {
 // line here and never edits another ticket's line.
 func registerRoutes(r chi.Router, d routeDeps) {
 	debug.Mount(r, debug.Config{Env: d.Env, Publisher: d.Publisher, Claims: d.Claims})
+	datasetsapi.Mount(r, d.Datasets)
 	skills.Mount(r, d.Skills)
 	if d.Voice != nil {
 		voice.Mount(r, *d.Voice)

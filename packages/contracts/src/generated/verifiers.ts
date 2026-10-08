@@ -8,16 +8,85 @@ import zod from 'zod';
 
 
 
-export const getVerifiersResponse = zod.any()
+/**
+ * @summary Registered custom verifiers of the project, ordered by name
+ */
+export const getVerifiersQueryLimitDefault = 50;export const getVerifiersQueryCursorMax = 1024;
+
+export const getVerifiersQueryParams = zod.object({
+  "limit": zod.number().min(1).default(getVerifiersQueryLimitDefault).describe('Page size of a list, default 50. A value above 500 is lowered to 500.'),
+  "cursor": zod.string().max(getVerifiersQueryCursorMax).optional().describe('Opaque cursor from nextCursor of the previous page.')
+})
+
+export const getVerifiersHeader = zod.object({
+  "X-Forge-Project": zod.string()
+})
+
+export const getVerifiersResponse = zod.object({
+  "items": zod.array(zod.object({
+  "id": zod.string(),
+  "name": zod.string().optional(),
+  "path": zod.string().optional(),
+  "manifest": zod.record(zod.string(), zod.any()).optional().describe('The registered manifest (schemas/verifier-manifest.json)'),
+  "fingerprint": zod.string().optional().describe('SHA-256 of the verifier folder'),
+  "approved": zod.boolean().optional()
+})),
+  "nextCursor": zod.string().nullish()
+})
 
 /**
- * @summary Register a custom verifier manifest (tests/tools/<name>/verifier.json)
+ * Validates the manifest against schemas/verifier-manifest.json and stores it with the fingerprint of the folder. A new or changed verifier is unapproved. 422 codes: invalid_path, manifest_not_found, invalid_manifest.
+ * @summary Register tests/tools/<name>/verifier.json read from the repository
  */
-export const postVerifiersResponse = zod.any()
+export const postVerifiersHeaderIdempotencyKeyMax = 255;
 
+export const postVerifiersHeader = zod.object({
+  "X-Forge-Project": zod.string(),
+  "Idempotency-Key": zod.string().max(postVerifiersHeaderIdempotencyKeyMax).optional().describe('Creating POSTs inside a project. The same key with the same method, path and body, within 24 hours, returns the stored first 2xx response with the header Idempotent-Replayed true; the same key with a different request is 409 idempotency_conflict.')
+})
+
+export const postVerifiersBody = zod.object({
+  "path": zod.string().describe('tests/tools/<name>/verifier.json'),
+  "ref": zod.string().optional().describe('Repository ref to read; the default branch when absent')
+})
+
+export const postVerifiersResponse = zod.object({
+  "id": zod.string(),
+  "name": zod.string().optional(),
+  "path": zod.string().optional(),
+  "manifest": zod.record(zod.string(), zod.any()).optional().describe('The registered manifest (schemas/verifier-manifest.json)'),
+  "fingerprint": zod.string().optional().describe('SHA-256 of the verifier folder'),
+  "approved": zod.boolean().optional()
+})
+
+/**
+ * @summary Approver approves the registered fingerprint; writes an audit row
+ */
 export const postVerifiersByIdApproveParams = zod.object({
   "id": zod.string()
 })
 
-export const postVerifiersByIdApproveResponse = zod.any()
+export const postVerifiersByIdApproveHeader = zod.object({
+  "X-Forge-Project": zod.string()
+})
+
+export const postVerifiersByIdApproveResponse = zod.object({
+  "id": zod.string(),
+  "name": zod.string().optional(),
+  "path": zod.string().optional(),
+  "manifest": zod.record(zod.string(), zod.any()).optional().describe('The registered manifest (schemas/verifier-manifest.json)'),
+  "fingerprint": zod.string().optional().describe('SHA-256 of the verifier folder'),
+  "approved": zod.boolean().optional()
+})
+
+/**
+ * @summary Delete a verifier; 409 while a run case references it
+ */
+export const deleteVerifiersByIdParams = zod.object({
+  "id": zod.string()
+})
+
+export const deleteVerifiersByIdHeader = zod.object({
+  "X-Forge-Project": zod.string()
+})
 

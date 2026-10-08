@@ -423,6 +423,176 @@ paths:
               schema: { $ref: "#/components/schemas/SkillManifestText" }
         "401": { $ref: "#/components/responses/Unauthorized" }
         "404": { $ref: "#/components/responses/NotFound" }
+  /v1/datasets:
+    get:
+      summary: Every stored dataset version of the project, ordered by name and version
+      parameters:
+        - $ref: "#/components/parameters/ProjectHeader"
+        - $ref: "#/components/parameters/Limit"
+        - $ref: "#/components/parameters/Cursor"
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items:
+                    type: array
+                    items: { $ref: "#/components/schemas/DatasetVersion" }
+                  nextCursor: { type: [string, "null"] }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+    post:
+      summary: Generate a synthetic dataset from a schema and a seed
+      description: >-
+        The same name, schema and seed return the stored version with the same fingerprint. Files go under
+        qa/{tenant}/{project}/datasets/{name}/v{N}/. 422 invalid_schema names the fields of a schema the
+        generator refuses; 422 too_many_rows when a table asks for more than datasets.maxRows.
+      parameters:
+        - $ref: "#/components/parameters/ProjectHeader"
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CreateDatasetRequest" }
+      responses:
+        "201":
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/DatasetVersion" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "422": { $ref: "#/components/responses/Unprocessable" }
+  /v1/datasets/{id}:
+    get:
+      parameters:
+        - $ref: "#/components/parameters/Id"
+        - $ref: "#/components/parameters/ProjectHeader"
+      responses:
+        "200":
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/DatasetVersion" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+  /v1/datasets/{id}/download:
+    get:
+      summary: Redirect to a signed link of the data file of that version
+      parameters:
+        - $ref: "#/components/parameters/Id"
+        - $ref: "#/components/parameters/ProjectHeader"
+      responses:
+        "302":
+          description: Location is the signed link
+          headers:
+            Location:
+              schema: { type: string }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+  /v1/datasets/{id}/regenerate:
+    post:
+      summary: Store the next version of the dataset with a new seed
+      description: >-
+        Uses the schema of the latest version. Without a seed the next seed after the latest version's is used.
+        201 for a new version; 200 when that seed was generated before and its version is returned again.
+      parameters:
+        - $ref: "#/components/parameters/Id"
+        - $ref: "#/components/parameters/ProjectHeader"
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/RegenerateDatasetRequest" }
+      responses:
+        "200":
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/DatasetVersion" }
+        "201":
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/DatasetVersion" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+  /v1/verifiers:
+    get:
+      summary: Registered custom verifiers of the project, ordered by name
+      parameters:
+        - $ref: "#/components/parameters/ProjectHeader"
+        - $ref: "#/components/parameters/Limit"
+        - $ref: "#/components/parameters/Cursor"
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items:
+                    type: array
+                    items: { $ref: "#/components/schemas/CustomVerifier" }
+                  nextCursor: { type: [string, "null"] }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+    post:
+      summary: Register tests/tools/<name>/verifier.json read from the repository
+      description: >-
+        Validates the manifest against schemas/verifier-manifest.json and stores it with the fingerprint of the
+        folder. A new or changed verifier is unapproved. 422 codes: invalid_path, manifest_not_found, invalid_manifest.
+      parameters:
+        - $ref: "#/components/parameters/ProjectHeader"
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/RegisterVerifierRequest" }
+      responses:
+        "201":
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CustomVerifier" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "422": { $ref: "#/components/responses/Unprocessable" }
+  /v1/verifiers/{id}/approve:
+    post:
+      summary: Approver approves the registered fingerprint; writes an audit row
+      parameters:
+        - $ref: "#/components/parameters/Id"
+        - $ref: "#/components/parameters/ProjectHeader"
+      responses:
+        "200":
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CustomVerifier" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+  /v1/verifiers/{id}:
+    delete:
+      summary: Delete a verifier; 409 while a run case references it
+      parameters:
+        - $ref: "#/components/parameters/Id"
+        - $ref: "#/components/parameters/ProjectHeader"
+      responses:
+        "204": { description: deleted }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/Conflict" }
 components:
   securitySchemes:
     bearerAuth:
@@ -647,3 +817,44 @@ components:
         version: { type: string }
         skillYaml: { type: string }
         skillMd: { type: string }
+    DatasetVersion:
+      type: object
+      required: [id]
+      properties:
+        id: { type: string }
+        name: { type: string }
+        version: { type: integer, minimum: 1 }
+        seed: { type: integer }
+        rowCounts: { type: object, additionalProperties: { type: integer } }
+        fingerprint: { type: string, description: SHA-256 of the data }
+        objectKey: { type: string }
+        createdAt: { type: string, format: date-time }
+        schema: { type: object, additionalProperties: true, description: "Generator schema; on the detail and write responses only" }
+    CreateDatasetRequest:
+      type: object
+      required: [schema]
+      properties:
+        name: { type: string, description: "Dataset name; defaults to the name inside the schema" }
+        schema: { type: object, additionalProperties: true, description: "Tables, columns and relations (pkg/lib/datasets Schema)" }
+        seed: { type: integer, description: Defaults to 0 }
+        rows: { type: object, additionalProperties: { type: integer, minimum: 1 }, description: "Row count per table, overriding the schema" }
+    RegenerateDatasetRequest:
+      type: object
+      properties:
+        seed: { type: integer }
+    CustomVerifier:
+      type: object
+      required: [id]
+      properties:
+        id: { type: string }
+        name: { type: string }
+        path: { type: string }
+        manifest: { type: object, additionalProperties: true, description: The registered manifest (schemas/verifier-manifest.json) }
+        fingerprint: { type: string, description: SHA-256 of the verifier folder }
+        approved: { type: boolean }
+    RegisterVerifierRequest:
+      type: object
+      required: [path]
+      properties:
+        path: { type: string, description: tests/tools/<name>/verifier.json }
+        ref: { type: string, description: "Repository ref to read; the default branch when absent" }
