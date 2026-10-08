@@ -137,9 +137,9 @@
     "mergeQueue": false,
     "baseBranch": "main"
   },
-  "paused": false,
-  "pauseReason": null,
-  "runState": "running",
+  "paused": true,
+  "pauseReason": "end of day",
+  "runState": "stopped",
   "gates": [
     {
       "key": "CP0",
@@ -521,15 +521,16 @@
       },
       "stalled": false,
       "shuttle": {
-        "pending": true,
+        "pending": false,
         "step": "implement",
         "hadPr": false,
         "session": "2026-10-08T20:31:26Z-ae363abe"
       },
       "phase": "implementing",
-      "needsReplacement": false,
+      "needsReplacement": true,
       "isolation": "worktree",
-      "workerStartedAt": "2026-10-08T20:38:32Z"
+      "workerStartedAt": "2026-10-08T20:38:32Z",
+      "haltResume": true
     },
     "P-006": {
       "id": "P-006",
@@ -615,15 +616,16 @@
       },
       "stalled": false,
       "shuttle": {
-        "pending": true,
+        "pending": false,
         "step": "implement",
         "hadPr": false,
         "session": "2026-10-08T20:31:26Z-ae363abe"
       },
       "phase": "implementing",
-      "needsReplacement": false,
+      "needsReplacement": true,
       "isolation": "worktree",
-      "workerStartedAt": "2026-10-08T20:38:33Z"
+      "workerStartedAt": "2026-10-08T20:38:33Z",
+      "haltResume": true
     },
     "P-004": {
       "id": "P-004",
@@ -709,15 +711,16 @@
       },
       "stalled": false,
       "shuttle": {
-        "pending": true,
+        "pending": false,
         "step": "implement",
         "hadPr": false,
         "session": "2026-10-08T20:31:26Z-ae363abe"
       },
       "phase": "implementing",
-      "needsReplacement": false,
+      "needsReplacement": true,
       "isolation": "worktree",
-      "workerStartedAt": "2026-10-08T20:38:34Z"
+      "workerStartedAt": "2026-10-08T20:38:34Z",
+      "haltResume": true
     },
     "U-020": {
       "id": "U-020",
@@ -887,15 +890,16 @@
       },
       "stalled": false,
       "shuttle": {
-        "pending": true,
+        "pending": false,
         "step": "implement",
         "hadPr": false,
         "session": "2026-10-08T20:31:26Z-ae363abe"
       },
       "phase": "implementing",
-      "needsReplacement": false,
+      "needsReplacement": true,
       "isolation": "worktree",
-      "workerStartedAt": "2026-10-08T20:38:35Z"
+      "workerStartedAt": "2026-10-08T20:38:35Z",
+      "haltResume": true
     },
     "P-019": {
       "id": "P-019",
@@ -981,15 +985,16 @@
       },
       "stalled": false,
       "shuttle": {
-        "pending": true,
+        "pending": false,
         "step": "implement",
         "hadPr": false,
         "session": "2026-10-08T20:31:26Z-ae363abe"
       },
       "phase": "implementing",
-      "needsReplacement": false,
+      "needsReplacement": true,
       "isolation": "worktree",
-      "workerStartedAt": "2026-10-08T20:38:36Z"
+      "workerStartedAt": "2026-10-08T20:38:36Z",
+      "haltResume": true
     },
     "K-013": {
       "id": "K-013",
@@ -11889,7 +11894,7 @@
     "computedAt": "2026-10-08T20:36:56Z"
   },
   "runComplete": false,
-  "stoppedAt": null,
+  "stoppedAt": "2026-10-08T20:40:23Z",
   "parentSession": "2026-10-08T20:31:26Z-ae363abe",
   "instance": {
     "id": "2f6474",
@@ -11905,8 +11910,10 @@
         "role": "parent",
         "session": "2026-10-08T20:31:26Z-ae363abe",
         "started": "2026-10-08T20:31:26Z",
-        "ended": null,
-        "state": "running"
+        "ended": "2026-10-08T20:40:23Z",
+        "state": "stopped",
+        "halted": true,
+        "endReason": "stopped"
       },
       {
         "id": "subagent:P-001",
@@ -11919,7 +11926,8 @@
         "lastSeenAt": "",
         "cloudId": "bc-b419fb87-4a5a-58c4-ad01-e87c759136bd",
         "endReason": "merged",
-        "archived": true
+        "archived": true,
+        "halted": true
       },
       {
         "id": "listener",
@@ -11930,7 +11938,8 @@
         "started": "2026-10-08T20:33:22Z",
         "ended": "2026-10-08T20:35:13Z",
         "endReason": "polled",
-        "state": "ended"
+        "state": "ended",
+        "halted": true
       },
       {
         "id": "subagent:P-003",
@@ -11938,9 +11947,12 @@
         "role": "shuttle",
         "session": "2026-10-08T20:31:26Z-ae363abe",
         "started": "2026-10-08T20:38:25Z",
-        "ended": null,
-        "state": "running",
-        "lastSeenAt": ""
+        "ended": "2026-10-08T20:40:23Z",
+        "state": "stopped",
+        "lastSeenAt": "",
+        "cloudId": "bc-4533b0b1-9534-5c58-9fa1-7295861b647f",
+        "halted": true,
+        "endReason": "stopped"
       },
       {
         "id": "subagent:P-006",
@@ -11948,9 +11960,12 @@
         "role": "shuttle",
         "session": "2026-10-08T20:31:26Z-ae363abe",
         "started": "2026-10-08T20:38:25Z",
-        "ended": null,
-        "state": "running",
-        "lastSeenAt": ""
+        "ended": "2026-10-08T20:40:23Z",
+        "state": "stopped",
+        "lastSeenAt": "",
+        "cloudId": "bc-27e57525-7a94-5aa0-9a97-5c3710137e7d",
+        "halted": true,
+        "endReason": "stopped"
       },
       {
         "id": "subagent:P-004",
@@ -11958,9 +11973,12 @@
         "role": "shuttle",
         "session": "2026-10-08T20:31:26Z-ae363abe",
         "started": "2026-10-08T20:38:25Z",
-        "ended": null,
-        "state": "running",
-        "lastSeenAt": ""
+        "ended": "2026-10-08T20:40:23Z",
+        "state": "stopped",
+        "lastSeenAt": "",
+        "cloudId": "bc-9556f6a0-8d9b-5f5f-9236-b20f784193ef",
+        "halted": true,
+        "endReason": "stopped"
       },
       {
         "id": "subagent:P-002",
@@ -11968,9 +11986,12 @@
         "role": "shuttle",
         "session": "2026-10-08T20:31:26Z-ae363abe",
         "started": "2026-10-08T20:38:25Z",
-        "ended": null,
-        "state": "running",
-        "lastSeenAt": ""
+        "ended": "2026-10-08T20:40:23Z",
+        "state": "stopped",
+        "lastSeenAt": "",
+        "cloudId": "bc-f53af227-247a-5c06-891d-bbeb78d5e3f7",
+        "halted": true,
+        "endReason": "stopped"
       },
       {
         "id": "subagent:P-019",
@@ -11978,9 +11999,12 @@
         "role": "shuttle",
         "session": "2026-10-08T20:31:26Z-ae363abe",
         "started": "2026-10-08T20:38:25Z",
-        "ended": null,
-        "state": "running",
-        "lastSeenAt": ""
+        "ended": "2026-10-08T20:40:23Z",
+        "state": "stopped",
+        "lastSeenAt": "",
+        "cloudId": "bc-dc4b7065-df05-5877-8183-b48b6925dfd2",
+        "halted": true,
+        "endReason": "stopped"
       }
     ],
     "spawns": [
@@ -12030,8 +12054,8 @@
   },
   "_agentBeam": ".warp/beam.json",
   "_agentSig": [
-    1791491915487026946,
-    3154
+    1791492023314810995,
+    3918
   ],
   "watch": {},
   "openWork": {

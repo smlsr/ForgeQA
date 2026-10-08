@@ -1443,3 +1443,6 @@
 {"detail": null, "event": "claim", "from": "Done", "id": "P-001", "result": "unavailable", "to": "In Progress", "ts": "2026-10-08T20:35:52Z", "type": "jira"}
 {"line": "P-001 done", "ts": "2026-10-08T20:36:56Z", "type": "remote"}
 {"id": "P-001", "reason": "already merged as PR 2", "to": "merged", "ts": "2026-10-08T20:38:00Z", "type": "set"}
+{"ts": "2026-10-08T20:40:12Z", "type": "subagent-stop"}
+{"reason": "end of day", "ts": "2026-10-08T20:40:23Z", "type": "stopped"}
+{"ts": "2026-10-08T20:40:23Z", "type": "session-stop"}
