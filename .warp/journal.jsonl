@@ -1454,3 +1454,4 @@
 {"partial": true, "path": ".warp/warp-complete.html", "ts": "2026-10-08T20:40:43Z", "type": "report"}
 {"line": "P-004 pr-opened", "ts": "2026-10-08T20:41:50Z", "type": "remote"}
 {"pulled": ["beam origin/main"], "ts": "2026-10-08T20:41:50Z", "type": "update-state", "won": []}
+{"ids": ["P-002", "P-003", "P-004", "P-006", "P-019"], "reason": "already on main; run stopped, not re-dispatched", "to": "merged", "ts": "2026-10-08T20:43:45Z", "type": "set"}

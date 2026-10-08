@@ -474,7 +474,7 @@
       "acs": null,
       "plannedStart": null,
       "plannedMerge": null,
-      "status": "review",
+      "status": "merged",
       "agent": "subagent:P-003",
       "worktree": ".warp/worktrees/P-003",
       "checkout": "worktree",
@@ -483,15 +483,18 @@
       "minutes": 0,
       "alarm": null,
       "pr": {
-        "url": null,
-        "id": null,
+        "url": "https://github.com/smlsr/ForgeQA/pull/5",
+        "id": 5,
         "openedAt": null,
         "reviewedAt": null,
         "bugbot": null,
         "bugbotEvidence": null,
         "ci": null,
         "approvedAt": null,
-        "mergedAt": null
+        "mergedAt": "2026-10-06T18:38:14Z",
+        "via": "connected",
+        "agentFinished": true,
+        "sha": "76cc585d2523"
       },
       "jira": {
         "status": null,
@@ -533,7 +536,7 @@
         "hadPr": false,
         "session": "2026-10-08T20:31:26Z-ae363abe"
       },
-      "phase": "implementing",
+      "phase": "merged",
       "needsReplacement": true,
       "isolation": "worktree",
       "workerStartedAt": "2026-10-08T20:38:32Z",
@@ -584,7 +587,7 @@
       "acs": null,
       "plannedStart": null,
       "plannedMerge": null,
-      "status": "review",
+      "status": "merged",
       "agent": "subagent:P-006",
       "worktree": ".warp/worktrees/P-006",
       "checkout": "worktree",
@@ -593,15 +596,18 @@
       "minutes": 0,
       "alarm": null,
       "pr": {
-        "url": null,
-        "id": null,
+        "url": "https://github.com/smlsr/ForgeQA/pull/15",
+        "id": 15,
         "openedAt": null,
         "reviewedAt": null,
         "bugbot": null,
         "bugbotEvidence": null,
         "ci": null,
         "approvedAt": null,
-        "mergedAt": null
+        "mergedAt": "2026-10-06T20:55:30Z",
+        "via": "connected",
+        "agentFinished": true,
+        "sha": "6686fbb"
       },
       "jira": {
         "status": null,
@@ -643,7 +649,7 @@
         "hadPr": false,
         "session": "2026-10-08T20:31:26Z-ae363abe"
       },
-      "phase": "implementing",
+      "phase": "merged",
       "needsReplacement": true,
       "isolation": "worktree",
       "workerStartedAt": "2026-10-08T20:38:33Z",
@@ -694,7 +700,7 @@
       "acs": null,
       "plannedStart": null,
       "plannedMerge": null,
-      "status": "coding",
+      "status": "merged",
       "agent": "subagent:P-004",
       "worktree": ".warp/worktrees/P-004",
       "checkout": "worktree",
@@ -704,16 +710,18 @@
       "alarm": null,
       "pr": {
         "url": "https://github.com/smlsr/ForgeQA/pull/6",
-        "id": null,
+        "id": 6,
         "openedAt": "2026-10-08T20:40:32Z",
         "reviewedAt": null,
         "bugbot": null,
         "bugbotEvidence": null,
         "ci": null,
         "approvedAt": null,
-        "mergedAt": null,
+        "mergedAt": "2026-10-06T18:51:26Z",
         "agentFinished": true,
-        "opened": true
+        "opened": true,
+        "via": "connected",
+        "sha": "00fef466a9b6"
       },
       "jira": {
         "status": null,
@@ -748,7 +756,7 @@
         "hadPr": false,
         "session": "2026-10-08T20:31:26Z-ae363abe"
       },
-      "phase": "implementing",
+      "phase": "merged",
       "needsReplacement": true,
       "isolation": "worktree",
       "workerStartedAt": "2026-10-08T20:38:34Z",
@@ -882,7 +890,7 @@
       "acs": null,
       "plannedStart": null,
       "plannedMerge": null,
-      "status": "coding",
+      "status": "merged",
       "agent": "subagent:P-002",
       "worktree": ".warp/worktrees/P-002",
       "checkout": "worktree",
@@ -891,15 +899,18 @@
       "minutes": 0,
       "alarm": null,
       "pr": {
-        "url": null,
-        "id": null,
+        "url": "https://github.com/smlsr/ForgeQA/pull/12",
+        "id": 12,
         "openedAt": null,
         "reviewedAt": null,
         "bugbot": null,
         "bugbotEvidence": null,
         "ci": null,
         "approvedAt": null,
-        "mergedAt": null
+        "mergedAt": "2026-10-06T20:36:44Z",
+        "via": "connected",
+        "agentFinished": true,
+        "sha": "8d8abd5"
       },
       "jira": {
         "status": null,
@@ -934,7 +945,7 @@
         "hadPr": false,
         "session": "2026-10-08T20:31:26Z-ae363abe"
       },
-      "phase": "implementing",
+      "phase": "merged",
       "needsReplacement": true,
       "isolation": "worktree",
       "workerStartedAt": "2026-10-08T20:38:35Z",
@@ -983,7 +994,7 @@
       "acs": null,
       "plannedStart": null,
       "plannedMerge": null,
-      "status": "review",
+      "status": "merged",
       "agent": "subagent:P-019",
       "worktree": ".warp/worktrees/P-019",
       "checkout": "worktree",
@@ -992,15 +1003,18 @@
       "minutes": 0,
       "alarm": null,
       "pr": {
-        "url": null,
-        "id": null,
+        "url": "https://github.com/smlsr/ForgeQA/pull/3",
+        "id": 3,
         "openedAt": null,
         "reviewedAt": null,
         "bugbot": null,
         "bugbotEvidence": null,
         "ci": null,
         "approvedAt": null,
-        "mergedAt": null
+        "mergedAt": "2026-10-06T18:26:16Z",
+        "via": "connected",
+        "agentFinished": true,
+        "sha": "daefa1c7ab46"
       },
       "jira": {
         "status": null,
@@ -1042,7 +1056,7 @@
         "hadPr": false,
         "session": "2026-10-08T20:31:26Z-ae363abe"
       },
-      "phase": "implementing",
+      "phase": "merged",
       "needsReplacement": true,
       "isolation": "worktree",
       "workerStartedAt": "2026-10-08T20:38:36Z",
