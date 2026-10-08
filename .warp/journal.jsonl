@@ -1437,3 +1437,5 @@
 {"agentId": "listener-20261007-1225", "ts": "2026-10-07T12:29:09Z", "type": "listener-stop"}
 {"ts": "2026-10-07T12:29:09Z", "type": "session-stop"}
 {"pulled": ["beam origin/main"], "ts": "2026-10-07T12:29:15Z", "type": "update-state", "won": []}
+{"gates": 8, "tickets": 145, "ts": "2026-10-08T20:27:52Z", "type": "ingest"}
+{"reason": null, "ts": "2026-10-08T20:31:26Z", "type": "running"}

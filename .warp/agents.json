@@ -1,0 +1,14 @@
+{
+  "agents": [
+    {
+      "id": "bc-52559960-77c5-4b43-aa6c-aa8adb2f6474",
+      "ticket": "",
+      "role": "parent",
+      "session": "2026-10-08T20:31:26Z-ae363abe",
+      "started": "2026-10-08T20:31:26Z",
+      "ended": null,
+      "state": "running"
+    }
+  ],
+  "spawns": []
+}
