@@ -1,0 +1,86 @@
+{
+  "tempId": "A-004",
+  "summary": "pkg/lib/tickets: one template-v3 parser (markdown, expanded JSON, Jira issue with ADF or wiki, file), canonical Render, structural gate, PUT merge with stable AC numbering, memory and GORM stores; /v1/tickets handlers (create, list, get, put, gate, link-jira) with role rules and a technical page.",
+  "acs": [
+    {
+      "id": "AC-1",
+      "status": "pass",
+      "test": "TestTickets_AC1_PostPastedTicketIs201WithLocal1, TestTickets_AC1_PastedTicketParses, TestTickets_AC1_AcKindHints, TestTickets_AC1_ContextSectionBecomesWhyWithWarnings",
+      "evidence": "go test ./pkg/lib/tickets/... ./cmd/qa-api/... -run Tickets: pasted-ticket.md gives 201 ref LOCAL-1, why/what/3 ACs, [negative]/(negative) kinds, optional sections only where present"
+    },
+    {
+      "id": "AC-2",
+      "status": "pass",
+      "test": "TestTickets_AC2_JSONExampleRoundTrips, TestTickets_AC2_EveryExampleAndFixtureRoundTrips, TestTickets_AC2_PostJSONStoresTheNormalizedPayload",
+      "evidence": "PRD-01 stored payload equals the normalized JSON; Render re-parses to an equal payload; also PRD-03, the 12 gate tickets and the pasted ticket"
+    },
+    {
+      "id": "AC-3",
+      "status": "pass",
+      "test": "TestTickets_AC3_PutStrictShortWhyIs422AndUnchanged, TestTickets_AC3_PutLenientIs200WithGateFail, TestTickets_AC3_WhyReportsWordCount, TestTickets_AC3_PutIfMatchAndErrors",
+      "evidence": "strict PUT with a 3 word why: 422 gate_failed missing [{why, malformed, 40–150 words, 3 words}], stored payload and updatedAt unchanged; strict=false: 200 gateStatus fail"
+    },
+    {
+      "id": "AC-4",
+      "status": "pass",
+      "test": "TestTickets_AC4_DeclinedAndProposedAreKeptAndNumbersNotReused (lib and handler), TestTickets_AC4_NumbersOfRemovedCriteriaAreNotReused, TestTickets_AC4_ApplyRefusesBadPatches, TestTickets_AC4_ApplyNullRemovesAnOptionalSection",
+      "evidence": "declined AC-3 and proposed AC-5 kept with tags, gate counts 3, a PUT adding a criterion assigns AC-6"
+    },
+    {
+      "id": "AC-5",
+      "status": "pass",
+      "test": "TestTickets_AC5_ADFAndMarkdownFixturePairParseAlike, TestTickets_AC5_PostJiraADFMatchesTheMarkdownFixture, TestTickets_AC5_ADFConversion, TestTickets_AC5_WikiMarkupAndRawIssue, TestTickets_AC5_AdfDescriptionAsString",
+      "evidence": "hos-42.adf.json and hos-42.md parse to equal payloads (key and source aside)"
+    },
+    {
+      "id": "AC-6",
+      "status": "pass",
+      "test": "TestTickets_AC6_GateFixtures, TestTickets_AC6_StructuralKinds, TestTickets_AC6_OptionalSectionsParse, TestTickets_AC6_StoreMemory, TestTickets_AC6_List*, TestTickets_AC6_Get*, TestTickets_AC6_Gate*, TestTickets_AC6_LinkJira*, TestTickets_AC6_EveryRouteHasARoleRule, TestTicketsIntegration_AC6_GormStoreOverPostgres",
+      "evidence": "12 gate tickets, JSON example, ADF pair, round trip, PUT strict/lenient, numbering and link-jira with the fake tracker pass"
+    }
+  ],
+  "filesChanged": [
+    "cmd/qa-api/routes.go",
+    "pkg/lib/auth/routes.go"
+  ],
+  "filesAdded": [
+    "pkg/lib/tickets/*.go",
+    "pkg/lib/tickets/testdata/*",
+    "cmd/qa-api/handlers/tickets/*.go",
+    "cmd/qa-api/routes_tickets_test.go",
+    "docs/technical/api/tickets-api.md",
+    "tasks/A-004/PLAN.md",
+    "tasks/A-004/RESULT.json"
+  ],
+  "docs": [
+    "docs/technical/api/tickets-api.md"
+  ],
+  "migrations": [],
+  "openapiChanged": false,
+  "busEventsChanged": false,
+  "configKeysAdded": [],
+  "assumptions": [
+    "A markdown ticket without Why takes Context as why and the title as what (warnings why_from_context, what_from_summary).",
+    "POST sources are pasted, api, file and jira; repos[0] fills forgeRepo, further repos are ignored with a warning.",
+    "POST, PUT and link-jira need the qa role, GETs the viewer role; routes are project scoped.",
+    "gate_status is computed (pass or fail) on create and on every PUT.",
+    "AC Raw is not stored; the title id fills tempId when no Key:/Temp ID: line exists.",
+    "Section splitting is a fence-aware line scanner instead of goldmark so go.mod stays untouched.",
+    "A failed write-back replay after a successful link returns 200 with writeBackError."
+  ],
+  "openQuestions": [],
+  "blockers": [
+    "cmd/qa-api/router.go must pass a GormStore (tickets.NewGormStore(pool)), the auditor and a tracker lookup into routeDeps; outside the lock, so non-dev qa-api does not mount /v1/tickets yet (exact patch in PLAN.md).",
+    "api/openapi/forge-qa.yaml not edited: live entries would shadow the console spec and break the U-016 drift test; A-024 owns the merge.",
+    "fixtures/data/tickets/hos-42.* and examples/pasted-ticket.md are outside the locks; copies are in pkg/lib/tickets/testdata.",
+    "Template config (P-015) and gate.Structural (W-004) are not on main; hooks and rules live in this ticket."
+  ],
+  "lessons": [],
+  "commands": [
+    "go test ./pkg/lib/tickets/... ./cmd/qa-api/... -run Tickets -count=1",
+    "go test ./... -count=1",
+    "go vet ./...",
+    "go run ./cmd/docs-check",
+    "go test -tags integration ./pkg/lib/tickets -run TicketsIntegration -count=1 (scratch Postgres with migrations 001-006)"
+  ]
+}

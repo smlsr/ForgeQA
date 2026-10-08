@@ -10,11 +10,14 @@ import (
 	modelsapi "bitbucket.org/ttec-digital-ip/hos-forgeqa/cmd/qa-api/handlers/models"
 	"bitbucket.org/ttec-digital-ip/hos-forgeqa/cmd/qa-api/handlers/repo"
 	"bitbucket.org/ttec-digital-ip/hos-forgeqa/cmd/qa-api/handlers/skills"
+	ticketsapi "bitbucket.org/ttec-digital-ip/hos-forgeqa/cmd/qa-api/handlers/tickets"
 	"bitbucket.org/ttec-digital-ip/hos-forgeqa/cmd/qa-api/handlers/voice"
 	"bitbucket.org/ttec-digital-ip/hos-forgeqa/pkg/common"
 	"bitbucket.org/ttec-digital-ip/hos-forgeqa/pkg/lib/auth"
 	"bitbucket.org/ttec-digital-ip/hos-forgeqa/pkg/lib/bus"
 	"bitbucket.org/ttec-digital-ip/hos-forgeqa/pkg/lib/models"
+	"bitbucket.org/ttec-digital-ip/hos-forgeqa/pkg/lib/ports"
+	"bitbucket.org/ttec-digital-ip/hos-forgeqa/pkg/lib/tickets"
 )
 
 // routeDeps is what route registration takes from the process.
@@ -26,6 +29,14 @@ type routeDeps struct {
 	// Claims reads the caller's claims from the request context, where the
 	// UnpackToken middleware put them.
 	Claims func(ctx context.Context) (common.Claims, bool)
+	// Tickets keeps qa_tickets_local for the /v1/tickets routes. Nil mounts the
+	// routes on an in-memory store when Env is dev and leaves them out otherwise.
+	Tickets tickets.Store
+	// Tracker returns the tracker connector of a project for link-jira. Nil
+	// means no project has one.
+	Tracker func(ctx context.Context, projectID string) (ports.Tracker, error)
+	// Auditor records link-jira in qa_audit. Nil records nothing.
+	Auditor auth.Auditor
 	// Skills serves the skills API. Nil leaves its routes unmounted until the
 	// process builds the service from the K-001 store.
 	Skills *skills.Service
@@ -57,4 +68,17 @@ func registerRoutes(r chi.Router, d routeDeps) {
 	libraryapi.Mount(r, d.Library)
 	modelsapi.Mount(r, modelsapi.Config{Resolver: d.ModelRoutes, Prober: d.ModelProber, Project: auth.ProjectFrom})
 	repo.Mount(r, repo.Config{Repos: d.Repos, Claims: d.Claims})
+	ticketsapi.Mount(r, ticketsapi.Config{Store: ticketStore(d), Claims: d.Claims, Tracker: d.Tracker, Auditor: d.Auditor})
+}
+
+// ticketStore is the store of the tickets routes: the one the process built, or
+// memory in a dev run without a database.
+func ticketStore(d routeDeps) tickets.Store {
+	if d.Tickets != nil {
+		return d.Tickets
+	}
+	if d.Env == "dev" {
+		return tickets.NewMemoryStore()
+	}
+	return nil
 }
