@@ -1,0 +1,561 @@
+{
+ "acs": [
+  {
+   "text": "Given a project with 3 open runs, when the user opens the runs list, then 3 rows are shown newest first.",
+   "kind": "happy",
+   "label": "ok",
+   "judge": {
+    "scores": [
+     4,
+     4,
+     4,
+     4,
+     5
+    ],
+    "verdict": "ok",
+    "rewrite": "",
+    "reasons": []
+   },
+   "id": "AC-1"
+  },
+  {
+   "text": "Given a valid API key, when the client calls GET /v1/projects, then the response is 200 and lists the caller's projects.",
+   "kind": "happy",
+   "label": "ok",
+   "judge": {
+    "scores": [
+     4,
+     4,
+     4,
+     4,
+     5
+    ],
+    "verdict": "ok",
+    "rewrite": "",
+    "reasons": []
+   },
+   "id": "AC-2"
+  },
+  {
+   "text": "The system works correctly when a user logs in.",
+   "kind": "happy",
+   "label": "rewrite",
+   "judge": {
+    "scores": [
+     2,
+     3,
+     3,
+     3,
+     5
+    ],
+    "verdict": "rewrite",
+    "rewrite": "Given a registered user with a valid password, when they submit the login form, then the response is 200 and a session cookie is set.",
+    "reasons": [
+     "unambiguous: works correctly has no observable result"
+    ]
+   },
+   "id": "AC-3"
+  },
+  {
+   "text": "Given an expired token, when the client calls GET /v1/runs, then the response is 401 and no run data is returned.",
+   "kind": "negative",
+   "label": "ok",
+   "judge": {
+    "scores": [
+     4,
+     4,
+     4,
+     4,
+     5
+    ],
+    "verdict": "ok",
+    "rewrite": "",
+    "reasons": []
+   },
+   "id": "AC-4"
+  },
+  {
+   "text": "Given a ticket with 4 acceptance criteria, when S02 runs, then perAc has 4 entries in ticket order.",
+   "kind": "happy",
+   "label": "ok",
+   "judge": {
+    "scores": [
+     4,
+     4,
+     4,
+     4,
+     5
+    ],
+    "verdict": "ok",
+    "rewrite": "",
+    "reasons": []
+   },
+   "id": "AC-5"
+  },
+  {
+   "text": "Given a ticket with 0 acceptance criteria, when S02 runs, then the run is kicked back with reason no_countable_acs.",
+   "kind": "edge",
+   "label": "ok",
+   "judge": {
+    "scores": [
+     4,
+     4,
+     4,
+     4,
+     5
+    ],
+    "verdict": "ok",
+    "rewrite": "",
+    "reasons": []
+   },
+   "id": "AC-6"
+  },
+  {
+   "text": "Given a saved report, when the user clicks Download, then a PDF named report-<run id>.pdf is returned.",
+   "kind": "happy",
+   "label": "ok",
+   "judge": {
+    "scores": [
+     4,
+     4,
+     4,
+     4,
+     2
+    ],
+    "verdict": "rewrite",
+    "rewrite": "Given a saved report, when the user clicks Download, then a PDF named report-<run id>.pdf is returned in under 3 s at p95.",
+    "reasons": [
+     "measurable: no time bound"
+    ]
+   },
+   "id": "AC-7"
+  },
+  {
+   "text": "Search is fast.",
+   "kind": "happy",
+   "label": "rewrite",
+   "judge": {
+    "scores": [
+     2,
+     3,
+     3,
+     3,
+     1
+    ],
+    "verdict": "rewrite",
+    "rewrite": "Given an index of 10,000 tickets, when a user searches for a term, then p95 latency over 100 requests is under 300 ms.",
+    "reasons": [
+     "measurable: fast has no number, unit or percentile"
+    ]
+   },
+   "id": "AC-8"
+  },
+  {
+   "text": "Given a run in state running, when the user presses Cancel, then the run status becomes cancelled within 5 seconds at p95.",
+   "kind": "happy",
+   "label": "ok",
+   "judge": {
+    "scores": [
+     4,
+     4,
+     4,
+     4,
+     5
+    ],
+    "verdict": "ok",
+    "rewrite": "",
+    "reasons": []
+   },
+   "id": "AC-9"
+  },
+  {
+   "text": "Given a list of exactly 100 runs, when page size is 100, then one page is returned and nextCursor is empty.",
+   "kind": "edge",
+   "label": "ok",
+   "judge": {
+    "scores": [
+     4,
+     4,
+     4,
+     4,
+     5
+    ],
+    "verdict": "ok",
+    "rewrite": "",
+    "reasons": []
+   },
+   "id": "AC-10"
+  },
+  {
+   "text": "Given two environments, when the user selects staging, then the base URL shown is the staging URL.",
+   "kind": "happy",
+   "label": "ok",
+   "judge": {
+    "scores": [
+     4,
+     4,
+     4,
+     4,
+     5
+    ],
+    "verdict": "ok",
+    "rewrite": "",
+    "reasons": []
+   },
+   "id": "AC-11"
+  },
+  {
+   "text": "Errors are handled properly.",
+   "kind": "happy",
+   "label": "rewrite",
+   "judge": {
+    "scores": [
+     1,
+     2,
+     3,
+     3,
+     5
+    ],
+    "verdict": "rewrite",
+    "rewrite": "Given an invalid payload, when it is posted to /v1/runs, then the response is 422 with a JSON error body naming the field.",
+    "reasons": [
+     "unambiguous: properly",
+     "observable: no result named"
+    ]
+   },
+   "id": "AC-12"
+  },
+  {
+   "text": "Given a user without the approver role, when they approve a plan, then the response is 403 and the plan stays pending.",
+   "kind": "negative",
+   "label": "ok",
+   "judge": {
+    "scores": [
+     4,
+     4,
+     4,
+     4,
+     5
+    ],
+    "verdict": "ok",
+    "rewrite": "",
+    "reasons": []
+   },
+   "id": "AC-13"
+  },
+  {
+   "text": "Given a skill with maturity proven, when the planner selects skills, then that skill is listed before proposed ones.",
+   "kind": "happy",
+   "label": "ok",
+   "judge": {
+    "scores": [
+     4,
+     4,
+     4,
+     4,
+     5
+    ],
+    "verdict": "ok",
+    "rewrite": "",
+    "reasons": []
+   },
+   "id": "AC-14"
+  },
+  {
+   "text": "Given a dataset of 200 rows, when the user opens the preview, then the first 20 rows are shown.",
+   "kind": "happy",
+   "label": "ok",
+   "judge": {
+    "scores": [
+     4,
+     4,
+     4,
+     4,
+     5
+    ],
+    "verdict": "ok",
+    "rewrite": "",
+    "reasons": []
+   },
+   "id": "AC-15"
+  },
+  {
+   "text": "Given an empty project, when the dashboard opens, then the empty state text No runs yet is shown.",
+   "kind": "edge",
+   "label": "ok",
+   "judge": {
+    "scores": [
+     4,
+     4,
+     4,
+     4,
+     5
+    ],
+    "verdict": "ok",
+    "rewrite": "",
+    "reasons": []
+   },
+   "id": "AC-16"
+  },
+  {
+   "text": "The export is user friendly, secure and supports CSV, PDF and XLSX.",
+   "kind": "happy",
+   "label": "split",
+   "judge": {
+    "scores": [
+     2,
+     2,
+     1,
+     3,
+     5
+    ],
+    "verdict": "split",
+    "rewrite": "Given a finished run, when the user exports it as CSV, then a file with a header row and one row per test case is downloaded.",
+    "reasons": [
+     "bounded: three formats and two qualities in one line"
+    ]
+   },
+   "id": "AC-17"
+  },
+  {
+   "text": "Given a verdict PASS, when the run finishes, then the tracker comment contains the word PASS and the run id.",
+   "kind": "happy",
+   "label": "ok",
+   "judge": {
+    "scores": [
+     4,
+     4,
+     4,
+     4,
+     5
+    ],
+    "verdict": "ok",
+    "rewrite": "",
+    "reasons": []
+   },
+   "id": "AC-18"
+  },
+  {
+   "text": "Given a malformed ticket JSON, when it is submitted, then the response is 422 with a pointer to the failing field.",
+   "kind": "negative",
+   "label": "ok",
+   "judge": {
+    "scores": [
+     4,
+     4,
+     4,
+     4,
+     5
+    ],
+    "verdict": "ok",
+    "rewrite": "",
+    "reasons": []
+   },
+   "id": "AC-19"
+  },
+  {
+   "text": "Given a configured Slack target, when a run is kicked back, then one message is posted to that channel.",
+   "kind": "happy",
+   "label": "ok",
+   "judge": {
+    "scores": [
+     4,
+     4,
+     4,
+     4,
+     5
+    ],
+    "verdict": "ok",
+    "rewrite": "",
+    "reasons": []
+   },
+   "id": "AC-20"
+  },
+  {
+   "text": "Data is saved.",
+   "kind": "happy",
+   "label": "rewrite",
+   "judge": {
+    "scores": [
+     3,
+     1,
+     3,
+     3,
+     5
+    ],
+    "verdict": "rewrite",
+    "rewrite": "Given a new project form with name Acme, when the user presses Save, then GET /v1/projects lists a project named Acme.",
+    "reasons": [
+     "observable: nothing a test can check"
+    ]
+   },
+   "id": "AC-21"
+  },
+  {
+   "text": "Given a title of 255 characters, when the ticket is saved, then it is stored unchanged.",
+   "kind": "edge",
+   "label": "ok",
+   "judge": {
+    "scores": [
+     4,
+     4,
+     4,
+     4,
+     5
+    ],
+    "verdict": "ok",
+    "rewrite": "",
+    "reasons": []
+   },
+   "id": "AC-22"
+  },
+  {
+   "text": "Given an approved plan, when authoring starts, then one test file is written per planned case.",
+   "kind": "happy",
+   "label": "ok",
+   "judge": {
+    "scores": [
+     4,
+     4,
+     4,
+     4,
+     5
+    ],
+    "verdict": "ok",
+    "rewrite": "",
+    "reasons": []
+   },
+   "id": "AC-23"
+  },
+  {
+   "text": "The page loads quickly under load.",
+   "kind": "happy",
+   "label": "rewrite",
+   "judge": {
+    "scores": [
+     2,
+     3,
+     3,
+     3,
+     1
+    ],
+    "verdict": "rewrite",
+    "rewrite": "Given 200 concurrent users, when they open the dashboard, then p95 page load is under 2 s.",
+    "reasons": [
+     "measurable: no number"
+    ]
+   },
+   "id": "AC-24"
+  },
+  {
+   "text": "Given a missing secret reference, when the connector is saved, then it is rejected with the message secret not found.",
+   "kind": "negative",
+   "label": "ok",
+   "judge": {
+    "scores": [
+     4,
+     4,
+     4,
+     4,
+     5
+    ],
+    "verdict": "ok",
+    "rewrite": "",
+    "reasons": []
+   },
+   "id": "AC-25"
+  },
+  {
+   "text": "Given a title of 256 characters, when the ticket is saved, then the response is 422.",
+   "kind": "edge",
+   "label": "ok",
+   "judge": {
+    "scores": [
+     4,
+     4,
+     4,
+     4,
+     5
+    ],
+    "verdict": "ok",
+    "rewrite": "",
+    "reasons": []
+   },
+   "id": "AC-26"
+  },
+  {
+   "text": "Notifications are sent to the right people.",
+   "kind": "happy",
+   "label": "rewrite",
+   "judge": {
+    "scores": [
+     1,
+     2,
+     3,
+     3,
+     5
+    ],
+    "verdict": "rewrite",
+    "rewrite": "Given a kicked-back ticket assigned to Dana, when the run is kicked back, then one email is sent to Dana's address.",
+    "reasons": [
+     "unambiguous: right people"
+    ]
+   },
+   "id": "AC-27"
+  },
+  {
+   "text": "The report is accurate.",
+   "kind": "happy",
+   "label": "rewrite",
+   "judge": {
+    "scores": [
+     4,
+     4,
+     4,
+     4,
+     5
+    ],
+    "verdict": "ok",
+    "rewrite": "",
+    "reasons": []
+   },
+   "id": "AC-28"
+  },
+  {
+   "text": "Given a duplicate idempotency key with a different body, when the run is started, then the response is 409.",
+   "kind": "negative",
+   "label": "ok",
+   "judge": {
+    "scores": [
+     4,
+     4,
+     4,
+     4,
+     5
+    ],
+    "verdict": "ok",
+    "rewrite": "",
+    "reasons": []
+   },
+   "id": "AC-29"
+  },
+  {
+   "text": "Given a ticket key FQA-12, when the user pastes it in the intake box, then the ticket summary is displayed.",
+   "kind": "happy",
+   "label": "ok",
+   "judge": {
+    "scores": [
+     4,
+     4,
+     4,
+     4,
+     5
+    ],
+    "verdict": "ok",
+    "rewrite": "",
+    "reasons": []
+   },
+   "id": "AC-30"
+  }
+ ]
+}
