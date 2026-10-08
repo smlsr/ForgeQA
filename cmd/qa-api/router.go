@@ -60,6 +60,8 @@ type routerOptions struct {
 	// Publisher is the bus publisher the debug route uses. Nil leaves the debug
 	// route unmounted even when Env is dev.
 	Publisher bus.Publisher
+	// DB is the pool the project routes read from. Nil leaves them unmounted.
+	DB *db.DB
 	// Public mounts routes that must answer without a token (/openapi.json,
 	// /intake/*). It receives the root router, outside the Bearer group.
 	Public func(r chi.Router)
@@ -108,7 +110,7 @@ func newAPIRouter(o routerOptions) http.Handler {
 		o.Public(r)
 	}
 
-	deps := routeDeps{Env: o.Env, Publisher: o.Publisher, Claims: auth.ClaimsFrom}
+	deps := routeDeps{Env: o.Env, Publisher: o.Publisher, Claims: auth.ClaimsFrom, DB: o.DB}
 	if o.Publisher == nil {
 		deps.Env = ""
 	}
@@ -184,6 +186,7 @@ func loadRouterOptions(ctx context.Context, getenv func(string) string, reg *Reg
 		return opts, closeFn, err
 	}
 	closeFn = func() { _ = pool.Close() }
+	opts.DB = pool
 	if err := reg.Register("db", pool.Ping); err != nil {
 		closeFn()
 		return opts, func() {}, err

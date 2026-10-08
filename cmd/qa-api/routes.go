@@ -5,15 +5,18 @@ import (
 
 	"github.com/go-chi/chi/v5"
 
+	"bitbucket.org/ttec-digital-ip/hos-forgeqa/cmd/qa-api/handlers/dashboard"
 	"bitbucket.org/ttec-digital-ip/hos-forgeqa/cmd/qa-api/handlers/debug"
 	libraryapi "bitbucket.org/ttec-digital-ip/hos-forgeqa/cmd/qa-api/handlers/library"
 	modelsapi "bitbucket.org/ttec-digital-ip/hos-forgeqa/cmd/qa-api/handlers/models"
+	"bitbucket.org/ttec-digital-ip/hos-forgeqa/cmd/qa-api/handlers/queue"
 	"bitbucket.org/ttec-digital-ip/hos-forgeqa/cmd/qa-api/handlers/repo"
 	"bitbucket.org/ttec-digital-ip/hos-forgeqa/cmd/qa-api/handlers/skills"
 	"bitbucket.org/ttec-digital-ip/hos-forgeqa/cmd/qa-api/handlers/voice"
 	"bitbucket.org/ttec-digital-ip/hos-forgeqa/pkg/common"
 	"bitbucket.org/ttec-digital-ip/hos-forgeqa/pkg/lib/auth"
 	"bitbucket.org/ttec-digital-ip/hos-forgeqa/pkg/lib/bus"
+	"bitbucket.org/ttec-digital-ip/hos-forgeqa/pkg/lib/db"
 	"bitbucket.org/ttec-digital-ip/hos-forgeqa/pkg/lib/models"
 )
 
@@ -26,6 +29,9 @@ type routeDeps struct {
 	// Claims reads the caller's claims from the request context, where the
 	// UnpackToken middleware put them.
 	Claims func(ctx context.Context) (common.Claims, bool)
+	// DB is the Postgres pool of this process. Nil leaves the routes that read
+	// from it unmounted.
+	DB *db.DB
 	// Skills serves the skills API. Nil leaves its routes unmounted until the
 	// process builds the service from the K-001 store.
 	Skills *skills.Service
@@ -50,6 +56,10 @@ type routeDeps struct {
 // line here and never edits another ticket's line.
 func registerRoutes(r chi.Router, d routeDeps) {
 	debug.Mount(r, debug.Config{Env: d.Env, Publisher: d.Publisher, Claims: d.Claims})
+	if d.DB != nil {
+		queue.Mount(r, queue.Config{Store: queue.NewPGStore(d.DB)})
+		dashboard.Mount(r, dashboard.Config{Store: dashboard.NewPGStore(d.DB)})
+	}
 	skills.Mount(r, d.Skills)
 	if d.Voice != nil {
 		voice.Mount(r, *d.Voice)

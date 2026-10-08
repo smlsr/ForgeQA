@@ -74,6 +74,16 @@ Go side: `pkg/lib/db` (`WithTenant`, `WithSystem`), `pkg/lib/db/models` (one mod
 
 `db/migrations/006_idempotency.sql` adds `qa_idempotency_keys (project_id, key, body_sha, status, response JSONB, created_at)` with primary key `(project_id, key)` and an index on `created_at` for the sweep `DELETE FROM qa_idempotency_keys WHERE created_at < now() - interval '24 hours'`. `pkg/lib/auth.Idempotency` stores the first 2xx response of a POST that carried an `Idempotency-Key`; `body_sha` is the SHA-256 of method, path and body. `response` is `{"headers":{"Content-Type":..,"Location":..},"body":"<base64>"}`. The table carries no `tenant_id`; the 005 pattern (the project belongs to the session tenant) is applied to it in the same migration, and `forgeqa_app` is granted the table.
 
+## Work queue and dashboard rollups (008)
+
+`db/migrations/008_rollups.sql` serves `GET /v1/queue/work` and `GET /v1/dashboard` (ticket A-003). It adds no table, so no model and no policy are needed; every read goes through the existing row level security.
+
+- `qa_work_ledger_project_day (project_id, created_at)`: today's and the month's cost are one range scan of the current UTC month.
+- View `qa_ledger_daily (project_id, day, cost_usd_micros, tokens_in, tokens_out)`: the ledger grouped by UTC day, created `WITH (security_invoker = true)` so the caller's row level security applies; `forgeqa_app` is granted `SELECT`. It is the per-day rollup that reports read; the dashboard itself sums the range directly. Query it with a `project_id` and a `day` range.
+- `qa_work_queue_updated (project_id, updated_at DESC, id DESC)` and `qa_work_queue_state_updated (project_id, state, updated_at DESC)`: the keyset order of the work queue list with and without a `state` filter, and the 7 day kicked-back count. `qa_work_queue_run (run_id)` joins an item to its run.
+- `qa_runs_project_started (project_id, started_at DESC)`: last verdicts, 7 day integrity failures and the 30 day pass rate.
+- `qa_clarifications_run (run_id, status)`, `qa_clarifications_project_status (project_id, status)`, `qa_approvals_run (run_id, state)`, `qa_approvals_project_state (project_id, state)`, `qa_manual_queue_project_state (project_id, state)`: the awaited clarification or approval of a parked run and the open counters.
+
 ## Skill self-tests (009)
 
 `db/migrations/009_skills.sql` adds `qa_skill_selftests (id, project_id, skill_key, version, status, output JSONB, created_at)` with an index on `(project_id, skill_key, created_at DESC)` for the newest-run lookup. `status` is `running` until the runtime answers, then `ok`, `failed` or `error`. `output` is the `SuiteResult` JSON, or `{"error": "<reason>"}` when the run could not complete. The table carries no `tenant_id`; the 005 pattern (the project belongs to the session tenant) is applied in the same migration, and `forgeqa_app` is granted the table.

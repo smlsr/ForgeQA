@@ -3,3 +3,5 @@
 77342aeb9c6c06079c3dd42a9eb2523902c32d3a:pkg/lib/voice/tts/tts_test.go:generic-api-key:703
 # C-005: fixture token in the first commit, replaced by "fixture" in the next. Not a credential.
 8f1376be3227a8ffcf2e64fd542931564b1f368d:pkg/lib/connectors/gitlab/fake_test.go:generic-api-key:20
+# A-003: example bearer in the docs commit. The example no longer uses an Authorization header.
+f4965ebd8cf3cb0e3e41dfd336f6f08b1f0c2eee:docs/technical/api/work-queue-api-dashboard-counters.md:curl-auth-header:110

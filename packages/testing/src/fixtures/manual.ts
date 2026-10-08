@@ -55,12 +55,12 @@ export function seedEvidence(): EvidenceRow[] {
   return [buildEvidence()];
 }
 
-export type WorkItemRow = Row & { kind: string; runId: string; state: string };
+export type WorkItemRow = Row & { kind: string; runId: string; ticketRef: string; state: string; updatedAt: string };
 
 export function seedWorkItems(): WorkItemRow[] {
   return [
-    { id: "wk-1", projectId: "p-hos", kind: "run", runId: "run-running-1", state: "running" },
-    { id: "wk-2", projectId: "p-hos", kind: "run", runId: "run-kicked-1", state: "kicked_back" },
-    { id: "wk-loom", projectId: "p-loom", kind: "run", runId: "run-loom-1", state: "done" },
+    { id: "wk-1", projectId: "p-hos", kind: "run", runId: "run-running-1", ticketRef: "HOS-5", state: "running", stage: "S04", pass: 1, updatedAt: at(-5) },
+    { id: "wk-2", projectId: "p-hos", kind: "run", runId: "run-kicked-1", ticketRef: "HOS-6", state: "kicked-back", stage: "S01", pass: 1, updatedAt: at(-30) },
+    { id: "wk-loom", projectId: "p-loom", kind: "run", runId: "run-loom-1", ticketRef: "LOOM-1", state: "done", pass: 1, updatedAt: at(-60) },
   ];
 }
