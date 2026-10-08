@@ -1,0 +1,62 @@
+# .forge/qa/voice.yaml — VoiceProjectConfig
+paths: ["internal/sip/**", "internal/media/**", "internal/translate/**", "internal/empathy/**", "services/assist/**"]
+audio: { sampleRate: 8000, codecSim: pcmu, noiseFloorDb: -60 }
+tts:
+  vendors: [google, deepgram, azure, mock]
+  default: google
+  authRefs: { google: gcpsm:projects/forge/secrets/tts-google, deepgram: env:DEEPGRAM_API_KEY, azure: env:AZURE_TTS_KEY }
+  voices:
+    "en-US|customer": { vendor: azure,    voice: en-US-JennyNeural,  style: "{emotion}" }   # Azure express-as styles for emotion arcs
+    "en-US|agent":    { vendor: google,   voice: en-US-Neural2-D }
+    "es-MX|customer": { vendor: azure,    voice: es-MX-DaliaNeural,  style: "{emotion}" }
+    "es-MX|agent":    { vendor: deepgram, voice: aura-2-luna-es }
+  styles:            # emotion -> vendor style mapping; missing -> prosody fallback with warning
+    azure:    { frustrated: angry, angry: angry, anxious: fearful, happy: cheerful, sad: sad, calm: calm, empathetic: empathetic, neutral: "" }
+    google:   {}   # prosody only
+    deepgram: {}   # prosody only
+e2e:
+  kind: twoway                                # twoway (ADDI) | cli | http | filedrop | mock  — see design §15
+  timeoutMs: 540000                           # > twoway STATS wait (480 s) + call
+  twoway:
+    binary: ./twoway                          # built with `go build -o twoway .` in cwd
+    cwd: AutomatedSIP/twoway
+    server: { dest: "sip:{route}@127.0.0.1:5060", host: 127.0.0.1, port: 5060, header: { X-ADDI-Tenant: TWOWAYTEST } }
+    listen: { bindIp: 127.0.0.1, portRange: [5100, 5199] }   # 5081–5095 are owned by the CI suite
+    bucket: addi-dev-tests                    # or exactly "disk" (reads ../../data/buckets)
+    templatesDir: AutomatedSIP/twoway
+    testFilesDir: test_files
+    gotestsum: { enabled: true, junitDir: ../../e2e-reports }
+    statsTimeoutMs: 480000
+    audio: { channels: { caller: left, agent: right }, sampleRate: 8000, codec: pcmu, ptimeMs: 20, dtmf: inband }   # channel mapping: CONFIRM
+    suiteRegistration: { ciScript: CICD_Testing/run_e2e_tests.sh, localScript: AutomatedSIP/twoway/runtest_parallel.sh, catalogDocs: [e2e/SUITE.md, CICD_Testing/E2E_TESTS.md] }
+    routes:
+      - { dest: "sip:12345@127.0.0.1:5060", user: "12345", description: "Basic EN→FR translation, Google stack", features: [translation], languages: { source: en-US, target: fr-CA }, ciEnabled: true, localEnabled: true, costClass: low }
+      - { dest: "sip:glossary@127.0.0.1:5060", user: glossary, description: "Glossary terms", features: [translation, glossary], languages: { source: en-US, target: es-ES }, ciEnabled: true, localEnabled: true, costClass: low }
+      - { dest: "sip:12345-ignoretags@127.0.0.1:5060", user: 12345-ignoretags, description: "Ignore tags / acronyms", features: [translation, ignoretags, acronyms], languages: { source: en-US, target: es-ES }, ciEnabled: true, localEnabled: true, costClass: low }
+      - { dest: "sip:12345-dlp@127.0.0.1:5060", user: 12345-dlp, description: "DLP redaction", features: [dlp], languages: { source: en-US, target: en-US }, ciEnabled: true, localEnabled: true, costClass: low }
+      - { dest: "sip:12345-deepl@127.0.0.1:5060", user: 12345-deepl, description: "Deepgram ASR + Google TTS + DeepL", features: [translation, deepl, deepgram_asr, google_tts, numbers], languages: { source: en-US, target: es-ES }, vendors: { asr: deepgram, tts: google, mt: deepl }, ciEnabled: true, localEnabled: true, costClass: medium }
+      - { dest: "sip:12345_deepgramASR_deepgramTTS_deeplTranslate@127.0.0.1:5060", user: 12345_deepgramASR_deepgramTTS_deeplTranslate, description: "Deepgram ASR + Deepgram TTS + DeepL", features: [translation, deepl, deepgram_asr, deepgram_tts], languages: { source: en-US, target: es-ES }, vendors: { asr: deepgram, tts: deepgram, mt: deepl }, ciEnabled: true, localEnabled: true, costClass: medium }
+      - { dest: "sip:12345_deepgramTTS_stream@127.0.0.1:5060", user: 12345_deepgramTTS_stream, description: "Deepgram streaming TTS (tts_ttfa_ms)", features: [translation, tts_stream, deepgram_tts], languages: { source: en-US, target: es-ES }, requiresSecrets: [DEEPGRAM_TTS_MODEL], ciEnabled: false, localEnabled: true, costClass: medium }
+      - { dest: "sip:12345_assemblyaiASR_googleTTS_deepl@127.0.0.1:5060", user: 12345_assemblyaiASR_googleTTS_deepl, description: "AssemblyAI ASR", features: [translation, assemblyai_asr], languages: { source: en-US, target: es-ES }, requiresSecrets: [ASSEMBLYAI_API_KEY], ciEnabled: false, localEnabled: true, costClass: high }
+    artifacts:
+      - { source: TRANSCRIPT, objectSuffix: "", required: true, fieldMapRef: ADDICONFIG/TranscriptionElement.go, sampleRef: e2e/examples/artifacts/sample_transcript.json,
+          wellKnownPaths: [ { path: "elements[].participant", valueType: string }, { path: "elements[].text", valueType: string }, { path: "elements[].translated", valueType: string }, { path: "elements[].source", valueType: string }, { path: "elements[].target", valueType: string }, { path: "source", valueType: string }, { path: "target", valueType: string }, { path: "lines", valueType: int } ] }
+      - { source: STATS, objectSuffix: _stats, required: true, fieldMapRef: ADDICONFIG/XStats.go, sampleRef: e2e/examples/artifacts/sample_stats.json,
+          wellKnownPaths: [ { path: legs, valueType: int }, { path: errors, valueType: int }, { path: "sessions[{APP.ClientCID}].telephony.rtp_rx", valueType: int }, { path: "sessions[{APP.ClientCID}].telephony.dtmf_count", valueType: int }, { path: "sessions[{APP.ClientCID}].telephony.bye_rx", valueType: bool }, { path: "sessions[{APP.ServerCID}].telephony.bye_tx", valueType: bool }, { path: "sessions[{APP.ServerCID}].telephony.is_agent", valueType: bool }, { path: "sessions[{APP.ClientCID}].asr_chunks", valueType: int }, { path: "sessions[{APP.ClientCID}].asr_errors", valueType: int }, { path: "sessions[{APP.ClientCID}].translation_latency_ms", valueType: int }, { path: "sessions[{APP.ClientCID}].tts_ttfa_ms", valueType: int }, { path: "sessions[{APP.ClientCID}].e2e_latency_ms", valueType: int } ] }
+      - { source: QA, objectSuffix: _qa, required: true, sampleRef: e2e/examples/artifacts/sample_qa.json,
+          wellKnownPaths: [ { path: intent_primary, valueType: string }, { path: intent_secondary, valueType: string }, { path: hold_time, valueType: int }, { path: dead_air_time, valueType: int }, { path: negative_sentiment, valueType: bool }, { path: greeting, valueType: bool } ] }
+      - { source: SCORE, objectSuffix: _score, required: true, sampleRef: e2e/examples/artifacts/sample_score.json,
+          wellKnownPaths: [ { path: call_id, valueType: string }, { path: analysis.ttec_pq_score.score, valueType: int }, { path: analysis.csat_score.score, valueType: int }, { path: analysis.cr_score.score, valueType: int }, { path: analysis.sentiment_scores.caller_sentiment, valueType: int }, { path: analysis.sentence_error_analysis.error_rate_percentage, valueType: string }, { path: analysis.word_error_analysis.error_rate_percentage, valueType: string } ] }
+      # future outputs: add one entry here, e.g. { source: EMPATHY, objectSuffix: _empathy, required: false, wellKnownPaths: [...] }
+observe:                                      # twoway artifacts are the primary observation source; these remain for live platform APIs
+  twoway_artifacts: { kind: twoway, correlation: callId, timeoutMs: 540000, config: {} }
+  transcripts:  { kind: http, correlation: conversationId, pollMs: 1000, timeoutMs: 60000,
+                  config: { url: "{baseUrl}/api/v1/conversations/{conversationId}/transcript", items: "$.segments[*]", ts: "$.startMs", party: "$.channel", text: "$.text", lang: "$.lang" } }
+  translations: { kind: http, correlation: conversationId, pollMs: 1000, timeoutMs: 60000,
+                  config: { url: "{baseUrl}/api/v1/conversations/{conversationId}/translations", items: "$.items[*]", ts: "$.emittedMs", party: "$.sourceChannel", text: "$.text", lang: "$.targetLang" } }
+  empathy:      { kind: kafka, correlation: conversationId, timeoutMs: 60000,
+                  config: { brokers: "kafka.staging:9092", topic: "hos.empathy.scores", key: "$.conversationId", ts: "$.ts", party: "$.channel", score: "$.empathy" } }
+  analytics:    { kind: kafka, correlation: conversationId, timeoutMs: 90000,
+                  config: { brokers: "kafka.staging:9092", topic: "hos.analytics.events", key: "$.conversationId", ts: "$.ts", type: "$.type" } }
+  routing:      { kind: http, correlation: conversationId, timeoutMs: 60000,
+                  config: { url: "{baseUrl}/api/v1/conversations/{conversationId}/routing", items: "$.decisions[*]", ts: "$.ts", decision: "$.decision" } }

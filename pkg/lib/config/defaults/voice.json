@@ -1,0 +1,8 @@
+{
+  "paths": [],
+  "audio": {
+    "sampleRate": 8000,
+    "codecSim": "pcmu",
+    "noiseFloorDb": -60
+  }
+}

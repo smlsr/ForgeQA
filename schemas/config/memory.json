@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://forge-qa.example/schemas/config/memory.json",
+  "title": "MemoryConfig",
+  "description": "Memory sync options (kind memory).",
+  "type": "object",
+  "properties": {
+    "sync": { "type": "string", "enum": ["store_only", "repo_file", "both"], "description": "Whether memory is mirrored to .forge/qa/MEMORY.md." },
+    "path": { "type": "string", "minLength": 1, "description": "Repository path of the memory file." },
+    "branch": { "type": "string", "minLength": 1, "description": "Branch that memory pull requests use." },
+    "proposeOnly": { "type": "boolean", "description": "Import repository edits as proposals instead of accepting them." }
+  }
+}

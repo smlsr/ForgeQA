@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://forge-qa.example/schemas/config/environments.json",
+  "title": "Environments",
+  "description": "Named environments with capabilities, environments.yaml.",
+  "type": "object",
+  "required": ["environments"],
+  "properties": {
+    "environments": {
+      "type": "array",
+      "description": "Environments of the project.",
+      "items": {
+        "type": "object",
+        "required": ["name"],
+        "properties": {
+          "name": { "type": "string", "minLength": 1, "description": "Environment name, for example local-compose." },
+          "baseUrl": { "type": "string", "description": "Base URL of the system under test." },
+          "capabilities": { "type": "array", "items": { "type": "string" }, "description": "Capabilities such as docker, redis, sip or browser." },
+          "healthcheck": { "type": "string", "description": "Health probe URL or command." },
+          "seedCommand": { "type": "string", "description": "Command that seeds test data." },
+          "secretRefs": { "type": "array", "items": { "type": "string" }, "description": "Secret reference names the environment needs." },
+          "allowLoad": { "type": "boolean", "description": "Whether load tests may run against it." }
+        }
+      }
+    }
+  }
+}

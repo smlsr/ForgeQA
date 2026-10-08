@@ -1,0 +1,67 @@
+{
+  "configSync": "store_only",
+  "pipeline": {
+    "planApproval": false,
+    "requireAcceptedSteps": false
+  },
+  "phases": {
+    "autoContinue": {
+      "AtoB": true,
+      "BtoC": false
+    }
+  },
+  "clarification": {
+    "mode": "ask",
+    "ttlHours": 72
+  },
+  "authoring": {
+    "target": "inline",
+    "maxCasesPerTicket": 12
+  },
+  "manualQueue": {
+    "slaHours": 24
+  },
+  "report": {
+    "commentPerPass": false
+  },
+  "jira": {
+    "stepsTarget": "description_section",
+    "planTarget": "attachment",
+    "componentsFromAreas": false
+  },
+  "skills": {
+    "costCeiling": "low"
+  },
+  "memory": {
+    "injectTokens": 6000,
+    "sync": "store_only"
+  },
+  "scout": {
+    "nightly": false
+  },
+  "library": {
+    "autoApproveAfterPasses": 2,
+    "retireAfterFails": 3
+  },
+  "learning": {
+    "promoteAfterGreenRuns": 5,
+    "demoteOnFlakeRate": 0.25
+  },
+  "brief": {
+    "maxTokens": 60000,
+    "maxMinutes": 10
+  },
+  "budget": {
+    "perRunUsd": 25
+  },
+  "evidence": {
+    "ttlDays": 90
+  },
+  "recording": {
+    "enabled": false,
+    "chapters": false
+  },
+  "datasets": {
+    "defaultRows": 200
+  }
+}

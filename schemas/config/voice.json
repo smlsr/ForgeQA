@@ -1,0 +1,76 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://forge-qa.example/schemas/config/voice.json",
+  "title": "Voice",
+  "description": "Voice project config: surfaces, audio defaults, TTS vendors, and the twoway route and artifact catalog, voice.yaml.",
+  "type": "object",
+  "properties": {
+    "paths": { "type": "array", "items": { "type": "string" }, "description": "Repository paths that count as voice surfaces." },
+    "audio": {
+      "type": "object",
+      "description": "Audio defaults of generated calls.",
+      "properties": {
+        "sampleRate": { "type": "integer", "minimum": 1, "description": "Sample rate in Hz." },
+        "codecSim": { "type": "string", "description": "Codec to simulate, for example pcmu." },
+        "noiseFloorDb": { "type": "number", "maximum": 0, "description": "Noise floor in dB." }
+      }
+    },
+    "tts": {
+      "type": "object",
+      "description": "Text-to-speech vendors and voices.",
+      "properties": {
+        "vendors": { "type": "array", "items": { "type": "string" } },
+        "default": { "type": "string" },
+        "authRefs": { "type": "object", "additionalProperties": { "type": "string" }, "description": "Vendor to secret reference. Never a secret value." },
+        "voices": { "type": "object" },
+        "styles": { "type": "object" }
+      }
+    },
+    "e2e": {
+      "type": "object",
+      "description": "End-to-end driver settings.",
+      "properties": {
+        "kind": { "type": "string", "enum": ["twoway", "cli", "http", "filedrop", "mock"] },
+        "timeoutMs": { "type": "integer", "minimum": 1 },
+        "twoway": {
+          "type": "object",
+          "properties": {
+            "routes": {
+              "type": "array",
+              "description": "SIP routes of the twoway server.",
+              "items": {
+                "type": "object",
+                "required": ["dest", "user"],
+                "properties": {
+                  "dest": { "type": "string", "minLength": 1 },
+                  "user": { "type": "string", "minLength": 1 },
+                  "description": { "type": "string" },
+                  "features": { "type": "array", "items": { "type": "string" } },
+                  "ciEnabled": { "type": "boolean" },
+                  "localEnabled": { "type": "boolean" },
+                  "costClass": { "type": "string", "enum": ["low", "medium", "high"] }
+                }
+              }
+            },
+            "artifacts": {
+              "type": "array",
+              "description": "Artifacts a call produces and the paths worth asserting.",
+              "items": {
+                "type": "object",
+                "required": ["source"],
+                "properties": {
+                  "source": { "type": "string", "minLength": 1 },
+                  "objectSuffix": { "type": "string" },
+                  "required": { "type": "boolean" },
+                  "sampleRef": { "type": "string" },
+                  "wellKnownPaths": { "type": "array" }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "observe": { "type": "object", "description": "Observation sources." }
+  }
+}

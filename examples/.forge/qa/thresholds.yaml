@@ -1,0 +1,20 @@
+# .forge/qa/thresholds.yaml — quality-gate thresholds (kind thresholds), defaults shown.
+# Schema: schemas/thresholds.json. A key you omit takes the built-in default.
+coverageChangedPct: 80
+mutationScore: 60
+assertionDensityLines: 12
+retries: 2
+a11ySerious: 0
+spectralErrors: 0
+apiBreaking: block            # block | risk
+zapHigh: 0
+securityHigh: 0
+voice:
+  werMax: 0.15
+  judgeMin: 4
+acSufficiency:
+  min: 3
+  mean: 3.8
+flakeScoreRisk: 0.2
+apiFuzzMinutes: 10
+mutationMinutesCap: 10

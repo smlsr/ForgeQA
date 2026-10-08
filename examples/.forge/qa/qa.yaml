@@ -1,0 +1,79 @@
+# .forge/qa/qa.yaml — project configuration overrides (kind qa). Every key is optional;
+# the store and the built-in defaults fill the rest. Schema: schemas/project-config.json.
+configSync: both
+writeScope:
+  allow:
+    - "internal/**/*_test.go"
+    - "testdata/**"
+    - "tests/**"
+    - "e2e/**"
+  deny:
+    - "XServer/**"
+openapi:
+  - api/openapi.yaml
+voice:
+  paths:
+    - internal/sip/**
+    - internal/media/**
+    - internal/translate/**
+  areaLabels: [voice-routing, sip-media, transcription, translation]
+pipeline:
+  planApproval: false
+  requireAcceptedSteps: true
+phases:
+  autoContinue: { AtoB: true, BtoC: false }
+clarification:
+  mode: assume_and_flag
+  ttlHours: 72
+authoring:
+  target: inline
+  maxCasesPerTicket: 12
+manualQueue:
+  skipWhen: pass_and_no_risk
+  slaHours: 24
+report:
+  commentPerPass: false
+jira:
+  stepsTarget: description_section
+  planTarget: attachment
+  componentsFromAreas: true
+  transitions:
+    needsClarification: Needs Clarification
+    qaInProgress: QA In Progress
+    qaPlanReview: QA Plan Review
+    qaTestFix: QA Test Fix
+    qaPassed: QA Passed
+    qaFailed: QA Failed
+  fields: {}
+skills:
+  basePack: [gotest-unit, playwright-ui, k6-perf, manual]
+  costCeiling: medium
+memory:
+  injectTokens: 6000
+  sync: both
+scout:
+  nightly: false
+library:
+  autoApproveAfterPasses: 2
+  retireAfterFails: 3
+learning:
+  promoteAfterGreenRuns: 3
+  demoteOnFlakeRate: 0.4
+brief:
+  maxTokens: 60000
+  maxMinutes: 10
+budget:
+  perRunUsd: 25
+  perDayUsd: 200
+evidence:
+  ttlDays: 90
+recording:
+  enabled: true
+  chapters: true
+datasets:
+  defaultRows: 200
+notifications:
+  - channel: slack
+    events: [run.finished, queue.sla_breached]
+    targetRef: notify-slack
+    enabled: true
