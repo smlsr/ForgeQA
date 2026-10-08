@@ -474,7 +474,7 @@
       "acs": null,
       "plannedStart": null,
       "plannedMerge": null,
-      "status": "coding",
+      "status": "review",
       "agent": "subagent:P-003",
       "worktree": ".warp/worktrees/P-003",
       "checkout": "worktree",
@@ -508,8 +508,15 @@
           "detail": null
         }
       },
-      "events": [],
-      "updatedAt": null,
+      "events": [
+        {
+          "at": "2026-10-08T20:40:12Z",
+          "type": "status",
+          "from": "coding",
+          "to": "review"
+        }
+      ],
+      "updatedAt": "2026-10-08T20:40:12Z",
       "jiraMapping": "mapped",
       "watch": {
         "progressToken": "implementing||||||||",
@@ -530,7 +537,15 @@
       "needsReplacement": true,
       "isolation": "worktree",
       "workerStartedAt": "2026-10-08T20:38:32Z",
-      "haltResume": true
+      "haltResume": true,
+      "remote": {
+        "seen": [
+          "4da97832bd09964e5314",
+          "6b625a079243890ee78d"
+        ],
+        "state": "review",
+        "stateKey": "b576d2bb9ee5630bf243"
+      }
     },
     "P-006": {
       "id": "P-006",
@@ -569,7 +584,7 @@
       "acs": null,
       "plannedStart": null,
       "plannedMerge": null,
-      "status": "coding",
+      "status": "review",
       "agent": "subagent:P-006",
       "worktree": ".warp/worktrees/P-006",
       "checkout": "worktree",
@@ -603,8 +618,15 @@
           "detail": null
         }
       },
-      "events": [],
-      "updatedAt": null,
+      "events": [
+        {
+          "at": "2026-10-08T20:40:07Z",
+          "type": "status",
+          "from": "coding",
+          "to": "review"
+        }
+      ],
+      "updatedAt": "2026-10-08T20:40:07Z",
       "jiraMapping": "mapped",
       "watch": {
         "progressToken": "implementing||||||||",
@@ -625,7 +647,15 @@
       "needsReplacement": true,
       "isolation": "worktree",
       "workerStartedAt": "2026-10-08T20:38:33Z",
-      "haltResume": true
+      "haltResume": true,
+      "remote": {
+        "seen": [
+          "3ced9922a1b02634cd97",
+          "4d57d0ec4927673dff07"
+        ],
+        "state": "review",
+        "stateKey": "9c902625071f43275831"
+      }
     },
     "P-004": {
       "id": "P-004",
@@ -720,7 +750,13 @@
       "needsReplacement": true,
       "isolation": "worktree",
       "workerStartedAt": "2026-10-08T20:38:34Z",
-      "haltResume": true
+      "haltResume": true,
+      "remote": {
+        "seen": [
+          "47b6b11d0bd54ab873ea"
+        ],
+        "stateKey": "c471fc0bffe023b41ffe"
+      }
     },
     "U-020": {
       "id": "U-020",
@@ -899,7 +935,13 @@
       "needsReplacement": true,
       "isolation": "worktree",
       "workerStartedAt": "2026-10-08T20:38:35Z",
-      "haltResume": true
+      "haltResume": true,
+      "remote": {
+        "seen": [
+          "9ef0e515ecd4d2ad9db7"
+        ],
+        "stateKey": "c471fc0bffe023b41ffe"
+      }
     },
     "P-019": {
       "id": "P-019",
@@ -938,7 +980,7 @@
       "acs": null,
       "plannedStart": null,
       "plannedMerge": null,
-      "status": "coding",
+      "status": "review",
       "agent": "subagent:P-019",
       "worktree": ".warp/worktrees/P-019",
       "checkout": "worktree",
@@ -972,8 +1014,15 @@
           "detail": null
         }
       },
-      "events": [],
-      "updatedAt": null,
+      "events": [
+        {
+          "at": "2026-10-08T20:39:47Z",
+          "type": "status",
+          "from": "coding",
+          "to": "review"
+        }
+      ],
+      "updatedAt": "2026-10-08T20:39:47Z",
       "jiraMapping": "mapped",
       "watch": {
         "progressToken": "implementing||||||||",
@@ -994,7 +1043,15 @@
       "needsReplacement": true,
       "isolation": "worktree",
       "workerStartedAt": "2026-10-08T20:38:36Z",
-      "haltResume": true
+      "haltResume": true,
+      "remote": {
+        "seen": [
+          "2f2144ca6a78b32e94d1",
+          "bfdc19ab315d2261d8ed"
+        ],
+        "state": "review",
+        "stateKey": "9c902625071f43275831"
+      }
     },
     "K-013": {
       "id": "K-013",
@@ -11871,17 +11928,18 @@
   "metrics": {
     "total": 145,
     "byStatus": {
-      "review": 1,
-      "queued": 144,
-      "merged": 0,
+      "merged": 1,
+      "review": 3,
+      "coding": 2,
+      "queued": 139,
       "done": 0
     },
-    "done": 0,
-    "pct": 0.0,
+    "done": 1,
+    "pct": 0.7,
     "minutes": 0,
-    "remainingHours": 1327,
+    "remainingHours": 1320,
     "criticalHoursLeft": 0,
-    "etaHours": 165.9,
+    "etaHours": 165.0,
     "bySize": {
       "M": 58,
       "L": 39,
@@ -11891,7 +11949,7 @@
     "byModule": {
       "FORGEQA": 145
     },
-    "computedAt": "2026-10-08T20:36:56Z"
+    "computedAt": "2026-10-08T20:40:24Z"
   },
   "runComplete": false,
   "stoppedAt": "2026-10-08T20:40:23Z",
