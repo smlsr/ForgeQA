@@ -1,0 +1,32 @@
+openapi: 3.0.3
+info:
+  title: Orders
+  version: "1.0"
+paths:
+  /orders/{id}:
+    get:
+      tags: [orders]
+      summary: Read one order
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: string}}
+      responses:
+        "200":
+          description: The order
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Order"
+  /health:
+    get:
+      summary: Liveness
+      responses:
+        "200": {description: ok}
+components:
+  schemas:
+    Order:
+      type: object
+      required: [id, totalCents]
+      properties:
+        id: {type: string}
+        cents: {type: integer}
+        totalCents: {type: integer}
