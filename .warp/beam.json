@@ -703,15 +703,17 @@
       "minutes": 0,
       "alarm": null,
       "pr": {
-        "url": null,
+        "url": "https://github.com/smlsr/ForgeQA/pull/6",
         "id": null,
-        "openedAt": null,
+        "openedAt": "2026-10-08T20:40:32Z",
         "reviewedAt": null,
         "bugbot": null,
         "bugbotEvidence": null,
         "ci": null,
         "approvedAt": null,
-        "mergedAt": null
+        "mergedAt": null,
+        "agentFinished": true,
+        "opened": true
       },
       "jira": {
         "status": null,
@@ -729,7 +731,7 @@
         }
       },
       "events": [],
-      "updatedAt": null,
+      "updatedAt": "2026-10-08T20:40:32Z",
       "jiraMapping": "mapped",
       "watch": {
         "progressToken": "implementing||||||||",
@@ -753,9 +755,10 @@
       "haltResume": true,
       "remote": {
         "seen": [
+          "1f619ac88079cd35ebd8",
           "47b6b11d0bd54ab873ea"
         ],
-        "stateKey": "c471fc0bffe023b41ffe"
+        "stateKey": "a8f897c0247cff5f565e"
       }
     },
     "U-020": {
@@ -11949,7 +11952,7 @@
     "byModule": {
       "FORGEQA": 145
     },
-    "computedAt": "2026-10-08T20:40:24Z"
+    "computedAt": "2026-10-08T20:41:50Z"
   },
   "runComplete": false,
   "stoppedAt": "2026-10-08T20:40:23Z",
