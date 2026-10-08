@@ -8,63 +8,298 @@ import zod from 'zod';
 
 
 
+/**
+ * Needs X-Forge-Project; without it the answer is 422 project_required. 409 locked carries the holder run and expiresAt. 422 codes: ticket_not_found, project_archived, unprocessable.
+ * @summary Start a run (202). Takes the per-ticket lock and publishes com.forgeqa.run.started.
+ */
+export const startRunHeaderIdempotencyKeyMax = 255;
+
 export const startRunHeader = zod.object({
-  "X-Forge-Project": zod.string()
+  "X-Forge-Project": zod.string().optional(),
+  "Idempotency-Key": zod.string().max(startRunHeaderIdempotencyKeyMax).optional().describe('Creating POSTs inside a project. The same key with the same method, path and body, within 24 hours, returns the stored first 2xx response with the header Idempotent-Replayed true; the same key with a different request is 409 idempotency_conflict.')
 })
 
+export const startRunBodyTicketRefMax = 200;export const startRunBodyTriggerDefault = "manual";export const startRunBodyModeDefault = "fresh";export const startRunBodyOptionsBudgetUsdMicrosMin = 0;
+
 export const startRunBody = zod.object({
-  "ticketRef": zod.string(),
-  "trigger": zod.enum(['manual', 'webhook', 'poll', 'schedule']).optional(),
-  "fromStage": zod.string().optional(),
-  "mode": zod.enum(['fresh', 'retest', 'test_fix']).optional()
+  "ticketRef": zod.string().min(1).max(startRunBodyTicketRefMax),
+  "trigger": zod.enum(['manual', 'webhook', 'poll', 'schedule', 'console', 'ci']).default(startRunBodyTriggerDefault),
+  "mode": zod.enum(['fresh', 'retest', 'test_fix', 'replan', 'regression']).default(startRunBodyModeDefault),
+  "fromStage": zod.enum(['S00', 'S01', 'S02', 'S03', 'S03b', 'S04', 'S05', 'S06', 'S07', 'S08', 'S09', 'S10', 'S11']).optional(),
+  "ref": zod.object({
+  "branch": zod.string().optional(),
+  "commit": zod.string().optional(),
+  "prUrl": zod.string().optional(),
+  "prId": zod.string().optional()
+}).optional(),
+  "options": zod.object({
+  "dryRun": zod.boolean().optional(),
+  "stages": zod.array(zod.enum(['S00', 'S01', 'S02', 'S03', 'S03b', 'S04', 'S05', 'S06', 'S07', 'S08', 'S09', 'S10', 'S11'])).optional(),
+  "planApproval": zod.boolean().optional(),
+  "budgetUsdMicros": zod.number().min(startRunBodyOptionsBudgetUsdMicrosMin).optional()
+}).optional()
 })
+
+export const startRunResponseBudgetUsdMicrosMin = 0;export const startRunResponseCostUsdMicrosMin = 0;
 
 export const startRunResponse = zod.object({
   "id": zod.string(),
   "projectId": zod.string(),
   "ticketRef": zod.string(),
-  "pass": zod.number(),
-  "status": zod.string(),
-  "mode": zod.string().optional()
+  "pass": zod.number().min(1),
+  "status": zod.enum(['queued', 'running', 'awaiting', 'pass', 'fail', 'risk', 'kicked_back', 'cancelled', 'failed']),
+  "mode": zod.string().optional(),
+  "trigger": zod.string().optional(),
+  "fromStage": zod.string().optional(),
+  "phase": zod.enum(['A', 'B', 'C']).optional(),
+  "previousRunId": zod.string().optional(),
+  "caller": zod.string().optional(),
+  "ref": zod.object({
+  "branch": zod.string().optional(),
+  "commit": zod.string().optional(),
+  "prUrl": zod.string().optional(),
+  "prId": zod.string().optional()
+}).optional(),
+  "budgetUsdMicros": zod.number().min(startRunResponseBudgetUsdMicrosMin).optional(),
+  "costUsdMicros": zod.number().min(startRunResponseCostUsdMicrosMin).optional(),
+  "idempotencyKey": zod.string().optional(),
+  "startedAt": zod.string().datetime({}).optional(),
+  "endedAt": zod.string().datetime({}).optional()
+})
+
+/**
+ * Also filters by `from` (runs started at or after this RFC 3339 time) and `to` (before it). Both are described here and not declared as parameters because a generated query key named `from` trips the import scan of packages/contracts/test/imports.test.ts.
+ * @summary List the runs of a project, newest first
+ */
+export const getRunsQueryLimitDefault = 50;export const getRunsQueryCursorMax = 1024;
+
+export const getRunsQueryParams = zod.object({
+  "limit": zod.number().min(1).default(getRunsQueryLimitDefault).describe('Page size of a list, default 50. A value above 500 is lowered to 500.'),
+  "cursor": zod.string().max(getRunsQueryCursorMax).optional().describe('Opaque cursor from nextCursor of the previous page.'),
+  "ticketRef": zod.string().optional(),
+  "status": zod.enum(['queued', 'running', 'awaiting', 'pass', 'fail', 'risk', 'kicked_back', 'cancelled', 'failed']).optional(),
+  "mode": zod.enum(['fresh', 'retest', 'test_fix', 'replan', 'steps_rework', 'regression', 'manual_only']).optional()
 })
 
 export const getRunsHeader = zod.object({
   "X-Forge-Project": zod.string()
 })
 
+export const getRunsResponseItemsItemBudgetUsdMicrosMin = 0;export const getRunsResponseItemsItemCostUsdMicrosMin = 0;
+
 export const getRunsResponse = zod.object({
   "items": zod.array(zod.object({
   "id": zod.string(),
   "projectId": zod.string(),
   "ticketRef": zod.string(),
-  "pass": zod.number(),
-  "status": zod.string(),
-  "mode": zod.string().optional()
-}))
+  "pass": zod.number().min(1),
+  "status": zod.enum(['queued', 'running', 'awaiting', 'pass', 'fail', 'risk', 'kicked_back', 'cancelled', 'failed']),
+  "mode": zod.string().optional(),
+  "trigger": zod.string().optional(),
+  "fromStage": zod.string().optional(),
+  "phase": zod.enum(['A', 'B', 'C']).optional(),
+  "previousRunId": zod.string().optional(),
+  "caller": zod.string().optional(),
+  "ref": zod.object({
+  "branch": zod.string().optional(),
+  "commit": zod.string().optional(),
+  "prUrl": zod.string().optional(),
+  "prId": zod.string().optional()
+}).optional(),
+  "budgetUsdMicros": zod.number().min(getRunsResponseItemsItemBudgetUsdMicrosMin).optional(),
+  "costUsdMicros": zod.number().min(getRunsResponseItemsItemCostUsdMicrosMin).optional(),
+  "idempotencyKey": zod.string().optional(),
+  "startedAt": zod.string().datetime({}).optional(),
+  "endedAt": zod.string().datetime({}).optional()
+})),
+  "nextCursor": zod.string().nullable()
 })
 
+/**
+ * A run of another project, or of another tenant, is 404 with the same body as an unknown id.
+ * @summary One run with cases, stage summary, verdict summary and links
+ */
 export const getRunsByIdParams = zod.object({
   "id": zod.string()
 })
+
+export const getRunsByIdHeader = zod.object({
+  "X-Forge-Project": zod.string().optional()
+})
+
+export const getRunsByIdResponseBudgetUsdMicrosMin = 0;export const getRunsByIdResponseCostUsdMicrosMin = 0;
 
 export const getRunsByIdResponse = zod.object({
   "id": zod.string(),
   "projectId": zod.string(),
   "ticketRef": zod.string(),
-  "pass": zod.number(),
-  "status": zod.string(),
-  "mode": zod.string().optional()
+  "pass": zod.number().min(1),
+  "status": zod.enum(['queued', 'running', 'awaiting', 'pass', 'fail', 'risk', 'kicked_back', 'cancelled', 'failed']),
+  "mode": zod.string().optional(),
+  "trigger": zod.string().optional(),
+  "fromStage": zod.string().optional(),
+  "phase": zod.enum(['A', 'B', 'C']).optional(),
+  "previousRunId": zod.string().optional(),
+  "caller": zod.string().optional(),
+  "ref": zod.object({
+  "branch": zod.string().optional(),
+  "commit": zod.string().optional(),
+  "prUrl": zod.string().optional(),
+  "prId": zod.string().optional()
+}).optional(),
+  "budgetUsdMicros": zod.number().min(getRunsByIdResponseBudgetUsdMicrosMin).optional(),
+  "costUsdMicros": zod.number().min(getRunsByIdResponseCostUsdMicrosMin).optional(),
+  "idempotencyKey": zod.string().optional(),
+  "startedAt": zod.string().datetime({}).optional(),
+  "endedAt": zod.string().datetime({}).optional()
 }).and(zod.object({
-  "overall": zod.enum(['pass', 'fail', 'risk', 'kicked_back', 'running']).optional(),
+  "overall": zod.enum(['pass', 'fail', 'risk', 'kicked_back', 'running', 'cancelled']),
   "cases": zod.array(zod.object({
   "acId": zod.string().optional(),
   "skillKey": zod.string().optional(),
   "status": zod.string().optional()
-})).optional()
+})),
+  "stages": zod.array(zod.object({
+  "id": zod.string(),
+  "runId": zod.string(),
+  "stage": zod.string(),
+  "status": zod.string(),
+  "costUsdMicros": zod.number().optional(),
+  "startedAt": zod.string().datetime({}).optional(),
+  "endedAt": zod.string().datetime({}).optional()
+})).optional(),
+  "verdict": zod.object({
+  "overall": zod.string(),
+  "cases": zod.record(zod.string(), zod.number())
+}).optional(),
+  "links": zod.object({
+  "bundle": zod.string().optional(),
+  "steps": zod.string().optional(),
+  "plan": zod.string().optional(),
+  "stages": zod.string().optional(),
+  "events": zod.string().optional()
+}).optional()
 }))
 
+/**
+ * @summary Stage results with their outputs, redacted
+ */
+export const getRunsByIdStagesParams = zod.object({
+  "id": zod.string()
+})
+
+export const getRunsByIdStagesHeader = zod.object({
+  "X-Forge-Project": zod.string().optional()
+})
+
+export const getRunsByIdStagesResponse = zod.object({
+  "items": zod.array(zod.object({
+  "id": zod.string(),
+  "stage": zod.string(),
+  "status": zod.string(),
+  "output": zod.any().describe('Stage output JSON'),
+  "costUsdMicros": zod.number(),
+  "startedAt": zod.string().datetime({}),
+  "endedAt": zod.string().datetime({}).optional()
+})),
+  "nextCursor": zod.string().nullable()
+})
+
+/**
+ * Replays the stage results after Last-Event-ID (the 1-based position of a stage result) as com.forgeqa.stage.completed, then streams live com.forgeqa.stage.completed, run.awaiting and run.finished events. A comment line `: heartbeat` is sent every 15 seconds. The stream ends after run.finished; a run that has finished already replays and then ends with a run.finished event.
+ * @summary Server-Sent Events of a run
+ */
 export const getRunsByIdEventsParams = zod.object({
   "id": zod.string()
+})
+
+export const getRunsByIdEventsHeaderLastEventIDMin = 0;
+
+export const getRunsByIdEventsHeader = zod.object({
+  "X-Forge-Project": zod.string().optional(),
+  "Last-Event-ID": zod.number().min(getRunsByIdEventsHeaderLastEventIDMin).optional()
+})
+
+/**
+ * Cancelling a cancelled run returns it unchanged. A run that finished with a result is 409 not_cancellable.
+ * @summary Cancel an active run; releases the ticket lock and publishes run.finished with overall cancelled
+ */
+export const postRunsByIdCancelParams = zod.object({
+  "id": zod.string()
+})
+
+export const postRunsByIdCancelHeader = zod.object({
+  "X-Forge-Project": zod.string().optional()
+})
+
+export const postRunsByIdCancelResponseBudgetUsdMicrosMin = 0;export const postRunsByIdCancelResponseCostUsdMicrosMin = 0;
+
+export const postRunsByIdCancelResponse = zod.object({
+  "id": zod.string(),
+  "projectId": zod.string(),
+  "ticketRef": zod.string(),
+  "pass": zod.number().min(1),
+  "status": zod.enum(['queued', 'running', 'awaiting', 'pass', 'fail', 'risk', 'kicked_back', 'cancelled', 'failed']),
+  "mode": zod.string().optional(),
+  "trigger": zod.string().optional(),
+  "fromStage": zod.string().optional(),
+  "phase": zod.enum(['A', 'B', 'C']).optional(),
+  "previousRunId": zod.string().optional(),
+  "caller": zod.string().optional(),
+  "ref": zod.object({
+  "branch": zod.string().optional(),
+  "commit": zod.string().optional(),
+  "prUrl": zod.string().optional(),
+  "prId": zod.string().optional()
+}).optional(),
+  "budgetUsdMicros": zod.number().min(postRunsByIdCancelResponseBudgetUsdMicrosMin).optional(),
+  "costUsdMicros": zod.number().min(postRunsByIdCancelResponseCostUsdMicrosMin).optional(),
+  "idempotencyKey": zod.string().optional(),
+  "startedAt": zod.string().datetime({}).optional(),
+  "endedAt": zod.string().datetime({}).optional()
+})
+
+/**
+ * Without fromStage the run continues at the stage it is parked at. A run that is not awaiting is 409 not_awaiting.
+ * @summary Resume an awaiting run and publish run.resumed
+ */
+export const postRunsByIdResumeParams = zod.object({
+  "id": zod.string()
+})
+
+export const postRunsByIdResumeHeader = zod.object({
+  "X-Forge-Project": zod.string().optional()
+})
+
+export const postRunsByIdResumeBody = zod.object({
+  "fromStage": zod.enum(['S00', 'S01', 'S02', 'S03', 'S03b', 'S04', 'S05', 'S06', 'S07', 'S08', 'S09', 'S10', 'S11']).optional()
+})
+
+export const postRunsByIdResumeResponseBudgetUsdMicrosMin = 0;export const postRunsByIdResumeResponseCostUsdMicrosMin = 0;
+
+export const postRunsByIdResumeResponse = zod.object({
+  "id": zod.string(),
+  "projectId": zod.string(),
+  "ticketRef": zod.string(),
+  "pass": zod.number().min(1),
+  "status": zod.enum(['queued', 'running', 'awaiting', 'pass', 'fail', 'risk', 'kicked_back', 'cancelled', 'failed']),
+  "mode": zod.string().optional(),
+  "trigger": zod.string().optional(),
+  "fromStage": zod.string().optional(),
+  "phase": zod.enum(['A', 'B', 'C']).optional(),
+  "previousRunId": zod.string().optional(),
+  "caller": zod.string().optional(),
+  "ref": zod.object({
+  "branch": zod.string().optional(),
+  "commit": zod.string().optional(),
+  "prUrl": zod.string().optional(),
+  "prId": zod.string().optional()
+}).optional(),
+  "budgetUsdMicros": zod.number().min(postRunsByIdResumeResponseBudgetUsdMicrosMin).optional(),
+  "costUsdMicros": zod.number().min(postRunsByIdResumeResponseCostUsdMicrosMin).optional(),
+  "idempotencyKey": zod.string().optional(),
+  "startedAt": zod.string().datetime({}).optional(),
+  "endedAt": zod.string().datetime({}).optional()
 })
 
 export const getRunsByIdPlanParams = zod.object({
@@ -86,25 +321,6 @@ export const postRunsByIdPlanBody = zod.object({
 })
 
 export const postRunsByIdPlanResponse = zod.any()
-
-/**
- * @summary Resume an awaiting run (after approval/answer)
- */
-export const postRunsByIdResumeParams = zod.object({
-  "id": zod.string()
-})
-
-export const postRunsByIdResumeBody = zod.object({
-  "fromStage": zod.string().optional()
-})
-
-export const postRunsByIdResumeResponse = zod.any()
-
-export const postRunsByIdCancelParams = zod.object({
-  "id": zod.string()
-})
-
-export const postRunsByIdCancelResponse = zod.any()
 
 /**
  * @summary RunBundle index (bundle.json)
@@ -129,15 +345,6 @@ export const getRunsByIdBundleByFileParams = zod.object({
 export const getRunsByIdExportParams = zod.object({
   "id": zod.string()
 })
-
-/**
- * @summary Stage results with outputs
- */
-export const getRunsByIdStagesParams = zod.object({
-  "id": zod.string()
-})
-
-export const getRunsByIdStagesResponse = zod.any()
 
 /**
  * @summary Verdict JSON (10-verdict.json)

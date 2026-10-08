@@ -9,18 +9,59 @@ import zod from 'zod';
 
 
 /**
- * @summary Run phase A, B or C for a ticket (creates a run with the right stage range)
+ * Creates a run restricted to the stages of the phase; the worker honours the stage list. Phase C is 409 steps_not_accepted while pipeline.requireAcceptedSteps is on and the latest test step set is not accepted.
+ * @summary Start phase A (S00-S02), B (S03-S07) or C (S08-S11) of a ticket
  */
-export const postPhasesRunBody = zod.object({
-  "ticketRef": zod.string(),
+export const startPhaseRunHeaderIdempotencyKeyMax = 255;
+
+export const startPhaseRunHeader = zod.object({
+  "X-Forge-Project": zod.string().optional(),
+  "Idempotency-Key": zod.string().max(startPhaseRunHeaderIdempotencyKeyMax).optional().describe('Creating POSTs inside a project. The same key with the same method, path and body, within 24 hours, returns the stored first 2xx response with the header Idempotent-Replayed true; the same key with a different request is 409 idempotency_conflict.')
+})
+
+export const startPhaseRunBodyTicketRefMax = 200;export const startPhaseRunBodyOptionsBudgetUsdMicrosMin = 0;
+
+export const startPhaseRunBody = zod.object({
+  "ticketRef": zod.string().min(1).max(startPhaseRunBodyTicketRefMax),
   "phase": zod.enum(['A', 'B', 'C']),
   "ref": zod.object({
-
+  "branch": zod.string().optional(),
+  "commit": zod.string().optional(),
+  "prUrl": zod.string().optional(),
+  "prId": zod.string().optional()
 }).optional(),
   "options": zod.object({
-
+  "dryRun": zod.boolean().optional(),
+  "stages": zod.array(zod.enum(['S00', 'S01', 'S02', 'S03', 'S03b', 'S04', 'S05', 'S06', 'S07', 'S08', 'S09', 'S10', 'S11'])).optional(),
+  "planApproval": zod.boolean().optional(),
+  "budgetUsdMicros": zod.number().min(startPhaseRunBodyOptionsBudgetUsdMicrosMin).optional()
 }).optional()
 })
 
-export const postPhasesRunResponse = zod.any()
+export const startPhaseRunResponseBudgetUsdMicrosMin = 0;export const startPhaseRunResponseCostUsdMicrosMin = 0;
+
+export const startPhaseRunResponse = zod.object({
+  "id": zod.string(),
+  "projectId": zod.string(),
+  "ticketRef": zod.string(),
+  "pass": zod.number().min(1),
+  "status": zod.enum(['queued', 'running', 'awaiting', 'pass', 'fail', 'risk', 'kicked_back', 'cancelled', 'failed']),
+  "mode": zod.string().optional(),
+  "trigger": zod.string().optional(),
+  "fromStage": zod.string().optional(),
+  "phase": zod.enum(['A', 'B', 'C']).optional(),
+  "previousRunId": zod.string().optional(),
+  "caller": zod.string().optional(),
+  "ref": zod.object({
+  "branch": zod.string().optional(),
+  "commit": zod.string().optional(),
+  "prUrl": zod.string().optional(),
+  "prId": zod.string().optional()
+}).optional(),
+  "budgetUsdMicros": zod.number().min(startPhaseRunResponseBudgetUsdMicrosMin).optional(),
+  "costUsdMicros": zod.number().min(startPhaseRunResponseCostUsdMicrosMin).optional(),
+  "idempotencyKey": zod.string().optional(),
+  "startedAt": zod.string().datetime({}).optional(),
+  "endedAt": zod.string().datetime({}).optional()
+})
 

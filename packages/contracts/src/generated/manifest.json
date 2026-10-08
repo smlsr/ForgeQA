@@ -66,6 +66,7 @@
     "nonJson": false,
     "exports": [
       "getRunsHeader",
+      "getRunsQueryParams",
       "getRunsResponse"
     ]
   },
@@ -83,6 +84,19 @@
     ]
   },
   {
+    "operationId": "startPhaseRun",
+    "method": "POST",
+    "path": "/v1/phases/run",
+    "resource": "phases",
+    "successStatus": "202",
+    "nonJson": false,
+    "exports": [
+      "startPhaseRunHeader",
+      "startPhaseRunBody",
+      "startPhaseRunResponse"
+    ]
+  },
+  {
     "operationId": "getRunsById",
     "method": "GET",
     "path": "/v1/runs/{id}",
@@ -90,8 +104,22 @@
     "successStatus": "200",
     "nonJson": false,
     "exports": [
+      "getRunsByIdHeader",
       "getRunsByIdParams",
       "getRunsByIdResponse"
+    ]
+  },
+  {
+    "operationId": "getRunsByIdStages",
+    "method": "GET",
+    "path": "/v1/runs/{id}/stages",
+    "resource": "runs",
+    "successStatus": "200",
+    "nonJson": false,
+    "exports": [
+      "getRunsByIdStagesHeader",
+      "getRunsByIdStagesParams",
+      "getRunsByIdStagesResponse"
     ]
   },
   {
@@ -102,7 +130,35 @@
     "successStatus": "200",
     "nonJson": true,
     "exports": [
+      "getRunsByIdEventsHeader",
       "getRunsByIdEventsParams"
+    ]
+  },
+  {
+    "operationId": "postRunsByIdCancel",
+    "method": "POST",
+    "path": "/v1/runs/{id}/cancel",
+    "resource": "runs",
+    "successStatus": "200",
+    "nonJson": false,
+    "exports": [
+      "postRunsByIdCancelHeader",
+      "postRunsByIdCancelParams",
+      "postRunsByIdCancelResponse"
+    ]
+  },
+  {
+    "operationId": "postRunsByIdResume",
+    "method": "POST",
+    "path": "/v1/runs/{id}/resume",
+    "resource": "runs",
+    "successStatus": "202",
+    "nonJson": false,
+    "exports": [
+      "postRunsByIdResumeHeader",
+      "postRunsByIdResumeParams",
+      "postRunsByIdResumeBody",
+      "postRunsByIdResumeResponse"
     ]
   },
   {
@@ -733,43 +789,6 @@
     ]
   },
   {
-    "operationId": "postPhasesRun",
-    "method": "POST",
-    "path": "/v1/phases/run",
-    "resource": "phases",
-    "successStatus": "202",
-    "nonJson": false,
-    "exports": [
-      "postPhasesRunBody",
-      "postPhasesRunResponse"
-    ]
-  },
-  {
-    "operationId": "postRunsByIdResume",
-    "method": "POST",
-    "path": "/v1/runs/{id}/resume",
-    "resource": "runs",
-    "successStatus": "202",
-    "nonJson": false,
-    "exports": [
-      "postRunsByIdResumeParams",
-      "postRunsByIdResumeBody",
-      "postRunsByIdResumeResponse"
-    ]
-  },
-  {
-    "operationId": "postRunsByIdCancel",
-    "method": "POST",
-    "path": "/v1/runs/{id}/cancel",
-    "resource": "runs",
-    "successStatus": "200",
-    "nonJson": false,
-    "exports": [
-      "postRunsByIdCancelParams",
-      "postRunsByIdCancelResponse"
-    ]
-  },
-  {
     "operationId": "getRunsByIdBundle",
     "method": "GET",
     "path": "/v1/runs/{id}/bundle",
@@ -801,18 +820,6 @@
     "nonJson": true,
     "exports": [
       "getRunsByIdExportParams"
-    ]
-  },
-  {
-    "operationId": "getRunsByIdStages",
-    "method": "GET",
-    "path": "/v1/runs/{id}/stages",
-    "resource": "runs",
-    "successStatus": "200",
-    "nonJson": false,
-    "exports": [
-      "getRunsByIdStagesParams",
-      "getRunsByIdStagesResponse"
     ]
   },
   {

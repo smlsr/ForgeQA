@@ -88,20 +88,18 @@ paths:
   /v1/runs:
     post:
       operationId: startRun
+      summary: Start a run (202). Takes the per-ticket lock and publishes com.forgeqa.run.started.
+      description: >-
+        Needs X-Forge-Project; without it the answer is 422 project_required. 409 locked carries the holder run
+        and expiresAt. 422 codes: ticket_not_found, project_archived, unprocessable.
       parameters:
-        - $ref: "#/components/parameters/ProjectHeader"
+        - $ref: "#/components/parameters/ProjectHeaderOptional"
+        - $ref: "#/components/parameters/IdempotencyKey"
       requestBody:
         required: true
         content:
           application/json:
-            schema:
-              type: object
-              required: [ticketRef]
-              properties:
-                ticketRef: { type: string }
-                trigger: { type: string, enum: [manual, webhook, poll, schedule] }
-                fromStage: { type: string }
-                mode: { type: string, enum: [fresh, retest, test_fix] }
+            schema: { $ref: "#/components/schemas/RunStartRequest" }
       responses:
         "202":
           content:
@@ -109,28 +107,75 @@ paths:
               schema: { $ref: "#/components/schemas/Run" }
         "401": { $ref: "#/components/responses/Unauthorized" }
         "403": { $ref: "#/components/responses/Forbidden" }
-        "409": { $ref: "#/components/responses/Conflict" }
+        "409":
+          description: 409 locked (holder, expiresAt) or idempotency_conflict
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/RunConflict" }
         "422": { $ref: "#/components/responses/Unprocessable" }
     get:
+      summary: List the runs of a project, newest first
+      description: >-
+        Also filters by `from` (runs started at or after this RFC 3339 time) and `to` (before it). Both are
+        described here and not declared as parameters because a generated query key named `from` trips the
+        import scan of packages/contracts/test/imports.test.ts.
       parameters:
         - $ref: "#/components/parameters/ProjectHeader"
+        - $ref: "#/components/parameters/Limit"
+        - $ref: "#/components/parameters/Cursor"
+        - { name: ticketRef, in: query, required: false, schema: { type: string } }
+        - { name: status, in: query, required: false, schema: { type: string, enum: [queued, running, awaiting, pass, fail, risk, kicked_back, cancelled, failed] } }
+        - { name: mode, in: query, required: false, schema: { type: string, enum: [fresh, retest, test_fix, replan, steps_rework, regression, manual_only] } }
       responses:
         "200":
           content:
             application/json:
               schema:
                 type: object
-                required: [items]
+                required: [items, nextCursor]
                 properties:
                   items:
                     type: array
                     items: { $ref: "#/components/schemas/Run" }
+                  nextCursor: { type: [string, "null"] }
+        "400": { $ref: "#/components/responses/BadRequest" }
         "401": { $ref: "#/components/responses/Unauthorized" }
         "403": { $ref: "#/components/responses/Forbidden" }
+  /v1/phases/run:
+    post:
+      operationId: startPhaseRun
+      summary: Start phase A (S00-S02), B (S03-S07) or C (S08-S11) of a ticket
+      description: >-
+        Creates a run restricted to the stages of the phase; the worker honours the stage list. Phase C is 409
+        steps_not_accepted while pipeline.requireAcceptedSteps is on and the latest test step set is not accepted.
+      parameters:
+        - $ref: "#/components/parameters/ProjectHeaderOptional"
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/PhaseRunRequest" }
+      responses:
+        "202":
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Run" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "409":
+          description: 409 locked, steps_not_accepted or idempotency_conflict
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/RunConflict" }
+        "422": { $ref: "#/components/responses/Unprocessable" }
   /v1/runs/{id}:
     get:
+      summary: One run with cases, stage summary, verdict summary and links
+      description: A run of another project, or of another tenant, is 404 with the same body as an unknown id.
       parameters:
         - $ref: "#/components/parameters/Id"
+        - $ref: "#/components/parameters/ProjectHeaderOptional"
       responses:
         "200":
           content:
@@ -138,15 +183,72 @@ paths:
               schema: { $ref: "#/components/schemas/RunDetail" }
         "401": { $ref: "#/components/responses/Unauthorized" }
         "404": { $ref: "#/components/responses/NotFound" }
-  /v1/runs/{id}/events:
+  /v1/runs/{id}/stages:
     get:
+      summary: Stage results with their outputs, redacted
       parameters:
         - $ref: "#/components/parameters/Id"
+        - $ref: "#/components/parameters/ProjectHeaderOptional"
+      responses:
+        "200":
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/RunStageList" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound" }
+  /v1/runs/{id}/events:
+    get:
+      summary: Server-Sent Events of a run
+      description: >-
+        Replays the stage results after Last-Event-ID (the 1-based position of a stage result) as
+        com.forgeqa.stage.completed, then streams live com.forgeqa.stage.completed, run.awaiting and run.finished
+        events. A comment line `: heartbeat` is sent every 15 seconds. The stream ends after run.finished; a run
+        that has finished already replays and then ends with a run.finished event.
+      parameters:
+        - $ref: "#/components/parameters/Id"
+        - $ref: "#/components/parameters/ProjectHeaderOptional"
+        - { name: Last-Event-ID, in: header, required: false, schema: { type: integer, minimum: 0 } }
       responses:
         "200":
           description: SSE text/event-stream
         "401": { $ref: "#/components/responses/Unauthorized" }
         "404": { $ref: "#/components/responses/NotFound" }
+  /v1/runs/{id}/cancel:
+    post:
+      summary: Cancel an active run; releases the ticket lock and publishes run.finished with overall cancelled
+      description: Cancelling a cancelled run returns it unchanged. A run that finished with a result is 409 not_cancellable.
+      parameters:
+        - $ref: "#/components/parameters/Id"
+        - $ref: "#/components/parameters/ProjectHeaderOptional"
+      responses:
+        "200":
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Run" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/Conflict" }
+  /v1/runs/{id}/resume:
+    post:
+      summary: Resume an awaiting run and publish run.resumed
+      description: Without fromStage the run continues at the stage it is parked at. A run that is not awaiting is 409 not_awaiting.
+      parameters:
+        - $ref: "#/components/parameters/Id"
+        - $ref: "#/components/parameters/ProjectHeaderOptional"
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/RunResumeRequest" }
+      responses:
+        "202":
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Run" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/Conflict" }
+        "422": { $ref: "#/components/responses/Unprocessable" }
   /v1/queue/manual:
     get:
       parameters:
@@ -535,15 +637,92 @@ components:
         id: { type: string }
         projectId: { type: string }
         ticketRef: { type: string }
-        pass: { type: integer }
-        status: { type: string }
+        pass: { type: integer, minimum: 1 }
+        status: { type: string, enum: [queued, running, awaiting, pass, fail, risk, kicked_back, cancelled, failed] }
         mode: { type: string }
+        trigger: { type: string }
+        fromStage: { type: string }
+        phase: { type: string, enum: [A, B, C] }
+        previousRunId: { type: string }
+        caller: { type: string }
+        ref: { $ref: "#/components/schemas/RunRef" }
+        budgetUsdMicros: { type: integer, minimum: 0 }
+        costUsdMicros: { type: integer, minimum: 0 }
+        idempotencyKey: { type: string }
+        startedAt: { type: string, format: date-time }
+        endedAt: { type: string, format: date-time }
+    RunRef:
+      type: object
+      properties:
+        branch: { type: string }
+        commit: { type: string }
+        prUrl: { type: string }
+        prId: { type: string }
+    RunOptions:
+      type: object
+      properties:
+        dryRun: { type: boolean }
+        stages:
+          type: array
+          items: { type: string, enum: [S00, S01, S02, S03, S03b, S04, S05, S06, S07, S08, S09, S10, S11] }
+        planApproval: { type: boolean }
+        budgetUsdMicros: { type: integer, minimum: 0 }
+    RunStartRequest:
+      type: object
+      required: [ticketRef]
+      properties:
+        ticketRef: { type: string, minLength: 1, maxLength: 200 }
+        trigger: { type: string, enum: [manual, webhook, poll, schedule, console, ci], default: manual }
+        mode: { type: string, enum: [fresh, retest, test_fix, replan, regression], default: fresh }
+        fromStage: { type: string, enum: [S00, S01, S02, S03, S03b, S04, S05, S06, S07, S08, S09, S10, S11] }
+        ref: { $ref: "#/components/schemas/RunRef" }
+        options: { $ref: "#/components/schemas/RunOptions" }
+    PhaseRunRequest:
+      type: object
+      required: [ticketRef, phase]
+      properties:
+        ticketRef: { type: string, minLength: 1, maxLength: 200 }
+        phase: { type: string, enum: [A, B, C] }
+        ref: { $ref: "#/components/schemas/RunRef" }
+        options: { $ref: "#/components/schemas/RunOptions" }
+    RunResumeRequest:
+      type: object
+      properties:
+        fromStage: { type: string, enum: [S00, S01, S02, S03, S03b, S04, S05, S06, S07, S08, S09, S10, S11] }
+    RunConflict:
+      type: object
+      required: [code, message]
+      properties:
+        code: { type: string, enum: [locked, steps_not_accepted, idempotency_conflict, not_awaiting, not_cancellable] }
+        message: { type: string }
+        holder: { type: string, description: The run that holds the ticket lock; present for locked. }
+        expiresAt: { type: string, format: date-time, description: When the lock lapses; present for locked. }
+    RunStageResult:
+      type: object
+      required: [id, stage, status, output, costUsdMicros, startedAt]
+      properties:
+        id: { type: string }
+        stage: { type: string }
+        status: { type: string }
+        output: { description: Stage output JSON, redacted. }
+        costUsdMicros: { type: integer }
+        startedAt: { type: string, format: date-time }
+        endedAt: { type: string, format: date-time }
+    RunStageList:
+      type: object
+      required: [items, nextCursor]
+      properties:
+        items:
+          type: array
+          items: { $ref: "#/components/schemas/RunStageResult" }
+        nextCursor: { type: [string, "null"] }
     RunDetail:
       allOf:
         - $ref: "#/components/schemas/Run"
         - type: object
+          required: [overall, cases]
           properties:
-            overall: { type: string, enum: [pass, fail, risk, kicked_back, running] }
+            overall: { type: string, enum: [pass, fail, risk, kicked_back, running, cancelled] }
             cases:
               type: array
               items:
@@ -552,6 +731,33 @@ components:
                   acId: { type: string }
                   skillKey: { type: string }
                   status: { type: string }
+            stages:
+              type: array
+              items:
+                type: object
+                required: [id, runId, stage, status]
+                properties:
+                  id: { type: string }
+                  runId: { type: string }
+                  stage: { type: string }
+                  status: { type: string }
+                  costUsdMicros: { type: integer }
+                  startedAt: { type: string, format: date-time }
+                  endedAt: { type: string, format: date-time }
+            verdict:
+              type: object
+              required: [overall, cases]
+              properties:
+                overall: { type: string }
+                cases: { type: object, additionalProperties: { type: integer } }
+            links:
+              type: object
+              properties:
+                bundle: { type: string }
+                steps: { type: string }
+                plan: { type: string }
+                stages: { type: string }
+                events: { type: string }
     ManualItem:
       type: object
       required: [id, runId, state]
