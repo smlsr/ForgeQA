@@ -1,0 +1,94 @@
+{
+  "tempId": "W-009",
+  "summary": "S05 inventory indexer: pkg/lib/inventory detects frameworks (gotest, Vitest, Jest, Playwright, pytest, JUnit, Cypress, k6, promptfoo, node:test), parses test files in Go, JavaScript, TypeScript, Python, Java and promptfoo YAML into entries with kind, tags, areas, AC references and symbols, computes duration and flake scores from stored junit history, persists qa_inventory_files and qa_inventory_ac_map, and caches the per-commit index in the object store with incremental rebuild. pkg/lib/stages/s05inventory adds the Indexer and the handler of com.forgeqa.inventory.requested.",
+  "acs": [
+    {
+      "id": "AC-1",
+      "status": "pass",
+      "test": "TestInventory_AC1_GoServiceEntriesAnnotationsKindsAndRows, TestInventory_AC1_AcMapUsesTicketAnnotationOrTheRunsTicketForChangedFiles, TestS05Inventory_AC1_IndexRunUsesTheRunsCommitAndTicket, TestS05Inventory_AC1_InventoryRequestedRebuildsTheProject, TestInventoryIntegration_AC1_GormStoreUpsertsByPathAndKeepsLinks (tag integration)",
+      "evidence": "go test ./pkg/lib/inventory/... ./pkg/lib/stages/s05inventory/... -run AC1: ok; every *_test.go function of the go-service tree has framework gotest, the // @ac AC-1 test has acRefs [AC-1], test/redis files are integration, 3 rows upserted by path"
+    },
+    {
+      "id": "AC-2",
+      "status": "pass",
+      "test": "TestInventory_AC2_WebAppVitestAndPlaywright",
+      "evidence": "go test ./pkg/lib/inventory/... -run AC2: ok; Playwright spec kind e2e with tag ui, Vitest file kind unit, 'orders list [AC-2]' acRefs [AC-2]"
+    },
+    {
+      "id": "AC-3",
+      "status": "pass",
+      "test": "TestInventory_AC3_OnlyChangedFilesAreParsedAndTheNewCommitIsCached, TestInventory_AC3_ChangedConfigReparsesItsPackageAndDiffComesFromTheScm, TestInventory_AC3_NoCacheMeansFullBuildAndSymbolsFromTheCodeIndex, TestInventory_AC3_ParseErrorKeepsTheStoredRowAndLinks, TestS05Inventory_AC3_BuildReadsTheScmAndRebuildsFromTheScmDiff",
+      "evidence": "go test ./pkg/lib/inventory/... ./pkg/lib/stages/s05inventory/... -run AC3: ok; a 2-file change makes exactly 2 parser calls (counting parser) and writes the cache key of C2"
+    },
+    {
+      "id": "AC-4",
+      "status": "pass",
+      "test": "TestInventory_AC4_FlakeScoreIsTheFractionOfRunsThatFailedThenPassed, TestInventory_AC4_OnlyTheLast20RunsCountAndThresholdMovesTheFlag, TestInventory_AC4_JUnitRetryShapes, TestInventory_AC4_BrokenJUnitFailsTheBuild, TestInventoryIntegration_AC4_GormArtifactListerReadsTheLatestJUnitRuns (tag integration)",
+      "evidence": "go test ./pkg/lib/inventory/... -run AC4: ok; 6 flaky runs of 20 gives flakeScore 0.3, flagged above flakeScoreRisk 0.2 in Index.Flaky"
+    },
+    {
+      "id": "AC-5",
+      "status": "pass",
+      "test": "TestInventory_AC5_DetectsEveryFrameworkFromConfigFilesAndImports, TestInventory_AC5_KindsFollowFrameworkPathAndAnnotation, TestInventory_AC5_AreasFromPathRulesAndAnnotations, TestInventory_AC5_ParsesGo, TestInventory_AC5_ParsesJavaScriptAndTypeScript, TestInventory_AC5_ParsesPython, TestInventory_AC5_ParsesJava, TestInventory_AC5_ParsesPromptfooYAML, TestInventory_AC5_ParserRefusesWhatItCannotRead, TestInventory_AC5_AnnotationForms, TestInventoryIntegration_AC5_FullIndexOfTheSixFixturesUnder30Seconds (tag integration)",
+      "evidence": "go test -tags integration ./pkg/lib/inventory/...: ok; the six fixtures/qa systems (47 tests in 11 files) index in milliseconds, far under 30 s; incremental rebuild parses 1 file"
+    }
+  ],
+  "filesChanged": [],
+  "filesAdded": [
+    "pkg/lib/inventory/doc.go",
+    "pkg/lib/inventory/types.go",
+    "pkg/lib/inventory/source.go",
+    "pkg/lib/inventory/detect.go",
+    "pkg/lib/inventory/annot.go",
+    "pkg/lib/inventory/classify.go",
+    "pkg/lib/inventory/parse.go",
+    "pkg/lib/inventory/parse_go.go",
+    "pkg/lib/inventory/parse_javascript.go",
+    "pkg/lib/inventory/parse_py.go",
+    "pkg/lib/inventory/parse_java.go",
+    "pkg/lib/inventory/parse_yaml.go",
+    "pkg/lib/inventory/history.go",
+    "pkg/lib/inventory/store.go",
+    "pkg/lib/inventory/cache.go",
+    "pkg/lib/inventory/build.go",
+    "pkg/lib/inventory/*_test.go",
+    "pkg/lib/inventory/testdata/mono/**",
+    "pkg/lib/stages/s05inventory/indexer.go",
+    "pkg/lib/stages/s05inventory/requested.go",
+    "pkg/lib/stages/s05inventory/indexer_test.go",
+    "pkg/lib/stages/s05inventory/integration_test.go",
+    "docs/technical/worker/s05-inventory-indexer.md",
+    "tasks/W-009/PLAN.md",
+    "tasks/W-009/RESULT.json"
+  ],
+  "docs": [
+    "docs/technical/worker/s05-inventory-indexer.md"
+  ],
+  "migrations": [],
+  "openapiChanged": false,
+  "busEventsChanged": false,
+  "configKeysAdded": [],
+  "assumptions": [
+    "Parsers are pure-Go lexical scanners behind inventory.Parser, not tree-sitter: the bindings are cgo dependencies that need go.mod changes outside the locks.",
+    "AC-1 and AC-2 run on testdata copies (pkg/lib/inventory/testdata/mono) because fixtures/qa has no test/redis folder or Playwright spec and is outside the locks; the real six fixtures are indexed in the integration test.",
+    "The payload of com.forgeqa.inventory.requested is projectId (required) plus optional ref, full, changedFiles, ticketRef.",
+    "Flake score denominator is the runs of the newest 20 in which the test appears.",
+    "Playwright specs are kind e2e with the tag ui."
+  ],
+  "openQuestions": [
+    "Ticket asks for tree-sitter parsing; delivered as a Parser interface with a lexical default. Whether to add a tree-sitter implementation (go.mod change, cgo) is a person's call."
+  ],
+  "blockers": [
+    "com.forgeqa.inventory.requested is not in pkg/lib/bus Catalog or BUS_EVENTS.md yet (A-017, shared files); Indexer.Register fails with ErrUnknownType until it is.",
+    "Subscriber registration, junit History wiring and area rules in cmd/qa-worker are outside the locks."
+  ],
+  "lessons": [],
+  "commands": [
+    "go test -race -count=1 ./pkg/lib/inventory/... ./pkg/lib/stages/s05inventory/...",
+    "go test -tags integration -count=1 ./pkg/lib/inventory/... ./pkg/lib/stages/s05inventory/...",
+    "golangci-lint run --build-tags integration ./pkg/lib/inventory/... ./pkg/lib/stages/s05inventory/...",
+    "gitleaks detect --no-git --source pkg/lib/inventory",
+    "make fmt-check vet forbidden",
+    "go run ./cmd/docs-check"
+  ]
+}
