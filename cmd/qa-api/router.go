@@ -12,6 +12,7 @@ import (
 	chimw "github.com/go-chi/chi/v5/middleware"
 	"github.com/rs/zerolog"
 
+	apidoc "bitbucket.org/ttec-digital-ip/hos-forgeqa/cmd/qa-api/openapi"
 	"bitbucket.org/ttec-digital-ip/hos-forgeqa/pkg/common"
 	"bitbucket.org/ttec-digital-ip/hos-forgeqa/pkg/lib/auth"
 	"bitbucket.org/ttec-digital-ip/hos-forgeqa/pkg/lib/bus"
@@ -104,6 +105,7 @@ func newAPIRouter(o routerOptions) http.Handler {
 
 	r.Get("/healthz", handleHealthz)
 	r.Get("/readyz", handleReadyz(o.Registry, o.Logger))
+	apidoc.MountPublic(r)
 	if o.Public != nil {
 		o.Public(r)
 	}
@@ -153,6 +155,14 @@ func loadRouterOptions(ctx context.Context, getenv func(string) string, reg *Reg
 		opts.Unpacker = nil
 	case err != nil:
 		return opts, closeFn, fmt.Errorf("token unpacker: %w", err)
+	}
+	if err := reg.RegisterDegradable("unpack", func(context.Context) error {
+		if opts.Unpacker == nil {
+			return errors.New("no token unpacker configured: every /v1 request is a 401")
+		}
+		return nil
+	}); err != nil {
+		return opts, closeFn, err
 	}
 	if opts.RateLimitRPS, err = parseRPS(getenv(envRateLimitRPS)); err != nil {
 		return opts, closeFn, err

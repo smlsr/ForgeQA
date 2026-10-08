@@ -26,15 +26,203 @@ paths:
       summary: Readiness; 503 when any registered dependency check fails
       responses:
         "200":
-          description: every registered check passed (checks is empty until a ticket registers one)
+          description: no check failed. status is ok, or degraded when only a degradable check (models, unpack) failed
           content:
             application/json:
               schema: { $ref: "#/components/schemas/Readiness" }
+              examples:
+                ok: { $ref: "#/components/examples/ReadinessOk" }
+                degraded: { $ref: "#/components/examples/ReadinessDegraded" }
         "503":
-          description: at least one registered check failed; its name maps to failed in checks
+          description: at least one check failed; status is fail and that check has status fail
           content:
             application/json:
               schema: { $ref: "#/components/schemas/Readiness" }
+              examples:
+                bus_down: { $ref: "#/components/examples/ReadinessBusDown" }
+  /openapi.json:
+    get:
+      operationId: getOpenApiDocument
+      security: []
+      summary: The merged OpenAPI document of this API, with servers set to the origin of the request
+      responses:
+        "200":
+          description: OpenAPI 3.1 document
+          content:
+            application/json:
+              schema: { type: object }
+  /docs:
+    get:
+      operationId: getApiReference
+      security: []
+      summary: Redoc page that renders /openapi.json
+      responses:
+        "200":
+          description: HTML page
+          content:
+            text/html:
+              schema: { type: string }
+  /v1/version:
+    get:
+      operationId: getVersion
+      summary: Version, commit, build time and database schema version of this build
+      responses:
+        "200":
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/VersionInfo" }
+              examples:
+                default: { $ref: "#/components/examples/VersionInfo" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+  /v1/repo/file:
+    get:
+      operationId: getRepoFile
+      summary: One file of the project's repository, masked and capped
+      parameters:
+        - $ref: "#/components/parameters/ProjectHeader"
+        - { name: ref, in: query, required: false, schema: { type: string } }
+        - { name: path, in: query, required: true, schema: { type: string } }
+        - { name: repo, in: query, required: false, schema: { type: string } }
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [path, size, binary, truncated, redacted, content]
+                properties:
+                  path: { type: string }
+                  size: { type: integer }
+                  language: { type: string }
+                  binary: { type: boolean }
+                  truncated: { type: boolean }
+                  redacted: { type: boolean }
+                  content: { type: string }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound" }
+  /v1/repo/blame:
+    get:
+      operationId: getRepoBlame
+      summary: Author and commit of every line of a file
+      parameters:
+        - $ref: "#/components/parameters/ProjectHeader"
+        - { name: ref, in: query, required: false, schema: { type: string } }
+        - { name: path, in: query, required: true, schema: { type: string } }
+        - { name: repo, in: query, required: false, schema: { type: string } }
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [lines]
+                properties:
+                  lines:
+                    type: array
+                    items:
+                      type: object
+                      required: [line, author, commit]
+                      properties:
+                        line: { type: integer }
+                        author: { type: string }
+                        commit: { type: string }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound" }
+  /v1/repo/prs:
+    get:
+      operationId: listRepoPullRequests
+      summary: Open pull requests of the project's repository
+      parameters:
+        - $ref: "#/components/parameters/ProjectHeader"
+        - { name: repo, in: query, required: false, schema: { type: string } }
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items:
+                    type: array
+                    items:
+                      type: object
+                      required: [id, title, head, base, state]
+                      properties:
+                        id: { type: string }
+                        title: { type: string }
+                        head: { type: string }
+                        base: { type: string }
+                        headSha: { type: string }
+                        url: { type: string }
+                        state: { type: string }
+                        checkStatus: { type: string }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "502": { description: 502 the SCM connector failed }
+  /v1/repo/pr/{id}:
+    get:
+      operationId: getRepoPullRequest
+      summary: One pull request with its changed files and comments
+      parameters:
+        - $ref: "#/components/parameters/ProjectHeader"
+        - $ref: "#/components/parameters/Id"
+        - { name: repo, in: query, required: false, schema: { type: string } }
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [pr, files, comments]
+                properties:
+                  pr: { type: object }
+                  files:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        path: { type: string }
+                        status: { type: string }
+                  comments:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id: { type: string }
+                        body: { type: string }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound" }
+  /v1/repo/search:
+    get:
+      operationId: searchRepo
+      summary: Text search over the project's repository, at most 200 hits
+      parameters:
+        - $ref: "#/components/parameters/ProjectHeader"
+        - { name: q, in: query, required: true, schema: { type: string } }
+        - { name: repo, in: query, required: false, schema: { type: string } }
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [q, items, truncated]
+                properties:
+                  q: { type: string }
+                  items:
+                    type: array
+                    items:
+                      type: object
+                      required: [path]
+                      properties:
+                        path: { type: string }
+                        line: { type: integer }
+                        snippet: { type: string }
+                  truncated: { type: boolean }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
   /v1/projects:
     get:
       operationId: listProjects
@@ -51,6 +239,8 @@ paths:
                   items:
                     type: array
                     items: { $ref: "#/components/schemas/Project" }
+              examples:
+                default: { $ref: "#/components/examples/ProjectList" }
         "401": { $ref: "#/components/responses/Unauthorized" }
     post:
       operationId: createProject
@@ -64,11 +254,15 @@ paths:
               properties:
                 key: { type: string }
                 name: { type: string }
+            examples:
+              default: { $ref: "#/components/examples/ProjectCreateRequest" }
       responses:
         "201":
           content:
             application/json:
               schema: { $ref: "#/components/schemas/Project" }
+              examples:
+                default: { $ref: "#/components/examples/Project" }
         "401": { $ref: "#/components/responses/Unauthorized" }
         "403": { $ref: "#/components/responses/Forbidden" }
         "409": { $ref: "#/components/responses/Conflict" }
@@ -82,6 +276,8 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/Project" }
+              examples:
+                default: { $ref: "#/components/examples/Project" }
         "401": { $ref: "#/components/responses/Unauthorized" }
         "403": { $ref: "#/components/responses/Forbidden" }
         "404": { $ref: "#/components/responses/NotFound" }
@@ -102,11 +298,15 @@ paths:
                 trigger: { type: string, enum: [manual, webhook, poll, schedule] }
                 fromStage: { type: string }
                 mode: { type: string, enum: [fresh, retest, test_fix] }
+            examples:
+              default: { $ref: "#/components/examples/RunStartRequest" }
       responses:
         "202":
           content:
             application/json:
               schema: { $ref: "#/components/schemas/Run" }
+              examples:
+                default: { $ref: "#/components/examples/RunAccepted" }
         "401": { $ref: "#/components/responses/Unauthorized" }
         "403": { $ref: "#/components/responses/Forbidden" }
         "409": { $ref: "#/components/responses/Conflict" }
@@ -125,6 +325,8 @@ paths:
                   items:
                     type: array
                     items: { $ref: "#/components/schemas/Run" }
+              examples:
+                default: { $ref: "#/components/examples/RunList" }
         "401": { $ref: "#/components/responses/Unauthorized" }
         "403": { $ref: "#/components/responses/Forbidden" }
   /v1/runs/{id}:
@@ -136,6 +338,8 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/RunDetail" }
+              examples:
+                default: { $ref: "#/components/examples/RunDetail" }
         "401": { $ref: "#/components/responses/Unauthorized" }
         "404": { $ref: "#/components/responses/NotFound" }
   /v1/runs/{id}/events:
@@ -162,6 +366,8 @@ paths:
                   items:
                     type: array
                     items: { $ref: "#/components/schemas/ManualItem" }
+              examples:
+                default: { $ref: "#/components/examples/ManualQueueList" }
         "401": { $ref: "#/components/responses/Unauthorized" }
   /v1/queue/manual/{id}/accept:
     post:
@@ -196,11 +402,15 @@ paths:
               required: [reason]
               properties:
                 reason: { type: string }
+            examples:
+              default: { $ref: "#/components/examples/ManualRejectRequest" }
       responses:
         "200":
           content:
             application/json:
               schema: { $ref: "#/components/schemas/ManualItem" }
+              examples:
+                default: { $ref: "#/components/examples/ManualItemRejected" }
         "401": { $ref: "#/components/responses/Unauthorized" }
         "403": { $ref: "#/components/responses/Forbidden" }
         "404": { $ref: "#/components/responses/NotFound" }
@@ -509,10 +719,24 @@ components:
       type: object
       required: [status, checks]
       properties:
-        status: { type: string, enum: [ok, unavailable] }
+        status: { type: string, enum: [ok, degraded, fail] }
         checks:
           type: object
-          additionalProperties: { type: string, enum: [ok, failed] }
+          additionalProperties: { $ref: "#/components/schemas/ReadinessCheck" }
+    ReadinessCheck:
+      type: object
+      required: [status, latencyMs]
+      properties:
+        status: { type: string, enum: [ok, degraded, fail] }
+        latencyMs: { type: integer, minimum: 0 }
+    VersionInfo:
+      type: object
+      required: [version, commit, buildTime, schemaVersion]
+      properties:
+        version: { type: string }
+        commit: { type: string }
+        buildTime: { type: string }
+        schemaVersion: { type: string }
     Error:
       type: object
       required: [code, message]
@@ -647,3 +871,71 @@ components:
         version: { type: string }
         skillYaml: { type: string }
         skillMd: { type: string }
+  examples:
+    ReadinessOk:
+      summary: Every check passed
+      value:
+        status: ok
+        checks:
+          db: { status: ok, latencyMs: 3 }
+          bus: { status: ok, latencyMs: 5 }
+          unpack: { status: ok, latencyMs: 0 }
+    ReadinessDegraded:
+      summary: Only the models check failed; the API still serves
+      value:
+        status: degraded
+        checks:
+          db: { status: ok, latencyMs: 3 }
+          models: { status: degraded, latencyMs: 412 }
+    ReadinessBusDown:
+      summary: The bus check failed while the database is fine
+      value:
+        status: fail
+        checks:
+          db: { status: ok, latencyMs: 3 }
+          bus: { status: fail, latencyMs: 2001 }
+    VersionInfo:
+      value:
+        version: 0.1.0
+        commit: 6fa1be5c0d1e4b7f9a3c2d8e5f60718293a4b5c6
+        buildTime: "2026-10-07T08:30:00Z"
+        schemaVersion: "009"
+    Project:
+      value:
+        id: p-hos
+        key: HOS
+        name: Hospitality Ops
+        tenantId: t1
+        archived: false
+    ProjectList:
+      value:
+        items:
+          - { id: p-hos, key: HOS, name: Hospitality Ops, tenantId: t1, archived: false }
+    ProjectCreateRequest:
+      value: { key: HOS, name: Hospitality Ops }
+    RunStartRequest:
+      value: { ticketRef: FQA-123, trigger: manual, mode: fresh }
+    RunAccepted:
+      value: { id: run-1, projectId: p-hos, ticketRef: FQA-123, pass: 1, status: queued, mode: fresh }
+    RunList:
+      value:
+        items:
+          - { id: run-1, projectId: p-hos, ticketRef: FQA-123, pass: 1, status: running, mode: fresh }
+    RunDetail:
+      value:
+        id: run-1
+        projectId: p-hos
+        ticketRef: FQA-123
+        pass: 1
+        status: done
+        overall: pass
+        cases:
+          - { acId: AC-1, skillKey: api-contract, status: pass }
+    ManualQueueList:
+      value:
+        items:
+          - { id: mq-1, runId: run-1, state: pending, slaDueAt: "2026-10-08T12:00:00Z" }
+    ManualRejectRequest:
+      value: { reason: The checkout total is wrong }
+    ManualItemRejected:
+      value: { id: mq-1, runId: run-1, state: rejected }

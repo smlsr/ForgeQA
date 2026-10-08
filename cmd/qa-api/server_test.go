@@ -58,8 +58,12 @@ func TestReady_AC2_passingCheckListedAsOK(t *testing.T) {
 	if rec.Code != http.StatusOK {
 		t.Fatalf("status = %d, want 200", rec.Code)
 	}
-	if got := rec.Body.String(); got != `{"status":"ok","checks":{"redis":"ok"}}` {
-		t.Fatalf("body = %q", got)
+	var body readyBody
+	if err := json.Unmarshal(rec.Body.Bytes(), &body); err != nil {
+		t.Fatalf("decode: %v", err)
+	}
+	if body.Status != "ok" || len(body.Checks) != 1 || body.Checks["redis"].Status != "ok" {
+		t.Fatalf("body = %s", rec.Body)
 	}
 }
 
@@ -79,16 +83,16 @@ func TestReady_AC2_failingCheckIs503(t *testing.T) {
 		t.Fatalf("status = %d, want 503", rec.Code)
 	}
 	var body struct {
-		Status string            `json:"status"`
-		Checks map[string]string `json:"checks"`
+		Status string                `json:"status"`
+		Checks map[string]readyCheck `json:"checks"`
 	}
 	if err := json.Unmarshal(rec.Body.Bytes(), &body); err != nil {
 		t.Fatalf("decode: %v", err)
 	}
-	if body.Checks["db"] != "failed" {
-		t.Fatalf("checks = %v, want db=failed", body.Checks)
+	if body.Checks["db"].Status != "fail" {
+		t.Fatalf("checks = %v, want db=fail", body.Checks)
 	}
-	if body.Checks["redis"] != "ok" {
+	if body.Checks["redis"].Status != "ok" {
 		t.Fatalf("checks = %v, want redis=ok", body.Checks)
 	}
 	if body.Status == "ok" {

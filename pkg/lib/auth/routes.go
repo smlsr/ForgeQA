@@ -111,4 +111,5 @@ var Routes = Rules{
 	{Method: "GET", Pattern: "/v1/repo/pr/{id}", Roles: RolesRead, Project: true},
 	{Method: "GET", Pattern: "/v1/repo/search", Roles: RolesRead, Project: true},
 	{Method: "POST", Pattern: "/v1/repo/propose", Roles: RolesRun, Project: true},
+	{Method: "GET", Pattern: "/v1/version", Roles: RolesRead},
 }
