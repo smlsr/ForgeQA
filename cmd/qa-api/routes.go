@@ -5,6 +5,7 @@ import (
 
 	"github.com/go-chi/chi/v5"
 
+	"bitbucket.org/ttec-digital-ip/hos-forgeqa/cmd/qa-api/handlers/clarifications"
 	"bitbucket.org/ttec-digital-ip/hos-forgeqa/cmd/qa-api/handlers/debug"
 	libraryapi "bitbucket.org/ttec-digital-ip/hos-forgeqa/cmd/qa-api/handlers/library"
 	modelsapi "bitbucket.org/ttec-digital-ip/hos-forgeqa/cmd/qa-api/handlers/models"
@@ -43,6 +44,9 @@ type routeDeps struct {
 	// Repos resolves the repositories of a project for the /v1/repo routes.
 	// Nil answers those routes with 503 repo_unavailable.
 	Repos repo.Resolver
+	// Clarifications serves /v1/clarifications. Nil, or a service without its
+	// store, memory, runs and bus, leaves the routes unmounted.
+	Clarifications *clarifications.Service
 }
 
 // registerRoutes mounts the /v1 routes of qa-api on r, which must already sit
@@ -57,4 +61,5 @@ func registerRoutes(r chi.Router, d routeDeps) {
 	libraryapi.Mount(r, d.Library)
 	modelsapi.Mount(r, modelsapi.Config{Resolver: d.ModelRoutes, Prober: d.ModelProber, Project: auth.ProjectFrom})
 	repo.Mount(r, repo.Config{Repos: d.Repos, Claims: d.Claims})
+	clarifications.Mount(r, d.Clarifications)
 }
