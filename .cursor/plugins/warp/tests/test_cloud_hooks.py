@@ -121,13 +121,15 @@ class CloudHookTests(unittest.TestCase):
         self.assertEqual(stopped.returncode, 0, stopped.stderr + stopped.stdout)
         self.assertIn("noted session-stop", stopped.stdout)
         types = [json.loads(line)["type"] for line in (self.warp / "journal.jsonl").read_text().splitlines()]
-        self.assertEqual(types[-2:], ["stopped", "session-stop"])
+        self.assertEqual(types[-3:], ["stopped", "session-stop", "update-state"])
+        self.assertIn("commit: none", stopped.stdout)
 
         paused = run("beam.py", "pause", "--beam", str(path), "--reason", "hold", cwd=self.repo)
         self.assertEqual(paused.returncode, 0, paused.stderr + paused.stdout)
         self.assertIn("noted session-stop", paused.stdout)
         types = [json.loads(line)["type"] for line in (self.warp / "journal.jsonl").read_text().splitlines()]
-        self.assertEqual(types[-2:], ["pause", "session-stop"])
+        self.assertEqual(types[-3:], ["pause", "session-stop", "update-state"])
+        self.assertIn("commit: none", paused.stdout)
 
         resumed = run("beam.py", "resume", "--beam", str(path), cwd=self.repo)
         self.assertEqual(resumed.returncode, 0, resumed.stderr + resumed.stdout)
@@ -141,7 +143,7 @@ class CloudHookTests(unittest.TestCase):
         beam["runState"] = "stopped"
         beam["tickets"] = {}
         (self.warp / "beam.json").write_text(json.dumps(beam) + "\n")
-        proc = run("scan.py", "start", "--beam", str(self.warp / "beam.json"), cwd=self.repo)
+        proc = run("scan.py", "start", "--force", "--beam", str(self.warp / "beam.json"), cwd=self.repo)
         self.assertEqual(proc.returncode, 0, proc.stderr + proc.stdout)
         self.assertIn("WARP beam: paused=False done=2/9 eta_h=4 alarms=1", proc.stdout)
         self.assertIn("\nrunning\n", proc.stdout)

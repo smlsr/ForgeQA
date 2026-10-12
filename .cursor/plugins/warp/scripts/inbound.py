@@ -10,7 +10,7 @@ then the listener does the action.
 One listener for the beam is tracked at beam["listener"]:
   state    running or stopped. The flag. running means one listener owns
            the channel. stopped means it must not keep reading.
-  agentId  the one sub-agent id. A second claim does not replace it while
+  agentId  the one Agent id for the beam. A second claim does not replace it while
            state is running.
   pid      optional process id. Cloud agents often have none.
   startedAt, stoppedAt, lastSeenAt
@@ -47,6 +47,7 @@ ACCEPTED_FORMS = (
 VERB_RE = re.compile(r"^warp:\s*(pause|resume|stop|start|proceed|retry|status)\b\s*(.*?)\s*$", re.I)
 ACK_NAME = "inbound-ack.json"
 PENDING_NAME = "pending-commands.jsonl"
+LISTENER_FILE = "listener.json"
 NEEDS_ID = {"proceed", "retry"}
 
 
@@ -87,23 +88,40 @@ def status_line(data: dict) -> str:
     return "listener: stopped"
 
 
-def claim(beam_path: Path, agent_id: str, pid: Optional[str] = None) -> str:
-    """Take the one slot, or refuse when another id already owns it."""
+def claim(beam_path: Path, agent_id: str, pid: Optional[str] = None, turn: Optional[str] = None) -> str:
+    """Take the listener slot for this parent turn.
+
+    The same `--turn` while the slot is running prints `already running` and
+    does not start a second subagent. A new turn, or a new id with no turn,
+    takes the slot even when the previous turn left `state` running. That
+    flag must not block the next tick. The same id with no turn is idempotent.
+    """
     beam_path = Path(beam_path)
     if not beam_path.is_file():
         return "listener: no beam at %s" % beam_path
     if not agent_id or not str(agent_id).strip():
         return "listener: claim needs --agent-id"
     agent_id = str(agent_id).strip()
+    turn_id = str(turn).strip() if turn else ""
     data = beam.load_json(beam_path)
     cur = listener_of(data)
+    raw = data.get("listener") if isinstance(data.get("listener"), dict) else {}
+    stored_turn = str(raw.get("turn") or "")
     if cur["state"] == "running" and cur["agentId"]:
-        if pid and cur["agentId"] == agent_id and str(cur.get("pid") or "") != str(pid):
-            data["listener"]["pid"] = str(pid)
-            beam.atomic_write(beam_path, json.dumps(data, indent=2) + "\n")
-        return "listener: already running %s" % cur["agentId"]
+        same_turn = bool(turn_id) and stored_turn == turn_id
+        same_id = (not turn_id) and cur["agentId"] == agent_id
+        if same_turn or same_id:
+            if pid and cur["agentId"] == agent_id and str(cur.get("pid") or "") != str(pid):
+                raw["pid"] = str(pid)
+                data["listener"] = raw
+                beam.atomic_write(beam_path, json.dumps(data, indent=2) + "\n")
+            return "listener: already running %s" % cur["agentId"]
+        beam.journal(
+            beam_path,
+            {"type": "listener-stop", "agentId": cur["agentId"], "reason": "turn-ended"},
+        )
     now = beam.utcnow()
-    data["listener"] = {
+    record = {
         "state": "running",
         "agentId": agent_id,
         "pid": str(pid) if pid else None,
@@ -111,13 +129,45 @@ def claim(beam_path: Path, agent_id: str, pid: Optional[str] = None) -> str:
         "stoppedAt": None,
         "lastSeenAt": now,
     }
+    if turn_id:
+        record["turn"] = turn_id
+    for key in ("restarts", "restartNoted", "pendingStart", "lastRestartReason"):
+        if key in raw:
+            record[key] = raw[key]
+    data["listener"] = record
     beam.atomic_write(beam_path, json.dumps(data, indent=2) + "\n")
-    beam.journal(beam_path, {"type": "listener-start", "agentId": agent_id, "pid": data["listener"]["pid"]})
+    write_listener_file(beam_path, agent_id, pid=record["pid"], reason="start", when=now)
+    beam.journal(beam_path, {"type": "listener-start", "agentId": agent_id, "pid": record["pid"], "turn": turn_id or None})
     return "listener: started %s" % agent_id
 
 
-def heartbeat(beam_path: Path, agent_id: str) -> str:
-    """Record lastSeenAt for the running listener. The agent id must own the slot."""
+def listener_file(beam_path: Path) -> Path:
+    """`.warp/listener.json` next to the beam."""
+    return Path(beam_path).parent / LISTENER_FILE
+
+
+def write_listener_file(
+    beam_path: Path,
+    agent_id: str,
+    pid: Optional[str] = None,
+    reason: str = "poll",
+    when: Optional[str] = None,
+) -> dict:
+    """Heartbeat the parent supervises. pid or agent id, last poll time, reason."""
+    body = {
+        "agentId": agent_id,
+        "pid": str(pid) if pid else None,
+        "lastPollAt": when or beam.utcnow(),
+        "reason": reason or "poll",
+    }
+    path = listener_file(beam_path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    beam.atomic_write(path, json.dumps(body, indent=2) + "\n")
+    return body
+
+
+def heartbeat(beam_path: Path, agent_id: str, pid: Optional[str] = None, reason: str = "poll") -> str:
+    """Record lastSeenAt and `.warp/listener.json`. The agent id must own the slot."""
     beam_path = Path(beam_path)
     if not beam_path.is_file():
         return "listener: no beam at %s" % beam_path
@@ -131,12 +181,23 @@ def heartbeat(beam_path: Path, agent_id: str) -> str:
     if cur["agentId"] != agent_id:
         return "listener: heartbeat refused %s" % cur["agentId"]
     raw = data.get("listener") if isinstance(data.get("listener"), dict) else {}
-    raw["lastSeenAt"] = beam.utcnow()
+    now = beam.utcnow()
+    raw["lastSeenAt"] = now
     raw["agentId"] = agent_id
     raw["state"] = "running"
+    if pid:
+        raw["pid"] = str(pid)
     data["listener"] = raw
     beam.atomic_write(beam_path, json.dumps(data, indent=2) + "\n")
+    write_listener_file(beam_path, agent_id, pid=raw.get("pid"), reason=reason or "poll", when=now)
     return "listener: heartbeat %s" % agent_id
+
+
+def poll_seconds(beam_path: Path) -> int:
+    """Shell sleep between channel reads. `pollSeconds`, default 300."""
+    beam_path = Path(beam_path)
+    data = beam.load_json(beam_path) if beam_path.is_file() else {}
+    return beam.config_int(data if isinstance(data, dict) else {}, beam_path, "pollSeconds", 300)
 
 
 def release(beam_path: Path) -> str:
@@ -373,7 +434,7 @@ def _apply(beam_path: Path, decision: dict, by: Optional[str]) -> str:
         if action in {"pause", "stop"}:
             extra = "\nlistener: do not keep reading while paused or stopped"
         if action in {"resume", "start"}:
-            extra = "\nlistener: stay the one listener. Do not launch a second."
+            extra = "\nlistener: keep looping. Do not start a second."
         return "action: %s%s" % (action, extra)
     if action == "retry":
         return "action: retry %s\n%s" % (decision["ticket"], _requeue(beam_path, decision["ticket"]))
@@ -387,9 +448,7 @@ def _apply(beam_path: Path, decision: dict, by: Optional[str]) -> str:
     return "action: none"
 
 
-def handle(beam_path: Path, text: str, by: Optional[str] = None, source: str = "slack") -> dict:
-    """Ack first, then apply. A bad id acks and does not merge any other ticket."""
-    beam_path = Path(beam_path)
+def _decide(beam_path: Path, text: str) -> dict:
     parsed = parse(text)
     if parsed is None:
         return {"ignored": True, "code": 0, "ack": None, "action": "none"}
@@ -399,8 +458,68 @@ def handle(beam_path: Path, text: str, by: Optional[str] = None, source: str = "
     data = beam.load_json(beam_path)
     cfg = jira_sync.settings(beam_path, data)
     decision = plan_command(data, parsed, cfg)
-    root = _root(beam_path)
-    write_ack(root, decision["ack"])
+    return {"ignored": False, "code": 0, "parsed": parsed, "decision": decision}
+
+
+def _pack(result: dict, decision: dict, detail: str, source: str) -> dict:
+    return {
+        "ignored": False,
+        "code": result.get("code") or 0,
+        "ack": decision.get("ack"),
+        "verb": decision.get("verb"),
+        "ticket": decision.get("ticket"),
+        "action": decision.get("action"),
+        "ok": decision.get("ok"),
+        "detail": detail,
+        "source": source,
+    }
+
+
+def accept(beam_path: Path, text: str, by: Optional[str] = None, source: str = "slack") -> dict:
+    """Write the ack and return the command. Do not apply it and do not merge."""
+    beam_path = Path(beam_path)
+    decided = _decide(beam_path, text)
+    if decided.get("ignored") or decided.get("code"):
+        return decided
+    parsed = decided["parsed"]
+    decision = decided["decision"]
+    write_ack(_root(beam_path), decision["ack"])
+    beam.journal(
+        beam_path,
+        {
+            "type": "ack",
+            "command": parsed.get("command"),
+            "verb": parsed.get("verb"),
+            "ack": decision["ack"],
+            "by": by,
+            "source": source,
+            "ticket": decision.get("ticket"),
+        },
+    )
+    detail = "return: %s\napply: parent" % (parsed.get("command") or "")
+    return _pack(decided, decision, detail, source)
+
+
+def apply_command(beam_path: Path, text: str, by: Optional[str] = None, source: str = "parent") -> dict:
+    """Apply a command the listener returned. Do not write another ack."""
+    beam_path = Path(beam_path)
+    decided = _decide(beam_path, text)
+    if decided.get("ignored") or decided.get("code"):
+        return decided
+    decision = decided["decision"]
+    detail = _apply(beam_path, decision, by) if decision.get("action") != "none" else "action: none"
+    return _pack(decided, decision, detail, source)
+
+
+def handle(beam_path: Path, text: str, by: Optional[str] = None, source: str = "slack") -> dict:
+    """Ack first, then apply. A bad id acks and does not merge any other ticket."""
+    beam_path = Path(beam_path)
+    decided = _decide(beam_path, text)
+    if decided.get("ignored") or decided.get("code"):
+        return decided
+    parsed = decided["parsed"]
+    decision = decided["decision"]
+    write_ack(_root(beam_path), decision["ack"])
     beam.journal(
         beam_path,
         {
@@ -414,17 +533,7 @@ def handle(beam_path: Path, text: str, by: Optional[str] = None, source: str = "
         },
     )
     detail = _apply(beam_path, decision, by) if decision.get("action") != "none" else "action: none"
-    return {
-        "ignored": False,
-        "code": 0,
-        "ack": decision["ack"],
-        "verb": decision.get("verb"),
-        "ticket": decision.get("ticket"),
-        "action": decision.get("action"),
-        "ok": decision.get("ok"),
-        "detail": detail,
-        "source": source,
-    }
+    return _pack(decided, decision, detail, source)
 
 
 def _pending(beam_path: Path) -> Path:
@@ -468,6 +577,25 @@ def enqueue(beam_path: Path, text: str, by: Optional[str], message_id: Optional[
     return "enqueue: queued"
 
 
+def apply_pending(beam_path: Path) -> list:
+    """Apply queued commands. The listener already posted the ack."""
+    path = _pending(beam_path)
+    rows = _read_pending(path)
+    results = []
+    changed = False
+    for row in rows:
+        if row.get("applied"):
+            continue
+        result = apply_command(beam_path, row.get("text") or "", by=row.get("by"), source=row.get("source") or "pending")
+        row["applied"] = True
+        row["ack"] = result.get("ack")
+        changed = True
+        results.append(result)
+    if changed:
+        path.write_text("".join(json.dumps(row, separators=(",", ":")) + "\n" for row in rows))
+    return results
+
+
 def drain(beam_path: Path) -> list:
     path = _pending(beam_path)
     rows = _read_pending(path)
@@ -500,20 +628,30 @@ HELP = """
 examples:
   python3 scripts/inbound.py ?
   python3 scripts/inbound.py claim --beam .warp/beam.json --agent-id listener-1 --pid 4242
-  python3 scripts/inbound.py heartbeat --beam .warp/beam.json --agent-id listener-1
+  python3 scripts/inbound.py heartbeat --beam .warp/beam.json --agent-id listener-1 --reason poll
+  python3 scripts/inbound.py interval --beam .warp/beam.json
   python3 scripts/inbound.py release --beam .warp/beam.json
   python3 scripts/inbound.py status --beam .warp/beam.json
   python3 scripts/inbound.py parse --text "warp:proceed XV-01"
   python3 scripts/inbound.py handle --beam .warp/beam.json --by shawn --text "warp:proceed XV-01"
   python3 scripts/inbound.py enqueue --beam .warp/beam.json --text "warp:status" --by shawn --message-id 1 --source slack
   python3 scripts/inbound.py drain --beam .warp/beam.json
+  python3 scripts/inbound.py apply-pending --beam .warp/beam.json
 
-claim is idempotent. `listener: already running <id>` means do not launch a second
-listener. release sets listener.state to stopped. The listener must not keep
-reading while paused or stopped. One listener for the beam, not one per ticket.
-heartbeat writes listener.lastSeenAt and the agent id. Call it at claim, on
-each pass of the read loop, and whenever the turn is still alive. A dead turn
-does not notify Warp. beam.py watchdog reads that timestamp.
+claim takes the slot for this parent turn. Pass `--turn` once per parent
+turn. `listener: already running <id>` means this turn already started its
+one listener Subagent: do not start a second. A new `--turn` takes the slot
+even when the previous turn left state running. That flag must not block the
+next tick. release sets listener.state to stopped. The listener must not keep
+reading while paused or stopped. One listener Subagent for the beam, not one
+per ticket, and not a separate Agent.
+heartbeat writes listener.lastSeenAt and `.warp/listener.json` (agentId or
+pid, lastPollAt, reason). reason is poll, recycle, pause, or stop. interval
+prints pollSeconds. The listener sleeps that many seconds with the shell
+sleep between reads. It does not return while the loop is running.
+accept writes the ack and prints `return:` for the parent. It does not apply
+the command. apply runs proceed, pause, stop, retry, and the other verbs.
+The parent applies. The listener does not merge.
 
 handle writes .warp/inbound-ack.json before it changes the beam. Herald posts
 that ack, then the action runs. A proceed id that is not awaiting approval
@@ -535,6 +673,7 @@ def main(argv: Optional[list] = None) -> int:
     pc.add_argument("--beam", default=".warp/beam.json")
     pc.add_argument("--agent-id", required=True)
     pc.add_argument("--pid", default=None)
+    pc.add_argument("--turn", default=None, help="parent turn id; a new id takes a stale running slot")
 
     pr = sub.add_parser("release")
     pr.add_argument("--beam", default=".warp/beam.json")
@@ -542,6 +681,11 @@ def main(argv: Optional[list] = None) -> int:
     pb = sub.add_parser("heartbeat")
     pb.add_argument("--beam", default=".warp/beam.json")
     pb.add_argument("--agent-id", required=True)
+    pb.add_argument("--pid", default=None)
+    pb.add_argument("--reason", default="poll", help="poll, recycle, pause, or stop")
+
+    pi = sub.add_parser("interval")
+    pi.add_argument("--beam", default=".warp/beam.json")
 
     ps = sub.add_parser("status")
     ps.add_argument("--beam", default=".warp/beam.json")
@@ -555,6 +699,18 @@ def main(argv: Optional[list] = None) -> int:
     ph.add_argument("--by", default=None)
     ph.add_argument("--source", default="slack")
 
+    pa = sub.add_parser("accept")
+    pa.add_argument("--beam", default=".warp/beam.json")
+    pa.add_argument("--text", required=True)
+    pa.add_argument("--by", default=None)
+    pa.add_argument("--source", default="slack")
+
+    py = sub.add_parser("apply")
+    py.add_argument("--beam", default=".warp/beam.json")
+    py.add_argument("--text", required=True)
+    py.add_argument("--by", default=None)
+    py.add_argument("--source", default="parent")
+
     pe = sub.add_parser("enqueue")
     pe.add_argument("--beam", default=".warp/beam.json")
     pe.add_argument("--text", required=True)
@@ -565,12 +721,15 @@ def main(argv: Optional[list] = None) -> int:
     pd = sub.add_parser("drain")
     pd.add_argument("--beam", default=".warp/beam.json")
 
+    pap = sub.add_parser("apply-pending")
+    pap.add_argument("--beam", default=".warp/beam.json")
+
     import usage
 
     args = parser.parse_args(usage.normalize_argv(argv))
     beam_path = Path(getattr(args, "beam", ".warp/beam.json"))
     if args.cmd == "claim":
-        line = claim(beam_path, args.agent_id, args.pid)
+        line = claim(beam_path, args.agent_id, args.pid, turn=args.turn)
         print(line)
         return 1 if line.startswith("listener: no beam") or line.startswith("listener: claim needs") else 0
     if args.cmd == "release":
@@ -578,9 +737,12 @@ def main(argv: Optional[list] = None) -> int:
         print(line)
         return 1 if line.startswith("listener: no beam") else 0
     if args.cmd == "heartbeat":
-        line = heartbeat(beam_path, args.agent_id)
+        line = heartbeat(beam_path, args.agent_id, pid=args.pid, reason=args.reason)
         print(line)
         return 0 if line.startswith("listener: heartbeat ") and "refused" not in line and "needs" not in line else 1
+    if args.cmd == "interval":
+        print(poll_seconds(beam_path))
+        return 0
     if args.cmd == "status":
         if not beam_path.is_file():
             print("listener: no beam at %s" % beam_path)
@@ -595,8 +757,24 @@ def main(argv: Optional[list] = None) -> int:
         result = handle(beam_path, args.text, by=args.by, source=args.source)
         _print_result(result)
         return result.get("code") or 0
+    if args.cmd == "accept":
+        result = accept(beam_path, args.text, by=args.by, source=args.source)
+        _print_result(result)
+        return result.get("code") or 0
+    if args.cmd == "apply":
+        result = apply_command(beam_path, args.text, by=args.by, source=args.source)
+        _print_result(result)
+        return result.get("code") or 0
     if args.cmd == "enqueue":
         print(enqueue(beam_path, args.text, args.by, args.message_id, args.source))
+        return 0
+    if args.cmd == "apply-pending":
+        results = apply_pending(beam_path)
+        if not results:
+            print("inbound: nothing pending")
+            return 0
+        for result in results:
+            _print_result(result)
         return 0
     results = drain(beam_path)
     if not results:

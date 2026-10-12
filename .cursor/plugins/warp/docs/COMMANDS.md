@@ -10,12 +10,13 @@ One reference for the chat commands and the scripts they run. Config keys and de
 |---|---|---|
 | `/warp-init` | Copy the plugin, backfill config, and allow Warp's MCP tools | `install.py init` `--channel` `--dry-run` `--no-allow` |
 | `/warp-scan` | Read a plan into the beam and resolve Jira keys | `scan.py scan` `--folder` |
-| `/warp-start` | Start dispatch, run the watchdog, and start the one channel listener | `scan.py start` `--reason` (runs `beam.py watchdog`), then `inbound.py claim` `--beam` `--agent-id` unless the watchdog printed `listener: replace` |
-| `/warp-pause` | Stop new claims and the listener | `scan.py pause` or `beam.py pause` `--reason`, then `inbound.py release` |
-| `/warp-resume` | Resume a paused beam, run the watchdog, and start the listener if it is not running | `scan.py resume` `--reason` (runs `beam.py watchdog`), then `inbound.py claim` `--beam` `--agent-id` unless the watchdog printed `listener: replace` |
-| `/warp-stop` | Stay stopped until the next start. The listener stops | `scan.py stop` `--reason`, then `inbound.py release` |
+| `/warp-start` | Start dispatch. Loads main's beam on a fresh checkout, then one listener Subagent | `scan.py start` `--reason` `--force` (runs `beam.py watchdog`), then `inbound.py claim` `--beam` `--agent-id` `--turn` |
+| `/warp-pause` | Stop new claims and the listener, then push that state | `scan.py pause` or `beam.py pause` `--reason`, then `inbound.py release`, then `update_state.py` `--beam` |
+| `/warp-resume` | Resume a paused beam, load main's beam when the checkout is empty, and start one listener Subagent | `scan.py resume` `--reason` (runs `beam.py watchdog`), then `inbound.py claim` `--beam` `--agent-id` `--turn` |
+| `/warp-stop` | Stay stopped until the next start, then push that state | `scan.py stop` `--reason`, then `inbound.py release`, then `update_state.py` `--beam` |
+| `/warp-update-state` | Load main and `.warp/tickets/<id>/`, keep parent pause, stop, and claims, push the beam | `update_state.py` `--beam` `--root` |
 | `/warp` | One tick of the master loop, including the watchdog | the `warp` skill, `beam.py watchdog`. Not a script flag. |
-| `/warp-status` | Rewrite status and the board | `scan.py status`, `beam.py board` |
+| `/warp-status` | List every ticket that is not merged, alarms and stalls first, and rewrite status and the board | `scan.py status`, `beam.py board` |
 | `/warp-status-post` | Post that digest | `status_post.py` `--beam` `--out` |
 | `/warp-export` | Write the plan files for an outside edit | `scan.py export` `--beam` `--out` |
 | `/warp-import` | Replace the plan. The run stays stopped | `scan.py import` `--plan` `--keep-status` |
@@ -29,17 +30,20 @@ One reference for the chat commands and the scripts they run. Config keys and de
 | `/warp-proceed <id>` | Merge one green manual ticket and move Jira to Done | `proceed.py` `--beam` `--by` |
 | `/warp-report` | Completion report, or a partial snapshot | `report.py` `--beam` `--out` `--open` `--partial` |
 | `/warp-version` | Installed copy, source copy, `.warp/version` | `version.py` |
+| `/warp-upgrade` | Replace the project plugin copy. Leaves config and the beam | `upgrade.py` `--root` `--source` |
 | `/warp-uninstall` | Delete `.cursor/plugins/warp` and `.warp/` after you confirm | `install.py uninstall` `--yes` `--remove-gitignore` |
 
 `jira_sync.py` subcommands, each printed by `?`: `verify`, `catchup`, `map`, `resolve`, `project`, `external-id`, `record-external-id`, `plan`, `pick`, `record`, `record-comment`.
+
+The orchestrator is the only merger. Shuttles and Reed do not merge. `orchestrator.py` is the policy the master loop runs. It does not edit ticket product code. Ready means every dependency and `after` id is merged on the base branch, and no lock overlaps an in-flight ticket, including a parent folder. The slot frees when the provider check rollup is green. Locks stay until merge or park. The merge queue is serial: rebase, check, merge, delete the branch, dispatch. Sizes outside `autoMergeSizes` still wait for `/warp-proceed` or `warp:proceed`. A red base branch stops merging. `queue --beam` prints the next merge candidate. `fail --beam --id --output` records a red check and parks once attempts reach `maxFixAttempts` (default 5). `rebuild --beam --facts` classifies `merged`, `in-flight`, and `pending` from git. `resolve --path --append-only --base --ours --theirs` keeps both sides for `appendOnlyPaths` and prints `send-back` for any other path. `dispatch --beam` recomputes pending gates, then prints starts after a freed slot, a merge, or a failure. A pending or stale-red gate turns green when every member is merged or done and no check is actually red, then the tick runs. G1 with members P-002, P-003, P-004, and P-018 stores `members merged: P-002, P-003, P-004, P-018`. The line is `G1 pending cleared. Members merged. Tick ran.` `record --beam --id --plan --result` stores the plan record and the result record. `checkCommand` empty means Bugbot and CI as configured. `make ci` is kept as the full check command (the space stays) and the result is stored on `pr.check`. A red `make ci` prints `send-back <id> fix` and a `start` line with the log. A green result does not. Past `maxFixAttempts` (default 5) the ticket parks. The name alone is not a red check. The cap is `maxAgents`. A project may set 18. `mergeQueue` defaults to false.
 
 ## Run control
 
 Plugin hooks do not run on cloud runners. `/warp-start`, `/warp-resume`, and `/warp-status` print the resume hint from `scripts/resume_hint.py` (`--root`, `--beam`). Follow it. It does not dispatch. `/warp-stop` (`scan.py stop`) and `/warp-pause` (`scan.py pause` or `beam.py pause`) append a `session-stop` line through `scripts/session_note.py --type session-stop`. A Shuttle finishes with `scripts/session_note.py --type subagent-stop`. A second note of the same type is skipped while it is still the last journal line. Local hooks in `hooks/hooks.json` only repeat those scripts.
 
-`/warp-start`, `/warp-pause`, `/warp-resume`, and `/warp-stop` take `--beam` and `--reason`. Pause keeps in-flight work. Stop stays stopped until the next start. `scan.py start` and `scan.py resume` run `beam.py watchdog`. Every `/warp` tick runs it before `ready()`. A Shuttle heartbeats with `beam.py heartbeat` (`lastSeenAt` and `--agent`). The listener heartbeats with `inbound.py heartbeat` (`listener.lastSeenAt` and `listener.agentId`). A worker is dead when that heartbeat is older than `staleMinutes` (default 15), or it never heartbeated and the claim or listener start is older than `staleMinutes`. A fresh heartbeat is left alone. Paused and stopped runs print `watchdog: skipped` and do not start a replacement. A dead listener while the run is running prints `listener: replace <id>`: launch exactly one `warp-listen` agent with that id. The stale `running` flag is already gone. Do not claim a second id. A second tick must not launch another. A dead Shuttle prints `shuttle: replace <id>`: dispatch exactly one Shuttle for that same ticket. Status becomes `recovering`. Branch, pull request, `jira.startedAt`, and locks stay. Do not queue a duplicate. Past `maxRecoveries` (default 3) the line is `shuttle: alarm <id> worker-died` and no Shuttle starts. Herald posts each `herald:` line once. `Listener died. A new one started.` `<id> worker died. A new Shuttle started.` Plugin hooks do not run on cloud runners. A dead turn does not notify Warp. Cursor does not restart it. There is no process table.
+`/warp-start`, `/warp-pause`, `/warp-resume`, and `/warp-stop` take `--beam` and `--reason`. Pause keeps in-flight work. Stop stays stopped until the next start. `scan.py start` and `scan.py resume` run `beam.py watchdog`. Every `/warp` tick runs it before `ready()`. A Shuttle heartbeats with `beam.py heartbeat` (`lastSeenAt` and `--agent`). The listener heartbeats with `inbound.py heartbeat` (`listener.lastSeenAt` and `listener.agentId`). A worker is dead when that heartbeat is older than `staleMinutes` (default 15), or it never heartbeated and the claim or listener start is older than `staleMinutes`. A fresh heartbeat is left alone. Paused and stopped runs print `watchdog: skipped` and do not start a replacement. The listener is a Subagent of the parent. Start one subagent per ticket in its own worktree, in parallel up to maxAgents. It is not a separate Agent. The watchdog prints `listener: subagent` and does not reserve an id. A running flag from the previous turn does not block the next tick. Close the window, open a new one, `/warp-start`. State comes from main plus ticket folders. A dead Shuttle prints `shuttle: replace <id>`: dispatch exactly one Shuttle for that same ticket. Status becomes `recovering`. Branch, pull request, `jira.startedAt`, and locks stay. Do not queue a duplicate. Past `maxRecoveries` (default 5) the line is `shuttle: alarm <id> worker-died` and no Shuttle starts. Herald posts each `herald:` line once. `<id> worker died. A new Shuttle started.` Plugin hooks do not run on cloud runners. A dead turn does not notify Warp. Cursor does not restart it. There is no process table.
 
-`/warp-start` and `/warp-resume` launch one `warp-listen` sub-agent when `inbound.py claim` prints `listener: started`, or when the watchdog printed `listener: replace` for the id that now owns the slot. `listener: already running` means do not launch a second, except that one replace id if this start has not launched it yet. `/warp-pause` and `/warp-stop` run `inbound.py release`. The listener must not keep reading while paused or stopped. It is one listener for the beam, not one per awaiting_approval ticket. The beam field is `listener`: `state` (`running` or `stopped`), `agentId`, optional `pid`, `startedAt`, and `lastSeenAt`. Cursor cannot start it from a Slack message. There is no webhook. `/warp` is one tick of that loop (watchdog, reconcile, ready, claim) and does not implement a ticket. `/warp-status` rewrites `.warp/STATUS.md`, `.warp/status.json`, `.warp/BOARD.md`, and `.warp/board.html`. When `.warp/warp-complete.html` exists, the status footer names it. Working rows include `bugbot=` and `ci=` for manual tickets as well as auto-merge. `/warp-status-post` posts that digest. `/warp-export` writes `.warp/WARP_PLAN.md` and `.warp/WARP_PLAN.json`. `/warp-import` replaces the graph from `--plan`, keeps status, agent, branch, attempts, tokens, minutes, alarm, the pull request, and `jira` for ids that still exist (`--keep-status`, the default), and leaves the run stopped. Heartbeats (`lastSeenAt`) are not copied. `/warp-ingest` builds a beam from a schedule and does not dispatch. `/warp-proceed <id>` is `warp:proceed` for one manual ticket that is already `awaiting_approval`, with Bugbot pass and green CI on the beam. The token may be the plan id (`WV-01`), the Jira key (`WAR-1`), or a `#` number (`#01`). A ticket that is not awaiting approval is refused: the reply names the current status and nothing is merged. There is no `--force`. After the merge, Jira moves to Done unless `jiraDoneOnManualMerge` is false.
+`/warp-start` and `/warp-resume` fetch origin/main and load that beam when the checkout's beam is missing or empty, then patch in-flight tickets from `.warp/tickets/<id>/`. They launch one `warp-listen` Subagent when `inbound.py claim --turn` prints `listener: started`. The listener is a Subagent of the parent. Start one subagent per ticket in its own worktree, in parallel up to maxAgents. It is not a separate Agent, and not one per ticket. `listener: already running` means this turn already started it: do not start a second. `/warp-pause` and `/warp-stop` run `inbound.py release`, then `update_state.py`, so main shows paused or stopped before the command returns. `/warp-update-state` fetches origin/main, loads that beam, patches each in-flight ticket from `.warp/tickets/<id>/` only (it does not copy the branch beam), applies pause, stop, claims, and runState the parent has that the remote beam does not, and pushes the reconciled beam, journal, and board. Tokens, cost, API keys, and webhook URLs are stripped. `.warp/config.yaml` is not committed. The summary lines are `pulled:`, `local won:`, and `commit:`. On every merge, and at the end of each parent tick, that same live beam is what lands on main. The listener must not keep reading while paused or stopped. It is one listener for the beam, not one per awaiting_approval ticket. The beam field is `listener`: `state` (`running` or `stopped`), `agentId`, optional `pid`, `startedAt`, and `lastSeenAt`. Cursor cannot start it from a Slack message. There is no webhook. `/warp` is one tick of that loop (watchdog, reconcile, ready, claim) and does not implement a ticket. `/warp-status` rewrites `.warp/STATUS.md`, `.warp/status.json`, `.warp/BOARD.md`, and `.warp/board.html`. When `.warp/warp-complete.html` exists, the status footer names it. Working rows include `bugbot=` and `ci=` for manual tickets as well as auto-merge. `/warp-status-post` posts that digest. `/warp-export` writes `.warp/WARP_PLAN.md` and `.warp/WARP_PLAN.json`. `/warp-import` replaces the graph from `--plan`, keeps status, agent, branch, attempts, tokens, minutes, alarm, the pull request, and `jira` for ids that still exist (`--keep-status`, the default), and leaves the run stopped. Heartbeats (`lastSeenAt`) are not copied. `/warp-ingest` builds a beam from a schedule and does not dispatch. `/warp-proceed <id>` is `warp:proceed` for one manual ticket that is already `awaiting_approval`, with Bugbot pass and green CI on the beam. The token may be the plan id (`WV-01`), the Jira key (`WAR-1`), or a `#` number (`#01`). A ticket that is not awaiting approval is refused: the reply names the current status and nothing is merged. There is no `--force`. After the merge, Jira moves to Done unless `jiraDoneOnManualMerge` is false.
 
 ## /warp-report
 
@@ -85,7 +89,7 @@ Idempotent. A second run on a complete install changes nothing.
 
 Steps: create `.cursor/plugins` and `.warp` if missing; copy plugin files that are not already there (existing files are never overwritten); copy `assets/config.example.yaml` on a fresh config, or append missing keys with their defaults and comments; set an empty `slackChannel` or `teamsChannel` (or the old `Warp` default) to `warp`; detect `gitProvider` from `origin` unless it is already `github` or `bitbucket`; set `pushMerge: false` when there is no remote; write the project MCP allowlist when `autoAllowTools` is true (Slack, Teams, Jira, and GitHub `add_issue_comment` when the provider is GitHub); append the gitignore snippet once; write `.warp/version` from the project plugin copy. User-level `~/.cursor` files are not written. Undo the allowlist with `/warp-allow-notify --revoke`.
 
-If `.cursor/plugins/warp` is older than the plugin this command ran from, it prints `plugin is vOLD, repo copy is vNEW: run /warp-uninstall then /warp-init` and does not replace plugin files.
+If `.cursor/plugins/warp` is older than the plugin this command ran from, it prints `plugin is vOLD, repo copy is vNEW: run /warp-upgrade` and does not replace plugin files. `/warp-upgrade` is the command that replaces them. An old `.gitignore` line that is exactly `.warp/` is replaced with the snippet that commits the beam, journal, STATUS, and BOARD and still ignores `.warp/config.yaml` and token files. Other gitignore lines stay.
 
 Commented lines in the example (`# pushMerge: false`, `# runner: local`, `# baseBranch: "develop"`, `# gitProvider: github`, `# ghCli: false`) are hints. A line that starts with `#` is not a key.
 
@@ -428,6 +432,84 @@ IDE: `permissions.json` `mcpAllowlist` skips the prompt when Run Mode is Auto-re
 
 A second run with the same flags writes nothing. Changed files get a `.bak`. `/warp-uninstall` removes the project entries only.
 
+## /warp-upgrade
+
+```bash
+python3 <plugin>/scripts/upgrade.py ?
+python3 <plugin>/scripts/upgrade.py --root .
+python3 <plugin>/scripts/upgrade.py --root . --source /path/to/warp
+```
+
+Run it in the repo that has Warp installed. It replaces `.cursor/plugins/warp` with the plugin tree this command is running from (`--source` names another tree). When that tree is a git checkout with an `origin` remote, the command fetches the default branch and copies that tree. If the fetch fails, it prints `fetch failed` and `keeping the installed copy`. The installed copy stays. It does not overwrite `.warp/config.yaml` or the beam. It prints `Warp vX.Y.Z`. Reload Cursor (Developer: Reload Window), then confirm with `/warp-version`. `--force` is not an upgrade flag. `?` prints `--root` and `--source`. A second run with the same source prints the same version.
+
+`/warp-init` does not upgrade an existing copy. This command does. Init still copies only missing plugin files.
+
+The command file is `commands/warp-upgrade.md` (`name: warp-upgrade`, plus `description`), the same shape as `commands/warp-version.md`, listed in `.cursor-plugin/plugin.json` with the other command files. The skill is `skills/warp-upgrade/SKILL.md` (`name: warp-upgrade`), the same shape as `skills/warp-version/SKILL.md`. Cursor's plugin command index keeps the paths it had when that index was published. Those two files were added after every indexed command and skill, they are in the plugin root, and listing them did not add them to that index. Init and upgrade write every `commands/*.md` file to `.cursor/commands/`, including `.cursor/commands/warp-upgrade.md`, so a reload lists `/warp-upgrade`, `/warp-update-state`, `/warp-status`, and the other commands when the plugin command index still omits that path.
+
+The script does not need that slash command. `/warp-version` prints it when an older palette leaves the command out. A 1.4.6 tree includes `scripts/upgrade.py`:
+
+```bash
+python3 .cursor/plugins/warp/scripts/upgrade.py
+python3 .cursor/plugins/warp/scripts/upgrade.py ?
+```
+
+If that file is missing, the project copy is not a full 1.4.6 tree. From a git checkout of https://github.com/smlsr/Warp at main, run the script with `--source` pointing at that checkout and `--root` pointing at the project, then Developer: Reload Window, then `/warp-version`.
+
+## /warp-start and the prompt gate
+
+On `runner: cloud`, or `runner: auto` when `CURSOR_CLOUD`, `CURSOR_CLOUD_AGENT`, or `WARP_CLOUD_SESSION` is set, `/warp-start` checks the MCP allow list before it sets `runState` to running and before it claims.
+
+When `jiraTransition` is on, `transitionJiraIssue` and `addOrEditJiraIssueComment` must be present. When Slack notify is on (`messenger` is `slack` or `both`), `slack_send_message` must be present. A missing tool is printed on stdout and handed to Herald. The run does not start and nothing is claimed. `scan.py start --force` starts anyway and later claims skip the check. A local runner does not block. The same check runs on a later claim while the run is running, unless it was force-started.
+
+```bash
+python3 <plugin>/scripts/scan.py start --beam .warp/beam.json
+python3 <plugin>/scripts/scan.py start --beam .warp/beam.json --force
+python3 <plugin>/scripts/prompt_gate.py check --beam .warp/beam.json
+python3 <plugin>/scripts/prompt_gate.py ? 
+```
+
+## Checkouts, slots, and the committed beam
+
+`subagentVm` defaults to false. `runner: local` forces it false and forces `launch` to `worktree`, skips the cloud-environment start check, and logs one note. Start, `/warp-version`, and status print the effective values. `maxLocalSubagents` defaults to 18. `memoryCheck` defaults to false, so only that cap applies until `true` lets `free -g` lower it. On a cloud runner, `true` asks for a dedicated VM. The prompt says: run in your own cloud environment on a dedicated VM with its own clone and branch, not a git worktree on this machine. A same hostname falls back to the worktree below, with one warning per run and `maxLocalSubagents`. `/in-cloud` in the Agents Window is the manual fallback, one ticket per invocation. One ticket, one worktree, one branch on that path. Start one subagent per ticket in its own worktree, in parallel up to `maxAgents`. `checkout.py launch` runs `git fetch origin main`, then `git worktree add <worktreeRoot>/<id> -b warp/<id>-<jira> origin/main`. `worktreeRoot` defaults to `.warp/worktrees`, which is gitignored. The prompt names the ticket, Jira key, locks, acceptance, branch, and absolute worktree path. The subagent works only inside that path, commits, pushes, and opens the pull request. It never merges, never touches the parent checkout, and never calls Jira or Slack. It writes `.warp/tickets/<id>/state.json` and `log.jsonl` at the parent checkout by absolute path and returns one line. `checkout.py verify` checks that the parent is clean apart from `.warp/` and that the diff stays inside the worktree and the locks. A miss raises `lock-escape`. Merge or park runs `git worktree remove` and `git worktree prune`. A failed subagent result raises `worker-died`. The heartbeat watchdog still covers a parent that dies mid-turn. `/warp-resume` reuses the surviving worktree and branch. `checkout.py implement` exits 2. Optional `launch: agent` prints an IMPLEMENT prompt for one new Agent. This plugin does not call a Cloud Agents API. Clone main so `.cursor` rules load, then create the branch. A beam file does not have to exist on the branch before that Agent starts. Two workers never share a ticket or a worktree. `orchestrator.py parent-exit` prints `parent: stay` while the listener is supposed to be running, while any ticket is not merged or parked. `parent: exit` is when the run is paused or stopped. `orchestrator.py supervise --beam .warp/beam.json --returned recycle` starts exactly one listener when the previous one returned or `.warp/listener.json` is older than `listenerStaleMinutes`. `listener: hold` does not start a second.
+
+```bash
+python3 <plugin>/scripts/checkout.py ?
+python3 <plugin>/scripts/checkout.py launch --beam .warp/beam.json --id T-1
+python3 <plugin>/scripts/checkout.py add --beam .warp/beam.json --id T-1 --root .
+python3 <plugin>/scripts/checkout.py remove --beam .warp/beam.json --id T-1 --root .
+python3 <plugin>/scripts/checkout.py bind --beam .warp/beam.json --id T-1 --agent <agent-id>
+python3 <plugin>/scripts/checkout.py verify --beam .warp/beam.json --id T-1 --root .
+python3 <plugin>/scripts/checkout.py result --beam .warp/beam.json --id T-1 --line "result: T-1 failed"
+```
+
+A Shuttle that exits with a pull request records it (`orchestrator.py opened` or `beam.py set --pr`). That is the agent finishing. The slot stays occupied until the GitHub or Bitbucket check rollup is green (`provider.py rollup`, stored as `pr.rollup`, or `beam.py set --rollup green`). Bugbot runs on the pull request after the push, not inside the VM. Locks stay until merge or park.
+
+`mergeQueue: false` is the default. `true`, or a GitHub ruleset the provider can read, enqueues the pull request (`provider.py merge-pr`) instead of merging it from the agent. A direct merge that branch protection rejects is printed `not merged` and the ticket stays unmerged.
+
+`state_commit.py commit` commits the beam, journal, STATUS, and BOARD on the base branch (`--base` when that must be HEAD). Tokens, cost, API keys, and webhook URLs are removed first. `.warp/config.yaml` is not added. `state_commit.py publish --id T-1` commits that ticket's beam, journal, board, and claim onto the ticket branch and pushes it. The default `checkout.py launch` does not run this. It creates the worktree from `origin/main`. Optional `launch: agent` still prints an IMPLEMENT prompt and does not publish the beam first. `--no-push` commits the branch and does not push. A beam file does not have to exist on the branch before an optional new Agent starts.
+
+```bash
+python3 <plugin>/scripts/state_commit.py ?
+python3 <plugin>/scripts/state_commit.py commit --root . --beam .warp/beam.json
+python3 <plugin>/scripts/provider.py rollup --pr 36 --checks checks.json
+python3 <plugin>/scripts/provider.py merge-pr --id T-1 --pr 36
+```
+
+## Ticket status directory
+
+The subagent reads the claim from the prompt. It writes only `.warp/tickets/<id>/` in the parent checkout, by absolute path, and does not push that directory. Optional `launch: agent` may still `--push` that directory. It does not commit updates to `.warp/beam.json`.
+
+```bash
+python3 <plugin>/scripts/ticket_state.py ?
+python3 <plugin>/scripts/ticket_state.py append --id T-1 --state planning --root . --push
+python3 <plugin>/scripts/ticket_state.py append --id T-1 --state heartbeat --push
+python3 <plugin>/scripts/ticket_state.py append --id T-1 --state lock-escape --escaped src/extra --push
+python3 <plugin>/scripts/ticket_state.py append --id T-1 --state check-red --name "make ci" --error "boom" --push
+python3 <plugin>/scripts/ticket_state.py observe --beam .warp/beam.json --root .
+```
+
+`append` takes `--id`, `--state`, `--root`, `--push`, `--escaped`, `--pr`, `--name`, `--error`, `--alarm`, `--agent`, and `--at`. A worktree subagent passes `--root` as the parent checkout and does not pass `--push`. `--push` is the optional agent path: it commits and pushes only `.warp/tickets/<id>/`. `observe` reads a worktree ticket's directory from the parent checkout. It fetches an agent-mode branch and reads only that directory. It patches the live beam. It does not copy a branch beam. Paused and stopped runs print `observe: skipped` and do not fetch. `beam.py watchdog` runs `observe` before it decides a worker has died. A subagent failure returns to the parent, which raises `worker-died` from that result. The watchdog remains for a parent that dies mid-turn.
+
 ## /warp-version
 
 ```bash
@@ -439,11 +521,20 @@ python3 scripts/check_version.py
 python3 scripts/check_version.py --against origin/main
 ```
 
+The output includes the upgrade script when `/warp-upgrade` is not in the command list, and the effective runner values after a local override (`effective: runner=...`). Status prints the same line. That script does not need the slash command. `?` on it prints `--root` and `--source`. The same output prints the insurance-sync script when `/warp-update-state` is not in the command list. That script is already on a 1.4.12 install and does not need the slash command.
+
+```bash
+python3 .cursor/plugins/warp/scripts/upgrade.py
+python3 .cursor/plugins/warp/scripts/upgrade.py ?
+python3 .cursor/plugins/warp/scripts/update_state.py --beam .warp/beam.json
+python3 .cursor/plugins/warp/scripts/update_state.py ?
+```
+
 `VERSION` is the source of truth. The manifest must match, and `CHANGELOG.md` must have a `## <version>` heading. Every pull request bumps the patch. `bump_version.py` updates all three and inserts a stub (`--note` sets the bullet). CI fails when the pull request version is not newer than `main`.
 
 ## Beam
 
-`beam.py` subcommands: `ingest`, `ready`, `set`, `spend`, `usage`, `gate`, `pause`, `resume`, `board`, `check`, `eta`, `heartbeat`, `watchdog`. `set` takes `--status`, `--agent`, `--branch`, `--jira`, `--pr`, `--sha`, `--via local|connected`, `--approved-by`, `--proceeded-by`, `--merge-method`, `--bugbot pass|fail`, `--ci green`, `--alarm`, `--attempts`, `--force`. `--status awaiting_approval`, `merging`, and `merged` are refused until CI is green and, when Bugbot applies, `--bugbot pass`. A fail sets `fix` or, at `maxFixAttempts`, `alarm` / `bugbot-failed`. A new `--sha` during `awaiting_approval` sets `bugbot_running` and does not move Jira. Setting `merged` stores the sha, `mergedAt`, `via`, merge method, and who approved, releases locks, and prints one post-merge MUST DO. `--jira` is rejected when the prefix is not in `jiraProject` or `jiraKeyPrefixes` unless `--force` is set. A plan id is not a Jira key. Do not hand-edit `beam.json`.
+`beam.py ready` recomputes every pending gate on a live run before it lists tickets. A pending or stale-red gate turns green when every member is merged or done and no check is actually red. The evidence is `members merged:` and those ids. G1 with members P-002, P-003, P-004, and P-018 stores `members merged: P-002, P-003, P-004, P-018`. The board is rewritten, and the output includes `G1 pending cleared. Members merged. Tick ran.` plus the dispatch `start` lines for tickets that just became ready. The name alone is not a red check. A red `make ci` is stored on `pr.check` and sent back. Past `maxFixAttempts` (default 5) the ticket parks. A second call does not print those start lines again. A member that is still queued, claimed, in progress, awaiting approval, alarmed, or parked leaves the gate pending. Paused and stopped runs do not recompute. `beam.py` subcommands: `ingest`, `ready`, `set`, `spend`, `usage`, `gate`, `pause`, `resume`, `board`, `check`, `eta`, `heartbeat`, `watchdog`. `set` takes `--status`, `--agent`, `--branch`, `--jira`, `--pr`, `--sha`, `--via local|connected`, `--approved-by`, `--proceeded-by`, `--merge-method`, `--bugbot pass|fail`, `--ci green`, `--check-result green|red|pending`, `--check-name`, `--check-log`, `--alarm`, `--escaped`, `--attempts`, `--force`. A red `make ci` (`--ci red` when `checkCommand` is `make ci`, or `--check-result red --check-name "make ci"`) prints `send-back <id> fix` and a `start` line for that id only. The log is `--check-log`. A second set does not send it again while the ticket is in `fix`. `--escaped` is repeatable and stores each path outside the lock on the ticket with a `lock-escape` alarm. The listener's repair widens the lock to those paths. `--status awaiting_approval`, `merging`, and `merged` are refused until CI is green and, when Bugbot applies, `--bugbot pass`. A fail sets `fix` or, at `maxFixAttempts`, `alarm` / `bugbot-failed`. A new `--sha` during `awaiting_approval` sets `bugbot_running` and does not move Jira. Setting `merged` stores the sha, `mergedAt`, `via`, merge method, and who approved, releases locks, and prints one post-merge MUST DO. `--jira` is rejected when the prefix is not in `jiraProject` or `jiraKeyPrefixes` unless `--force` is set. A plan id is not a Jira key. Do not hand-edit `beam.json`.
 
 ## /warp-proceed
 
@@ -505,3 +596,34 @@ python3 <plugin>/scripts/inbound.py ?
 python3 <plugin>/scripts/beam.py heartbeat --beam .warp/beam.json --id WV-01 --agent shuttle-WV-01
 python3 <plugin>/scripts/beam.py watchdog --beam .warp/beam.json
 ```
+
+## Lock-escape repair
+
+`maxInProgress` (default 20) caps tickets that have started and are not merged or parked. At that cap, dispatch takes nothing new from the ready queue. `maxFixWorkers` (default 5) still starts fix, rebase, and rerun Shuttles, including on a cold start with nothing running. `/warp-status`, `/warp-start`, and `/warp-resume` print `in progress N/maxInProgress`, or `holding new launches (N/maxInProgress), N fix workers running` when that cap is full, and `live shuttles N/cap` with the dead tickets still waiting for a replacement. `checkout.py launch` counts live Shuttles and refuses with `live N/cap` and the ids that hold the slots. `orchestrator.py supervise --beam .warp/beam.json` runs the listener check and the ticket pipeline. `--returned` is the word the listener returned (`recycle`, `pause`, or `stop`). `--provider` is a JSON file of ticket id to pull request, checks, and Bugbot, used by tests. With no `--provider` file, supervise loads each open pull request from GitHub: head sha, check runs, mergeable, mergeStateStatus, conflicting files, and Bugbot. A CONFLICTING or DIRTY pull request rebases in that pass. Zero check runs older than `ciStartGraceMinutes` (default 5) start CI in that pass. `review: wait` is not printed for either case. `--now` is a timestamp. The same pipeline runs from `orchestrator.py dispatch`. Phases are `implementing`, `pr-open`, `reviewing`, `fixing`, `ready`, `merging`, then `merged` or `parked`. Opening a pull request is not done. `bugbot: request` asks Bugbot on that pull request. The serial merge queue runs on every pass. Every `repairSweepMinutes` (default 15) that pass also sweeps the whole run: what is broken, and what can be fixed that is not already queued or running. Broken covers tickets, pull requests, CI on main, locks, gates, the listener, and the beam, including red or stuck CI, a merge conflict, unresolved Bugbot findings, a stale or orphaned lock, a red base, a stuck gate, a dead listener, and a beam that is out of sync with main. The sweep reuses the fixer paths, starts work up to the slot cap, and logs findings and actions. `/warp-status` shows the last sweep. Slack is posted only when the sweep starts something new or escalates.
+
+The parent tick runs this on each pass while the run is running, every `alarmRepairMinutes` (default 15). The listener does not start the repair Agent. Pause and stop do not. A second call does not start a second repair. Only `lock-escape` is repaired, one ticket at a time. The repair widens that ticket's locks to the paths that escaped. It waits when an in-flight ticket holds one of those paths. `bugbot-failed`, `worker-died`, `stuck`, `ci-red`, and `gate-red` are left alone by `alarm_repair.py`. `orchestrator.py supervise` restarts a `worker-died` step, starts a fix Shuttle for `ci-red` and `bugbot-failed`, and restarts `stuck` up to `maxRecoveries`. `gate-red` stays on the gate. `maxAlarmRepairs` (default 5) skips a ticket after that many attempts.
+
+```bash
+python3 <plugin>/scripts/alarm_repair.py next --beam .warp/beam.json
+python3 <plugin>/scripts/alarm_repair.py next --beam .warp/beam.json --returned WV-01
+python3 <plugin>/scripts/alarm_repair.py next --beam .warp/beam.json --returned WV-01 --error "boom"
+python3 <plugin>/scripts/alarm_repair.py paths --beam .warp/beam.json --id WV-01 --path src/extra
+python3 <plugin>/scripts/alarm_repair.py ?
+```
+
+| Flag | Effect |
+|---|---|
+| `--beam` | Beam file. Default `.warp/beam.json`. |
+| `--now` | Timestamp for a test clock, `YYYY-MM-DDTHH:MM:SSZ`. |
+| `--returned` | The repair Shuttle for this ticket id has returned. Settle it before starting another. |
+| `--error` | With `--returned`, the repair errored. The alarm stays `lock-escape`. |
+| `--id` | Ticket whose escaped paths `paths` stores. |
+| `--path` | One file or directory outside the lock. Repeat for each path. `paths` does not widen and does not start. |
+
+`next` prints `alarm-repair: start <id>` for one ticket, in plan order. It adds the `escaped` paths to that ticket's locks first and records them on `addedLocks`. The Herald line names the paths added. `alarm-repair: locked <id> by <holder>` means an in-flight ticket holds one of those paths, or one of the ticket's current locks. Nothing is widened and nothing starts until that holder finishes. A queued ticket does not block the widen. `alarm-repair: name <id>` means an older alarm has no path list. Launch one Shuttle to record the paths, then `next --returned`. `alarm-repair: working` and `alarm-repair: waiting` mean a repair is still in flight. Do not launch another.
+
+A failure leaves the alarm and starts the next lock-escape ticket in that same call. The failed ticket is not retried in that pass. Success waits until the ticket is merged, or back on the normal path with the alarm cleared and the repair Shuttle finished, then starts the next. `maxAlarmRepairs` (default 5) skips a ticket after that many attempts. `alarmRepairMinutes` (default 15) is how often a new pass opens. Herald posts one line when a repair starts, when a failure takes the next ticket, and when a ticket is given up.
+
+When that pass opens and the ready set is empty, `next` recomputes every pending gate. A gate turns green when every member is merged or done. The same output posts `G1 pending cleared. Members merged. Tick ran.` and the dispatch `start` lines. Launch those ids in that pass. A second pass does not print them again. A member that is not merged or done leaves the gate pending. Pause and stop do not recompute. Every tick also recomputes, from `beam.py ready` and `orchestrator.py dispatch`, so a merge does not wait for this pass. The same pass sends a red `make ci` back even when the ready set is not empty: `send-back <id> fix` and `start <id>`. Launch that Shuttle with the log. A Shuttle already in `fix` is not started again. Parked does not launch.
+
+The Shuttle that first escapes stores the paths with `beam.py set --status alarm --alarm lock-escape --escaped <path>`. `--escaped` is repeatable. It does not widen the lock. The listener's repair does.

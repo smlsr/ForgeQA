@@ -21,7 +21,7 @@ Herald posts id, reason, PR url, last Bugbot line, and `warp:retry <id>`.
 | Reason | Typical cause | Human move |
 |---|---|---|
 | `bugbot-failed` | AC still red after maxFixAttempts | Fix notes, then `warp:retry` |
-| `lock-escape` | Diff left the lock paths | Split a ticket or widen locks in the plan, then retry |
+| `lock-escape` | Diff left the lock paths. The Shuttle stores those paths on `escaped`. | The parent tick repairs this one. It widens that ticket's locks to the escaped paths, one ticket at a time. The listener does not start the repair Agent. It does not take a path an in-flight ticket holds. |
 | `stuck` | No beam update past stuckAfterMinutes | Reattach or retry |
 | `worker-died` | Shuttle heartbeat older than staleMinutes, and maxRecoveries is spent | Read the branch, then `warp:retry` |
 | `ci-red` | Pipeline red with no agent left | `warp:retry` after the cause is known |
@@ -31,4 +31,4 @@ Herald posts id, reason, PR url, last Bugbot line, and `warp:retry <id>`.
 
 `warp:retry <id>` sets status `queued`, clears `alarm`, leaves `attempts` as history. The one channel listener acks it in channel (`Received warp:retry <id>. Requeueing <id>.`) before that change. `warp:proceed <id>` is only for a size not in `autoMergeSizes` whose Bugbot pass and green CI are already on the beam, not for a red one.
 
-Do not auto-retry an alarm on the next tick. The human signal is the gate.
+`alarm_repair.py` repairs only `lock-escape`, up to `maxAlarmRepairs`, by widening the lock to the paths that escaped. `orchestrator.py supervise` runs that repair when `checkout.py verify` raises `lock-escape`, then reruns the Shuttle. The same pass restarts a `worker-died` step, starts a fix Shuttle for `ci-red` and `bugbot-failed`, and restarts `stuck` up to `maxRecoveries`. `gate-red` stays on the gate. After `maxFixAttempts` the ticket is `parked`. `warp:retry` is the way to start it again.
